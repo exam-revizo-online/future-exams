@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { CountdownChip } from "./CountdownChip";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
 
 const links = [
   { label: "Dashboard", href: "#dashboard" },
@@ -15,6 +18,7 @@ const links = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -30,9 +34,9 @@ export function Navbar() {
           scrolled ? "glass-strong" : "glass"
         }`}
       >
-        <a href="#" className="flex items-center gap-2 shrink-0">
+        <Link to="/" className="flex items-center gap-2 shrink-0">
           <Logo size={32} withWordmark />
-        </a>
+        </Link>
 
         <div className="hidden lg:flex">
           <CountdownChip />
@@ -40,22 +44,24 @@ export function Navbar() {
 
         <div className="ml-auto hidden md:flex items-center gap-6">
           {links.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
+            <a key={l.label} href={l.href} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               {l.label}
             </a>
           ))}
         </div>
 
         <div className="ml-auto md:ml-0 flex items-center gap-2">
-          <Button variant="ghost" size="sm" className="hidden md:inline-flex">
-            Sign In
-          </Button>
-          <Button size="sm" className="bg-brand-gradient text-primary-foreground border-0 hover:opacity-90 glow-blue">
-            Get Started
+          {user ? (
+            <Button size="sm" variant="ghost" onClick={() => supabase.auth.signOut()}>
+              Sign out
+            </Button>
+          ) : (
+            <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
+              <Link to="/sign-in">Sign In</Link>
+            </Button>
+          )}
+          <Button asChild size="sm" className="bg-brand-gradient text-primary-foreground border-0 hover:opacity-90 glow-blue">
+            <Link to={user ? "/" : "/sign-up"}>{user ? "Dashboard" : "Get Started"}</Link>
           </Button>
           <button
             onClick={() => setOpen((v) => !v)}
@@ -75,6 +81,11 @@ export function Navbar() {
                 {l.label}
               </a>
             ))}
+            {!user && (
+              <Link to="/sign-in" className="text-sm text-primary py-1" onClick={() => setOpen(false)}>
+                Sign in
+              </Link>
+            )}
           </div>
         </div>
       )}

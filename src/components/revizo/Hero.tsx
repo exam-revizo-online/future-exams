@@ -1,7 +1,8 @@
 import { ArrowRight, CalendarDays, Sparkles } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useCountdown } from "@/hooks/use-countdown";
-import { upcomingExams } from "@/lib/exam-data";
+import { useNextExam } from "@/hooks/use-next-exam";
 
 function Unit({ value, label }: { value: number; label: string }) {
   return (
@@ -15,7 +16,7 @@ function Unit({ value, label }: { value: number; label: string }) {
 }
 
 export function Hero() {
-  const exam = upcomingExams[0];
+  const { exam } = useNextExam();
   const { days, hours, mins, secs } = useCountdown(exam.date);
 
   return (
@@ -43,8 +44,8 @@ export function Hero() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" className="bg-brand-gradient border-0 text-primary-foreground hover:opacity-90 glow-blue h-12 px-6">
-              Get Started <ArrowRight className="ml-2 h-4 w-4" />
+            <Button asChild size="lg" className="bg-brand-gradient border-0 text-primary-foreground hover:opacity-90 glow-blue h-12 px-6">
+              <Link to="/sign-up">Get Started <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
             <Button size="lg" variant="outline" className="h-12 px-6 glass border-border/60">
               <CalendarDays className="mr-2 h-4 w-4" /> View Exam Timetable

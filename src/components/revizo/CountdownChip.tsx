@@ -1,9 +1,9 @@
 import { Clock } from "lucide-react";
 import { useCountdown } from "@/hooks/use-countdown";
-import { upcomingExams } from "@/lib/exam-data";
+import { useNextExam } from "@/hooks/use-next-exam";
 
 export function CountdownChip() {
-  const exam = upcomingExams[0];
+  const { exam } = useNextExam();
   const { days, hours, mins, secs, urgency } = useCountdown(exam.date);
 
   const tone =
