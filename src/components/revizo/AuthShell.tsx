@@ -1,0 +1,128 @@
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Logo } from "@/components/revizo/Logo";
+import { toast } from "sonner";
+
+interface Props {
+  title: string;
+  subtitle: string;
+  mode: "sign-in" | "sign-up";
+  footer: ReactNode;
+}
+
+export function AuthShell({ title, subtitle, mode, footer }: Props) {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      if (mode === "sign-up") {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/`,
+            data: { display_name: name || email.split("@")[0] },
+          },
+        });
+        if (error) throw error;
+        toast.success("Account created. Check your inbox to verify your email.");
+        navigate({ to: "/verify-email" });
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        toast.success("Welcome back to Revizo.");
+        navigate({ to: "/" });
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogle = async () => {
+    setLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        toast.error("Google sign-in failed");
+        return;
+      }
+      if (result.redirected) return;
+      navigate({ to: "/" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4 py-16 relative overflow-hidden">
+      <div className="absolute inset-0 grid-bg pointer-events-none" />
+      <div className="absolute -top-32 right-0 h-96 w-96 rounded-full bg-[radial-gradient(circle,oklch(0.55_0.27_295/0.3),transparent_60%)] blur-3xl" />
+      <div className="absolute bottom-0 -left-32 h-96 w-96 rounded-full bg-[radial-gradient(circle,oklch(0.6_0.22_255/0.25),transparent_60%)] blur-3xl" />
+
+      <div className="relative w-full max-w-md">
+        <Link to="/" className="flex justify-center mb-6">
+          <Logo size={44} withWordmark />
+        </Link>
+
+        <div className="glass-strong rounded-3xl p-8 glow-soft">
+          <h1 className="text-2xl font-semibold tracking-tight text-center">{title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground text-center">{subtitle}</p>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-6 w-full glass border-border/60 h-11"
+            onClick={handleGoogle}
+            disabled={loading}
+          >
+            <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24">
+              <path fill="#fff" d="M21.35 11.1H12v3.2h5.35c-.23 1.4-1.66 4.1-5.35 4.1-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.84 0 3.07.78 3.77 1.46l2.57-2.47C16.86 3.92 14.62 3 12 3 6.97 3 2.9 7.06 2.9 12.1S6.97 21.2 12 21.2c6.93 0 9.5-4.87 9.5-7.39 0-.5-.05-.88-.15-1.7z"/>
+            </svg>
+            Continue with Google
+          </Button>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+            <div className="h-px flex-1 bg-border/60" /> OR <div className="h-px flex-1 bg-border/60" />
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            {mode === "sign-up" && (
+              <div>
+                <Label htmlFor="name" className="text-xs text-muted-foreground">Display name</Label>
+                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 glass border-border/60" placeholder="Alex Patel" />
+              </div>
+            )}
+            <div>
+              <Label htmlFor="email" className="text-xs text-muted-foreground">Email</Label>
+              <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5 glass border-border/60" placeholder="you@example.com" />
+            </div>
+            <div>
+              <Label htmlFor="password" className="text-xs text-muted-foreground">Password</Label>
+              <Input id="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5 glass border-border/60" placeholder="At least 8 characters" />
+            </div>
+            <Button type="submit" disabled={loading} className="w-full h-11 bg-brand-gradient border-0 text-primary-foreground glow-blue">
+              {loading ? "Please wait…" : mode === "sign-up" ? "Create account" : "Sign in"}
+            </Button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">{footer}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
