@@ -1,0 +1,92 @@
+import { ArrowRight, CalendarDays, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useCountdown } from "@/hooks/use-countdown";
+import { upcomingExams } from "@/lib/exam-data";
+
+function Unit({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex flex-col items-center">
+      <div className="text-4xl md:text-5xl font-semibold font-mono tabular-nums text-gradient">
+        {String(value).padStart(2, "0")}
+      </div>
+      <div className="mt-1 text-[10px] tracking-[0.18em] text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
+export function Hero() {
+  const exam = upcomingExams[0];
+  const { days, hours, mins, secs } = useCountdown(exam.date);
+
+  return (
+    <section className="relative overflow-hidden pt-36 pb-20 md:pt-44 md:pb-28">
+      <div className="absolute inset-0 grid-bg pointer-events-none" />
+      <div className="absolute -top-32 -right-32 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,oklch(0.55_0.27_295/0.35),transparent_60%)] blur-3xl" />
+      <div className="absolute top-40 -left-32 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,oklch(0.6_0.22_255/0.3),transparent_60%)] blur-3xl" />
+
+      <div className="relative mx-auto max-w-7xl px-6 grid lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-7 animate-fade-up">
+          <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            Trusted by 250,000+ UK students
+          </div>
+
+          <h1 className="mt-6 text-5xl md:text-7xl font-semibold tracking-tight leading-[1.05]">
+            Your exam season,
+            <br />
+            <span className="text-gradient">organised.</span>
+          </h1>
+
+          <p className="mt-6 max-w-xl text-lg text-muted-foreground">
+            Track live UK exam countdowns, plan revision, download past papers and unlock
+            premium predicted papers — all in one calm dashboard.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button size="lg" className="bg-brand-gradient border-0 text-primary-foreground hover:opacity-90 glow-blue h-12 px-6">
+              Get Started <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+            <Button size="lg" variant="outline" className="h-12 px-6 glass border-border/60">
+              <CalendarDays className="mr-2 h-4 w-4" /> View Exam Timetable
+            </Button>
+          </div>
+        </div>
+
+        {/* Countdown widget */}
+        <div className="lg:col-span-5 animate-fade-up [animation-delay:120ms]">
+          <div className="relative glass rounded-3xl p-6 md:p-8 glow-soft">
+            <div className="absolute -inset-px rounded-3xl bg-brand-gradient opacity-20 blur-xl -z-10" />
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="text-xs uppercase tracking-widest text-muted-foreground">Next Exam</div>
+                <div className="mt-1 text-xl md:text-2xl font-semibold">
+                  {exam.qualification} {exam.subject} {exam.paperName}
+                </div>
+                <div className="text-sm text-muted-foreground">{exam.board} · {exam.paperCode}</div>
+              </div>
+              <span className="text-xs px-2 py-1 rounded-full bg-warning/15 text-warning border border-warning/30">
+                Demo Data
+              </span>
+            </div>
+
+            <div className="mt-6 grid grid-cols-4 gap-3">
+              <div className="glass-strong rounded-2xl py-4"><Unit value={days} label="DAYS" /></div>
+              <div className="glass-strong rounded-2xl py-4"><Unit value={hours} label="HOURS" /></div>
+              <div className="glass-strong rounded-2xl py-4"><Unit value={mins} label="MINS" /></div>
+              <div className="glass-strong rounded-2xl py-4"><Unit value={secs} label="SECS" /></div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
+              <span>
+                {new Date(exam.date).toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
+                {" · "}
+                {new Date(exam.date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" })} (UK Time)
+              </span>
+              <span className="rounded-full glass px-2 py-0.5">London Time</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

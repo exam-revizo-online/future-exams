@@ -1,26 +1,49 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Navbar } from "@/components/revizo/Navbar";
+import { Hero } from "@/components/revizo/Hero";
+import { Stats } from "@/components/revizo/Stats";
+import { Qualifications } from "@/components/revizo/Qualifications";
+import { Features } from "@/components/revizo/Features";
+import { PastPapers } from "@/components/revizo/PastPapers";
+import { PredictedPapers } from "@/components/revizo/PredictedPapers";
+import { ExamBoards } from "@/components/revizo/ExamBoards";
+import { SupportWidget } from "@/components/revizo/SupportWidget";
+import { Footer } from "@/components/revizo/Footer";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Revizo — Your exam season, organised" },
+      {
+        name: "description",
+        content:
+          "Live UK exam countdowns, revision tools, past papers and premium predicted papers for GCSE, A-Level, BTEC and T-Level students.",
+      },
+      { property: "og:title", content: "Revizo — Your exam season, organised" },
+      { property: "og:description", content: "Live UK exam countdowns, revision tools and past papers in one calm dashboard." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "/" },
+    ],
+    links: [{ rel: "canonical", href: "/" }],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
+function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+      <Navbar />
+      <main>
+        <Hero />
+        <Stats />
+        <Qualifications />
+        <Features />
+        <PastPapers />
+        <PredictedPapers />
+        <ExamBoards />
+      </main>
+      <Footer />
+      <SupportWidget />
     </div>
   );
-}
-
-function Index() {
-  return <PlaceholderIndex />;
 }
