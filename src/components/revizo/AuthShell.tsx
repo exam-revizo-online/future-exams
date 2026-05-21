@@ -42,7 +42,7 @@ export function AuthShell({ title, subtitle, mode, footer }: Props) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         toast.success("Welcome back to Revizo.");
-        navigate({ to: "/" });
+        navigate({ to: "/dashboard" });
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
@@ -55,14 +55,14 @@ export function AuthShell({ title, subtitle, mode, footer }: Props) {
     setLoading(true);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: `${window.location.origin}/dashboard`,
       });
       if (result.error) {
         toast.error("Google sign-in failed");
         return;
       }
       if (result.redirected) return;
-      navigate({ to: "/" });
+      navigate({ to: "/dashboard" });
     } finally {
       setLoading(false);
     }
