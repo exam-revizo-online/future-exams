@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -13,18 +14,19 @@ export function Footer() {
         <div>
           <div className="text-sm font-semibold mb-3">Product</div>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><a href="#dashboard" className="hover:text-foreground">Dashboard</a></li>
-            <li><a href="#past-papers" className="hover:text-foreground">Past Papers</a></li>
-            <li><a href="#premium" className="hover:text-foreground">Premium Papers</a></li>
-            <li><a href="#timetable" className="hover:text-foreground">Timetable</a></li>
+            <li><Link to="/dashboard" className="hover:text-foreground">Dashboard</Link></li>
+            <li><Link to="/past-papers" className="hover:text-foreground">Past Papers</Link></li>
+            <li><Link to="/predicted" className="hover:text-foreground">Predicted Papers</Link></li>
+            <li><Link to="/tutors" className="hover:text-foreground">YouTube Tutors</Link></li>
+            <li><Link to="/timetable" className="hover:text-foreground">Timetable</Link></li>
           </ul>
         </div>
         <div>
           <div className="text-sm font-semibold mb-3">Company</div>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><a href="#" className="hover:text-foreground">Support</a></li>
-            <li><a href="#" className="hover:text-foreground">Privacy</a></li>
-            <li><a href="#" className="hover:text-foreground">Terms</a></li>
+            <li><Link to="/pricing" className="hover:text-foreground">Pricing</Link></li>
+            <li><Link to="/sign-in" className="hover:text-foreground">Sign in</Link></li>
+            <li><Link to="/sign-up" className="hover:text-foreground">Create account</Link></li>
           </ul>
         </div>
       </div>

@@ -29,7 +29,7 @@ export function Hero() {
         <div className="lg:col-span-7 animate-fade-up">
           <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
-            Trusted by 250,000+ UK students
+            Trusted by UK students nationwide
           </div>
 
           <h1 className="mt-6 text-5xl md:text-7xl font-semibold tracking-tight leading-[1.05]">
@@ -47,13 +47,12 @@ export function Hero() {
             <Button asChild size="lg" className="bg-brand-gradient border-0 text-primary-foreground hover:opacity-90 glow-blue h-12 px-6">
               <Link to="/sign-up">Get Started <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
-            <Button size="lg" variant="outline" className="h-12 px-6 glass border-border/60">
-              <CalendarDays className="mr-2 h-4 w-4" /> View Exam Timetable
+            <Button asChild size="lg" variant="outline" className="h-12 px-6 glass border-border/60">
+              <Link to="/timetable"><CalendarDays className="mr-2 h-4 w-4" /> View Exam Timetable</Link>
             </Button>
           </div>
         </div>
 
-        {/* Countdown widget */}
         <div className="lg:col-span-5 animate-fade-up [animation-delay:120ms]">
           <div className="relative glass rounded-3xl p-6 md:p-8 glow-soft">
             <div className="absolute -inset-px rounded-3xl bg-brand-gradient opacity-20 blur-xl -z-10" />

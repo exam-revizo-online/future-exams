@@ -1,19 +1,63 @@
-import { useState } from "react";
-import { Heart, X, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Heart, X, Send, Sparkles, Loader2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { sendChat } from "@/lib/chat.functions";
 import { quotes } from "@/lib/exam-data";
+import { toast } from "sonner";
 
-const prompts = [
+type Msg = { role: "user" | "assistant"; content: string };
+
+const quickPrompts = [
   "I'm scared I'm going to fail",
   "Help me make a revision plan",
-  "I feel behind",
-  "Motivate me",
-  "Show me what to revise next",
-  "Emergency exam mode",
+  "I feel behind — where do I start?",
+  "Motivate me for 10 minutes",
+  "Panic mode: exam is tomorrow",
 ];
+
+const STORAGE_KEY = "revizo-chat-history";
 
 export function SupportWidget() {
   const [open, setOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const chat = useServerFn(sendChat);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const quote = quotes[new Date().getDate() % quotes.length];
+
+  useEffect(() => {
+    try {
+      const raw = typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
+      if (raw) setMessages(JSON.parse(raw));
+    } catch { /* ignore */ }
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (typeof window !== "undefined") localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-30)));
+    } catch { /* ignore */ }
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [messages, open]);
+
+  const send = async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || sending) return;
+    const next: Msg[] = [...messages, { role: "user", content: trimmed }];
+    setMessages(next);
+    setInput("");
+    setSending(true);
+    try {
+      const { reply } = await chat({ data: { messages: next.slice(-20) } });
+      setMessages((m) => [...m, { role: "assistant", content: reply }]);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Something went wrong";
+      toast.error(msg);
+      setMessages((m) => [...m, { role: "assistant", content: "I couldn't reach support just now. Try again in a moment — you've got this." }]);
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <>
@@ -26,19 +70,21 @@ export function SupportWidget() {
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end md:items-center md:justify-end p-4 bg-background/40 backdrop-blur-sm" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-end md:items-center md:justify-end p-0 md:p-4 bg-background/40 backdrop-blur-sm" onClick={() => setOpen(false)}>
           <div
-            className="glass-strong rounded-3xl p-6 w-full md:w-[420px] md:mr-6 animate-fade-up"
+            className="glass-strong rounded-t-3xl md:rounded-3xl w-full md:w-[440px] md:mr-6 md:max-h-[80vh] h-[88vh] md:h-[640px] flex flex-col animate-fade-up overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between p-5 border-b border-border/60">
               <div className="flex items-center gap-2">
                 <div className="h-9 w-9 rounded-xl bg-brand-gradient flex items-center justify-center">
                   <Sparkles className="h-4 w-4 text-primary-foreground" />
                 </div>
                 <div>
-                  <div className="font-semibold">Revizo Support</div>
-                  <div className="text-xs text-muted-foreground">Calm, practical, judgement-free.</div>
+                  <div className="font-semibold leading-tight">Revizo Support</div>
+                  <div className="text-xs text-success flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-success" /> Usually replies in seconds
+                  </div>
                 </div>
               </div>
               <button onClick={() => setOpen(false)} className="h-8 w-8 rounded-lg glass flex items-center justify-center" aria-label="Close">
@@ -46,35 +92,78 @@ export function SupportWidget() {
               </button>
             </div>
 
-            <div className="mt-5 glass rounded-2xl p-4">
-              <div className="text-xs uppercase tracking-widest text-muted-foreground">Quote of the day</div>
-              <p className="mt-2 text-sm text-foreground italic leading-relaxed">"{quote.q}"</p>
-              <p className="mt-2 text-xs text-muted-foreground">— {quote.a}</p>
-            </div>
+            <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
+              {messages.length === 0 && (
+                <>
+                  <div className="glass rounded-2xl p-4">
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Quote of the day</div>
+                    <p className="mt-2 text-sm italic">"{quote.q}"</p>
+                    <p className="mt-1 text-xs text-muted-foreground">— {quote.a}</p>
+                  </div>
+                  <div className="glass rounded-2xl p-4 text-sm">
+                    Hey 👋 I'm your Revizo study coach. Tell me what's going on and I'll help you take the next small step.
+                  </div>
+                </>
+              )}
 
-            <div className="mt-5 space-y-2">
-              {prompts.map((p) => (
-                <button
-                  key={p}
-                  className="w-full text-left text-sm px-4 py-3 rounded-xl glass hover:bg-secondary/70 transition-colors"
-                >
-                  {p}
-                </button>
+              {messages.map((m, i) => (
+                <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                  <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                    m.role === "user"
+                      ? "bg-brand-gradient text-primary-foreground"
+                      : "glass"
+                  }`}>
+                    {m.content}
+                  </div>
+                </div>
               ))}
+
+              {sending && (
+                <div className="flex justify-start">
+                  <div className="glass rounded-2xl px-4 py-2.5 text-sm flex items-center gap-2 text-muted-foreground">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Thinking…
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="mt-5 flex gap-2">
-              <button className="flex-1 text-sm px-4 py-3 rounded-xl bg-brand-gradient text-primary-foreground font-medium">
-                Start with 10 minutes
-              </button>
-              <button className="flex-1 text-sm px-4 py-3 rounded-xl glass border border-destructive/40 text-destructive font-medium">
-                Panic mode
-              </button>
-            </div>
+            {messages.length === 0 && (
+              <div className="px-4 pb-2 flex flex-wrap gap-2">
+                {quickPrompts.map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => send(p)}
+                    className="text-xs px-3 py-1.5 rounded-full glass hover:bg-secondary/70 transition-colors"
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            )}
 
-            <p className="mt-4 text-[11px] text-muted-foreground leading-relaxed">
-              Revizo is not a crisis or medical service. If you feel unsafe or overwhelmed, speak to a trusted
-              adult, teacher, parent, GP or emergency support service.
+            <form
+              onSubmit={(e) => { e.preventDefault(); send(input); }}
+              className="p-3 border-t border-border/60 flex gap-2"
+            >
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask anything — revision, planning, nerves…"
+                className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                disabled={sending}
+              />
+              <button
+                type="submit"
+                disabled={sending || !input.trim()}
+                className="h-10 w-10 rounded-xl bg-brand-gradient flex items-center justify-center text-primary-foreground disabled:opacity-50"
+                aria-label="Send"
+              >
+                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              </button>
+            </form>
+
+            <p className="px-4 pb-3 text-[10px] text-muted-foreground leading-relaxed">
+              Revizo is not a crisis or medical service. If you feel unsafe, please speak to a trusted adult or call Samaritans on 116 123.
             </p>
           </div>
         </div>

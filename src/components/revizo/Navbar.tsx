@@ -8,11 +8,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
 const links = [
-  { label: "Dashboard", href: "#dashboard" },
-  { label: "Past Papers", href: "#past-papers" },
-  { label: "Premium Papers", href: "#premium" },
-  { label: "Timetable", href: "#timetable" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "Past Papers", to: "/past-papers" as const },
+  { label: "Tutors", to: "/tutors" as const },
+  { label: "Predicted Papers", to: "/predicted" as const },
+  { label: "Timetable", to: "/timetable" as const },
+  { label: "Pricing", to: "/pricing" as const },
 ];
 
 export function Navbar() {
@@ -38,30 +38,35 @@ export function Navbar() {
           <Logo size={32} withWordmark />
         </Link>
 
-        <div className="hidden lg:flex">
+        <div className="hidden xl:flex">
           <CountdownChip />
         </div>
 
-        <div className="ml-auto hidden md:flex items-center gap-6">
+        <div className="ml-auto hidden md:flex items-center gap-5">
           {links.map((l) => (
-            <a key={l.label} href={l.href} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <Link key={l.label} to={l.to} className="text-sm text-muted-foreground hover:text-foreground transition-colors" activeProps={{ className: "text-foreground" }}>
               {l.label}
-            </a>
+            </Link>
           ))}
         </div>
 
         <div className="ml-auto md:ml-0 flex items-center gap-2">
           {user ? (
-            <Button size="sm" variant="ghost" onClick={() => supabase.auth.signOut()}>
-              Sign out
-            </Button>
+            <>
+              <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
+                <Link to="/dashboard">Dashboard</Link>
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => supabase.auth.signOut()} className="hidden md:inline-flex">
+                Sign out
+              </Button>
+            </>
           ) : (
             <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
               <Link to="/sign-in">Sign In</Link>
             </Button>
           )}
           <Button asChild size="sm" className="bg-brand-gradient text-primary-foreground border-0 hover:opacity-90 glow-blue">
-            <Link to={user ? "/" : "/sign-up"}>{user ? "Dashboard" : "Get Started"}</Link>
+            <Link to={user ? "/dashboard" : "/sign-up"}>{user ? "Dashboard" : "Get Started"}</Link>
           </Button>
           <button
             onClick={() => setOpen((v) => !v)}
@@ -77,14 +82,17 @@ export function Navbar() {
         <div className="absolute top-20 left-4 right-4 glass-strong rounded-2xl p-4 md:hidden animate-fade-up">
           <div className="flex flex-col gap-3">
             {links.map((l) => (
-              <a key={l.label} href={l.href} className="text-sm text-foreground/90 py-1" onClick={() => setOpen(false)}>
+              <Link key={l.label} to={l.to} className="text-sm text-foreground/90 py-1" onClick={() => setOpen(false)}>
                 {l.label}
-              </a>
-            ))}
-            {!user && (
-              <Link to="/sign-in" className="text-sm text-primary py-1" onClick={() => setOpen(false)}>
-                Sign in
               </Link>
+            ))}
+            {user ? (
+              <>
+                <Link to="/dashboard" className="text-sm text-primary py-1" onClick={() => setOpen(false)}>Dashboard</Link>
+                <button onClick={() => { supabase.auth.signOut(); setOpen(false); }} className="text-left text-sm text-muted-foreground py-1">Sign out</button>
+              </>
+            ) : (
+              <Link to="/sign-in" className="text-sm text-primary py-1" onClick={() => setOpen(false)}>Sign in</Link>
             )}
           </div>
         </div>
