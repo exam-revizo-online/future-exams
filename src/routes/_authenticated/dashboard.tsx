@@ -10,7 +10,7 @@ import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { useAuth } from "@/hooks/use-auth";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useNextExam } from "@/hooks/use-next-exam";
-import { pastPapers, predictedPapers, tutors, upcomingExams } from "@/lib/exam-data";
+import { pastPapers, tutors, upcomingExams } from "@/lib/exam-data";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
