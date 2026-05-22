@@ -37,6 +37,7 @@ export type Database = {
       }
       exam_timetables: {
         Row: {
+          archived: boolean
           created_at: string
           duration_mins: number
           exam_board: string
@@ -51,6 +52,7 @@ export type Database = {
           subject: string
         }
         Insert: {
+          archived?: boolean
           created_at?: string
           duration_mins?: number
           exam_board: string
@@ -65,6 +67,7 @@ export type Database = {
           subject: string
         }
         Update: {
+          archived?: boolean
           created_at?: string
           duration_mins?: number
           exam_board?: string
@@ -84,33 +87,45 @@ export type Database = {
         Row: {
           created_at: string
           exam_board: string
+          examiner_report_url: string | null
           file_url: string | null
           id: string
+          mark_scheme_url: string | null
           paper_name: string
+          paper_number: string | null
           paper_type: string | null
           qualification: string
+          source_url: string | null
           subject: string
           year: number
         }
         Insert: {
           created_at?: string
           exam_board: string
+          examiner_report_url?: string | null
           file_url?: string | null
           id?: string
+          mark_scheme_url?: string | null
           paper_name: string
+          paper_number?: string | null
           paper_type?: string | null
           qualification: string
+          source_url?: string | null
           subject: string
           year: number
         }
         Update: {
           created_at?: string
           exam_board?: string
+          examiner_report_url?: string | null
           file_url?: string | null
           id?: string
+          mark_scheme_url?: string | null
           paper_name?: string
+          paper_number?: string | null
           paper_type?: string | null
           qualification?: string
+          source_url?: string | null
           subject?: string
           year?: number
         }
@@ -182,29 +197,44 @@ export type Database = {
       purchases: {
         Row: {
           amount_pence: number
+          confirmation_email_sent: boolean
           created_at: string
+          download_token: string | null
           id: string
+          notes: string | null
+          paper_label: string | null
           predicted_paper_id: string | null
           status: string
           stripe_session_id: string | null
+          updated_at: string
           user_id: string
         }
         Insert: {
           amount_pence: number
+          confirmation_email_sent?: boolean
           created_at?: string
+          download_token?: string | null
           id?: string
+          notes?: string | null
+          paper_label?: string | null
           predicted_paper_id?: string | null
           status?: string
           stripe_session_id?: string | null
+          updated_at?: string
           user_id: string
         }
         Update: {
           amount_pence?: number
+          confirmation_email_sent?: boolean
           created_at?: string
+          download_token?: string | null
           id?: string
+          notes?: string | null
+          paper_label?: string | null
           predicted_paper_id?: string | null
           status?: string
           stripe_session_id?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -238,6 +268,36 @@ export type Database = {
           id?: string
           name?: string
           sort_order?: number
+        }
+        Relationships: []
+      }
+      saved_items: {
+        Row: {
+          created_at: string
+          id: string
+          item_key: string
+          item_type: string
+          label: string | null
+          metadata: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item_key: string
+          item_type: string
+          label?: string | null
+          metadata?: Json
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_key?: string
+          item_type?: string
+          label?: string | null
+          metadata?: Json
+          user_id?: string
         }
         Relationships: []
       }
@@ -299,6 +359,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      auto_archive_past_exams: { Args: never; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
