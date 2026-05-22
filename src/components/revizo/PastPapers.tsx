@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Download, Eye, FileText, ArrowRight } from "lucide-react";
-import { pastPapers } from "@/lib/exam-data";
+import { Download, Eye, FileText, ArrowRight, ScrollText } from "lucide-react";
+import { pastPapers, type PastPaper } from "@/lib/exam-data";
 import { Button } from "@/components/ui/button";
+import { PaperPreviewModal } from "@/components/revizo/PaperPreviewModal";
 
 export function PastPapers() {
   const [filter, setFilter] = useState<string>("All");
+  const [preview, setPreview] = useState<PastPaper | null>(null);
   const filtered = useMemo(() => {
     const list = filter === "All" ? pastPapers : pastPapers.filter((p) => p.board === filter);
     return list.slice(0, 9);
@@ -16,10 +18,10 @@ export function PastPapers() {
       <div className="flex items-end justify-between flex-wrap gap-4 mb-8">
         <div>
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Past Papers</h2>
-          <p className="mt-2 text-muted-foreground">Direct links to official board past paper archives.</p>
+          <p className="mt-2 text-muted-foreground">Direct links to official board past paper archives, mark schemes and examiner reports.</p>
         </div>
         <div className="flex gap-2 flex-wrap">
-          {["All", "AQA", "Edexcel", "OCR", "WJEC"].map((t) => (
+          {["All", "AQA", "Edexcel", "OCR", "WJEC", "Eduqas"].map((t) => (
             <button
               key={t}
               onClick={() => setFilter(t)}
@@ -46,17 +48,22 @@ export function PastPapers() {
             </div>
             <h3 className="mt-3 font-semibold">{p.subject}</h3>
             <p className="text-sm text-muted-foreground">{p.qualification} · {p.board} · {p.paper}</p>
-            <div className="mt-4 flex gap-2">
-              <Button asChild size="sm" variant="outline" className="flex-1 glass border-border/60">
-                <a href={p.url} target="_blank" rel="noopener noreferrer">
-                  <Eye className="h-3.5 w-3.5 mr-1.5" /> Preview
-                </a>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Button onClick={() => setPreview(p)} size="sm" variant="outline" className="glass border-border/60">
+                <Eye className="h-3.5 w-3.5 mr-1.5" /> Preview
               </Button>
-              <Button asChild size="sm" className="flex-1 bg-brand-gradient border-0">
+              <Button asChild size="sm" className="bg-brand-gradient border-0">
                 <a href={p.url} target="_blank" rel="noopener noreferrer">
                   <Download className="h-3.5 w-3.5 mr-1.5" /> Open
                 </a>
               </Button>
+              {p.markSchemeUrl && (
+                <Button asChild size="sm" variant="ghost" className="col-span-2 text-xs justify-start">
+                  <a href={p.markSchemeUrl} target="_blank" rel="noopener noreferrer">
+                    <ScrollText className="h-3.5 w-3.5 mr-1.5" /> Mark scheme
+                  </a>
+                </Button>
+              )}
             </div>
           </div>
         ))}
@@ -67,6 +74,8 @@ export function PastPapers() {
           <Link to="/past-papers">Browse all past papers <ArrowRight className="ml-2 h-4 w-4" /></Link>
         </Button>
       </div>
+
+      <PaperPreviewModal paper={preview} onOpenChange={(o) => !o && setPreview(null)} />
     </section>
   );
 }
