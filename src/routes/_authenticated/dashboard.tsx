@@ -316,30 +316,6 @@ function Dashboard() {
             </div>
           </div>
         </div>
-
-          <div className="glass rounded-3xl p-6">
-            <div className="font-semibold mb-3">Download history</div>
-            <ul className="text-sm space-y-2">
-              {recommended.map((p) => (
-                <li key={p.id} className="flex items-center justify-between text-muted-foreground">
-                  <span className="truncate mr-2">{p.subject} · {p.paper}</span>
-                  <span className="text-xs">{p.year}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="glass rounded-3xl p-6">
-            <div className="font-semibold mb-3 flex items-center gap-2"><Settings className="h-4 w-4" /> Account</div>
-            <div className="text-sm text-muted-foreground break-all">{user?.email}</div>
-            <div className="mt-4 flex flex-col gap-2">
-              <Button variant="outline" className="glass border-border/60 w-full">Edit profile</Button>
-              <Button variant="ghost" className="w-full text-destructive" onClick={() => supabase.auth.signOut()}>
-                <LogOut className="h-4 w-4 mr-2" /> Sign out
-              </Button>
-            </div>
-          </div>
-        </div>
       </main>
       <SupportWidget />
     </div>
