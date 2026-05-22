@@ -1,17 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen, Calendar, Clock, Download, Flame, GraduationCap,
   LineChart, ListChecks, LogOut, Settings, Sparkles, Target, TrendingUp, Youtube,
+  Lock, Mail, ShieldCheck,
 } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { useAuth } from "@/hooks/use-auth";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useNextExam } from "@/hooks/use-next-exam";
-import { pastPapers, predictedPapers, tutors, upcomingExams } from "@/lib/exam-data";
+import { pastPapers, tutors, upcomingExams } from "@/lib/exam-data";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+
+interface Purchase {
+  id: string; status: string; amount_pence: number;
+  paper_label: string | null; notes: string | null; created_at: string; download_token: string | null;
+}
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -74,6 +80,23 @@ function Dashboard() {
 
   const recommended = useMemo(() => pastPapers.slice(0, 4), []);
   const featuredTutors = useMemo(() => tutors.slice(0, 3), []);
+
+  const [purchases, setPurchases] = useState<Purchase[]>([]);
+  const [loadingPurchases, setLoadingPurchases] = useState(true);
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      const { data } = await supabase
+        .from("purchases")
+        .select("id, status, amount_pence, paper_label, notes, created_at, download_token")
+        .order("created_at", { ascending: false });
+      if (!cancel) {
+        setPurchases((data as Purchase[] | null) ?? []);
+        setLoadingPurchases(false);
+      }
+    })();
+    return () => { cancel = true; };
+  }, [user?.id]);
 
   const subjectShortcuts = ["Mathematics", "Biology", "Chemistry", "Physics", "English Literature", "Computer Science"];
 
@@ -230,44 +253,66 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* Purchases + settings */}
+        {/* My Purchased Papers + Account */}
         <div className="mt-6 grid lg:grid-cols-3 gap-4">
-          <div className="glass rounded-3xl p-6">
-            <div className="font-semibold mb-3">Purchased predicted papers</div>
-            {predictedPapers.slice(0, 2).map((p) => (
-              <div key={p.subject} className="glass-strong rounded-xl p-3 mb-2 flex items-center justify-between">
-                <div>
-                  <div className="text-sm font-medium">{p.subject}</div>
-                  <div className="text-xs text-muted-foreground">{p.board}</div>
+          <div className="lg:col-span-2 glass rounded-3xl p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="font-semibold flex items-center gap-2"><Lock className="h-4 w-4 text-accent" /> My Purchased Papers</div>
+              <Link to="/predicted" className="text-xs text-primary hover:underline">Browse predicted papers →</Link>
+            </div>
+            {loadingPurchases ? (
+              <div className="text-sm text-muted-foreground">Loading your purchases…</div>
+            ) : purchases.length === 0 ? (
+              <div className="glass-strong rounded-2xl p-6 text-center text-sm text-muted-foreground">
+                You haven't purchased any predicted papers yet.
+                <div className="mt-3">
+                  <Button asChild size="sm" className="bg-brand-gradient border-0"><Link to="/predicted">Browse predicted papers</Link></Button>
                 </div>
-                <Button size="sm" variant="ghost"><Download className="h-3.5 w-3.5 mr-1.5" /> Open</Button>
               </div>
-            ))}
-            <Button asChild variant="outline" className="mt-2 w-full glass border-border/60">
-              <Link to="/predicted">Browse premium papers</Link>
-            </Button>
-          </div>
-
-          <div className="glass rounded-3xl p-6">
-            <div className="font-semibold mb-3">Download history</div>
-            <ul className="text-sm space-y-2">
-              {recommended.map((p) => (
-                <li key={p.id} className="flex items-center justify-between text-muted-foreground">
-                  <span className="truncate mr-2">{p.subject} · {p.paper}</span>
-                  <span className="text-xs">{p.year}</span>
-                </li>
-              ))}
-            </ul>
+            ) : (
+              <div className="space-y-2">
+                {purchases.map((pur) => (
+                  <div key={pur.id} className="glass-strong rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium truncate">{pur.paper_label ?? "Predicted Paper"}</div>
+                      <div className="text-xs text-muted-foreground truncate">{pur.notes ?? ""}</div>
+                      <div className="text-[10px] text-muted-foreground mt-0.5">
+                        {new Date(pur.created_at).toLocaleDateString("en-GB")} · £{(pur.amount_pence / 100).toFixed(2)} ·
+                        <span className={`ml-1 ${pur.status === "paid" ? "text-success" : pur.status === "pending" ? "text-warning" : "text-destructive"}`}>
+                          {pur.status === "paid" ? "Paid" : pur.status === "pending" ? "Processing" : "Failed"}
+                        </span>
+                      </div>
+                    </div>
+                    {pur.status === "paid" ? (
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0">
+                        <Mail className="h-3.5 w-3.5 text-primary" /> Sent before exam
+                      </div>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">—</span>
+                    )}
+                  </div>
+                ))}
+                <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1">
+                  <ShieldCheck className="h-3 w-3" /> Digital download — non-refundable.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="glass rounded-3xl p-6">
             <div className="font-semibold mb-3 flex items-center gap-2"><Settings className="h-4 w-4" /> Account</div>
             <div className="text-sm text-muted-foreground break-all">{user?.email}</div>
             <div className="mt-4 flex flex-col gap-2">
-              <Button variant="outline" className="glass border-border/60 w-full">Edit profile</Button>
+              <Button asChild variant="outline" className="glass border-border/60 w-full">
+                <Link to="/timetable">Open exam timetable</Link>
+              </Button>
               <Button variant="ghost" className="w-full text-destructive" onClick={() => supabase.auth.signOut()}>
                 <LogOut className="h-4 w-4 mr-2" /> Sign out
               </Button>
+            </div>
+            <div className="mt-4 glass-strong rounded-xl p-3 text-xs text-muted-foreground">
+              <div className="font-medium text-foreground mb-1 flex items-center gap-1"><Sparkles className="h-3 w-3 text-accent" /> Predicted papers</div>
+              Each purchase is delivered by email shortly before your exam and remains in this dashboard for permanent re-download.
             </div>
           </div>
         </div>

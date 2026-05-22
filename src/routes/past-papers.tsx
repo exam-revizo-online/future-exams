@@ -1,66 +1,78 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Search, FileText, Eye, Download, TrendingUp, Clock } from "lucide-react";
+import { Search, FileText, Eye, Download, TrendingUp, Clock, ExternalLink, ScrollText } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
-import { pastPapers } from "@/lib/exam-data";
+import { PaperPreviewModal } from "@/components/revizo/PaperPreviewModal";
+import { pastPapers, boardPapersUrl, type PastPaper } from "@/lib/exam-data";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/past-papers")({
   head: () => ({
     meta: [
       { title: "Past Papers — Revizo" },
-      { name: "description", content: "Search official UK exam board past papers by qualification, subject, year and board." },
+      { name: "description", content: "Search official UK exam board past papers, mark schemes and examiner reports by qualification, subject, year and board." },
     ],
   }),
   component: PastPapersPage,
 });
 
-const BOARDS = ["All", "AQA", "Edexcel", "OCR", "WJEC", "Eduqas", "CCEA", "SQA", "Cambridge"];
-const QUALS = ["All", "GCSE", "A-Level", "AS-Level"];
+const BOARDS = ["All", "AQA", "Edexcel", "OCR", "WJEC", "Eduqas", "CCEA", "Cambridge International"];
+const QUALS = ["All", "GCSE", "A-Level", "AS-Level", "BTEC", "T-Level", "Cambridge Nationals", "Cambridge Technicals", "Functional Skills", "EPQ", "Core Maths", "International GCSE", "International A-Level"];
 const YEARS = ["All", "2024", "2023", "2022"];
+const PAPER_TYPES = ["All", "Question Paper", "Mark Scheme", "Examiner Report"];
 
 function PastPapersPage() {
   const [q, setQ] = useState("");
   const [board, setBoard] = useState("All");
   const [qual, setQual] = useState("All");
   const [year, setYear] = useState("All");
+  const [type, setType] = useState("All");
+  const [preview, setPreview] = useState<PastPaper | null>(null);
 
-  const filtered = useMemo(() => {
-    return pastPapers.filter((p) =>
-      (board === "All" || p.board === board) &&
-      (qual === "All" || p.qualification === qual) &&
-      (year === "All" || String(p.year) === year) &&
-      (q === "" || p.subject.toLowerCase().includes(q.toLowerCase()))
-    ).slice(0, 60);
-  }, [q, board, qual, year]);
+  const filtered = useMemo(() => pastPapers.filter((p) =>
+    (board === "All" || p.board === board) &&
+    (qual === "All" || p.qualification === qual) &&
+    (year === "All" || String(p.year) === year) &&
+    (type === "All" ||
+      (type === "Question Paper") ||
+      (type === "Mark Scheme" && p.markSchemeUrl) ||
+      (type === "Examiner Report" && p.examinerReportUrl)) &&
+    (q === "" || p.subject.toLowerCase().includes(q.toLowerCase()) || p.paperNumber?.toLowerCase().includes(q.toLowerCase()))
+  ), [q, board, qual, year, type]);
 
   const trending = useMemo(() => [...pastPapers].sort((a, b) => b.downloads - a.downloads).slice(0, 6), []);
+
+  // Group board-archive fallbacks
+  const archiveBoards = Object.entries(boardPapersUrl);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <main className="pt-28 pb-20 mx-auto max-w-7xl px-4 md:px-6">
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Past Papers</h1>
-        <p className="mt-2 text-muted-foreground">Direct links to official UK exam board past paper archives.</p>
+        <p className="mt-2 text-muted-foreground">
+          Direct links to official UK exam board past papers, mark schemes and examiner reports. Revizo links to authentic archives only.
+        </p>
 
         {/* Search & filters */}
-        <div className="mt-6 glass rounded-3xl p-4 md:p-5 grid md:grid-cols-[1fr_auto_auto_auto] gap-3">
+        <div className="mt-6 glass rounded-3xl p-4 md:p-5 grid md:grid-cols-[1fr_auto_auto_auto_auto] gap-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search subjects (e.g. Maths, Biology)"
+              placeholder="Search subject or paper code"
               className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-secondary/40 border border-border/60 text-sm outline-none focus:ring-2 focus:ring-primary/40"
             />
           </div>
-          {[
+          {([
             { value: board, set: setBoard, opts: BOARDS, label: "Board" },
             { value: qual, set: setQual, opts: QUALS, label: "Qualification" },
             { value: year, set: setYear, opts: YEARS, label: "Year" },
-          ].map((f) => (
+            { value: type, set: setType, opts: PAPER_TYPES, label: "Type" },
+          ] as const).map((f) => (
             <select key={f.label} value={f.value} onChange={(e) => f.set(e.target.value)} className="bg-secondary/40 border border-border/60 rounded-xl px-3 py-2.5 text-sm">
               {f.opts.map((o) => <option key={o} value={o}>{f.label}: {o}</option>)}
             </select>
@@ -72,11 +84,11 @@ function PastPapersPage() {
           <h2 className="font-semibold flex items-center gap-2 mb-3"><TrendingUp className="h-4 w-4 text-warning" /> Trending this week</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {trending.map((p) => (
-              <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className="glass rounded-2xl p-4 hover:-translate-y-0.5 transition-transform block">
+              <button key={p.id} onClick={() => setPreview(p)} className="glass rounded-2xl p-4 hover:-translate-y-0.5 transition-transform text-left">
                 <div className="text-xs text-muted-foreground">{p.board} · {p.qualification} · {p.year}</div>
                 <div className="font-semibold mt-1">{p.subject}</div>
                 <div className="text-xs text-muted-foreground">{p.paper} · {p.downloads.toLocaleString()} downloads</div>
-              </a>
+              </button>
             ))}
           </div>
         </div>
@@ -87,7 +99,9 @@ function PastPapersPage() {
             <h2 className="font-semibold flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> Results ({filtered.length})</h2>
           </div>
           {filtered.length === 0 ? (
-            <div className="glass rounded-2xl p-8 text-center text-sm text-muted-foreground">No papers match your filters. Try widening your search.</div>
+            <div className="glass rounded-2xl p-8 text-center text-sm text-muted-foreground">
+              No matching papers in our curated index. Use the board archives below to browse every paper.
+            </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
               {filtered.map((p) => (
@@ -98,13 +112,23 @@ function PastPapersPage() {
                   </div>
                   <h3 className="mt-3 font-semibold">{p.subject}</h3>
                   <p className="text-sm text-muted-foreground">{p.qualification} · {p.board} · {p.paper}</p>
-                  <div className="mt-4 flex gap-2">
-                    <Button asChild size="sm" variant="outline" className="flex-1 glass border-border/60">
-                      <a href={p.url} target="_blank" rel="noopener noreferrer"><Eye className="h-3.5 w-3.5 mr-1.5" /> Preview</a>
+                  {p.paperNumber && <p className="text-[11px] text-muted-foreground mt-0.5">Code: {p.paperNumber}</p>}
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    <Button onClick={() => setPreview(p)} size="sm" variant="outline" className="glass border-border/60">
+                      <Eye className="h-3.5 w-3.5 mr-1.5" /> Preview
                     </Button>
-                    <Button asChild size="sm" className="flex-1 bg-brand-gradient border-0">
-                      <a href={p.url} target="_blank" rel="noopener noreferrer"><Download className="h-3.5 w-3.5 mr-1.5" /> Open</a>
+                    <Button asChild size="sm" className="bg-brand-gradient border-0">
+                      <a href={p.url} target="_blank" rel="noopener noreferrer">
+                        <Download className="h-3.5 w-3.5 mr-1.5" /> Open
+                      </a>
                     </Button>
+                    {p.markSchemeUrl && (
+                      <Button asChild size="sm" variant="ghost" className="col-span-2 justify-start text-xs">
+                        <a href={p.markSchemeUrl} target="_blank" rel="noopener noreferrer">
+                          <ScrollText className="h-3.5 w-3.5 mr-1.5" /> Mark scheme
+                        </a>
+                      </Button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -112,10 +136,25 @@ function PastPapersPage() {
           )}
         </div>
 
+        {/* Board archive fallback */}
+        <div className="mt-12">
+          <h2 className="font-semibold mb-3">Browse the full official archives</h2>
+          <p className="text-sm text-muted-foreground mb-4">Every UK exam board publishes their complete past paper library. Browse them all here:</p>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {archiveBoards.map(([name, url]) => (
+              <a key={name} href={url} target="_blank" rel="noopener noreferrer" className="glass rounded-2xl p-4 hover:-translate-y-0.5 transition-transform">
+                <div className="font-semibold">{name}</div>
+                <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1"><ExternalLink className="h-3 w-3" /> Official archive</div>
+              </a>
+            ))}
+          </div>
+        </div>
+
         <p className="mt-10 text-xs text-muted-foreground max-w-3xl">
-          Revizo links to official past paper archives published by the relevant exam boards. We do not host or redistribute exam materials.
+          Revizo links to past paper archives published by the relevant exam boards (AQA, Pearson Edexcel, OCR, WJEC, Eduqas, CCEA, SQA, Cambridge International). We do not host or redistribute exam materials. If an individual file is unavailable, we'll show "Official file not available yet."
         </p>
       </main>
+      <PaperPreviewModal paper={preview} onOpenChange={(o) => !o && setPreview(null)} />
       <Footer />
       <SupportWidget />
     </div>
