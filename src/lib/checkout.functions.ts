@@ -39,7 +39,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       .single();
     if (insErr || !purchase) throw new Error(insErr?.message ?? "Could not create purchase record");
 
-    const stripe = new Stripe(stripeKey, { apiVersion: "2024-06-20" as Stripe.LatestApiVersion });
+    const stripe = new Stripe(stripeKey);
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       line_items: [{ price: data.priceId, quantity: 1 }],

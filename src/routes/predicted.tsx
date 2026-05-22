@@ -1,23 +1,71 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { Lock, ShieldCheck, Sparkles, Loader2 } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
-import { predictedPapers } from "@/lib/exam-data";
+import { predictedPapers, type PredictedPaper } from "@/lib/exam-data";
+import { createPredictedPaperCheckout } from "@/lib/checkout.functions";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
+} from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/predicted")({
   head: () => ({
     meta: [
       { title: "Predicted Papers — Revizo" },
-      { name: "description", content: "Authentic predicted papers from official or approved UK providers." },
+      { name: "description", content: "Custom Revizo predicted papers written in official UK exam board style — GCSE & A-Level, secure checkout." },
     ],
   }),
   component: PredictedPage,
 });
 
 function PredictedPage() {
+  const [selected, setSelected] = useState<PredictedPaper | null>(null);
+  const [agreed, setAgreed] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const startCheckout = useServerFn(createPredictedPaperCheckout);
+
+  const onBuy = async () => {
+    if (!selected) return;
+    if (!user) {
+      toast.info("Please sign in to purchase predicted papers.");
+      navigate({ to: "/sign-in" });
+      return;
+    }
+    if (!agreed) {
+      toast.error("Please confirm you understand the non-refundable digital policy.");
+      return;
+    }
+    try {
+      setLoading(true);
+      const res = await startCheckout({
+        data: {
+          priceId: selected.priceId,
+          subject: selected.subject,
+          qualification: selected.qualification,
+          board: selected.board,
+          pricePence: selected.pricePence,
+          paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}) — Revizo Predicted Paper`,
+        },
+      });
+      if (res.url) window.location.href = res.url;
+      else toast.error("Could not start checkout. Please try again.");
+    } catch (e) {
+      toast.error((e as Error).message || "Checkout failed.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
@@ -26,34 +74,88 @@ function PredictedPage() {
           <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground mb-3">
             <Sparkles className="h-3.5 w-3.5 text-accent" /> Premium
           </div>
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Predicted Papers</h1>
-          <p className="mt-2 text-muted-foreground">Authentic, official or approved-provider papers. Verify your account and unlock with secure checkout.</p>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Revizo Predicted Papers</h1>
+          <p className="mt-2 text-muted-foreground">
+            Custom Revizo papers written to match official AQA, Edexcel, OCR, WJEC, Eduqas and CCEA paper structure,
+            assessment objectives and mark allocation. Not copied from official exam board papers.
+          </p>
         </div>
 
         <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {predictedPapers.map((p) => (
-            <div key={p.subject} className="relative glass rounded-2xl p-5 overflow-hidden">
+            <div key={p.id} className="relative glass rounded-2xl p-5 overflow-hidden flex flex-col">
               <div className="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-brand-gradient opacity-25 blur-2xl" />
               <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center text-accent">
                 <Lock className="h-5 w-5" />
               </div>
-              <h3 className="mt-3 font-semibold">{p.subject}</h3>
-              <p className="text-sm text-muted-foreground">{p.board} · {p.provider}</p>
-              <div className="mt-4 text-2xl font-semibold text-gradient">{p.price}</div>
-              <Button onClick={() => toast.info("Checkout coming soon — sign in to be notified.")} size="sm" className="mt-3 w-full bg-brand-gradient border-0 glow-blue">
+              <h3 className="mt-3 font-semibold">{p.qualification} {p.subject}</h3>
+              <p className="text-sm text-muted-foreground">{p.board}</p>
+              <p className="text-xs text-muted-foreground mt-2 line-clamp-3 flex-1">{p.description}</p>
+              <div className="mt-4 text-2xl font-semibold text-gradient">£{(p.pricePence / 100).toFixed(2)}</div>
+              <Button
+                onClick={() => { setSelected(p); setAgreed(false); }}
+                size="sm"
+                className="mt-3 w-full bg-brand-gradient border-0 glow-blue"
+              >
                 Unlock Securely
               </Button>
+              <p className="mt-2 text-[10px] text-muted-foreground text-center">Digital download — non-refundable.</p>
             </div>
           ))}
         </div>
 
         <div className="mt-8 glass rounded-2xl p-5 flex items-start gap-3 max-w-3xl">
           <ShieldCheck className="h-5 w-5 text-success shrink-0 mt-0.5" />
-          <p className="text-sm text-muted-foreground">
-            Revizo does not provide leaked or unauthorised exam materials. Premium predicted papers are only available through official or approved providers.
-          </p>
+          <div className="text-sm text-muted-foreground">
+            <p><strong className="text-foreground">Authenticity & ethics.</strong> Revizo predicted papers are written by our team using the official board specification, mark schemes and past examiner reports as structural references only. They are never copied from real exam papers, and Revizo does not distribute leaked or unauthorised exam material.</p>
+            <p className="mt-2"><strong className="text-foreground">Digital download — non-refundable.</strong> Because these are instantly-accessed digital products, all purchases are final.</p>
+          </div>
         </div>
       </main>
+
+      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
+        <DialogContent className="glass-strong border-border/60">
+          <DialogHeader>
+            <DialogTitle>Confirm your purchase</DialogTitle>
+            <DialogDescription>
+              {selected && <>{selected.qualification} {selected.subject} ({selected.board}) — £{(selected.pricePence / 100).toFixed(2)}</>}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 text-sm">
+            <div className="glass rounded-xl p-3">
+              <p className="text-muted-foreground">
+                You're buying a Custom Revizo Predicted Paper. It will be linked to your account and delivered via email
+                shortly before your exam date, with permanent re-download access from your dashboard.
+              </p>
+            </div>
+
+            <div className="flex items-start gap-2 glass rounded-xl p-3">
+              <Checkbox
+                id="agree-nonrefund"
+                checked={agreed}
+                onCheckedChange={(v) => setAgreed(Boolean(v))}
+                className="mt-0.5"
+              />
+              <Label htmlFor="agree-nonrefund" className="text-xs leading-snug font-normal cursor-pointer">
+                I understand that predicted papers are digital products and are non-refundable.
+              </Label>
+            </div>
+
+            {!user && !authLoading && (
+              <p className="text-xs text-muted-foreground">You'll be asked to sign in to complete checkout.</p>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setSelected(null)}>Cancel</Button>
+            <Button onClick={onBuy} disabled={loading || !agreed} className="bg-brand-gradient border-0">
+              {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Redirecting…</> : "Continue to secure checkout"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Footer />
       <SupportWidget />
     </div>

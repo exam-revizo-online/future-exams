@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
         const body = await request.text();
         if (!sig) return new Response("Missing signature", { status: 400 });
 
-        const stripe = new Stripe(stripeKey, { apiVersion: "2024-06-20" as Stripe.LatestApiVersion });
+        const stripe = new Stripe(stripeKey);
         let event: Stripe.Event;
         try {
           event = stripe.webhooks.constructEvent(body, sig, whSecret);
