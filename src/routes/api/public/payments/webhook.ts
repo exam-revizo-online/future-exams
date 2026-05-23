@@ -1,52 +1,66 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
+import { verifyWebhook, type StripeEnv } from "@/lib/stripe.server";
+
+let _supabase: ReturnType<typeof createClient> | null = null;
+function getSupabase() {
+  if (!_supabase) {
+    _supabase = createClient(
+      process.env.SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+  }
+  return _supabase;
+}
 
 export const Route = createFileRoute("/api/public/payments/webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const stripeKey = process.env.STRIPE_SANDBOX_API_KEY || process.env.STRIPE_SECRET_KEY;
-        const whSecret = process.env.PAYMENTS_SANDBOX_WEBHOOK_SECRET || process.env.STRIPE_WEBHOOK_SECRET;
-        if (!stripeKey || !whSecret) {
-          return new Response("Webhook not configured", { status: 500 });
-        }
+        const rawEnv = new URL(request.url).searchParams.get("env");
+        const env: StripeEnv = rawEnv === "live" ? "live" : "sandbox";
 
-        const sig = request.headers.get("stripe-signature");
-        const body = await request.text();
-        if (!sig) return new Response("Missing signature", { status: 400 });
-
-        const stripe = new Stripe(stripeKey);
-        let event: Stripe.Event;
+        let event: { type: string; data: { object: any } };
         try {
-          event = stripe.webhooks.constructEvent(body, sig, whSecret);
-        } catch (err) {
-          return new Response(`Bad signature: ${(err as Error).message}`, { status: 400 });
+          event = await verifyWebhook(request, env);
+        } catch (e) {
+          console.error("Webhook signature error:", (e as Error).message);
+          return new Response(`Bad signature: ${(e as Error).message}`, { status: 400 });
         }
 
-        const supabase = createClient(
-          process.env.SUPABASE_URL!,
-          process.env.SUPABASE_SERVICE_ROLE_KEY!,
-        );
+        try {
+          const supabase = getSupabase();
 
-        if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
-          const session = event.data.object as Stripe.Checkout.Session;
-          const purchaseId = session.metadata?.purchase_id || session.client_reference_id;
-          if (purchaseId) {
-            await supabase.from("purchases").update({
-              status: "paid",
-              stripe_session_id: session.id,
-            }).eq("id", purchaseId);
+          if (
+            event.type === "checkout.session.completed" ||
+            event.type === "checkout.session.async_payment_succeeded"
+          ) {
+            const session = event.data.object;
+            const purchaseId = session?.metadata?.purchase_id || session?.client_reference_id;
+            if (purchaseId) {
+              await supabase
+                .from("purchases")
+                .update({ status: "paid", stripe_session_id: session.id })
+                .eq("id", purchaseId);
+            }
+          } else if (
+            event.type === "checkout.session.expired" ||
+            event.type === "checkout.session.async_payment_failed"
+          ) {
+            const session = event.data.object;
+            const purchaseId = session?.metadata?.purchase_id || session?.client_reference_id;
+            if (purchaseId) {
+              await supabase.from("purchases").update({ status: "failed" }).eq("id", purchaseId);
+            }
+          } else {
+            console.log("Unhandled payments event:", event.type);
           }
-        } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
-          const session = event.data.object as Stripe.Checkout.Session;
-          const purchaseId = session.metadata?.purchase_id || session.client_reference_id;
-          if (purchaseId) {
-            await supabase.from("purchases").update({ status: "failed" }).eq("id", purchaseId);
-          }
+
+          return Response.json({ received: true });
+        } catch (e) {
+          console.error("Webhook handler error:", e);
+          return new Response("Webhook handler error", { status: 500 });
         }
-
-        return new Response("ok", { status: 200 });
       },
     },
   },
