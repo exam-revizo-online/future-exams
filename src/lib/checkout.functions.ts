@@ -1,15 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import Stripe from "stripe";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
 
 const Input = z.object({
-  priceId: z.string().min(1).max(128),
+  priceId: z.string().min(1).max(128).regex(/^[a-zA-Z0-9_-]+$/),
   subject: z.string().min(1).max(160),
   qualification: z.string().min(1).max(64),
   board: z.string().min(1).max(64),
   pricePence: z.number().int().positive().max(100000),
   paperLabel: z.string().min(1).max(200),
+  environment: z.enum(["sandbox", "live"]).optional(),
 });
 
 export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
@@ -17,15 +18,27 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .inputValidator((input) => Input.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const stripeKey = process.env.STRIPE_SANDBOX_API_KEY || process.env.STRIPE_SECRET_KEY;
-    if (!stripeKey) {
-      throw new Error("Payments are not yet configured. Please contact support.");
-    }
-    const siteOrigin = process.env.SITE_URL
-      || process.env.VITE_SITE_URL
-      || "https://future-exams.lovable.app";
+    const env: StripeEnv = data.environment ?? (process.env.STRIPE_LIVE_API_KEY ? "live" : "sandbox");
+    const stripe = createStripeClient(env);
 
-    // Record pending purchase first so the webhook can match it back.
+    const siteOrigin =
+      process.env.SITE_URL ||
+      process.env.VITE_SITE_URL ||
+      "https://future-exams.lovable.app";
+
+    // Resolve human-readable lookup_key → real Stripe price.
+    const prices = await stripe.prices.list({ lookup_keys: [data.priceId], limit: 1 });
+    if (!prices.data.length) {
+      throw new Error(`Predicted paper price not found (lookup_key: ${data.priceId}). Please contact support.`);
+    }
+    const stripePrice = prices.data[0];
+
+    // Get product name for dashboard description.
+    const productId = typeof stripePrice.product === "string" ? stripePrice.product : stripePrice.product.id;
+    const product = await stripe.products.retrieve(productId);
+    const productDescription = product.name || data.paperLabel;
+
+    // Record pending purchase first.
     const { data: purchase, error: insErr } = await supabase
       .from("purchases")
       .insert({
@@ -39,30 +52,26 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       .single();
     if (insErr || !purchase) throw new Error(insErr?.message ?? "Could not create purchase record");
 
-    const stripe = new Stripe(stripeKey);
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      line_items: [{ price: data.priceId, quantity: 1 }],
+      line_items: [{ price: stripePrice.id, quantity: 1 }],
       success_url: `${siteOrigin}/thank-you?purchase=${purchase.id}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteOrigin}/predicted?cancelled=1`,
       client_reference_id: purchase.id,
       metadata: {
         purchase_id: purchase.id,
-        user_id: userId,
+        userId,
         subject: data.subject,
         qualification: data.qualification,
         board: data.board,
         paper_label: data.paperLabel,
       },
       payment_intent_data: {
-        metadata: {
-          purchase_id: purchase.id,
-          user_id: userId,
-        },
+        description: productDescription,
+        metadata: { purchase_id: purchase.id, userId },
       },
     });
 
-    // Save session id so webhook can verify
     await supabase
       .from("purchases")
       .update({ stripe_session_id: session.id })
