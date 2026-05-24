@@ -191,7 +191,7 @@ function Dashboard() {
               <Link to="/timetable" className="text-xs text-primary hover:underline">View timetable →</Link>
             </div>
             <div className="space-y-3">
-              {upcomingExams.map((e) => <CountdownTile key={e.id} exam={e} />)}
+              {personalisedExams.map((e) => <CountdownTile key={e.id} exam={e} />)}
             </div>
           </div>
 
