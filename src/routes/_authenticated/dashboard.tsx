@@ -260,24 +260,28 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* Featured tutors */}
+        {/* Recommended YouTube channels */}
         <div className="mt-6 glass rounded-3xl p-6">
           <div className="flex items-center justify-between mb-4">
-            <div className="font-semibold flex items-center gap-2"><Youtube className="h-4 w-4 text-destructive" /> Featured UK tutors</div>
+            <div className="font-semibold flex items-center gap-2"><Youtube className="h-4 w-4 text-destructive" /> Recommended UK channels</div>
             <Link to="/tutors" className="text-xs text-primary hover:underline">Open hub →</Link>
           </div>
-          <div className="grid md:grid-cols-3 gap-3">
-            {featuredTutors.map((t) => (
-              <div key={t.name} className="glass-strong rounded-2xl p-4">
-                <div className="text-xs text-muted-foreground">{t.category} · {t.level}</div>
-                <div className="font-semibold mt-1">{t.name}</div>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{t.description}</p>
-                <Button asChild size="sm" variant="outline" className="mt-3 w-full glass border-border/60">
-                  <a href={t.channelUrl} target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
-                </Button>
-              </div>
-            ))}
-          </div>
+          {featuredChannels.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Add subjects in Settings to see channel recommendations.</p>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-3">
+              {featuredChannels.map((c) => (
+                <div key={c.url} className="glass-strong rounded-2xl p-4">
+                  <div className="text-xs text-muted-foreground">YouTube</div>
+                  <div className="font-semibold mt-1">{c.name}</div>
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{c.description}</p>
+                  <Button asChild size="sm" variant="outline" className="mt-3 w-full glass border-border/60">
+                    <a href={c.url} target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* My Purchased Papers + Account */}
