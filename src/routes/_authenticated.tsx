@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useLocation } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
 
@@ -9,31 +9,49 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [state, setState] = useState<"checking" | "ok">("checking");
 
   useEffect(() => {
     let mounted = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      if (!data.session) {
+
+    const evaluate = async (session: { user: { id: string } } | null) => {
+      if (!session) {
         navigate({ to: "/sign-in" });
         return;
       }
-      setState("ok");
-    });
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("onboarding_completed_at")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      const onboarded = !!profile?.onboarding_completed_at;
+      const onOnboarding = location.pathname.startsWith("/onboarding");
+      if (!onboarded && !onOnboarding) {
+        navigate({ to: "/onboarding" });
+        return;
+      }
+      if (onboarded && onOnboarding) {
+        navigate({ to: "/dashboard" });
+        return;
+      }
+      if (mounted) setState("ok");
+    };
+
+    supabase.auth.getSession().then(({ data }) => evaluate(data.session));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (!session) navigate({ to: "/sign-in" });
+      if (!session) navigate({ to: "/" });
     });
     return () => { mounted = false; subscription.unsubscribe(); };
-  }, [navigate]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
 
   if (state === "checking") {
     return (
       <div className="min-h-screen flex items-center justify-center text-muted-foreground">
-        <Loader2 className="h-5 w-5 animate-spin mr-2" /> Loading your dashboard…
+        <Loader2 className="h-5 w-5 animate-spin mr-2" /> Loading your account…
       </div>
     );
   }
-
   return <Outlet />;
 }

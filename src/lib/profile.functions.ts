@@ -1,0 +1,160 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { createHash } from "crypto";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+function hashEmail(email: string): string {
+  return createHash("sha256").update(email.toLowerCase().trim()).digest("hex");
+}
+
+// Pre-signup check — is this email blocked from re-registering?
+export const checkEmailAllowed = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ email: z.string().email().max(255) }).parse(input))
+  .handler(async ({ data }) => {
+    const { data: row } = await supabaseAdmin
+      .from("blocked_identities")
+      .select("id")
+      .eq("email_hash", hashEmail(data.email))
+      .maybeSingle();
+    return { allowed: !row };
+  });
+
+const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,20}$/;
+
+export const setUsername = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ username: z.string().regex(USERNAME_REGEX) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const u = data.username.trim();
+    const ul = u.toLowerCase();
+
+    const [{ data: banned }, { data: blocked }, { data: taken }] = await Promise.all([
+      supabaseAdmin.from("banned_usernames").select("username").ilike("username", ul).maybeSingle(),
+      supabaseAdmin.from("blocked_identities").select("id").eq("username_lower", ul).maybeSingle(),
+      supabaseAdmin.from("profiles").select("id").ilike("username", ul).neq("id", context.userId).maybeSingle(),
+    ]);
+    if (banned) throw new Error("That username isn't allowed.");
+    if (blocked) throw new Error("That username can't be reused.");
+    if (taken) throw new Error("That username is taken.");
+
+    const { error } = await context.supabase
+      .from("profiles")
+      .update({ username: u, updated_at: new Date().toISOString() })
+      .eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { username: u };
+  });
+
+const OnboardingSchema = z.object({
+  username: z.string().regex(USERNAME_REGEX),
+  displayName: z.string().trim().min(1).max(60).optional(),
+  bio: z.string().max(280).optional(),
+  qualification: z.string().min(1).max(40),
+  examBoard: z.string().min(1).max(40),
+  yearGroup: z.string().min(1).max(20),
+  examYear: z.number().int().min(2025).max(2035),
+  subjects: z.array(z.string().min(1).max(60)).min(1).max(15),
+  remindersOptIn: z.boolean(),
+  survey: z.object({
+    reason: z.string().max(120).optional(),
+    source: z.string().max(120).optional(),
+    biggestProblem: z.string().max(200).optional(),
+    primaryUse: z.array(z.string().max(40)).max(4).optional(),
+    revisionFrequency: z.string().max(40).optional(),
+  }).default({}),
+});
+
+export const completeOnboarding = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => OnboardingSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    // Validate username again (atomically) via the same flow.
+    const ul = data.username.toLowerCase();
+    const [{ data: banned }, { data: blocked }, { data: taken }] = await Promise.all([
+      supabaseAdmin.from("banned_usernames").select("username").ilike("username", ul).maybeSingle(),
+      supabaseAdmin.from("blocked_identities").select("id").eq("username_lower", ul).maybeSingle(),
+      supabaseAdmin.from("profiles").select("id").ilike("username", ul).neq("id", context.userId).maybeSingle(),
+    ]);
+    if (banned || blocked) throw new Error("That username isn't allowed.");
+    if (taken) throw new Error("That username is taken.");
+
+    const { error } = await context.supabase.from("profiles").update({
+      username: data.username,
+      display_name: data.displayName ?? null,
+      bio: data.bio ?? null,
+      qualification: data.qualification,
+      exam_board: data.examBoard,
+      year_group: data.yearGroup,
+      exam_year: data.examYear,
+      subjects: data.subjects,
+      reminders_opt_in: data.remindersOptIn,
+      onboarding: data.survey,
+      onboarding_completed_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }).eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+const UpdateProfileSchema = z.object({
+  displayName: z.string().trim().min(1).max(60).optional(),
+  bio: z.string().max(280).optional(),
+  qualification: z.string().min(1).max(40).optional(),
+  examBoard: z.string().min(1).max(40).optional(),
+  yearGroup: z.string().min(1).max(20).optional(),
+  examYear: z.number().int().min(2025).max(2035).optional(),
+  subjects: z.array(z.string().min(1).max(60)).max(15).optional(),
+  remindersOptIn: z.boolean().optional(),
+  avatarUrl: z.string().url().max(500).nullable().optional(),
+});
+
+export const updateProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => UpdateProfileSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (data.displayName !== undefined) patch.display_name = data.displayName;
+    if (data.bio !== undefined) patch.bio = data.bio;
+    if (data.qualification !== undefined) patch.qualification = data.qualification;
+    if (data.examBoard !== undefined) patch.exam_board = data.examBoard;
+    if (data.yearGroup !== undefined) patch.year_group = data.yearGroup;
+    if (data.examYear !== undefined) patch.exam_year = data.examYear;
+    if (data.subjects !== undefined) patch.subjects = data.subjects;
+    if (data.remindersOptIn !== undefined) patch.reminders_opt_in = data.remindersOptIn;
+    if (data.avatarUrl !== undefined) patch.avatar_url = data.avatarUrl;
+
+    const { error } = await context.supabase.from("profiles").update(patch).eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const deleteMyAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({
+    confirmPhrase: z.string(),
+  }).parse(input))
+  .handler(async ({ data, context }) => {
+    if (data.confirmPhrase.trim() !== "I want to permanently delete my Revizo account") {
+      throw new Error("Confirmation phrase does not match.");
+    }
+
+    // Fetch profile + auth user for email + username.
+    const { data: profile } = await supabaseAdmin
+      .from("profiles").select("username").eq("id", context.userId).maybeSingle();
+    const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const email = userRes?.user?.email ?? null;
+
+    // Block reuse.
+    await supabaseAdmin.from("blocked_identities").insert({
+      email_hash: email ? hashEmail(email) : null,
+      username_lower: profile?.username ? String(profile.username).toLowerCase() : null,
+      reason: "self_deletion",
+    });
+
+    // Delete the auth user (cascades to profiles via FK ON DELETE CASCADE in default schema).
+    const { error: delErr } = await supabaseAdmin.auth.admin.deleteUser(context.userId);
+    if (delErr) throw new Error(delErr.message);
+
+    return { ok: true };
+  });
