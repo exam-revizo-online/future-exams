@@ -102,7 +102,8 @@ export function Navbar() {
             {user ? (
               <>
                 <Link to="/dashboard" className="text-sm text-primary py-1" onClick={() => setOpen(false)}>Dashboard</Link>
-                <button onClick={() => { supabase.auth.signOut(); setOpen(false); }} className="text-left text-sm text-muted-foreground py-1">Sign out</button>
+                <Link to="/settings" className="text-sm text-foreground/90 py-1" onClick={() => setOpen(false)}>Settings</Link>
+                <button onClick={handleSignOut} className="text-left text-sm text-muted-foreground py-1">Sign out</button>
               </>
             ) : (
               <Link to="/sign-in" className="text-sm text-primary py-1" onClick={() => setOpen(false)}>Sign in</Link>
