@@ -76,12 +76,36 @@ function CountdownTile({ exam }: { exam: typeof upcomingExams[number] }) {
 
 function Dashboard() {
   const { user } = useAuth();
+  const { profile } = useProfile();
   const { exam } = useNextExam();
   const { days, hours, mins, secs } = useCountdown(exam.date);
-  const name = (user?.user_metadata?.display_name as string | undefined) || user?.email?.split("@")[0] || "there";
+  const name = profile?.display_name || profile?.username || user?.email?.split("@")[0] || "there";
 
-  const recommended = useMemo(() => pastPapers.slice(0, 4), []);
-  const featuredTutors = useMemo(() => tutors.slice(0, 3), []);
+  const userSubjects = profile?.subjects ?? [];
+  const userQualification = profile?.qualification ?? null;
+  const userBoard = profile?.exam_board ?? null;
+
+  const personalisedExams = useMemo(() => {
+    if (!userSubjects.length) return upcomingExams;
+    const filtered = upcomingExams.filter((e) =>
+      userSubjects.some((s) => e.subject.toLowerCase().includes(s.toLowerCase())) &&
+      (!userQualification || e.qualification === userQualification),
+    );
+    return filtered.length ? filtered : upcomingExams;
+  }, [userSubjects, userQualification]);
+
+  const recommended = useMemo(() => {
+    if (!userSubjects.length) return pastPapers.slice(0, 4);
+    const filtered = pastPapers.filter((p) =>
+      userSubjects.some((s) => p.subject.toLowerCase().includes(s.toLowerCase())),
+    );
+    return (filtered.length ? filtered : pastPapers).slice(0, 4);
+  }, [userSubjects]);
+
+  const featuredChannels = useMemo(
+    () => channelsForSubjects(userSubjects.length ? userSubjects : ["Mathematics"], userQualification).slice(0, 3),
+    [userSubjects, userQualification],
+  );
 
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [loadingPurchases, setLoadingPurchases] = useState(true);
@@ -100,7 +124,8 @@ function Dashboard() {
     return () => { cancel = true; };
   }, [user?.id]);
 
-  const subjectShortcuts = ["Mathematics", "Biology", "Chemistry", "Physics", "English Literature", "Computer Science"];
+  const subjectShortcuts = userSubjects.length ? userSubjects.slice(0, 8)
+    : ["Mathematics", "Biology", "Chemistry", "Physics", "English Literature", "Computer Science"];
 
   return (
     <div className="min-h-screen bg-background text-foreground">
