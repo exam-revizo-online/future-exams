@@ -113,18 +113,18 @@ export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => UpdateProfileSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if (data.displayName !== undefined) patch.display_name = data.displayName;
-    if (data.bio !== undefined) patch.bio = data.bio;
-    if (data.qualification !== undefined) patch.qualification = data.qualification;
-    if (data.examBoard !== undefined) patch.exam_board = data.examBoard;
-    if (data.yearGroup !== undefined) patch.year_group = data.yearGroup;
-    if (data.examYear !== undefined) patch.exam_year = data.examYear;
-    if (data.subjects !== undefined) patch.subjects = data.subjects;
-    if (data.remindersOptIn !== undefined) patch.reminders_opt_in = data.remindersOptIn;
-    if (data.avatarUrl !== undefined) patch.avatar_url = data.avatarUrl;
-
-    const { error } = await context.supabase.from("profiles").update(patch).eq("id", context.userId);
+    const { error } = await context.supabase.from("profiles").update({
+      updated_at: new Date().toISOString(),
+      ...(data.displayName !== undefined ? { display_name: data.displayName } : {}),
+      ...(data.bio !== undefined ? { bio: data.bio } : {}),
+      ...(data.qualification !== undefined ? { qualification: data.qualification } : {}),
+      ...(data.examBoard !== undefined ? { exam_board: data.examBoard } : {}),
+      ...(data.yearGroup !== undefined ? { year_group: data.yearGroup } : {}),
+      ...(data.examYear !== undefined ? { exam_year: data.examYear } : {}),
+      ...(data.subjects !== undefined ? { subjects: data.subjects } : {}),
+      ...(data.remindersOptIn !== undefined ? { reminders_opt_in: data.remindersOptIn } : {}),
+      ...(data.avatarUrl !== undefined ? { avatar_url: data.avatarUrl } : {}),
+    }).eq("id", context.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
