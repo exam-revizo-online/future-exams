@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      banned_usernames: {
+        Row: {
+          username: string
+        }
+        Insert: {
+          username: string
+        }
+        Update: {
+          username?: string
+        }
+        Relationships: []
+      }
+      blocked_identities: {
+        Row: {
+          created_at: string
+          email_hash: string | null
+          id: string
+          reason: string
+          username_lower: string | null
+        }
+        Insert: {
+          created_at?: string
+          email_hash?: string | null
+          id?: string
+          reason?: string
+          username_lower?: string | null
+        }
+        Update: {
+          created_at?: string
+          email_hash?: string | null
+          id?: string
+          reason?: string
+          username_lower?: string | null
+        }
+        Relationships: []
+      }
       exam_boards: {
         Row: {
           created_at: string
@@ -167,30 +203,54 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          bio: string | null
           created_at: string
           display_name: string | null
           exam_board: string | null
+          exam_year: number | null
           id: string
+          onboarding: Json
+          onboarding_completed_at: string | null
           qualification: string | null
+          reminders_opt_in: boolean
+          subjects: string[]
           updated_at: string
+          username: string | null
+          year_group: string | null
         }
         Insert: {
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           display_name?: string | null
           exam_board?: string | null
+          exam_year?: number | null
           id: string
+          onboarding?: Json
+          onboarding_completed_at?: string | null
           qualification?: string | null
+          reminders_opt_in?: boolean
+          subjects?: string[]
           updated_at?: string
+          username?: string | null
+          year_group?: string | null
         }
         Update: {
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           display_name?: string | null
           exam_board?: string | null
+          exam_year?: number | null
           id?: string
+          onboarding?: Json
+          onboarding_completed_at?: string | null
           qualification?: string | null
+          reminders_opt_in?: boolean
+          subjects?: string[]
           updated_at?: string
+          username?: string | null
+          year_group?: string | null
         }
         Relationships: []
       }
@@ -367,6 +427,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "student"

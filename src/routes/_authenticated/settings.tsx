@@ -1,0 +1,263 @@
+import { useEffect, useRef, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Camera, Loader2, ShieldAlert, Trash2 } from "lucide-react";
+import { Navbar } from "@/components/revizo/Navbar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
+import { supabase } from "@/integrations/supabase/client";
+import { qualifications, examBoards } from "@/lib/exam-data";
+import { ALL_SUBJECTS } from "@/lib/channels";
+import { updateProfile, deleteMyAccount } from "@/lib/profile.functions";
+
+export const Route = createFileRoute("/_authenticated/settings")({
+  head: () => ({ meta: [{ title: "Settings — Revizo" }] }),
+  component: SettingsPage,
+});
+
+const YEAR_GROUPS = ["Year 9", "Year 10", "Year 11", "Year 12", "Year 13", "University", "Other"];
+
+async function resizeImage(file: File, max = 512): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const ratio = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  const w = Math.round(bitmap.width * ratio);
+  const h = Math.round(bitmap.height * ratio);
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  return await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode failed"))), "image/webp", 0.85)
+  );
+}
+
+function SettingsPage() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { profile, refresh } = useProfile();
+  const save = useServerFn(updateProfile);
+  const deleteFn = useServerFn(deleteMyAccount);
+
+  const [displayName, setDisplayName] = useState("");
+  const [bio, setBio] = useState("");
+  const [qualification, setQualification] = useState("GCSE");
+  const [examBoard, setExamBoard] = useState("AQA");
+  const [yearGroup, setYearGroup] = useState("Year 11");
+  const [examYear, setExamYear] = useState(new Date().getFullYear() + 1);
+  const [subjects, setSubjects] = useState<string[]>([]);
+  const [reminders, setReminders] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!profile) return;
+    setDisplayName(profile.display_name ?? "");
+    setBio(profile.bio ?? "");
+    setQualification(profile.qualification ?? "GCSE");
+    setExamBoard(profile.exam_board ?? "AQA");
+    setYearGroup(profile.year_group ?? "Year 11");
+    setExamYear(profile.exam_year ?? new Date().getFullYear() + 1);
+    setSubjects(profile.subjects ?? []);
+    setReminders(profile.reminders_opt_in ?? true);
+  }, [profile]);
+
+  const toggleSubject = (s: string) => setSubjects((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await save({ data: {
+        displayName: displayName.trim() || undefined,
+        bio: bio.trim(),
+        qualification, examBoard, yearGroup, examYear,
+        subjects, remindersOptIn: reminders,
+      } });
+      await refresh();
+      toast.success("Saved.");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not save"); }
+    finally { setSaving(false); }
+  };
+
+  const handleAvatar = async (file: File) => {
+    if (!user) return;
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) { toast.error("JPG, PNG, or WEBP only."); return; }
+    if (file.size > 5 * 1024 * 1024) { toast.error("Max 5MB."); return; }
+    setUploadingAvatar(true);
+    try {
+      const blob = await resizeImage(file);
+      const path = `${user.id}/avatar.webp`;
+      const { error: upErr } = await supabase.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/webp" });
+      if (upErr) throw upErr;
+      const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
+      const cacheBusted = `${pub.publicUrl}?v=${Date.now()}`;
+      await save({ data: { avatarUrl: cacheBusted } });
+      await refresh();
+      toast.success("Profile picture updated.");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Upload failed"); }
+    finally { setUploadingAvatar(false); }
+  };
+
+  // Delete flow
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [confirmPhrase, setConfirmPhrase] = useState("");
+  const [countdown, setCountdown] = useState(5);
+  const [deleting, setDeleting] = useState(false);
+  const requiredPhrase = "I want to permanently delete my Revizo account";
+
+  useEffect(() => {
+    if (!deleteOpen) { setCountdown(5); setConfirmPhrase(""); return; }
+    if (confirmPhrase.trim() !== requiredPhrase) return;
+    if (countdown <= 0) return;
+    const t = setTimeout(() => setCountdown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [deleteOpen, confirmPhrase, countdown]);
+
+  const canDelete = confirmPhrase.trim() === requiredPhrase && countdown === 0 && !deleting;
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await deleteFn({ data: { confirmPhrase } });
+      await supabase.auth.signOut();
+      toast.success("Your account has been deleted.");
+      navigate({ to: "/" });
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not delete"); setDeleting(false); }
+  };
+
+  const avatarUrl = profile?.avatar_url;
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Navbar />
+      <main className="pt-28 pb-20 mx-auto max-w-3xl px-4 md:px-6 space-y-4">
+        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+
+        {/* Avatar */}
+        <div className="glass rounded-3xl p-6 flex items-center gap-4">
+          <div className="relative">
+            <div className="h-20 w-20 rounded-full overflow-hidden glass-strong flex items-center justify-center">
+              {avatarUrl
+                ? <img src={avatarUrl} alt="Profile" className="h-full w-full object-cover" />
+                : <span className="text-2xl">{(profile?.username ?? "?")[0]?.toUpperCase()}</span>}
+            </div>
+            {uploadingAvatar && <div className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-white" /></div>}
+          </div>
+          <div className="flex-1">
+            <div className="font-semibold">@{profile?.username}</div>
+            <div className="text-xs text-muted-foreground">{user?.email}</div>
+            <Button size="sm" variant="outline" className="mt-2 glass border-border/60" onClick={() => fileRef.current?.click()}>
+              <Camera className="h-4 w-4 mr-1.5" /> Change photo
+            </Button>
+            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => e.target.files?.[0] && handleAvatar(e.target.files[0])} />
+            <p className="text-[10px] text-muted-foreground mt-1">JPG, PNG or WEBP. Auto-resized to 512×512.</p>
+          </div>
+        </div>
+
+        {/* Profile */}
+        <div className="glass rounded-3xl p-6 space-y-4">
+          <h2 className="font-semibold">Your profile</h2>
+          <div className="grid md:grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs text-muted-foreground">Display name</Label>
+              <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} className="mt-1.5 glass border-border/60" />
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground">Year group</Label>
+              <select value={yearGroup} onChange={(e) => setYearGroup(e.target.value)} className="mt-1.5 w-full glass border border-border/60 rounded-md h-10 px-3 text-sm bg-transparent">
+                {YEAR_GROUPS.map((y) => <option key={y} value={y} className="bg-background">{y}</option>)}
+              </select>
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground">Bio</Label>
+            <Textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={280} className="mt-1.5 glass border-border/60" />
+          </div>
+          <div className="grid md:grid-cols-3 gap-3">
+            <div>
+              <Label className="text-xs text-muted-foreground">Qualification</Label>
+              <select value={qualification} onChange={(e) => setQualification(e.target.value)} className="mt-1.5 w-full glass border border-border/60 rounded-md h-10 px-3 text-sm bg-transparent">
+                {qualifications.map((q) => <option key={q.name} value={q.name} className="bg-background">{q.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground">Exam board</Label>
+              <select value={examBoard} onChange={(e) => setExamBoard(e.target.value)} className="mt-1.5 w-full glass border border-border/60 rounded-md h-10 px-3 text-sm bg-transparent">
+                {examBoards.map((b) => <option key={b} value={b} className="bg-background">{b}</option>)}
+              </select>
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground">Exam year</Label>
+              <Input type="number" min={2025} max={2035} value={examYear} onChange={(e) => setExamYear(Number(e.target.value))} className="mt-1.5 glass border-border/60" />
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-muted-foreground mb-2">Subjects ({subjects.length})</div>
+            <div className="flex flex-wrap gap-2 max-h-64 overflow-y-auto p-1">
+              {ALL_SUBJECTS.map((s) => (
+                <button key={s} type="button" onClick={() => toggleSubject(s)}
+                  className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${subjects.includes(s) ? "bg-brand-gradient text-primary-foreground border-transparent" : "glass border-border/60 hover:bg-secondary/60"}`}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <Checkbox checked={reminders} onCheckedChange={(v) => setReminders(!!v)} />
+            <span className="text-muted-foreground">Send me revision reminders before exams.</span>
+          </label>
+          <Button disabled={saving} onClick={handleSave} className="bg-brand-gradient text-primary-foreground border-0">
+            {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null} Save changes
+          </Button>
+        </div>
+
+        {/* Danger */}
+        <div className="glass rounded-3xl p-6 border border-destructive/30">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <h2 className="font-semibold">Delete account</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Permanently deletes your Revizo account, dashboard, purchases and saved data. Digital products are non-refundable.
+              </p>
+              <Button variant="destructive" className="mt-3" onClick={() => setDeleteOpen(true)}>
+                <Trash2 className="h-4 w-4 mr-1.5" /> Delete my account
+              </Button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-destructive">Permanently delete your account</DialogTitle>
+            <DialogDescription>
+              This is final. You'll lose access to your dashboard, purchases, downloads and saved data. Digital products are non-refundable.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Label className="text-xs text-muted-foreground">Type to confirm:</Label>
+            <p className="text-xs text-muted-foreground font-mono">{requiredPhrase}</p>
+            <Input value={confirmPhrase} onChange={(e) => setConfirmPhrase(e.target.value)} className="glass border-border/60" />
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setDeleteOpen(false)}>Cancel</Button>
+            <Button variant="destructive" disabled={!canDelete} onClick={handleDelete}>
+              {deleting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null}
+              {countdown > 0 && confirmPhrase.trim() === requiredPhrase ? `Delete (${countdown})` : "Yes, permanently delete my account"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

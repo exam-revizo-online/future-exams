@@ -8,9 +8,11 @@ import {
 import { Navbar } from "@/components/revizo/Navbar";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useNextExam } from "@/hooks/use-next-exam";
-import { pastPapers, tutors, upcomingExams } from "@/lib/exam-data";
+import { pastPapers, upcomingExams } from "@/lib/exam-data";
+import { channelsForSubjects } from "@/lib/channels";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
@@ -74,12 +76,36 @@ function CountdownTile({ exam }: { exam: typeof upcomingExams[number] }) {
 
 function Dashboard() {
   const { user } = useAuth();
+  const { profile } = useProfile();
   const { exam } = useNextExam();
   const { days, hours, mins, secs } = useCountdown(exam.date);
-  const name = (user?.user_metadata?.display_name as string | undefined) || user?.email?.split("@")[0] || "there";
+  const name = profile?.display_name || profile?.username || user?.email?.split("@")[0] || "there";
 
-  const recommended = useMemo(() => pastPapers.slice(0, 4), []);
-  const featuredTutors = useMemo(() => tutors.slice(0, 3), []);
+  const userSubjects = profile?.subjects ?? [];
+  const userQualification = profile?.qualification ?? null;
+  const userBoard = profile?.exam_board ?? null;
+
+  const personalisedExams = useMemo(() => {
+    if (!userSubjects.length) return upcomingExams;
+    const filtered = upcomingExams.filter((e) =>
+      userSubjects.some((s) => e.subject.toLowerCase().includes(s.toLowerCase())) &&
+      (!userQualification || e.qualification === userQualification),
+    );
+    return filtered.length ? filtered : upcomingExams;
+  }, [userSubjects, userQualification]);
+
+  const recommended = useMemo(() => {
+    if (!userSubjects.length) return pastPapers.slice(0, 4);
+    const filtered = pastPapers.filter((p) =>
+      userSubjects.some((s) => p.subject.toLowerCase().includes(s.toLowerCase())),
+    );
+    return (filtered.length ? filtered : pastPapers).slice(0, 4);
+  }, [userSubjects]);
+
+  const featuredChannels = useMemo(
+    () => channelsForSubjects(userSubjects.length ? userSubjects : ["Mathematics"], userQualification).slice(0, 3),
+    [userSubjects, userQualification],
+  );
 
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [loadingPurchases, setLoadingPurchases] = useState(true);
@@ -98,7 +124,8 @@ function Dashboard() {
     return () => { cancel = true; };
   }, [user?.id]);
 
-  const subjectShortcuts = ["Mathematics", "Biology", "Chemistry", "Physics", "English Literature", "Computer Science"];
+  const subjectShortcuts = userSubjects.length ? userSubjects.slice(0, 8)
+    : ["Mathematics", "Biology", "Chemistry", "Physics", "English Literature", "Computer Science"];
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -164,7 +191,7 @@ function Dashboard() {
               <Link to="/timetable" className="text-xs text-primary hover:underline">View timetable →</Link>
             </div>
             <div className="space-y-3">
-              {upcomingExams.map((e) => <CountdownTile key={e.id} exam={e} />)}
+              {personalisedExams.map((e) => <CountdownTile key={e.id} exam={e} />)}
             </div>
           </div>
 
@@ -233,24 +260,28 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* Featured tutors */}
+        {/* Recommended YouTube channels */}
         <div className="mt-6 glass rounded-3xl p-6">
           <div className="flex items-center justify-between mb-4">
-            <div className="font-semibold flex items-center gap-2"><Youtube className="h-4 w-4 text-destructive" /> Featured UK tutors</div>
+            <div className="font-semibold flex items-center gap-2"><Youtube className="h-4 w-4 text-destructive" /> Recommended UK channels</div>
             <Link to="/tutors" className="text-xs text-primary hover:underline">Open hub →</Link>
           </div>
-          <div className="grid md:grid-cols-3 gap-3">
-            {featuredTutors.map((t) => (
-              <div key={t.name} className="glass-strong rounded-2xl p-4">
-                <div className="text-xs text-muted-foreground">{t.category} · {t.level}</div>
-                <div className="font-semibold mt-1">{t.name}</div>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{t.description}</p>
-                <Button asChild size="sm" variant="outline" className="mt-3 w-full glass border-border/60">
-                  <a href={t.channelUrl} target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
-                </Button>
-              </div>
-            ))}
-          </div>
+          {featuredChannels.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Add subjects in Settings to see channel recommendations.</p>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-3">
+              {featuredChannels.map((c) => (
+                <div key={c.url} className="glass-strong rounded-2xl p-4">
+                  <div className="text-xs text-muted-foreground">YouTube</div>
+                  <div className="font-semibold mt-1">{c.name}</div>
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{c.description}</p>
+                  <Button asChild size="sm" variant="outline" className="mt-3 w-full glass border-border/60">
+                    <a href={c.url} target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* My Purchased Papers + Account */}

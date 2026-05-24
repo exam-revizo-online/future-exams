@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { CountdownChip } from "./CountdownChip";
@@ -19,6 +20,15 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    queryClient.clear();
+    setOpen(false);
+    navigate({ to: "/" });
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -56,7 +66,10 @@ export function Navbar() {
               <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
                 <Link to="/dashboard">Dashboard</Link>
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => supabase.auth.signOut()} className="hidden md:inline-flex">
+              <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
+                <Link to="/settings">Settings</Link>
+              </Button>
+              <Button size="sm" variant="ghost" onClick={handleSignOut} className="hidden md:inline-flex">
                 Sign out
               </Button>
             </>
@@ -89,7 +102,8 @@ export function Navbar() {
             {user ? (
               <>
                 <Link to="/dashboard" className="text-sm text-primary py-1" onClick={() => setOpen(false)}>Dashboard</Link>
-                <button onClick={() => { supabase.auth.signOut(); setOpen(false); }} className="text-left text-sm text-muted-foreground py-1">Sign out</button>
+                <Link to="/settings" className="text-sm text-foreground/90 py-1" onClick={() => setOpen(false)}>Settings</Link>
+                <button onClick={handleSignOut} className="text-left text-sm text-muted-foreground py-1">Sign out</button>
               </>
             ) : (
               <Link to="/sign-in" className="text-sm text-primary py-1" onClick={() => setOpen(false)}>Sign in</Link>
