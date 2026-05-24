@@ -66,7 +66,10 @@ export function Navbar() {
               <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
                 <Link to="/dashboard">Dashboard</Link>
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => supabase.auth.signOut()} className="hidden md:inline-flex">
+              <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
+                <Link to="/settings">Settings</Link>
+              </Button>
+              <Button size="sm" variant="ghost" onClick={handleSignOut} className="hidden md:inline-flex">
                 Sign out
               </Button>
             </>
