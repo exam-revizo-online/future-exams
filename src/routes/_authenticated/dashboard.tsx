@@ -353,3 +353,25 @@ function Dashboard() {
     </div>
   );
 }
+
+function DownloadButton({ purchaseId }: { purchaseId: string }) {
+  const [loading, setLoading] = useState(false);
+  const getUrl = useServerFn(getPredictedPaperDownloadUrl);
+  const onClick = async () => {
+    try {
+      setLoading(true);
+      const res = await getUrl({ data: { purchaseId } });
+      window.open(res.url, "_blank", "noopener");
+    } catch (e) {
+      toast.error((e as Error).message || "Could not generate download link");
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <Button size="sm" variant="outline" className="glass border-border/60 shrink-0" onClick={onClick} disabled={loading}>
+      {loading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
+      Download
+    </Button>
+  );
+}
