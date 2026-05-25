@@ -41,7 +41,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
     const productDescription = product.name || data.paperLabel;
 
     // Record pending purchase first.
-    const { data: purchase, error: insErr } = await supabase
+    const { data: purchase, error: insErr } = await supabaseAdminAdmin
       .from("purchases")
       .insert({
         user_id: userId,
@@ -74,7 +74,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       },
     });
 
-    await supabase
+    await supabaseAdmin
       .from("purchases")
       .update({ stripe_session_id: session.id })
       .eq("id", purchase.id);
