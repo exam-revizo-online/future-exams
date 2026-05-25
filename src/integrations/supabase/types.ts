@@ -263,6 +263,7 @@ export type Database = {
           id: string
           notes: string | null
           paper_label: string | null
+          pdf_path: string | null
           predicted_paper_id: string | null
           status: string
           stripe_session_id: string | null
@@ -277,6 +278,7 @@ export type Database = {
           id?: string
           notes?: string | null
           paper_label?: string | null
+          pdf_path?: string | null
           predicted_paper_id?: string | null
           status?: string
           stripe_session_id?: string | null
@@ -291,6 +293,7 @@ export type Database = {
           id?: string
           notes?: string | null
           paper_label?: string | null
+          pdf_path?: string | null
           predicted_paper_id?: string | null
           status?: string
           stripe_session_id?: string | null
