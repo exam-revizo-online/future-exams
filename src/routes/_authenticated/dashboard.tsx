@@ -318,9 +318,7 @@ function Dashboard() {
                       </div>
                     </div>
                     {pur.status === "paid" ? (
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0">
-                        <Mail className="h-3.5 w-3.5 text-primary" /> Sent before exam
-                      </div>
+                      <DownloadButton purchaseId={pur.id} />
                     ) : (
                       <span className="text-xs text-muted-foreground">—</span>
                     )}
