@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   BookOpen, Calendar, Clock, Download, Flame, GraduationCap,
   LineChart, ListChecks, LogOut, Settings, Sparkles, Target, TrendingUp, Youtube,
-  Lock, Mail, ShieldCheck, Loader2,
+  Lock, ShieldCheck, Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
