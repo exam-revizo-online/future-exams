@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import {
   BookOpen, Calendar, Clock, Download, Flame, GraduationCap,
   LineChart, ListChecks, LogOut, Settings, Sparkles, Target, TrendingUp, Youtube,
-  Lock, Mail, ShieldCheck,
+  Lock, ShieldCheck, Loader2,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { useAuth } from "@/hooks/use-auth";
@@ -14,6 +16,7 @@ import { useNextExam } from "@/hooks/use-next-exam";
 import { pastPapers, upcomingExams } from "@/lib/exam-data";
 import { channelsForSubjects } from "@/lib/channels";
 import { supabase } from "@/integrations/supabase/client";
+import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
 import { Button } from "@/components/ui/button";
 
 interface Purchase {
@@ -315,9 +318,7 @@ function Dashboard() {
                       </div>
                     </div>
                     {pur.status === "paid" ? (
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0">
-                        <Mail className="h-3.5 w-3.5 text-primary" /> Sent before exam
-                      </div>
+                      <DownloadButton purchaseId={pur.id} />
                     ) : (
                       <span className="text-xs text-muted-foreground">—</span>
                     )}
@@ -350,5 +351,27 @@ function Dashboard() {
       </main>
       <SupportWidget />
     </div>
+  );
+}
+
+function DownloadButton({ purchaseId }: { purchaseId: string }) {
+  const [loading, setLoading] = useState(false);
+  const getUrl = useServerFn(getPredictedPaperDownloadUrl);
+  const onClick = async () => {
+    try {
+      setLoading(true);
+      const res = await getUrl({ data: { purchaseId } });
+      window.open(res.url, "_blank", "noopener");
+    } catch (e) {
+      toast.error((e as Error).message || "Could not generate download link");
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <Button size="sm" variant="outline" className="glass border-border/60 shrink-0" onClick={onClick} disabled={loading}>
+      {loading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
+      Download
+    </Button>
   );
 }
