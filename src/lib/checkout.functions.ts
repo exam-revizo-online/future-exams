@@ -18,8 +18,9 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => Input.parse(input))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const env: StripeEnv = data.environment ?? (process.env.STRIPE_LIVE_API_KEY ? "live" : "sandbox");
+    const { userId } = context;
+    // Server-decided environment: ignore any client-provided env flag.
+    const env: StripeEnv = process.env.STRIPE_LIVE_API_KEY ? "live" : "sandbox";
     const stripe = createStripeClient(env);
 
     const siteOrigin =
