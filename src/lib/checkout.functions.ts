@@ -41,7 +41,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
     const productDescription = product.name || data.paperLabel;
 
     // Record pending purchase first.
-    const { data: purchase, error: insErr } = await supabaseAdminAdmin
+    const { data: purchase, error: insErr } = await supabaseAdmin
       .from("purchases")
       .insert({
         user_id: userId,
