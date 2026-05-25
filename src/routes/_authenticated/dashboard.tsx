@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import {
   BookOpen, Calendar, Clock, Download, Flame, GraduationCap,
   LineChart, ListChecks, LogOut, Settings, Sparkles, Target, TrendingUp, Youtube,
-  Lock, Mail, ShieldCheck,
+  Lock, Mail, ShieldCheck, Loader2,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { useAuth } from "@/hooks/use-auth";
@@ -14,6 +16,7 @@ import { useNextExam } from "@/hooks/use-next-exam";
 import { pastPapers, upcomingExams } from "@/lib/exam-data";
 import { channelsForSubjects } from "@/lib/channels";
 import { supabase } from "@/integrations/supabase/client";
+import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
 import { Button } from "@/components/ui/button";
 
 interface Purchase {
