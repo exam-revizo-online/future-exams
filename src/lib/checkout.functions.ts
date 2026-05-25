@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
 
 const Input = z.object({
@@ -17,8 +18,9 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => Input.parse(input))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const env: StripeEnv = data.environment ?? (process.env.STRIPE_LIVE_API_KEY ? "live" : "sandbox");
+    const { userId } = context;
+    // Server-decided environment: ignore any client-provided env flag.
+    const env: StripeEnv = process.env.STRIPE_LIVE_API_KEY ? "live" : "sandbox";
     const stripe = createStripeClient(env);
 
     const siteOrigin =
@@ -39,7 +41,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
     const productDescription = product.name || data.paperLabel;
 
     // Record pending purchase first.
-    const { data: purchase, error: insErr } = await supabase
+    const { data: purchase, error: insErr } = await supabaseAdmin
       .from("purchases")
       .insert({
         user_id: userId,
@@ -72,7 +74,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       },
     });
 
-    await supabase
+    await supabaseAdmin
       .from("purchases")
       .update({ stripe_session_id: session.id })
       .eq("id", purchase.id);
