@@ -25,6 +25,8 @@ Boundaries:
 Always offer one small first step the student can do right now.`;
 
 export const sendChat = createServerFn({ method: "POST" })
+export const sendChat = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data) => inputSchema.parse(data))
   .handler(async ({ data }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
