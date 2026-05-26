@@ -156,14 +156,14 @@ function Dashboard() {
           <div className="glass rounded-3xl p-6">
             <div className="flex items-center justify-between">
               <div className="text-sm font-semibold flex items-center gap-2"><Target className="h-4 w-4 text-primary" /> Today's goal</div>
-              <span className="text-xs text-success">On track</span>
+              <span className="text-xs text-muted-foreground">Get started</span>
             </div>
             <div className="mt-4 flex items-center justify-between">
-              <Ring value={62} label="Daily revision" />
-              <Ring value={48} label="Weekly target" />
+              <Ring value={0} label="Daily revision" />
+              <Ring value={0} label="Weekly target" />
             </div>
             <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-              <Flame className="h-3.5 w-3.5 text-warning" /> 7-day streak
+              <Flame className="h-3.5 w-3.5 text-warning" /> 0-day streak
             </div>
           </div>
         </div>
@@ -171,10 +171,10 @@ function Dashboard() {
         {/* Quick stats */}
         <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { icon: Calendar, label: "Exams tracked", value: upcomingExams.length },
-            { icon: BookOpen, label: "Saved subjects", value: subjectShortcuts.length },
-            { icon: Download, label: "Recent downloads", value: 12 },
-            { icon: TrendingUp, label: "Progress this week", value: "+18%" },
+            { icon: Calendar, label: "Exams tracked", value: personalisedExams.length },
+            { icon: BookOpen, label: "Your subjects", value: userSubjects.length },
+            { icon: Download, label: "Papers purchased", value: purchases.filter(p => p.status === "paid").length },
+            { icon: TrendingUp, label: "Progress this week", value: "0%" },
           ].map((s) => (
             <div key={s.label} className="glass rounded-2xl p-4 flex items-center gap-3">
               <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center text-primary"><s.icon className="h-5 w-5" /></div>
