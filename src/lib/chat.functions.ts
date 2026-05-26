@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const messageSchema = z.object({
   role: z.enum(["user", "assistant", "system"]),
@@ -24,6 +25,7 @@ Boundaries:
 Always offer one small first step the student can do right now.`;
 
 export const sendChat = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data) => inputSchema.parse(data))
   .handler(async ({ data }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
