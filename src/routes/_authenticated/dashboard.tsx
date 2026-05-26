@@ -201,16 +201,28 @@ function Dashboard() {
           {/* Performance */}
           <div className="glass rounded-3xl p-6">
             <div className="font-semibold flex items-center gap-2 mb-4"><LineChart className="h-4 w-4 text-primary" /> Performance tracker</div>
-            <div className="space-y-3">
-              {[["Maths", 78], ["Biology", 65], ["Chemistry", 71], ["Physics", 54], ["English", 82]].map(([s, v]) => (
-                <div key={s as string}>
-                  <div className="flex items-center justify-between text-sm"><span>{s}</span><span className="text-muted-foreground">{v}%</span></div>
-                  <div className="mt-1 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
-                    <div className="h-full bg-brand-gradient" style={{ width: `${v}%` }} />
-                  </div>
+            {userSubjects.length === 0 ? (
+              <div className="glass-strong rounded-2xl p-4 text-sm text-muted-foreground">
+                Complete your subject setup to start tracking performance.
+                <div className="mt-3">
+                  <Button asChild size="sm" className="bg-brand-gradient border-0">
+                    <Link to="/onboarding">Choose your subjects</Link>
+                  </Button>
                 </div>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {userSubjects.map((s) => (
+                  <div key={s}>
+                    <div className="flex items-center justify-between text-sm"><span>{s}</span><span className="text-muted-foreground">0%</span></div>
+                    <div className="mt-1 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
+                      <div className="h-full bg-brand-gradient" style={{ width: `0%` }} />
+                    </div>
+                  </div>
+                ))}
+                <p className="text-[11px] text-muted-foreground pt-1">Progress updates as you complete predicted papers, quizzes and revision tasks.</p>
+              </div>
+            )}
           </div>
         </div>
 
