@@ -4,12 +4,25 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
 
+/**
+ * SECURITY: server-controlled product → Stripe Price ID map.
+ * The frontend only sends a safe `productKey` slug. Amounts, currency
+ * and the actual Stripe Price ID are decided server-side — the browser
+ * cannot pick an arbitrary price or amount.
+ */
+const PRODUCT_PRICE_MAP: Record<string, string> = {
+  predicted_gcse_maths_aqa: "price_1TZiPXGAumWtyUPNNaxTq9pK",
+  predicted_gcse_chem_ocr: "price_1TZiPYGAumWtyUPNFfQW7PqQ",
+  predicted_gcse_engli_aqa: "price_1TZiPZGAumWtyUPNsJDryMjF",
+  predicted_gcse_combsci_edx: "price_1TZiPaGAumWtyUPNOH5KNvED",
+  predicted_alevel_bio_edx: "price_1TZiPWGAumWtyUPNlqLzo42y",
+  predicted_alevel_phys_aqa: "price_1TZiPWGAumWtyUPNxTPuBKdB",
+  predicted_alevel_psych_aqa: "price_1TZiPXGAumWtyUPNy97dbnKk",
+  predicted_alevel_econ_edx: "price_1TZiPaGAumWtyUPN44r7V0eT",
+};
+
 const Input = z.object({
-  priceId: z.string().min(1).max(128).regex(/^[a-zA-Z0-9_-]+$/),
-  subject: z.string().min(1).max(160),
-  qualification: z.string().min(1).max(64),
-  board: z.string().min(1).max(64),
-  pricePence: z.number().int().positive().max(100000),
+  productKey: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/),
   paperLabel: z.string().min(1).max(200),
 });
 
@@ -18,6 +31,10 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .inputValidator((input) => Input.parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
+
+    const priceId = PRODUCT_PRICE_MAP[data.productKey];
+    if (!priceId) throw new Error("Unknown product. Please contact support.");
+
     // Server-decided environment: ignore any client-provided env flag.
     const env: StripeEnv = process.env.STRIPE_LIVE_API_KEY ? "live" : "sandbox";
     const stripe = createStripeClient(env);
@@ -27,22 +44,19 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       process.env.VITE_SITE_URL ||
       "https://future-exams.lovable.app";
 
-    // Resolve human-readable lookup_key → real Stripe price.
-    const prices = await stripe.prices.list({ lookup_keys: [data.priceId], limit: 1 });
-    if (!prices.data.length) {
-      throw new Error(`Predicted paper price not found (lookup_key: ${data.priceId}). Please contact support.`);
+    // Retrieve the price by its real Stripe ID. Stripe is authoritative for amount.
+    const stripePrice = await stripe.prices.retrieve(priceId);
+    if (!stripePrice.active) {
+      throw new Error("This product is currently unavailable.");
     }
-    const stripePrice = prices.data[0];
 
-    // Get product name for dashboard description.
-    const productId = typeof stripePrice.product === "string" ? stripePrice.product : stripePrice.product.id;
+    const productId =
+      typeof stripePrice.product === "string" ? stripePrice.product : stripePrice.product.id;
     const product = await stripe.products.retrieve(productId);
     const productDescription = product.name || data.paperLabel;
 
-    // SECURITY: use Stripe-authoritative unit_amount, never trust client `pricePence`.
-    const authoritativePence = stripePrice.unit_amount ?? data.pricePence;
+    const authoritativePence = stripePrice.unit_amount ?? 0;
 
-    // Record pending purchase first.
     const { data: purchase, error: insErr } = await supabaseAdmin
       .from("purchases")
       .insert({
@@ -50,7 +64,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
         amount_pence: authoritativePence,
         status: "pending",
         paper_label: data.paperLabel,
-        notes: `${data.qualification} · ${data.subject} · ${data.board}`,
+        notes: data.productKey,
       })
       .select("id")
       .single();
@@ -65,9 +79,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       metadata: {
         purchase_id: purchase.id,
         userId,
-        subject: data.subject,
-        qualification: data.qualification,
-        board: data.board,
+        product_key: data.productKey,
         paper_label: data.paperLabel,
       },
       payment_intent_data: {
