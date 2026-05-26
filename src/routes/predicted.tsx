@@ -49,19 +49,18 @@ function PredictedPage() {
       setLoading(true);
       const res = await startCheckout({
         data: {
-          priceId: selected.priceId,
-          subject: selected.subject,
-          qualification: selected.qualification,
-          board: selected.board,
-          pricePence: selected.pricePence,
+          productKey: selected.id,
           paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}) — Revizo Predicted Paper`,
         },
       });
-      if (res.url) window.location.href = res.url;
-      else toast.error("Could not start checkout. Please try again.");
+      if (res.url) {
+        window.location.href = res.url;
+      } else {
+        toast.error("Could not start checkout. Please try again.");
+        setLoading(false);
+      }
     } catch (e) {
       toast.error((e as Error).message || "Checkout failed.");
-    } finally {
       setLoading(false);
     }
   };
