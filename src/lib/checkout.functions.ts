@@ -11,7 +11,6 @@ const Input = z.object({
   board: z.string().min(1).max(64),
   pricePence: z.number().int().positive().max(100000),
   paperLabel: z.string().min(1).max(200),
-  environment: z.enum(["sandbox", "live"]).optional(),
 });
 
 export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
