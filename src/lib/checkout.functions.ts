@@ -39,12 +39,15 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
     const product = await stripe.products.retrieve(productId);
     const productDescription = product.name || data.paperLabel;
 
+    // SECURITY: use Stripe-authoritative unit_amount, never trust client `pricePence`.
+    const authoritativePence = stripePrice.unit_amount ?? data.pricePence;
+
     // Record pending purchase first.
     const { data: purchase, error: insErr } = await supabaseAdmin
       .from("purchases")
       .insert({
         user_id: userId,
-        amount_pence: data.pricePence,
+        amount_pence: authoritativePence,
         status: "pending",
         paper_label: data.paperLabel,
         notes: `${data.qualification} · ${data.subject} · ${data.board}`,
