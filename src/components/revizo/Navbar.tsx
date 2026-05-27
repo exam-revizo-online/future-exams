@@ -13,7 +13,6 @@ const links = [
   { label: "Tutors", to: "/tutors" as const },
   { label: "Predicted Papers", to: "/predicted" as const },
   { label: "Timetable", to: "/timetable" as const },
-  { label: "Pricing", to: "/pricing" as const },
 ];
 
 export function Navbar() {
