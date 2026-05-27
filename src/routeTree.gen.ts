@@ -15,7 +15,6 @@ import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
@@ -53,11 +52,6 @@ const SignUpRoute = SignUpRouteImport.update({
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PredictedRoute = PredictedRouteImport.update({
@@ -105,7 +99,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
-  '/pricing': typeof PricingRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/thank-you': typeof ThankYouRoute
@@ -121,7 +114,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
-  '/pricing': typeof PricingRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/thank-you': typeof ThankYouRoute
@@ -139,7 +131,6 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
-  '/pricing': typeof PricingRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/thank-you': typeof ThankYouRoute
@@ -157,7 +148,6 @@ export interface FileRouteTypes {
     | '/'
     | '/past-papers'
     | '/predicted'
-    | '/pricing'
     | '/sign-in'
     | '/sign-up'
     | '/thank-you'
@@ -173,7 +163,6 @@ export interface FileRouteTypes {
     | '/'
     | '/past-papers'
     | '/predicted'
-    | '/pricing'
     | '/sign-in'
     | '/sign-up'
     | '/thank-you'
@@ -190,7 +179,6 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/past-papers'
     | '/predicted'
-    | '/pricing'
     | '/sign-in'
     | '/sign-up'
     | '/thank-you'
@@ -208,7 +196,6 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   PastPapersRoute: typeof PastPapersRoute
   PredictedRoute: typeof PredictedRoute
-  PricingRoute: typeof PricingRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   ThankYouRoute: typeof ThankYouRoute
@@ -260,13 +247,6 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/predicted': {
@@ -349,7 +329,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   PastPapersRoute: PastPapersRoute,
   PredictedRoute: PredictedRoute,
-  PricingRoute: PricingRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   ThankYouRoute: ThankYouRoute,

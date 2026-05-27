@@ -24,9 +24,8 @@ export function Footer() {
         <div>
           <div className="text-sm font-semibold mb-3">Company</div>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/pricing" className="hover:text-foreground">Pricing</Link></li>
-            <li><Link to="/sign-in" className="hover:text-foreground">Sign in</Link></li>
-            <li><Link to="/sign-up" className="hover:text-foreground">Create account</Link></li>
+            <li><Link to="/sign-in" className="hover:text-foreground transition-colors">Sign in</Link></li>
+            <li><Link to="/sign-up" className="hover:text-foreground transition-colors">Create account</Link></li>
           </ul>
         </div>
       </div>
