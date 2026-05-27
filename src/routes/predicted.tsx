@@ -45,20 +45,21 @@ function PredictedPage() {
       toast.error("Please confirm you understand the non-refundable digital policy.");
       return;
     }
+    setLoading(true);
     try {
-      setLoading(true);
       const res = await startCheckout({
         data: {
           productKey: selected.id,
           paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}) — Revizo Predicted Paper`,
         },
       });
-      if (res.url) {
-        window.location.href = res.url;
-      } else {
-        toast.error("Could not start checkout. Please try again.");
-        setLoading(false);
+      if (res?.url) {
+        // Navigating away — browser will tear down this page; keep button disabled meanwhile.
+        window.location.assign(res.url);
+        return;
       }
+      toast.error("Could not start checkout. Please try again.");
+      setLoading(false);
     } catch (e) {
       toast.error((e as Error).message || "Checkout failed.");
       setLoading(false);
