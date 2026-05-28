@@ -30,6 +30,7 @@ function PredictedPage() {
   const [selected, setSelected] = useState<PredictedPaper | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const startCheckout = useServerFn(createPredictedPaperCheckout);
@@ -45,6 +46,7 @@ function PredictedPage() {
       toast.error("Please confirm you understand the non-refundable digital policy.");
       return;
     }
+    setCheckoutError(null);
     setLoading(true);
     try {
       const res = await startCheckout({
@@ -53,15 +55,25 @@ function PredictedPage() {
           paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}) — Revizo Predicted Paper`,
         },
       });
-      if (res?.url) {
+      if (res?.error) {
+        setCheckoutError(res.error);
+        toast.error(res.error);
+        setLoading(false);
+        return;
+      }
+      if (res?.url && /^https:\/\//.test(res.url)) {
         // Navigating away — browser will tear down this page; keep button disabled meanwhile.
         window.location.assign(res.url);
         return;
       }
-      toast.error("Could not start checkout. Please try again.");
+      const message = "Could not start checkout. Stripe did not return a valid redirect URL.";
+      setCheckoutError(message);
+      toast.error(message);
       setLoading(false);
     } catch (e) {
-      toast.error((e as Error).message || "Checkout failed.");
+      const message = (e as Error).message || "Checkout failed.";
+      setCheckoutError(message);
+      toast.error(message);
       setLoading(false);
     }
   };
@@ -93,7 +105,7 @@ function PredictedPage() {
               <p className="text-xs text-muted-foreground mt-2 line-clamp-3 flex-1">{p.description}</p>
               <div className="mt-4 text-2xl font-semibold text-gradient">£{(p.pricePence / 100).toFixed(2)}</div>
               <Button
-                onClick={() => { setSelected(p); setAgreed(false); }}
+                onClick={() => { setSelected(p); setAgreed(false); setCheckoutError(null); }}
                 size="sm"
                 className="mt-3 w-full bg-brand-gradient border-0 glow-blue"
               >
@@ -145,10 +157,16 @@ function PredictedPage() {
             {!user && !authLoading && (
               <p className="text-xs text-muted-foreground">You'll be asked to sign in to complete checkout.</p>
             )}
+
+            {checkoutError && (
+              <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {checkoutError}
+              </div>
+            )}
           </div>
 
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setSelected(null)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => { setSelected(null); setCheckoutError(null); }}>Cancel</Button>
             <Button onClick={onBuy} disabled={loading || !agreed} className="bg-brand-gradient border-0">
               {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Redirecting…</> : "Continue to secure checkout"}
             </Button>
