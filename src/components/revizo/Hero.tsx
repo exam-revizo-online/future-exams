@@ -65,7 +65,7 @@ export function Hero() {
                 <div className="text-sm text-muted-foreground">{exam.board} · {exam.paperCode}</div>
               </div>
               <span className="text-xs px-2 py-1 rounded-full bg-warning/15 text-warning border border-warning/30">
-                Demo Data
+                Predicted Date
               </span>
             </div>
 
