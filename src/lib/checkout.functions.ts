@@ -4,13 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, getStripeErrorMessage, type StripeEnv } from "@/lib/stripe.server";
 
-/**
- * SECURITY: server-controlled product → Stripe Price ID map.
- * The frontend only sends a safe `productKey` slug. Amounts, currency
- * and the actual Stripe Price ID are decided server-side — the browser
- * cannot pick an arbitrary price or amount.
- */
-const PRODUCT_PRICE_MAP: Record<string, string> = {
+const PRODUCT_PRICE_MAP = {
   predicted_gcse_maths_aqa: "price_1TaDR071sGl4pt6BnCzspDWy",
   predicted_gcse_chem_ocr: "price_1TaDQz71sGl4pt6BGGUASSKR",
   predicted_gcse_engli_aqa: "price_1TaDQz71sGl4pt6BwG3oqgE9",
@@ -26,44 +20,64 @@ const Input = z.object({
   paperLabel: z.string().min(1).max(200),
 });
 
+function describeClientToken(token?: string): string {
+  if (!token) return "missing";
+  if (token.startsWith("pk_test_")) return "pk_test";
+  if (token.startsWith("pk_live_")) return "pk_live";
+  return "invalid";
+}
+
+function resolveStripeEnv(token: string): StripeEnv {
+  if (token.startsWith("pk_test_")) return "sandbox";
+  if (token.startsWith("pk_live_")) return "live";
+  throw new Error(
+    "Payments client token is invalid for this build. Expected a sandbox token in preview or a live token in production.",
+  );
+}
+
+function isStripeCheckoutUrl(url: string): boolean {
+  return /^https:\/\/checkout\.stripe\.com\//.test(url);
+}
+
 export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => Input.parse(input))
   .handler(async ({ data, context }) => {
+    const { userId } = context;
+    const priceId = PRODUCT_PRICE_MAP[data.productKey as keyof typeof PRODUCT_PRICE_MAP];
+    const clientToken = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
+    const tokenStatus = describeClientToken(clientToken);
+
+    console.log("[createPredictedPaperCheckout] selected_product=", data.paperLabel);
+    console.log("[createPredictedPaperCheckout] selected_price_id=", priceId ?? "missing");
+    console.log("[createPredictedPaperCheckout] payment_client_token_status=", tokenStatus);
+
+    if (!priceId) {
+      return { error: "Unknown product. Please contact support." };
+    }
+
+    if (!clientToken) {
+      return { error: "Payments client token is not configured for this environment." };
+    }
+
     try {
-      const { userId } = context;
+      const env = resolveStripeEnv(clientToken);
+      console.log("[createPredictedPaperCheckout] stripe_mode=", env);
 
-      const priceId = PRODUCT_PRICE_MAP[data.productKey];
-      if (!priceId) {
-        return { error: "Unknown product. Please contact support." };
-      }
-
-      const clientToken = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
-      if (!clientToken) {
-        return { error: "Payments client token is not configured for this environment." };
-      }
-
-      const env: StripeEnv = clientToken.startsWith("pk_live_") ? "live" : "sandbox";
       const stripe = createStripeClient(env);
-
-      const siteOrigin =
-        process.env.SITE_URL ||
-        process.env.VITE_SITE_URL ||
-        "https://future-exams.lovable.app";
+      const siteOrigin = process.env.SITE_URL || process.env.VITE_SITE_URL || "https://future-exams.lovable.app";
 
       const stripePrice = await stripe.prices.retrieve(priceId);
       if (!stripePrice.active) {
         return { error: "This product is currently unavailable." };
       }
 
-      const productId =
-        typeof stripePrice.product === "string" ? stripePrice.product : stripePrice.product.id;
+      const productId = typeof stripePrice.product === "string" ? stripePrice.product : stripePrice.product.id;
       const product = await stripe.products.retrieve(productId);
       const productDescription = product.name || data.paperLabel;
-
       const authoritativePence = stripePrice.unit_amount ?? 0;
 
-      const { data: purchase, error: insErr } = await supabaseAdmin
+      const { data: purchase, error: insertError } = await supabaseAdmin
         .from("purchases")
         .insert({
           user_id: userId,
@@ -74,8 +88,9 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
         })
         .select("id")
         .single();
-      if (insErr || !purchase) {
-        return { error: insErr?.message ?? "Could not create purchase record" };
+
+      if (insertError || !purchase) {
+        return { error: insertError?.message ?? "Could not create purchase record" };
       }
 
       const session = await stripe.checkout.sessions.create({
@@ -96,8 +111,10 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
         },
       });
 
-      if (!session.url) {
-        return { error: "Stripe did not return a checkout URL." };
+      console.log("[createPredictedPaperCheckout] returned_session_url=", session.url ?? "missing");
+
+      if (!session.url || !isStripeCheckoutUrl(session.url)) {
+        return { error: "Stripe did not return a valid checkout URL." };
       }
 
       const updateResult = await supabaseAdmin
@@ -109,8 +126,10 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
         return { error: updateResult.error.message };
       }
 
-      return { url: session.url, purchaseId: purchase.id };
+      return { url: session.url, purchaseId: purchase.id, env, priceId, tokenStatus };
     } catch (error) {
-      return { error: getStripeErrorMessage(error) };
+      const message = getStripeErrorMessage(error);
+      console.error("[createPredictedPaperCheckout] stripe_error=", message);
+      return { error: message };
     }
   });
