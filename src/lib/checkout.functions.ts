@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, getStripeErrorMessage, type StripeEnv } from "@/lib/stripe.server";
 
-const PRODUCT_PRICE_MAP: Record<string, string> = {
+const PRODUCT_PRICE_MAP = {
   predicted_gcse_maths_aqa: "price_1TaDR071sGl4pt6BnCzspDWy",
   predicted_gcse_chem_ocr: "price_1TaDQz71sGl4pt6BGGUASSKR",
   predicted_gcse_engli_aqa: "price_1TaDQz71sGl4pt6BwG3oqgE9",
