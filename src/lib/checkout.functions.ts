@@ -11,7 +11,6 @@ import { createStripeClient, getStripeErrorMessage, type StripeEnv } from "@/lib
  * cannot pick an arbitrary price or amount.
  */
 const PRODUCT_PRICE_MAP: Record<string, string> = {
-const PRODUCT_PRICE_MAP: Record<string, string> = {
   predicted_gcse_maths_aqa: "price_1TaDR071sGl4pt6BnCzspDWy",
   predicted_gcse_chem_ocr: "price_1TaDQz71sGl4pt6BGGUASSKR",
   predicted_gcse_engli_aqa: "price_1TaDQz71sGl4pt6BwG3oqgE9",
