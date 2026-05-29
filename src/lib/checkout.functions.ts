@@ -11,14 +11,15 @@ import { createStripeClient, getStripeErrorMessage, type StripeEnv } from "@/lib
  * cannot pick an arbitrary price or amount.
  */
 const PRODUCT_PRICE_MAP: Record<string, string> = {
-  predicted_gcse_maths_aqa: "price_1TZiPXGAumWtyUPNNaxTq9pK",
-  predicted_gcse_chem_ocr: "price_1TZiPYGAumWtyUPNFfQW7PqQ",
-  predicted_gcse_engli_aqa: "price_1TZiPZGAumWtyUPNsJDryMjF",
-  predicted_gcse_combsci_edx: "price_1TZiPaGAumWtyUPNOH5KNvED",
-  predicted_alevel_bio_edx: "price_1TZiPWGAumWtyUPNlqLzo42y",
-  predicted_alevel_phys_aqa: "price_1TZiPWGAumWtyUPNxTPuBKdB",
-  predicted_alevel_psych_aqa: "price_1TZiPXGAumWtyUPNy97dbnKk",
-  predicted_alevel_econ_edx: "price_1TZiPaGAumWtyUPN44r7V0eT",
+const PRODUCT_PRICE_MAP: Record<string, string> = {
+  predicted_gcse_maths_aqa: "price_1TaDR071sGl4pt6BnCzspDWy",
+  predicted_gcse_chem_ocr: "price_1TaDQz71sGl4pt6BGGUASSKR",
+  predicted_gcse_engli_aqa: "price_1TaDQz71sGl4pt6BwG3oqgE9",
+  predicted_gcse_combsci_edx: "price_1TaDQy71sGl4pt6BHaTfU5zY",
+  predicted_alevel_bio_edx: "price_1TaDQx71sGl4pt6Bg0wtqnUQ",
+  predicted_alevel_phys_aqa: "price_1TaDQx71sGl4pt6B4DEuDmtk",
+  predicted_alevel_psych_aqa: "price_1TaDQw71sGl4pt6BGJgw2u20",
+  predicted_alevel_econ_edx: "price_1TaDQv71sGl4pt6B38AYOfKk",
 };
 
 const Input = z.object({
