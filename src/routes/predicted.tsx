@@ -16,6 +16,15 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 
+function getCheckoutEnvironment() {
+  const clientToken = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
+
+  if (clientToken?.startsWith("pk_test_")) return "sandbox" as const;
+  if (clientToken?.startsWith("pk_live_")) return "live" as const;
+
+  return null;
+}
+
 export const Route = createFileRoute("/predicted")({
   head: () => ({
     meta: [
@@ -35,10 +44,7 @@ function PredictedPage() {
   const navigate = useNavigate();
   const startCheckout = useServerFn(createPredictedPaperCheckout);
 
-  const checkoutEnv = typeof window !== "undefined"
-    && (window.location.hostname.includes("lovableproject.com") || window.location.hostname.includes("-dev.lovable.app"))
-      ? "sandbox"
-      : "live";
+  const checkoutEnv = getCheckoutEnvironment();
 
   const onBuy = async () => {
     if (!selected) return;
@@ -49,6 +55,12 @@ function PredictedPage() {
     }
     if (!agreed) {
       toast.error("Please confirm you understand the non-refundable digital policy.");
+      return;
+    }
+    if (!checkoutEnv) {
+      const message = "Payments are not configured for this build yet. Preview should use sandbox checkout, and production should use live checkout.";
+      setCheckoutError(message);
+      toast.error(message);
       return;
     }
     setCheckoutError(null);
