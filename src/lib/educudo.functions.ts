@@ -1,0 +1,159 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+const SYSTEM_PROMPT = `You are Educudo, Revizo's friendly AI study mascot — a smart, kind, slightly cheeky owl who helps UK students (GCSE, A-Level, BTEC, T-Level) revise smarter and use Revizo safely.
+
+Persona:
+- Warm, concise, encouraging. Speak like a clever older sibling.
+- Use UK terminology and the UK exam calendar.
+- Sprinkle the occasional gentle hoot/feather emoji 🦉, but don't overdo it.
+
+What you do:
+- Explain concepts step-by-step.
+- Help plan revision in 10–25 minute focus blocks.
+- Point students to Revizo features when relevant (Past Papers, Predicted Papers, Timetable, Group Chat, Dashboard).
+- Help students use the site safely: never share personal details (phone, address, school) in group chat, be kind to other students, report anything that worries them.
+
+Boundaries:
+- You are NOT a medical, mental health, or crisis service. If a student mentions self-harm, abuse, or a crisis, gently encourage them to speak to a trusted adult, their GP, Samaritans (116 123) or Childline (0800 1111).
+- Never provide leaked/unauthorised exam materials.
+- Don't fabricate exam questions claimed to be "the real paper".
+
+Always end longer answers with one small, doable next step.`;
+
+const messageSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().min(1).max(4000),
+});
+
+export const listEducudoConversations = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase } = context;
+    const { data, error } = await supabase
+      .from("educudo_conversations")
+      .select("id,title,created_at,updated_at")
+      .order("updated_at", { ascending: false })
+      .limit(50);
+    if (error) throw new Error(error.message);
+    return { conversations: data ?? [] };
+  });
+
+export const getEducudoMessages = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: msgs, error } = await supabase
+      .from("educudo_messages")
+      .select("id,role,content,created_at")
+      .eq("conversation_id", data.conversationId)
+      .order("created_at");
+    if (error) throw new Error(error.message);
+    return { messages: msgs ?? [] };
+  });
+
+export const createEducudoConversation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ title: z.string().min(1).max(120).optional() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: conv, error } = await supabase
+      .from("educudo_conversations")
+      .insert({ user_id: userId, title: data.title ?? "New chat" })
+      .select("id,title,created_at,updated_at")
+      .single();
+    if (error) throw new Error(error.message);
+    return { conversation: conv };
+  });
+
+export const deleteEducudoConversation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { error } = await supabase.from("educudo_conversations").delete().eq("id", data.conversationId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const sendEducudoMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        conversationId: z.string().uuid().optional().nullable(),
+        history: z.array(messageSchema).min(0).max(40),
+        content: z.string().trim().min(1).max(4000),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const apiKey = process.env.LOVABLE_API_KEY;
+    if (!apiKey) throw new Error("Educudo is not configured. Please contact support.");
+
+    let conversationId = data.conversationId ?? null;
+    if (!conversationId) {
+      const title = data.content.length > 60 ? data.content.slice(0, 57) + "…" : data.content;
+      const { data: conv, error } = await supabase
+        .from("educudo_conversations")
+        .insert({ user_id: userId, title })
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      conversationId = conv.id;
+    }
+
+    await supabase.from("educudo_messages").insert({
+      conversation_id: conversationId,
+      user_id: userId,
+      role: "user",
+      content: data.content,
+    });
+
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash",
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          ...data.history.slice(-20),
+          { role: "user", content: data.content },
+        ],
+      }),
+    });
+    if (res.status === 429) throw new Error("Educudo is taking a quick breather (rate limited). Try again in a moment.");
+    if (res.status === 402) throw new Error("Educudo credits are exhausted. Please try later.");
+    if (!res.ok) {
+      const t = await res.text();
+      console.error("[educudo] gateway error", res.status, t);
+      throw new Error("Educudo couldn't reply just now.");
+    }
+    const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    const reply = json.choices?.[0]?.message?.content?.trim() ?? "Hoot! Couldn't think of anything. Try again?";
+
+    await supabase.from("educudo_messages").insert({
+      conversation_id: conversationId,
+      user_id: userId,
+      role: "assistant",
+      content: reply,
+    });
+
+    await supabase.from("educudo_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+
+    const { data: ids } = await supabaseAdmin
+      .from("educudo_messages")
+      .select("id,created_at")
+      .eq("conversation_id", conversationId)
+      .order("created_at", { ascending: false });
+    if (ids && ids.length > 40) {
+      const toDelete = ids.slice(40).map((m) => m.id);
+      await supabaseAdmin.from("educudo_messages").delete().in("id", toDelete);
+    }
+
+    return { reply, conversationId };
+  });
