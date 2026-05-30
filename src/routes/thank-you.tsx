@@ -127,7 +127,7 @@ function ThankYouPage() {
                     Your secure PDF link is generated on demand and is always available in <strong className="text-foreground">My Purchased Papers</strong> on your dashboard.
                   </p>
                   <div className="mt-3">
-                    {purchase && <ThankYouDownloadButton purchaseId={purchase} />}
+                    {purchaseId && <ThankYouDownloadButton purchaseId={purchaseId} />}
                   </div>
                 </div>
               </div>
