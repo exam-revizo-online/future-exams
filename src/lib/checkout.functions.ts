@@ -41,7 +41,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const priceId = PRODUCT_PRICE_MAP[data.productKey];
+    const priceId = (PRODUCT_PRICE_MAP as Record<string, string>)[data.productKey];
     const clientToken = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
     const tokenStatus = getTokenStatus(clientToken);
 
