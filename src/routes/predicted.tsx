@@ -35,6 +35,11 @@ function PredictedPage() {
   const navigate = useNavigate();
   const startCheckout = useServerFn(createPredictedPaperCheckout);
 
+  const checkoutEnv = typeof window !== "undefined"
+    && (window.location.hostname.includes("lovableproject.com") || window.location.hostname.includes("-dev.lovable.app"))
+      ? "sandbox"
+      : "live";
+
   const onBuy = async () => {
     if (!selected) return;
     if (!user) {
@@ -54,6 +59,7 @@ function PredictedPage() {
         data: {
           productKey: selected.id,
           paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}) — Revizo Predicted Paper`,
+          checkoutEnv,
         },
       });
       if (res?.error) {
@@ -71,6 +77,7 @@ function PredictedPage() {
       setCheckoutError(message);
       toast.error(message);
     } catch (e) {
+      redirecting = false;
       const message = (e as Error).message || "Checkout failed.";
       setCheckoutError(message);
       toast.error(message);
