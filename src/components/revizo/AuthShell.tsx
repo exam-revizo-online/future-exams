@@ -144,6 +144,14 @@ export function AuthShell({ title, subtitle, mode, footer }: Props) {
             Continue with Google
           </Button>
 
+          {authError && (
+            <Alert variant="destructive" className="mt-4">
+              <AlertDescription className="text-xs leading-relaxed">{authError}</AlertDescription>
+            </Alert>
+          )}
+
+
+
           <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
             <div className="h-px flex-1 bg-border/60" /> OR <div className="h-px flex-1 bg-border/60" />
           </div>
