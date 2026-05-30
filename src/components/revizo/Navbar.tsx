@@ -64,7 +64,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden lg:flex items-center gap-1 ml-2">
+        <div className="hidden md:flex items-center gap-1 ml-2">
           {allLinks.map((l) => {
             const active = isActive(l.to);
             return (
@@ -92,19 +92,19 @@ export function Navbar() {
               size="sm"
               variant="ghost"
               onClick={handleSignOut}
-              className="hidden lg:inline-flex text-muted-foreground hover:text-foreground"
+              className="hidden md:inline-flex text-muted-foreground hover:text-foreground"
             >
               <LogOut className="h-4 w-4 mr-1.5" /> Sign out
             </Button>
           ) : (
             <>
-              <Button asChild size="sm" variant="ghost" className="hidden lg:inline-flex">
+              <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
                 <Link to="/sign-in">Sign in</Link>
               </Button>
               <Button
                 asChild
                 size="sm"
-                className="hidden lg:inline-flex bg-brand-gradient text-primary-foreground border-0 hover:opacity-90 rounded-full px-4 glow-blue"
+                className="hidden md:inline-flex bg-brand-gradient text-primary-foreground border-0 hover:opacity-90 rounded-full px-4 glow-blue"
               >
                 <Link to="/sign-up">Get Started</Link>
               </Button>
@@ -113,7 +113,7 @@ export function Navbar() {
 
           <button
             onClick={() => setOpen((v) => !v)}
-            className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border/60 bg-white/[0.03] hover:bg-white/[0.06] transition-colors"
+            className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border/60 bg-white/[0.03] hover:bg-white/[0.06] transition-colors"
             aria-label="Toggle menu"
             aria-expanded={open}
           >
@@ -124,7 +124,7 @@ export function Navbar() {
 
       {/* Mobile menu */}
       <div
-        className={`lg:hidden fixed inset-x-4 top-24 origin-top transition-all duration-300 ${
+        className={`md:hidden fixed inset-x-4 top-24 origin-top transition-all duration-300 ${
           open ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-95 pointer-events-none"
         }`}
       >
