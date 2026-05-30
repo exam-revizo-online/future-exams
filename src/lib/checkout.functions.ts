@@ -53,7 +53,15 @@ function describeTokenStatus(token: string | undefined, expectedEnv: StripeEnv) 
   return tokenEnv === expectedEnv ? tokenStatus : `${tokenStatus}_mismatch_expected_${expectedEnv}`;
 }
 
-function getSiteOrigin() {
+function getSiteOrigin(requestReferer: string | null) {
+  if (requestReferer) {
+    try {
+      return new URL(requestReferer).origin;
+    } catch {
+      // Fall through to configured origins.
+    }
+  }
+
   return process.env.SITE_URL || process.env.VITE_SITE_URL || "https://future-exams.lovable.app";
 }
 
@@ -113,11 +121,13 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
         return { error: purchaseError?.message ?? "Could not create purchase record" };
       }
 
+      const siteOrigin = getSiteOrigin(requestReferer);
+
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         line_items: [{ price: stripePrice.id, quantity: 1 }],
-        success_url: `${getSiteOrigin()}/thank-you?purchase=${purchase.id}&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${getSiteOrigin()}/predicted?cancelled=1`,
+        success_url: `${siteOrigin}/thank-you?purchase=${purchase.id}&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${siteOrigin}/predicted?cancelled=1`,
         client_reference_id: purchase.id,
         metadata: {
           purchase_id: purchase.id,
