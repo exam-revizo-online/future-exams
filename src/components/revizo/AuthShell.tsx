@@ -22,10 +22,35 @@ export function AuthShell({ title, subtitle, mode, footer }: Props) {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  // If already signed in (e.g. mobile returns here after OAuth), bounce to dashboard.
+  useEffect(() => {
+    let cancelled = false;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!cancelled && data.session) navigate({ to: "/dashboard" });
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (session) navigate({ to: "/dashboard" });
+    });
+    return () => { cancelled = true; subscription.unsubscribe(); };
+  }, [navigate]);
+
+  // Poll for a session for up to ~5s. Mobile WebViews can be slow to persist tokens.
+  const waitForSession = async (timeoutMs = 5000) => {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) return data.session;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    return null;
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setAuthError(null);
     try {
       if (mode === "sign-up") {
         const { error } = await supabase.auth.signUp({
@@ -46,7 +71,9 @@ export function AuthShell({ title, subtitle, mode, footer }: Props) {
         navigate({ to: "/dashboard" });
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      const msg = err instanceof Error ? err.message : "Something went wrong";
+      setAuthError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -54,16 +81,36 @@ export function AuthShell({ title, subtitle, mode, footer }: Props) {
 
   const handleGoogle = async () => {
     setLoading(true);
+    setAuthError(null);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: `${window.location.origin}/dashboard`,
       });
       if (result.error) {
-        toast.error("Google sign-in failed");
+        const msg = result.error instanceof Error ? result.error.message : "Google sign-in failed";
+        setAuthError(msg);
+        toast.error(msg);
         return;
       }
+      // Full-page redirect flow (common on mobile) — browser navigates away.
       if (result.redirected) return;
+
+      // Token flow: wait for the session to be persisted before navigating.
+      const session = await waitForSession();
+      if (!session) {
+        const msg =
+          "Signed in with Google, but your browser blocked the session from being saved. " +
+          "Try opening this page in your default browser (Safari/Chrome) instead of an in-app browser, " +
+          "and ensure cookies/site data are enabled.";
+        setAuthError(msg);
+        toast.error("Couldn't save your session on this device");
+        return;
+      }
       navigate({ to: "/dashboard" });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Google sign-in failed";
+      setAuthError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
