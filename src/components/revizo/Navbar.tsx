@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut } from "lucide-react";
 import { Logo } from "./Logo";
-import { CountdownChip } from "./CountdownChip";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
-const links = [
+const navLinks = [
   { label: "Past Papers", to: "/past-papers" as const },
   { label: "Tutors", to: "/tutors" as const },
   { label: "Predicted Papers", to: "/predicted" as const },
   { label: "Timetable", to: "/timetable" as const },
+];
+
+const authedLinks = [
+  { label: "Dashboard", to: "/dashboard" as const },
+  { label: "Settings", to: "/settings" as const },
 ];
 
 export function Navbar() {
@@ -21,6 +25,7 @@ export function Navbar() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -36,80 +41,141 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
+
+  const isActive = (to: string) =>
+    to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(to + "/");
+
+  const allLinks = user ? [...navLinks, ...authedLinks] : navLinks;
+
   return (
     <header className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
       <nav
-        className={`flex w-full max-w-7xl items-center gap-4 rounded-2xl px-4 py-3 transition-all duration-500 ${
+        className={`flex w-full max-w-7xl items-center gap-2 rounded-2xl pl-4 pr-2 transition-all duration-500 ${
           scrolled ? "glass-strong" : "glass"
         }`}
+        style={{ height: 64 }}
       >
-        <Link to="/" className="flex items-center gap-2 shrink-0">
-          <Logo size={32} withWordmark />
+        <Link to="/" className="flex items-center gap-2 shrink-0 mr-2">
+          <Logo size={28} withWordmark />
         </Link>
 
-        <div className="hidden xl:flex">
-          <CountdownChip />
+        {/* Desktop links */}
+        <div className="hidden lg:flex items-center gap-1 ml-2">
+          {allLinks.map((l) => {
+            const active = isActive(l.to);
+            return (
+              <Link
+                key={l.to}
+                to={l.to}
+                className={`relative px-3.5 py-2 rounded-full text-sm whitespace-nowrap transition-all duration-300 ${
+                  active
+                    ? "text-foreground bg-white/[0.06] shadow-[inset_0_0_0_1px_oklch(1_0_0_/_0.08)]"
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
+                }`}
+              >
+                {l.label}
+                {active && (
+                  <span className="absolute inset-x-3 -bottom-px h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
+                )}
+              </Link>
+            );
+          })}
         </div>
 
-        <div className="ml-auto hidden md:flex items-center gap-5">
-          {links.map((l) => (
-            <Link key={l.label} to={l.to} className="text-sm text-muted-foreground hover:text-foreground transition-colors" activeProps={{ className: "text-foreground" }}>
-              {l.label}
-            </Link>
-          ))}
-        </div>
-
-        <div className="ml-auto md:ml-0 flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
           {user ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={handleSignOut}
+              className="hidden lg:inline-flex text-muted-foreground hover:text-foreground"
+            >
+              <LogOut className="h-4 w-4 mr-1.5" /> Sign out
+            </Button>
+          ) : (
             <>
-              <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
-                <Link to="/dashboard">Dashboard</Link>
+              <Button asChild size="sm" variant="ghost" className="hidden lg:inline-flex">
+                <Link to="/sign-in">Sign in</Link>
               </Button>
-              <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
-                <Link to="/settings">Settings</Link>
-              </Button>
-              <Button size="sm" variant="ghost" onClick={handleSignOut} className="hidden md:inline-flex">
-                Sign out
+              <Button
+                asChild
+                size="sm"
+                className="hidden lg:inline-flex bg-brand-gradient text-primary-foreground border-0 hover:opacity-90 rounded-full px-4 glow-blue"
+              >
+                <Link to="/sign-up">Get Started</Link>
               </Button>
             </>
-          ) : (
-            <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
-              <Link to="/sign-in">Sign In</Link>
-            </Button>
           )}
-          <Button asChild size="sm" className="bg-brand-gradient text-primary-foreground border-0 hover:opacity-90 glow-blue">
-            <Link to={user ? "/dashboard" : "/sign-up"}>{user ? "Dashboard" : "Get Started"}</Link>
-          </Button>
+
           <button
             onClick={() => setOpen((v) => !v)}
-            className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border/60"
+            className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border/60 bg-white/[0.03] hover:bg-white/[0.06] transition-colors"
             aria-label="Toggle menu"
+            aria-expanded={open}
           >
-            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </nav>
 
-      {open && (
-        <div className="absolute top-20 left-4 right-4 glass-strong rounded-2xl p-4 md:hidden animate-fade-up">
-          <div className="flex flex-col gap-3">
-            {links.map((l) => (
-              <Link key={l.label} to={l.to} className="text-sm text-foreground/90 py-1" onClick={() => setOpen(false)}>
-                {l.label}
-              </Link>
-            ))}
+      {/* Mobile menu */}
+      <div
+        className={`lg:hidden fixed inset-x-4 top-24 origin-top transition-all duration-300 ${
+          open ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-95 pointer-events-none"
+        }`}
+      >
+        <div className="glass-strong rounded-2xl p-4 max-h-[calc(100vh-7rem)] overflow-y-auto">
+          <div className="flex flex-col">
+            {allLinks.map((l) => {
+              const active = isActive(l.to);
+              return (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  onClick={() => setOpen(false)}
+                  className={`px-4 py-3 rounded-xl text-base transition-colors ${
+                    active
+                      ? "text-foreground bg-white/[0.06]"
+                      : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
+            <div className="h-px bg-border/60 my-2" />
             {user ? (
-              <>
-                <Link to="/dashboard" className="text-sm text-primary py-1" onClick={() => setOpen(false)}>Dashboard</Link>
-                <Link to="/settings" className="text-sm text-foreground/90 py-1" onClick={() => setOpen(false)}>Settings</Link>
-                <button onClick={handleSignOut} className="text-left text-sm text-muted-foreground py-1">Sign out</button>
-              </>
+              <button
+                onClick={handleSignOut}
+                className="flex items-center gap-2 px-4 py-3 rounded-xl text-base text-muted-foreground hover:text-foreground hover:bg-white/[0.04] text-left"
+              >
+                <LogOut className="h-4 w-4" /> Sign out
+              </button>
             ) : (
-              <Link to="/sign-in" className="text-sm text-primary py-1" onClick={() => setOpen(false)}>Sign in</Link>
+              <>
+                <Link
+                  to="/sign-in"
+                  onClick={() => setOpen(false)}
+                  className="px-4 py-3 rounded-xl text-base text-muted-foreground hover:text-foreground"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/sign-up"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 px-4 py-3 rounded-xl text-base text-center bg-brand-gradient text-primary-foreground font-medium"
+                >
+                  Get Started
+                </Link>
+              </>
             )}
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }
