@@ -170,3 +170,80 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       return { error: message };
     }
   });
+
+const verifySchema = z.object({
+  purchaseId: z.string().uuid(),
+  sessionId: z.string().min(1).max(200),
+});
+
+export const verifyCheckoutSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => verifySchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+
+    // Look up purchase, ensure ownership
+    const { data: purchase, error: pErr } = await supabaseAdmin
+      .from("purchases")
+      .select("id, user_id, status, paper_label, stripe_session_id, confirmation_email_sent")
+      .eq("id", data.purchaseId)
+      .maybeSingle();
+
+    if (pErr) return { error: pErr.message };
+    if (!purchase) return { error: "Purchase not found" };
+    if (purchase.user_id !== userId) return { error: "Not your purchase" };
+
+    // Already confirmed — return immediately (idempotent)
+    if (purchase.status === "paid") {
+      return {
+        status: "paid" as const,
+        purchaseId: purchase.id,
+        paperLabel: purchase.paper_label,
+        emailStatus: purchase.confirmation_email_sent ? ("sent" as const) : ("unavailable" as const),
+      };
+    }
+
+    // Infer Stripe env from session id prefix
+    const stripeEnv: StripeEnv = data.sessionId.startsWith("cs_live_") ? "live" : "sandbox";
+
+    try {
+      const stripe = createStripeClient(stripeEnv);
+      const session = await stripe.checkout.sessions.retrieve(data.sessionId);
+
+      // Cross-check the session belongs to this purchase
+      const sessionPurchaseId =
+        (session.metadata && session.metadata.purchase_id) || session.client_reference_id;
+      if (sessionPurchaseId && sessionPurchaseId !== purchase.id) {
+        return { error: "Checkout session does not match this purchase." };
+      }
+
+      if (session.payment_status !== "paid") {
+        return {
+          status: "pending" as const,
+          purchaseId: purchase.id,
+          paperLabel: purchase.paper_label,
+          emailStatus: "unavailable" as const,
+        };
+      }
+
+      // Mark paid (idempotent — webhook may have already done this)
+      const { error: updErr } = await supabaseAdmin
+        .from("purchases")
+        .update({ status: "paid", stripe_session_id: session.id })
+        .eq("id", purchase.id)
+        .eq("user_id", userId);
+
+      if (updErr) return { error: updErr.message };
+
+      return {
+        status: "paid" as const,
+        purchaseId: purchase.id,
+        paperLabel: purchase.paper_label,
+        emailStatus: "unavailable" as const,
+      };
+    } catch (error) {
+      const message = getStripeErrorMessage(error);
+      console.error("[verifyCheckoutSession] stripe_error", message);
+      return { error: message };
+    }
+  });
