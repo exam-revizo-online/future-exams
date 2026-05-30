@@ -1,23 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, getStripeErrorMessage, type StripeEnv } from "@/lib/stripe.server";
 
-const PRODUCT_PRICE_MAP = {
-  predicted_gcse_maths_aqa: "price_1TaDR071sGl4pt6BnCzspDWy",
-  predicted_gcse_chem_ocr: "price_1TaDQz71sGl4pt6BGGUASSKR",
-  predicted_gcse_engli_aqa: "price_1TaDQz71sGl4pt6BwG3oqgE9",
-  predicted_gcse_combsci_edx: "price_1TaDQy71sGl4pt6BHaTfU5zY",
-  predicted_alevel_bio_edx: "price_1TaDQx71sGl4pt6Bg0wtqnUQ",
-  predicted_alevel_phys_aqa: "price_1TaDQx71sGl4pt6B4DEuDmtk",
-  predicted_alevel_psych_aqa: "price_1TaDQw71sGl4pt6BGJgw2u20",
-  predicted_alevel_econ_edx: "price_1TaDQv71sGl4pt6B38AYOfKk",
+const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>>> = {
+  sandbox: {
+    predicted_gcse_maths_aqa: "price_1TaDR071sGl4pt6BnCzspDWy",
+    predicted_gcse_chem_ocr: "price_1TaDQz71sGl4pt6BGGUASSKR",
+    predicted_gcse_engli_aqa: "price_1TaDQz71sGl4pt6BwG3oqgE9",
+    predicted_gcse_combsci_edx: "price_1TaDQy71sGl4pt6BHaTfU5zY",
+    predicted_alevel_bio_edx: "price_1TaDQx71sGl4pt6Bg0wtqnUQ",
+    predicted_alevel_phys_aqa: "price_1TaDQx71sGl4pt6B4DEuDmtk",
+    predicted_alevel_psych_aqa: "price_1TaDQw71sGl4pt6BGJgw2u20",
+    predicted_alevel_econ_edx: "price_1TaDQv71sGl4pt6B38AYOfKk",
+  },
+  live: {},
 };
 
 const inputSchema = z.object({
   productKey: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/),
   paperLabel: z.string().min(1).max(200),
+  checkoutEnv: z.enum(["sandbox", "live"]),
 });
 
 function getTokenStatus(token: string | undefined) {
@@ -27,10 +32,25 @@ function getTokenStatus(token: string | undefined) {
   return "invalid";
 }
 
-function getStripeEnvironment(token: string): StripeEnv {
-  if (token.startsWith("pk_test_")) return "sandbox";
-  if (token.startsWith("pk_live_")) return "live";
-  throw new Error("Payments client token is invalid for this environment.");
+function getConfiguredClientToken() {
+  return process.env.VITE_PAYMENTS_CLIENT_TOKEN || process.env.STRIPE_PUBLISHABLE_KEY;
+}
+
+function getConfiguredClientTokenSource() {
+  if (process.env.VITE_PAYMENTS_CLIENT_TOKEN) return "VITE_PAYMENTS_CLIENT_TOKEN";
+  if (process.env.STRIPE_PUBLISHABLE_KEY) return "STRIPE_PUBLISHABLE_KEY";
+  return "missing";
+}
+
+function describeTokenStatus(token: string | undefined, expectedEnv: StripeEnv) {
+  const tokenStatus = getTokenStatus(token);
+  const tokenEnv = tokenStatus === "pk_test" ? "sandbox" : tokenStatus === "pk_live" ? "live" : null;
+
+  if (!tokenEnv) {
+    return tokenStatus;
+  }
+
+  return tokenEnv === expectedEnv ? tokenStatus : `${tokenStatus}_mismatch_expected_${expectedEnv}`;
 }
 
 function getSiteOrigin() {
@@ -41,26 +61,32 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const priceId = (PRODUCT_PRICE_MAP as Record<string, string>)[data.productKey];
-    const clientToken = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
-    const tokenStatus = getTokenStatus(clientToken);
+    const stripeMode = data.checkoutEnv;
+    const priceId = PRODUCT_PRICE_MAP[stripeMode][data.productKey];
+    const clientToken = getConfiguredClientToken();
+    const tokenStatus = describeTokenStatus(clientToken, stripeMode);
+    const tokenSource = getConfiguredClientTokenSource();
+    const request = getRequest();
+    const requestUrl = request?.url ?? "unknown";
+    const requestReferer = request?.headers.get("referer") ?? "missing";
 
     console.log("[createPredictedPaperCheckout] selected_product_name", data.paperLabel);
     console.log("[createPredictedPaperCheckout] selected_price_id", priceId ?? "missing");
-    console.log("[createPredictedPaperCheckout] payment_client_token_status", tokenStatus);
+    console.log("[createPredictedPaperCheckout] stripe_mode", stripeMode);
+    console.log("[createPredictedPaperCheckout] payment_client_token_status", `${tokenStatus} (source=${tokenSource})`);
+    console.log("[createPredictedPaperCheckout] request_url", requestUrl);
+    console.log("[createPredictedPaperCheckout] request_referer", requestReferer);
 
     if (!priceId) {
-      return { error: "Unknown product. Please contact support." };
-    }
-
-    if (!clientToken) {
-      return { error: "Payments client token is not configured for this environment." };
+      return {
+        error:
+          stripeMode === "live"
+            ? `Live checkout is not configured for ${data.paperLabel}. Missing live Price ID for ${data.productKey}.`
+            : `Preview checkout is not configured for ${data.paperLabel}. Missing sandbox Price ID for ${data.productKey}.`,
+      };
     }
 
     try {
-      const stripeMode = getStripeEnvironment(clientToken);
-      console.log("[createPredictedPaperCheckout] stripe_mode", stripeMode);
-
       const stripe = createStripeClient(stripeMode);
       const stripePrice = await stripe.prices.retrieve(priceId);
 
@@ -124,6 +150,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
         env: stripeMode,
         priceId,
         tokenStatus,
+        tokenSource,
         purchaseId: purchase.id,
         url: session.url,
       };
