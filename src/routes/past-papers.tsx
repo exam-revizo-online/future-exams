@@ -56,17 +56,27 @@ function PastPapersPage() {
           Direct links to official UK exam board past papers, mark schemes and examiner reports. Revizo links to authentic archives only.
         </p>
 
-        {/* Search & filters */}
-        <div className="mt-6 glass rounded-3xl p-4 md:p-5 grid md:grid-cols-[1fr_auto_auto_auto_auto] gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search subject or paper code"
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-secondary/40 border border-border/60 text-sm outline-none focus:ring-2 focus:ring-primary/40"
-            />
-          </div>
+        {/* Hero search */}
+        <div className="mt-6 glass-strong rounded-2xl p-2 flex items-center gap-2 shadow-[0_0_40px_oklch(0.65_0.22_265_/_0.15)]">
+          <Search className="h-5 w-5 text-muted-foreground ml-3 shrink-0" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search by subject, paper code or topic (e.g. Maths, 8300/1H, Macbeth)"
+            className="flex-1 bg-transparent py-3 text-base outline-none placeholder:text-muted-foreground/70"
+          />
+          {q && (
+            <button
+              onClick={() => setQ("")}
+              className="text-xs text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-white/[0.05]"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+
+        {/* Filters */}
+        <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-2">
           {([
             { value: board, set: setBoard, opts: BOARDS, label: "Board" },
             { value: qual, set: setQual, opts: QUALS, label: "Qualification" },
@@ -78,6 +88,7 @@ function PastPapersPage() {
             </select>
           ))}
         </div>
+
 
         {/* Trending */}
         <div className="mt-8">
