@@ -1,9 +1,68 @@
+import * as React from "react";
+import { render } from "@react-email/components";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, getStripeErrorMessage, type StripeEnv } from "@/lib/stripe.server";
+import { PurchaseConfirmationEmail } from "@/lib/email-templates/purchase-confirmation";
+
+const SITE_NAME = "Revizo";
+const ROOT_DOMAIN = "examrevizo.online";
+const SENDER_DOMAIN = "notify.examrevizo.online";
+const FROM_ADDRESS = `${SITE_NAME} <noreply@${ROOT_DOMAIN}>`;
+
+async function sendPurchaseConfirmationEmail(opts: {
+  recipient: string;
+  paperLabel: string;
+}): Promise<boolean> {
+  try {
+    const dashboardUrl = `https://${ROOT_DOMAIN}/dashboard`;
+    const element = React.createElement(PurchaseConfirmationEmail, {
+      recipient: opts.recipient,
+      paperLabel: opts.paperLabel,
+      downloadUrl: dashboardUrl,
+      dashboardUrl,
+      siteName: SITE_NAME,
+      siteUrl: `https://${ROOT_DOMAIN}`,
+    });
+    const html = await render(element);
+    const text = await render(element, { plainText: true });
+    const messageId = crypto.randomUUID();
+
+    await supabaseAdmin.from("email_send_log").insert({
+      message_id: messageId,
+      template_name: "purchase_confirmation",
+      recipient_email: opts.recipient,
+      status: "pending",
+    });
+
+    const { error } = await supabaseAdmin.rpc("enqueue_email", {
+      queue_name: "transactional_emails",
+      payload: {
+        message_id: messageId,
+        to: opts.recipient,
+        from: FROM_ADDRESS,
+        sender_domain: SENDER_DOMAIN,
+        subject: "Revizo purchase confirmation",
+        html,
+        text,
+        purpose: "transactional",
+        label: "purchase_confirmation",
+        queued_at: new Date().toISOString(),
+      },
+    });
+    if (error) {
+      console.error("[purchase_confirmation] enqueue_error", error.message);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error("[purchase_confirmation] render_error", (e as Error).message);
+    return false;
+  }
+}
 
 const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>>> = {
   sandbox: {
