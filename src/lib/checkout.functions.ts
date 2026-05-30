@@ -185,7 +185,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         line_items: [{ price: stripePrice.id, quantity: 1 }],
-        success_url: `${siteOrigin}/thank-you?purchase=${purchase.id}&session_id={CHECKOUT_SESSION_ID}`,
+        success_url: `${siteOrigin}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${siteOrigin}/predicted?cancelled=1`,
         client_reference_id: purchase.id,
         metadata: {
