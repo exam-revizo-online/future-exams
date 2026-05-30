@@ -91,6 +91,24 @@ function PastPapersPage() {
           ))}
         </div>
 
+        {!authLoading && !user && (
+          <div className="mt-4 glass rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-3 justify-between border border-primary/20">
+            <div className="flex items-start gap-3">
+              <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center text-primary shrink-0">
+                <Lock className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="font-semibold text-sm">Create a free account to download past papers</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Takes under a minute. You'll get personalised papers, mark schemes and exam countdowns.</div>
+              </div>
+            </div>
+            <div className="flex gap-2 shrink-0">
+              <Button asChild size="sm" variant="ghost"><Link to="/sign-in">Sign in</Link></Button>
+              <Button asChild size="sm" className="bg-brand-gradient border-0 glow-blue"><Link to="/sign-up">Create account</Link></Button>
+            </div>
+          </div>
+        )}
+
 
         {/* Trending */}
         <div className="mt-8">
