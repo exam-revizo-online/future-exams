@@ -48,6 +48,7 @@ function PredictedPage() {
     }
     setCheckoutError(null);
     setLoading(true);
+    let redirecting = false;
     try {
       const res = await startCheckout({
         data: {
@@ -62,19 +63,21 @@ function PredictedPage() {
         return;
       }
       if (res?.url && /^https:\/\//.test(res.url)) {
-        // Navigating away — browser will tear down this page; keep button disabled meanwhile.
+        redirecting = true;
         window.location.assign(res.url);
         return;
       }
       const message = "Could not start checkout. Stripe did not return a valid redirect URL.";
       setCheckoutError(message);
       toast.error(message);
-      setLoading(false);
     } catch (e) {
       const message = (e as Error).message || "Checkout failed.";
       setCheckoutError(message);
       toast.error(message);
-      setLoading(false);
+    } finally {
+      if (!redirecting) {
+        setLoading(false);
+      }
     }
   };
 
@@ -160,7 +163,8 @@ function PredictedPage() {
 
             {checkoutError && (
               <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                {checkoutError}
+                <p className="font-medium">Checkout error</p>
+                <p className="mt-1 leading-relaxed">{checkoutError}</p>
               </div>
             )}
           </div>
