@@ -92,7 +92,7 @@ export function Navbar() {
               size="sm"
               variant="ghost"
               onClick={handleSignOut}
-              className="hidden md:inline-flex text-muted-foreground hover:text-foreground"
+              className="hidden md:inline-flex whitespace-nowrap text-muted-foreground hover:text-foreground"
             >
               <LogOut className="h-4 w-4 mr-1.5" /> Sign out
             </Button>
