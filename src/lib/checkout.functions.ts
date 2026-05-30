@@ -1,9 +1,68 @@
+import * as React from "react";
+import { render } from "@react-email/components";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, getStripeErrorMessage, type StripeEnv } from "@/lib/stripe.server";
+import { PurchaseConfirmationEmail } from "@/lib/email-templates/purchase-confirmation";
+
+const SITE_NAME = "Revizo";
+const ROOT_DOMAIN = "examrevizo.online";
+const SENDER_DOMAIN = "notify.examrevizo.online";
+const FROM_ADDRESS = `${SITE_NAME} <noreply@${ROOT_DOMAIN}>`;
+
+async function sendPurchaseConfirmationEmail(opts: {
+  recipient: string;
+  paperLabel: string;
+}): Promise<boolean> {
+  try {
+    const dashboardUrl = `https://${ROOT_DOMAIN}/dashboard`;
+    const element = React.createElement(PurchaseConfirmationEmail, {
+      recipient: opts.recipient,
+      paperLabel: opts.paperLabel,
+      downloadUrl: dashboardUrl,
+      dashboardUrl,
+      siteName: SITE_NAME,
+      siteUrl: `https://${ROOT_DOMAIN}`,
+    });
+    const html = await render(element);
+    const text = await render(element, { plainText: true });
+    const messageId = crypto.randomUUID();
+
+    await supabaseAdmin.from("email_send_log").insert({
+      message_id: messageId,
+      template_name: "purchase_confirmation",
+      recipient_email: opts.recipient,
+      status: "pending",
+    });
+
+    const { error } = await supabaseAdmin.rpc("enqueue_email", {
+      queue_name: "transactional_emails",
+      payload: {
+        message_id: messageId,
+        to: opts.recipient,
+        from: FROM_ADDRESS,
+        sender_domain: SENDER_DOMAIN,
+        subject: "Revizo purchase confirmation",
+        html,
+        text,
+        purpose: "transactional",
+        label: "purchase_confirmation",
+        queued_at: new Date().toISOString(),
+      },
+    });
+    if (error) {
+      console.error("[purchase_confirmation] enqueue_error", error.message);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error("[purchase_confirmation] render_error", (e as Error).message);
+    return false;
+  }
+}
 
 const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>>> = {
   sandbox: {
@@ -126,7 +185,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         line_items: [{ price: stripePrice.id, quantity: 1 }],
-        success_url: `${siteOrigin}/thank-you?purchase=${purchase.id}&session_id={CHECKOUT_SESSION_ID}`,
+        success_url: `${siteOrigin}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${siteOrigin}/predicted?cancelled=1`,
         client_reference_id: purchase.id,
         metadata: {
@@ -172,78 +231,139 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   });
 
 const verifySchema = z.object({
-  purchaseId: z.string().uuid(),
-  sessionId: z.string().min(1).max(200),
+  purchaseId: z.string().uuid().optional(),
+  sessionId: z.string().min(8).max(200).regex(/^cs_(test|live)_[A-Za-z0-9]+$/),
 });
+
+type VerifyOk = {
+  status: "paid" | "pending";
+  purchaseId: string;
+  paperLabel: string | null;
+  emailStatus: "sent" | "failed" | "unavailable";
+};
 
 export const verifyCheckoutSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => verifySchema.parse(input))
-  .handler(async ({ data, context }) => {
-    const { userId } = context;
+  .handler(async ({ data, context }): Promise<VerifyOk | { error: string }> => {
+    const { userId, claims } = context;
+    const userEmail = (claims as { email?: string } | null)?.email ?? null;
 
-    // Look up purchase, ensure ownership
-    const { data: purchase, error: pErr } = await supabaseAdmin
-      .from("purchases")
-      .select("id, user_id, status, paper_label, stripe_session_id, confirmation_email_sent")
-      .eq("id", data.purchaseId)
-      .maybeSingle();
+    // 1) Resolve purchase by purchaseId OR by stripe_session_id (so the
+    //    thank-you flow works with only ?session_id=... in the URL).
+    let purchase: {
+      id: string;
+      user_id: string;
+      status: string;
+      paper_label: string | null;
+      stripe_session_id: string | null;
+      confirmation_email_sent: boolean;
+    } | null = null;
 
-    if (pErr) return { error: pErr.message };
-    if (!purchase) return { error: "Purchase not found" };
-    if (purchase.user_id !== userId) return { error: "Not your purchase" };
-
-    // Already confirmed — return immediately (idempotent)
-    if (purchase.status === "paid") {
-      return {
-        status: "paid" as const,
-        purchaseId: purchase.id,
-        paperLabel: purchase.paper_label,
-        emailStatus: purchase.confirmation_email_sent ? ("sent" as const) : ("unavailable" as const),
-      };
+    if (data.purchaseId) {
+      const { data: row, error } = await supabaseAdmin
+        .from("purchases")
+        .select("id, user_id, status, paper_label, stripe_session_id, confirmation_email_sent")
+        .eq("id", data.purchaseId)
+        .maybeSingle();
+      if (error) return { error: error.message };
+      purchase = row;
     }
 
-    // Infer Stripe env from session id prefix
-    const stripeEnv: StripeEnv = data.sessionId.startsWith("cs_live_") ? "live" : "sandbox";
+    if (!purchase) {
+      const { data: row, error } = await supabaseAdmin
+        .from("purchases")
+        .select("id, user_id, status, paper_label, stripe_session_id, confirmation_email_sent")
+        .eq("stripe_session_id", data.sessionId)
+        .maybeSingle();
+      if (error) return { error: error.message };
+      purchase = row;
+    }
 
+    // 2) Always retrieve the Stripe session up front so we can (a) verify
+    //    payment status and (b) recover the purchase via metadata if the
+    //    local row hasn't been linked yet.
+    const stripeEnv: StripeEnv = data.sessionId.startsWith("cs_live_") ? "live" : "sandbox";
+    let session: Awaited<ReturnType<ReturnType<typeof createStripeClient>["checkout"]["sessions"]["retrieve"]>>;
     try {
       const stripe = createStripeClient(stripeEnv);
-      const session = await stripe.checkout.sessions.retrieve(data.sessionId);
-
-      // Cross-check the session belongs to this purchase
-      const sessionPurchaseId =
-        (session.metadata && session.metadata.purchase_id) || session.client_reference_id;
-      if (sessionPurchaseId && sessionPurchaseId !== purchase.id) {
-        return { error: "Checkout session does not match this purchase." };
-      }
-
-      if (session.payment_status !== "paid") {
-        return {
-          status: "pending" as const,
-          purchaseId: purchase.id,
-          paperLabel: purchase.paper_label,
-          emailStatus: "unavailable" as const,
-        };
-      }
-
-      // Mark paid (idempotent — webhook may have already done this)
-      const { error: updErr } = await supabaseAdmin
-        .from("purchases")
-        .update({ status: "paid", stripe_session_id: session.id })
-        .eq("id", purchase.id)
-        .eq("user_id", userId);
-
-      if (updErr) return { error: updErr.message };
-
-      return {
-        status: "paid" as const,
-        purchaseId: purchase.id,
-        paperLabel: purchase.paper_label,
-        emailStatus: "unavailable" as const,
-      };
+      session = await stripe.checkout.sessions.retrieve(data.sessionId);
     } catch (error) {
       const message = getStripeErrorMessage(error);
       console.error("[verifyCheckoutSession] stripe_error", message);
       return { error: message };
     }
+
+    // Recover purchase by metadata.purchase_id / client_reference_id if needed
+    const metaPurchaseId =
+      (session.metadata && (session.metadata as Record<string, string>).purchase_id) ||
+      session.client_reference_id ||
+      null;
+    if (!purchase && metaPurchaseId) {
+      const { data: row } = await supabaseAdmin
+        .from("purchases")
+        .select("id, user_id, status, paper_label, stripe_session_id, confirmation_email_sent")
+        .eq("id", metaPurchaseId)
+        .maybeSingle();
+      purchase = row;
+    }
+
+    if (!purchase) return { error: "Purchase not found for this checkout session." };
+    if (purchase.user_id !== userId) return { error: "Not your purchase" };
+
+    // Defence-in-depth: if both ids are present, they must match
+    if (metaPurchaseId && metaPurchaseId !== purchase.id) {
+      return { error: "Checkout session does not match this purchase." };
+    }
+
+    // 3) Idempotent: already confirmed
+    if (purchase.status === "paid") {
+      return {
+        status: "paid",
+        purchaseId: purchase.id,
+        paperLabel: purchase.paper_label,
+        emailStatus: purchase.confirmation_email_sent ? "sent" : "unavailable",
+      };
+    }
+
+    if (session.payment_status !== "paid") {
+      return {
+        status: "pending",
+        purchaseId: purchase.id,
+        paperLabel: purchase.paper_label,
+        emailStatus: "unavailable",
+      };
+    }
+
+    // 4) Mark paid (idempotent — webhook may have raced us)
+    const { error: updErr } = await supabaseAdmin
+      .from("purchases")
+      .update({ status: "paid", stripe_session_id: session.id })
+      .eq("id", purchase.id)
+      .eq("user_id", userId);
+
+    if (updErr) return { error: updErr.message };
+
+    // 5) Send branded confirmation email (best-effort, never blocks unlock)
+    let emailStatus: "sent" | "failed" | "unavailable" = "unavailable";
+    if (userEmail && !purchase.confirmation_email_sent) {
+      const ok = await sendPurchaseConfirmationEmail({
+        recipient: userEmail,
+        paperLabel: purchase.paper_label ?? "Revizo Predicted Paper",
+      });
+      emailStatus = ok ? "sent" : "failed";
+      if (ok) {
+        await supabaseAdmin
+          .from("purchases")
+          .update({ confirmation_email_sent: true })
+          .eq("id", purchase.id);
+      }
+    }
+
+    return {
+      status: "paid",
+      purchaseId: purchase.id,
+      paperLabel: purchase.paper_label,
+      emailStatus,
+    };
   });

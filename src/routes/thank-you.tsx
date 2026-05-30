@@ -11,6 +11,7 @@ import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
 
 export const Route = createFileRoute("/thank-you")({
   validateSearch: (s: Record<string, unknown>) => ({
+    // `purchase` is legacy/optional — flow now works with just `session_id`
     purchase: typeof s.purchase === "string" ? s.purchase : undefined,
     session_id: typeof s.session_id === "string" ? s.session_id : undefined,
   }),
@@ -26,24 +27,26 @@ function ThankYouPage() {
   const [label, setLabel] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [emailStatus, setEmailStatus] = useState<"sent" | "failed" | "unavailable" | null>(null);
+  const [purchaseId, setPurchaseId] = useState<string | null>(purchase ?? null);
   const verify = useServerFn(verifyCheckoutSession);
   const ran = useRef(false);
 
   useEffect(() => {
     if (ran.current) return;
     ran.current = true;
-    if (!purchase || !session_id) { setStatus("missing"); return; }
+    if (!session_id) { setStatus("missing"); return; }
 
     let attempts = 0;
     const tick = async () => {
       try {
         const res = await verify({ data: { purchaseId: purchase, sessionId: session_id } });
-        if ("error" in res && res.error) {
+        if ("error" in res) {
           setErrorMsg(res.error);
           setStatus("error");
           return;
         }
         setLabel(res.paperLabel ?? null);
+        setPurchaseId(res.purchaseId);
         if (res.status === "paid") {
           setStatus("paid");
           setEmailStatus(res.emailStatus);
@@ -124,7 +127,7 @@ function ThankYouPage() {
                     Your secure PDF link is generated on demand and is always available in <strong className="text-foreground">My Purchased Papers</strong> on your dashboard.
                   </p>
                   <div className="mt-3">
-                    {purchase && <ThankYouDownloadButton purchaseId={purchase} />}
+                    {purchaseId && <ThankYouDownloadButton purchaseId={purchaseId} />}
                   </div>
                 </div>
               </div>
