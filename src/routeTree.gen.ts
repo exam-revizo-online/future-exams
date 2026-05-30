@@ -21,7 +21,9 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedEducudoRouteImport } from './routes/_authenticated/educudo'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -86,9 +88,19 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedEducudoRoute = AuthenticatedEducudoRouteImport.update({
+  id: '/educudo',
+  path: '/educudo',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const LovableEmailQueueProcessRoute =
@@ -124,7 +136,9 @@ export interface FileRoutesByFullPath {
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/educudo': typeof AuthenticatedEducudoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -142,7 +156,9 @@ export interface FileRoutesByTo {
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/educudo': typeof AuthenticatedEducudoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -162,7 +178,9 @@ export interface FileRoutesById {
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/educudo': typeof AuthenticatedEducudoRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -182,7 +200,9 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/tutors'
     | '/verify-email'
+    | '/chat'
     | '/dashboard'
+    | '/educudo'
     | '/onboarding'
     | '/settings'
     | '/api/public/payments/webhook'
@@ -200,7 +220,9 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/tutors'
     | '/verify-email'
+    | '/chat'
     | '/dashboard'
+    | '/educudo'
     | '/onboarding'
     | '/settings'
     | '/api/public/payments/webhook'
@@ -219,7 +241,9 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/tutors'
     | '/verify-email'
+    | '/_authenticated/chat'
     | '/_authenticated/dashboard'
+    | '/_authenticated/educudo'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
     | '/api/public/payments/webhook'
@@ -331,11 +355,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/educudo': {
+      id: '/_authenticated/educudo'
+      path: '/educudo'
+      fullPath: '/educudo'
+      preLoaderRoute: typeof AuthenticatedEducudoRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/chat': {
+      id: '/_authenticated/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof AuthenticatedChatRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/lovable/email/queue/process': {
@@ -370,13 +408,17 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedEducudoRoute: typeof AuthenticatedEducudoRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedEducudoRoute: AuthenticatedEducudoRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
 }

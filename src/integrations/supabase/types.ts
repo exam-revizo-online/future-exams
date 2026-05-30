@@ -50,6 +50,205 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_bans: {
+        Row: {
+          banned_until: string | null
+          created_at: string
+          id: string
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          banned_until?: string | null
+          created_at?: string
+          id?: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          banned_until?: string | null
+          created_at?: string
+          id?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      chat_groups: {
+        Row: {
+          created_at: string
+          exam_board: string
+          id: string
+          name: string
+          qualification: string
+          subject: string
+        }
+        Insert: {
+          created_at?: string
+          exam_board: string
+          id?: string
+          name: string
+          qualification: string
+          subject: string
+        }
+        Update: {
+          created_at?: string
+          exam_board?: string
+          id?: string
+          name?: string
+          qualification?: string
+          subject?: string
+        }
+        Relationships: []
+      }
+      chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          flagged: boolean
+          flagged_reason: string | null
+          group_id: string
+          id: string
+          image_path: string | null
+          user_id: string
+          visible: boolean
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          flagged?: boolean
+          flagged_reason?: string | null
+          group_id: string
+          id?: string
+          image_path?: string | null
+          user_id: string
+          visible?: boolean
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          flagged?: boolean
+          flagged_reason?: string | null
+          group_id?: string
+          id?: string
+          image_path?: string | null
+          user_id?: string
+          visible?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "chat_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_warnings: {
+        Row: {
+          created_at: string
+          group_id: string | null
+          id: string
+          level: string
+          message_id: string | null
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          group_id?: string | null
+          id?: string
+          level: string
+          message_id?: string | null
+          reason: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          group_id?: string | null
+          id?: string
+          level?: string
+          message_id?: string | null
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_warnings_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "chat_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_warnings_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      educudo_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      educudo_messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "educudo_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "educudo_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -549,6 +748,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_chat_banned: { Args: { _user_id: string }; Returns: boolean }
       is_username_available: { Args: { _username: string }; Returns: boolean }
       move_to_dlq: {
         Args: {
@@ -566,6 +766,10 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      user_matches_group: {
+        Args: { _group_id: string; _user_id: string }
+        Returns: boolean
       }
     }
     Enums: {
