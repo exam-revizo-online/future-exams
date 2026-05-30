@@ -25,6 +25,7 @@ const YEARS = ["All", "2024", "2023", "2022"];
 const PAPER_TYPES = ["All", "Question Paper", "Mark Scheme", "Examiner Report"];
 
 function PastPapersPage() {
+  const { user, loading: authLoading } = useAuth();
   const [q, setQ] = useState("");
   const [board, setBoard] = useState("All");
   const [qual, setQual] = useState("All");
