@@ -116,6 +116,39 @@ export function AuthShell({ title, subtitle, mode, footer }: Props) {
     }
   };
 
+  const handleApple = async () => {
+    setLoading(true);
+    setAuthError(null);
+    try {
+      const result = await lovable.auth.signInWithOAuth("apple", {
+        redirect_uri: `${window.location.origin}/dashboard`,
+      });
+      if (result.error) {
+        const msg = result.error instanceof Error ? result.error.message : "Apple sign-in failed";
+        setAuthError(msg);
+        toast.error(msg);
+        return;
+      }
+      if (result.redirected) return;
+      const session = await waitForSession();
+      if (!session) {
+        const msg =
+          "Signed in with Apple, but your browser blocked the session from being saved. " +
+          "Try opening this page in your default browser instead of an in-app browser.";
+        setAuthError(msg);
+        toast.error("Couldn't save your session on this device");
+        return;
+      }
+      navigate({ to: "/dashboard" });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Apple sign-in failed";
+      setAuthError(msg);
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-16 relative overflow-hidden">
       <div className="absolute inset-0 grid-bg pointer-events-none" />
@@ -142,6 +175,19 @@ export function AuthShell({ title, subtitle, mode, footer }: Props) {
               <path fill="#fff" d="M21.35 11.1H12v3.2h5.35c-.23 1.4-1.66 4.1-5.35 4.1-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.84 0 3.07.78 3.77 1.46l2.57-2.47C16.86 3.92 14.62 3 12 3 6.97 3 2.9 7.06 2.9 12.1S6.97 21.2 12 21.2c6.93 0 9.5-4.87 9.5-7.39 0-.5-.05-.88-.15-1.7z"/>
             </svg>
             Continue with Google
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3 w-full glass border-border/60 h-11"
+            onClick={handleApple}
+            disabled={loading}
+          >
+            <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.365 1.43c0 1.14-.46 2.23-1.21 3.02-.81.85-2.13 1.51-3.21 1.43-.13-1.11.43-2.27 1.16-3.04.82-.86 2.24-1.5 3.26-1.41zM20.5 17.13c-.55 1.28-.82 1.86-1.53 2.99-1 1.58-2.4 3.54-4.14 3.55-1.55.02-1.95-1.01-4.05-1-2.1.01-2.54 1.02-4.09 1-1.74-.02-3.07-1.79-4.07-3.37-2.8-4.42-3.1-9.6-1.37-12.36 1.23-1.96 3.17-3.11 4.99-3.11 1.86 0 3.03 1.02 4.57 1.02 1.5 0 2.41-1.02 4.56-1.02 1.62 0 3.35.88 4.58 2.4-4.03 2.21-3.37 7.98.55 9.9z"/>
+            </svg>
+            Continue with Apple
           </Button>
 
           {authError && (
