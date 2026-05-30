@@ -125,7 +125,7 @@ function OnboardingPage() {
         survey: { reason, source, biggestProblem: biggestProblem || undefined, primaryUse, revisionFrequency },
       } });
       toast.success("All set — welcome to Revizo!");
-      navigate({ to: "/dashboard" });
+      navigate({ to: "/past-papers" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save");
     } finally {
