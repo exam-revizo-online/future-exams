@@ -31,7 +31,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "future-exams"
+const SITE_NAME = "Revizo"
 const SENDER_DOMAIN = "notify.examrevizo.online"
 const ROOT_DOMAIN = "examrevizo.online"
 const FROM_DOMAIN = "examrevizo.online"
