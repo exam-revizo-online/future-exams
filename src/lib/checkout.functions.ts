@@ -75,7 +75,16 @@ const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>>> = {
     predicted_alevel_psych_aqa: "price_1TaDQw71sGl4pt6BGJgw2u20",
     predicted_alevel_econ_edx: "price_1TaDQv71sGl4pt6B38AYOfKk",
   },
-  live: {},
+  live: {
+    predicted_gcse_maths_aqa: "price_1TZiPXGAumWtyUPNNaxTq9pK",
+    predicted_gcse_chem_ocr: "price_1TZiPYGAumWtyUPNFfQW7PqQ",
+    predicted_gcse_engli_aqa: "price_1TZiPZGAumWtyUPNsJDryMjF",
+    predicted_gcse_combsci_edx: "price_1TZiPaGAumWtyUPNOH5KNvED",
+    predicted_alevel_bio_edx: "price_1TZiPWGAumWtyUPNlqLzo42y",
+    predicted_alevel_phys_aqa: "price_1TZiPWGAumWtyUPNxTPuBKdB",
+    predicted_alevel_psych_aqa: "price_1TZiPXGAumWtyUPNy97dbnKk",
+    predicted_alevel_econ_edx: "price_1TZiPaGAumWtyUPN44r7V0eT",
+  },
 };
 
 const inputSchema = z.object({

@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
+import { EducudoBubble } from "@/components/revizo/EducudoBubble";
 
 import appCss from "../styles.css?url";
 
@@ -119,6 +120,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
+      <EducudoBubble />
       <Toaster position="top-center" theme="dark" />
     </QueryClientProvider>
   );
