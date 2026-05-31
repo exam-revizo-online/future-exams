@@ -15,7 +15,7 @@ import {
   deleteEducudoConversation,
 } from "@/lib/educudo.functions";
 
-export const Route = createFileRoute("/_authenticated/educudo")({
+export const Route = createFileRoute("/_authenticated/eduowl")({
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/sign-in" });
