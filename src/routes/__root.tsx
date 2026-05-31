@@ -84,8 +84,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "Revizo" },
       { name: "twitter:description", content: "Revizo is a UK exam countdown and revision platform for students." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/dcacc9fe-93f4-4c86-8e80-89b0ab2800dd/id-preview-dfa48aed--c7b357cb-d4ae-41db-8a8f-97d7ba1a9a1c.lovable.app-1779306483245.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/dcacc9fe-93f4-4c86-8e80-89b0ab2800dd/id-preview-dfa48aed--c7b357cb-d4ae-41db-8a8f-97d7ba1a9a1c.lovable.app-1779306483245.png" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/7ab5e21f-2a82-441b-87dc-4159c02fe3ae" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/7ab5e21f-2a82-441b-87dc-4159c02fe3ae" },
     ],
     links: [
       {
