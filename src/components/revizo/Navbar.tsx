@@ -17,7 +17,7 @@ const navLinks = [
 const authedLinks = [
   { label: "Dashboard", to: "/dashboard" as const },
   { label: "Chat", to: "/chat" as const },
-  { label: "Educudo", to: "/educudo" as const },
+  { label: "EduOwl", to: "/eduowl" as const },
   { label: "Settings", to: "/settings" as const },
 ];
 

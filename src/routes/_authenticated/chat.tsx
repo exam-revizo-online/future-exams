@@ -142,7 +142,7 @@ function ChatPage() {
           <div className="mb-6">
             <h1 className="text-3xl font-bold tracking-tight text-foreground">Group chat</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Talk to other students in your qualification, subject and exam board. Be kind. Be safe. Educudo is watching 🦉.
+              Talk to other students in your qualification, subject and exam board. Be kind. Be safe. EduOwl is watching 🦉.
             </p>
           </div>
 

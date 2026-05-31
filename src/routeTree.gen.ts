@@ -21,7 +21,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
-import { Route as AuthenticatedEducudoRouteImport } from './routes/_authenticated/educudo'
+import { Route as AuthenticatedEduowlRouteImport } from './routes/_authenticated/eduowl'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -88,9 +88,9 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedEducudoRoute = AuthenticatedEducudoRouteImport.update({
-  id: '/educudo',
-  path: '/educudo',
+const AuthenticatedEduowlRoute = AuthenticatedEduowlRouteImport.update({
+  id: '/eduowl',
+  path: '/eduowl',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -138,7 +138,7 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/educudo': typeof AuthenticatedEducudoRoute
+  '/eduowl': typeof AuthenticatedEduowlRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -158,7 +158,7 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/educudo': typeof AuthenticatedEducudoRoute
+  '/eduowl': typeof AuthenticatedEduowlRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -180,7 +180,7 @@ export interface FileRoutesById {
   '/verify-email': typeof VerifyEmailRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/educudo': typeof AuthenticatedEducudoRoute
+  '/_authenticated/eduowl': typeof AuthenticatedEduowlRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -202,7 +202,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/chat'
     | '/dashboard'
-    | '/educudo'
+    | '/eduowl'
     | '/onboarding'
     | '/settings'
     | '/api/public/payments/webhook'
@@ -222,7 +222,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/chat'
     | '/dashboard'
-    | '/educudo'
+    | '/eduowl'
     | '/onboarding'
     | '/settings'
     | '/api/public/payments/webhook'
@@ -243,7 +243,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/_authenticated/chat'
     | '/_authenticated/dashboard'
-    | '/_authenticated/educudo'
+    | '/_authenticated/eduowl'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
     | '/api/public/payments/webhook'
@@ -355,11 +355,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/educudo': {
-      id: '/_authenticated/educudo'
-      path: '/educudo'
-      fullPath: '/educudo'
-      preLoaderRoute: typeof AuthenticatedEducudoRouteImport
+    '/_authenticated/eduowl': {
+      id: '/_authenticated/eduowl'
+      path: '/eduowl'
+      fullPath: '/eduowl'
+      preLoaderRoute: typeof AuthenticatedEduowlRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/dashboard': {
@@ -410,7 +410,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteChildren {
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedEducudoRoute: typeof AuthenticatedEducudoRoute
+  AuthenticatedEduowlRoute: typeof AuthenticatedEduowlRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
 }
@@ -418,7 +418,7 @@ interface AuthenticatedRouteChildren {
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedEducudoRoute: AuthenticatedEducudoRoute,
+  AuthenticatedEduowlRoute: AuthenticatedEduowlRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
 }
@@ -446,3 +446,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
