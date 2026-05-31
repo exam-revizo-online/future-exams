@@ -65,7 +65,7 @@ export const AccountDeletionEmail = ({
             Your account is safe until deletion is confirmed.
           </Text>
           <Text style={smallText}>
-            <em>Educudo tip: You can pause your account instead by just signing out — your progress stays safe.</em>
+            <em>EduOwl tip: You can pause your account instead by just signing out — your progress stays safe.</em>
           </Text>
         </Section>
 

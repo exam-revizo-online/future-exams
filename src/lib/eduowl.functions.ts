@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const SYSTEM_PROMPT = `You are Educudo, Revizo's friendly AI study mascot — a smart, kind, slightly cheeky owl who helps UK students (GCSE, A-Level, BTEC, T-Level) revise smarter and use Revizo safely.
+const SYSTEM_PROMPT = `You are EduOwl, Revizo's friendly AI study mascot — a smart, kind, slightly cheeky owl who helps UK students (GCSE, A-Level, BTEC, T-Level) revise smarter and use Revizo safely.
 
 Persona:
 - Warm, concise, encouraging. Speak like a clever older sibling.
@@ -28,7 +28,7 @@ const messageSchema = z.object({
   content: z.string().min(1).max(4000),
 });
 
-export const listEducudoConversations = createServerFn({ method: "GET" })
+export const listEduOwlConversations = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase } = context;
@@ -41,7 +41,7 @@ export const listEducudoConversations = createServerFn({ method: "GET" })
     return { conversations: data ?? [] };
   });
 
-export const getEducudoMessages = createServerFn({ method: "GET" })
+export const getEduOwlMessages = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
@@ -55,7 +55,7 @@ export const getEducudoMessages = createServerFn({ method: "GET" })
     return { messages: msgs ?? [] };
   });
 
-export const createEducudoConversation = createServerFn({ method: "POST" })
+export const createEduOwlConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ title: z.string().min(1).max(120).optional() }).parse(d))
   .handler(async ({ data, context }) => {
@@ -69,7 +69,7 @@ export const createEducudoConversation = createServerFn({ method: "POST" })
     return { conversation: conv };
   });
 
-export const deleteEducudoConversation = createServerFn({ method: "POST" })
+export const deleteEduOwlConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
@@ -79,7 +79,7 @@ export const deleteEducudoConversation = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export const sendEducudoMessage = createServerFn({ method: "POST" })
+export const sendEduOwlMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
@@ -93,7 +93,7 @@ export const sendEducudoMessage = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("Educudo is not configured. Please contact support.");
+    if (!apiKey) throw new Error("EduOwl is not configured. Please contact support.");
 
     let conversationId = data.conversationId ?? null;
     if (!conversationId) {
@@ -126,12 +126,12 @@ export const sendEducudoMessage = createServerFn({ method: "POST" })
         ],
       }),
     });
-    if (res.status === 429) throw new Error("Educudo is taking a quick breather (rate limited). Try again in a moment.");
-    if (res.status === 402) throw new Error("Educudo credits are exhausted. Please try later.");
+    if (res.status === 429) throw new Error("EduOwl is taking a quick breather (rate limited). Try again in a moment.");
+    if (res.status === 402) throw new Error("EduOwl credits are exhausted. Please try later.");
     if (!res.ok) {
       const t = await res.text();
-      console.error("[educudo] gateway error", res.status, t);
-      throw new Error("Educudo couldn't reply just now.");
+      console.error("[eduowl] gateway error", res.status, t);
+      throw new Error("EduOwl couldn't reply just now.");
     }
     const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
     const reply = json.choices?.[0]?.message?.content?.trim() ?? "Hoot! Couldn't think of anything. Try again?";

@@ -8,36 +8,36 @@ import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  listEducudoConversations,
-  getEducudoMessages,
-  sendEducudoMessage,
-  createEducudoConversation,
-  deleteEducudoConversation,
-} from "@/lib/educudo.functions";
+  listEduOwlConversations,
+  getEduOwlMessages,
+  sendEduOwlMessage,
+  createEduOwlConversation,
+  deleteEduOwlConversation,
+} from "@/lib/eduowl.functions";
 
 export const Route = createFileRoute("/_authenticated/eduowl")({
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/sign-in" });
   },
-  component: EducudoPage,
+  component: EduOwlPage,
   errorComponent: ({ error }) => (
     <div className="min-h-screen bg-background pt-32 px-4 text-center text-muted-foreground">
-      Couldn't load Educudo: {error.message}
+      Couldn't load EduOwl: {error.message}
     </div>
   ),
 });
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-function EducudoPage() {
-  const listConv = useServerFn(listEducudoConversations);
-  const getMsgs = useServerFn(getEducudoMessages);
-  const send = useServerFn(sendEducudoMessage);
-  const createConv = useServerFn(createEducudoConversation);
-  const delConv = useServerFn(deleteEducudoConversation);
+function EduOwlPage() {
+  const listConv = useServerFn(listEduOwlConversations);
+  const getMsgs = useServerFn(getEduOwlMessages);
+  const send = useServerFn(sendEduOwlMessage);
+  const createConv = useServerFn(createEduOwlConversation);
+  const delConv = useServerFn(deleteEduOwlConversation);
 
-  const convQ = useQuery({ queryKey: ["educudo-conversations"], queryFn: () => listConv() });
+  const convQ = useQuery({ queryKey: ["eduowl-conversations"], queryFn: () => listConv() });
   const conversations = convQ.data?.conversations ?? [];
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -46,7 +46,7 @@ function EducudoPage() {
   }, [conversations, selectedId]);
 
   const msgsQ = useQuery({
-    queryKey: ["educudo-messages", selectedId],
+    queryKey: ["eduowl-messages", selectedId],
     queryFn: () => getMsgs({ data: { conversationId: selectedId! } }),
     enabled: !!selectedId,
   });
@@ -80,7 +80,7 @@ function EducudoPage() {
       await Promise.all([convQ.refetch(), msgsQ.refetch()]);
     } catch (e) {
       setDraft((d) => d.slice(0, -1));
-      toast.error(e instanceof Error ? e.message : "Educudo couldn't reply");
+      toast.error(e instanceof Error ? e.message : "EduOwl couldn't reply");
     } finally {
       setSending(false);
     }
@@ -106,7 +106,7 @@ function EducudoPage() {
           <div className="mb-6 flex items-center gap-3">
             <span className="text-3xl">🦉</span>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground">Educudo</h1>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground">EduOwl</h1>
               <p className="text-sm text-muted-foreground">Your friendly Revizo study mascot.</p>
             </div>
           </div>
@@ -142,7 +142,7 @@ function EducudoPage() {
                 {messages.length === 0 && (
                   <div className="text-sm text-muted-foreground text-center py-10">
                     <Sparkles className="h-5 w-5 mx-auto mb-2 text-primary" />
-                    Ask Educudo to plan revision, explain a topic, or help you use Revizo safely.
+                    Ask EduOwl to plan revision, explain a topic, or help you use Revizo safely.
                   </div>
                 )}
                 {messages.map((m, i) => (
@@ -157,7 +157,7 @@ function EducudoPage() {
                 ))}
                 {sending && (
                   <div className="bg-white/[0.06] text-muted-foreground rounded-2xl px-3 py-2 text-sm inline-flex items-center gap-2">
-                    <Loader2 className="h-3 w-3 animate-spin" /> Educudo is thinking…
+                    <Loader2 className="h-3 w-3 animate-spin" /> EduOwl is thinking…
                   </div>
                 )}
               </div>
@@ -180,7 +180,7 @@ function EducudoPage() {
                   }}
                   rows={1}
                   maxLength={4000}
-                  placeholder="Ask Educudo anything…"
+                  placeholder="Ask EduOwl anything…"
                   className="flex-1 resize-none rounded-xl bg-white/[0.03] border border-border/60 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
                 <button

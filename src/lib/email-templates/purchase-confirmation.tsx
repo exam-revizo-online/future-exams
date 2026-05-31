@@ -59,7 +59,7 @@ export const PurchaseConfirmationEmail = ({
             They are designed to support your revision and are not guaranteed to appear in your real exam.
           </Text>
           <Text style={smallText}>
-            <em>Educudo tip: You can access your revision tools anytime from your Revizo dashboard.</em>
+            <em>EduOwl tip: You can access your revision tools anytime from your Revizo dashboard.</em>
           </Text>
         </Section>
 
