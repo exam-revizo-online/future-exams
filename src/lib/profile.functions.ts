@@ -1,11 +1,57 @@
+import * as React from "react";
+import { render } from "@react-email/components";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createHash } from "crypto";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { AccountDeletionEmail } from "@/lib/email-templates/account-deletion";
+
+const SITE_NAME = "Revizo";
+const ROOT_DOMAIN = "examrevizo.online";
+const SENDER_DOMAIN = "notify.examrevizo.online";
+const FROM_ADDRESS = `${SITE_NAME} <noreply@${ROOT_DOMAIN}>`;
 
 function hashEmail(email: string): string {
   return createHash("sha256").update(email.toLowerCase().trim()).digest("hex");
+}
+
+async function sendAccountDeletionEmail(recipient: string): Promise<void> {
+  try {
+    const element = React.createElement(AccountDeletionEmail, {
+      siteName: SITE_NAME,
+      siteUrl: `https://${ROOT_DOMAIN}`,
+      cancelUrl: `https://${ROOT_DOMAIN}/sign-up`,
+      scheduledDeletionDate: "Now — your account has been removed",
+    });
+    const html = await render(element);
+    const text = await render(element, { plainText: true });
+    const messageId = crypto.randomUUID();
+    await supabaseAdmin.from("email_send_log").insert({
+      message_id: messageId,
+      template_name: "account_deletion",
+      recipient_email: recipient,
+      status: "pending",
+    });
+    const { error } = await supabaseAdmin.rpc("enqueue_email", {
+      queue_name: "transactional_emails",
+      payload: {
+        message_id: messageId,
+        to: recipient,
+        from: FROM_ADDRESS,
+        sender_domain: SENDER_DOMAIN,
+        subject: "Your Revizo account has been deleted",
+        html,
+        text,
+        purpose: "transactional",
+        label: "account_deletion",
+        queued_at: new Date().toISOString(),
+      },
+    });
+    if (error) console.error("[account_deletion] enqueue_error", error.message);
+  } catch (e) {
+    console.error("[account_deletion] render_error", (e as Error).message);
+  }
 }
 
 // Pre-signup check — is this email blocked from re-registering?
@@ -155,6 +201,9 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     // Delete the auth user (cascades to profiles via FK ON DELETE CASCADE in default schema).
     const { error: delErr } = await supabaseAdmin.auth.admin.deleteUser(context.userId);
     if (delErr) throw new Error(delErr.message);
+
+    // Best-effort: send branded confirmation that the account was deleted.
+    if (email) await sendAccountDeletionEmail(email);
 
     return { ok: true };
   });
