@@ -299,6 +299,43 @@ function Dashboard() {
           )}
         </div>
 
+        {/* My Bundle Purchases */}
+        <div className="mt-6 glass rounded-3xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4 text-accent" /> My Bundles</div>
+            <Link to="/bundles" className="text-xs text-primary hover:underline">Browse bundles →</Link>
+          </div>
+          {(() => {
+            const bundlePurchases = purchases.filter((p) => p.notes?.startsWith("bundle:"));
+            if (loadingPurchases) return <div className="text-sm text-muted-foreground">Loading your bundles…</div>;
+            if (bundlePurchases.length === 0) {
+              return (
+                <div className="glass-strong rounded-2xl p-6 text-center text-sm text-muted-foreground">
+                  You haven't purchased any bundles yet.
+                  <div className="mt-3">
+                    <Button asChild size="sm" className="bg-brand-gradient border-0"><Link to="/bundles">Explore revision bundles</Link></Button>
+                  </div>
+                </div>
+              );
+            }
+            return (
+              <div className="grid md:grid-cols-2 gap-3">
+                {bundlePurchases.map((pur) => (
+                  <div key={pur.id} className="glass-strong rounded-2xl p-4">
+                    <div className="text-sm font-semibold">{pur.paper_label ?? "Revizo Bundle"}</div>
+                    <div className="text-[11px] text-muted-foreground mt-1">
+                      {new Date(pur.created_at).toLocaleDateString("en-GB")} · £{(pur.amount_pence / 100).toFixed(2)} ·
+                      <span className={`ml-1 ${pur.status === "paid" ? "text-success" : pur.status === "pending" ? "text-warning" : "text-destructive"}`}>
+                        {pur.status === "paid" ? "Paid" : pur.status === "pending" ? "Processing" : "Failed"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+        </div>
+
         {/* My Purchased Papers + Account */}
         <div className="mt-6 grid lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 glass rounded-3xl p-6">
@@ -306,41 +343,46 @@ function Dashboard() {
               <div className="font-semibold flex items-center gap-2"><Lock className="h-4 w-4 text-accent" /> My Purchased Papers</div>
               <Link to="/predicted" className="text-xs text-primary hover:underline">Browse predicted papers →</Link>
             </div>
-            {loadingPurchases ? (
-              <div className="text-sm text-muted-foreground">Loading your purchases…</div>
-            ) : purchases.length === 0 ? (
-              <div className="glass-strong rounded-2xl p-6 text-center text-sm text-muted-foreground">
-                You haven't purchased any predicted papers yet.
-                <div className="mt-3">
-                  <Button asChild size="sm" className="bg-brand-gradient border-0"><Link to="/predicted">Browse predicted papers</Link></Button>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {purchases.map((pur) => (
-                  <div key={pur.id} className="glass-strong rounded-xl p-3 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="text-sm font-medium truncate">{pur.paper_label ?? "Predicted Paper"}</div>
-                      <div className="text-xs text-muted-foreground truncate">{pur.notes ?? ""}</div>
-                      <div className="text-[10px] text-muted-foreground mt-0.5">
-                        {new Date(pur.created_at).toLocaleDateString("en-GB")} · £{(pur.amount_pence / 100).toFixed(2)} ·
-                        <span className={`ml-1 ${pur.status === "paid" ? "text-success" : pur.status === "pending" ? "text-warning" : "text-destructive"}`}>
-                          {pur.status === "paid" ? "Paid" : pur.status === "pending" ? "Processing" : "Failed"}
-                        </span>
-                      </div>
+            {(() => {
+              const paperPurchases = purchases.filter((p) => !p.notes?.startsWith("bundle:"));
+              if (loadingPurchases) return <div className="text-sm text-muted-foreground">Loading your purchases…</div>;
+              if (paperPurchases.length === 0) {
+                return (
+                  <div className="glass-strong rounded-2xl p-6 text-center text-sm text-muted-foreground">
+                    You haven't purchased any predicted papers yet.
+                    <div className="mt-3">
+                      <Button asChild size="sm" className="bg-brand-gradient border-0"><Link to="/predicted">Browse predicted papers</Link></Button>
                     </div>
-                    {pur.status === "paid" ? (
-                      <DownloadButton purchaseId={pur.id} />
-                    ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    )}
                   </div>
-                ))}
-                <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1">
-                  <ShieldCheck className="h-3 w-3" /> Digital download — non-refundable.
-                </p>
-              </div>
-            )}
+                );
+              }
+              return (
+                <div className="space-y-2">
+                  {paperPurchases.map((pur) => (
+                    <div key={pur.id} className="glass-strong rounded-xl p-3 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium truncate">{pur.paper_label ?? "Predicted Paper"}</div>
+                        <div className="text-xs text-muted-foreground truncate">{pur.notes ?? ""}</div>
+                        <div className="text-[10px] text-muted-foreground mt-0.5">
+                          {new Date(pur.created_at).toLocaleDateString("en-GB")} · £{(pur.amount_pence / 100).toFixed(2)} ·
+                          <span className={`ml-1 ${pur.status === "paid" ? "text-success" : pur.status === "pending" ? "text-warning" : "text-destructive"}`}>
+                            {pur.status === "paid" ? "Paid" : pur.status === "pending" ? "Processing" : "Failed"}
+                          </span>
+                        </div>
+                      </div>
+                      {pur.status === "paid" ? (
+                        <DownloadButton purchaseId={pur.id} />
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </div>
+                  ))}
+                  <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1">
+                    <ShieldCheck className="h-3 w-3" /> Digital download — non-refundable.
+                  </p>
+                </div>
+              );
+            })()}
           </div>
 
           <div className="glass rounded-3xl p-6">
