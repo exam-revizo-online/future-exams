@@ -299,6 +299,43 @@ function Dashboard() {
           )}
         </div>
 
+        {/* My Bundle Purchases */}
+        <div className="mt-6 glass rounded-3xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4 text-accent" /> My Bundles</div>
+            <Link to="/bundles" className="text-xs text-primary hover:underline">Browse bundles →</Link>
+          </div>
+          {(() => {
+            const bundlePurchases = purchases.filter((p) => p.notes?.startsWith("bundle:"));
+            if (loadingPurchases) return <div className="text-sm text-muted-foreground">Loading your bundles…</div>;
+            if (bundlePurchases.length === 0) {
+              return (
+                <div className="glass-strong rounded-2xl p-6 text-center text-sm text-muted-foreground">
+                  You haven't purchased any bundles yet.
+                  <div className="mt-3">
+                    <Button asChild size="sm" className="bg-brand-gradient border-0"><Link to="/bundles">Explore revision bundles</Link></Button>
+                  </div>
+                </div>
+              );
+            }
+            return (
+              <div className="grid md:grid-cols-2 gap-3">
+                {bundlePurchases.map((pur) => (
+                  <div key={pur.id} className="glass-strong rounded-2xl p-4">
+                    <div className="text-sm font-semibold">{pur.paper_label ?? "Revizo Bundle"}</div>
+                    <div className="text-[11px] text-muted-foreground mt-1">
+                      {new Date(pur.created_at).toLocaleDateString("en-GB")} · £{(pur.amount_pence / 100).toFixed(2)} ·
+                      <span className={`ml-1 ${pur.status === "paid" ? "text-success" : pur.status === "pending" ? "text-warning" : "text-destructive"}`}>
+                        {pur.status === "paid" ? "Paid" : pur.status === "pending" ? "Processing" : "Failed"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+        </div>
+
         {/* My Purchased Papers + Account */}
         <div className="mt-6 grid lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 glass rounded-3xl p-6">
