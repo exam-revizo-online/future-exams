@@ -1,0 +1,199 @@
+import { useState } from "react";
+import { createFileRoute, Link, useNavigate, notFound } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Check, Loader2, ShieldCheck, Sparkles, Users, FileText, ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
+import { Navbar } from "@/components/revizo/Navbar";
+import { Footer } from "@/components/revizo/Footer";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { getBundleBySlug, createBundleCheckout } from "@/lib/bundles.functions";
+import { useAuth } from "@/hooks/use-auth";
+
+function getCheckoutEnvironment() {
+  const t = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
+  if (t?.startsWith("pk_test_")) return "sandbox" as const;
+  if (t?.startsWith("pk_live_")) return "live" as const;
+  return null;
+}
+
+const bundleQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["bundle", slug],
+    queryFn: () => getBundleBySlug({ data: { slug } }),
+  });
+
+export const Route = createFileRoute("/bundles/$slug")({
+  head: ({ loaderData }) => ({
+    meta: [
+      { title: `${loaderData?.title ?? "Bundle"} — Revizo` },
+      { name: "description", content: loaderData?.short_description ?? "Premium GCSE revision bundle from Revizo." },
+      { property: "og:title", content: `${loaderData?.title ?? "Bundle"} — Revizo` },
+      { property: "og:description", content: loaderData?.short_description ?? "Premium GCSE revision bundle from Revizo." },
+    ],
+  }),
+  loader: async ({ context, params }) => {
+    const bundle = await context.queryClient.ensureQueryData(bundleQuery(params.slug));
+    if (!bundle) throw notFound();
+    return bundle;
+  },
+  component: BundleDetailPage,
+  notFoundComponent: () => (
+    <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-6">
+      <div className="glass rounded-3xl p-8 max-w-md text-center">
+        <h1 className="text-xl font-semibold">Bundle not found</h1>
+        <p className="text-sm text-muted-foreground mt-2">We couldn't find that bundle.</p>
+        <Button asChild className="mt-4 bg-brand-gradient border-0">
+          <Link to="/bundles">Back to bundles</Link>
+        </Button>
+      </div>
+    </div>
+  ),
+  errorComponent: ({ error }) => (
+    <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-6">
+      <div className="glass rounded-3xl p-8 max-w-md text-center">
+        <h1 className="text-xl font-semibold">Couldn't load bundle</h1>
+        <p className="text-sm text-muted-foreground mt-2">{error.message}</p>
+      </div>
+    </div>
+  ),
+});
+
+function BundleDetailPage() {
+  const { slug } = Route.useParams();
+  const { data: bundle } = useSuspenseQuery(bundleQuery(slug));
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const buy = useServerFn(createBundleCheckout);
+  const [agreed, setAgreed] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  if (!bundle) return null;
+
+  const onBuy = async () => {
+    if (!user) {
+      toast.info("Please sign in to purchase a bundle.");
+      navigate({ to: "/sign-in" });
+      return;
+    }
+    if (!agreed) {
+      toast.error("Please confirm you understand the non-refundable digital policy.");
+      return;
+    }
+    const env = getCheckoutEnvironment();
+    if (!env) {
+      toast.error("Payments aren't configured for this build yet.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await buy({ data: { slug: bundle.slug, checkoutEnv: env } });
+      if ("error" in res && res.error) {
+        toast.error(res.error);
+        setLoading(false);
+        return;
+      }
+      if ("url" in res && res.url) {
+        window.location.href = res.url;
+      }
+    } catch (e) {
+      toast.error((e as Error).message);
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Navbar />
+      <main className="pt-28 pb-20 mx-auto max-w-5xl px-4 md:px-6">
+        <Link to="/bundles" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="h-4 w-4" /> All bundles
+        </Link>
+
+        <div className="mt-6 grid lg:grid-cols-3 gap-6">
+          {/* Main column */}
+          <div className="lg:col-span-2 space-y-6">
+            <div className="glass rounded-3xl p-6 md:p-8 relative overflow-hidden">
+              <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-brand-gradient opacity-20 blur-3xl" />
+              {bundle.badge && (
+                <span className="inline-block px-3 py-1 rounded-full bg-brand-gradient text-xs font-semibold text-primary-foreground">
+                  {bundle.badge}
+                </span>
+              )}
+              <h1 className="text-3xl md:text-4xl font-semibold mt-3 tracking-tight">{bundle.title}</h1>
+              <p className="text-muted-foreground mt-3">{bundle.long_description}</p>
+            </div>
+
+            <section className="glass rounded-3xl p-6 md:p-8">
+              <h2 className="font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4 text-accent" /> What's included</h2>
+              <ul className="mt-4 grid sm:grid-cols-2 gap-2">
+                {bundle.included_items.map((item) => (
+                  <li key={item} className="flex items-start gap-2 text-sm glass-strong rounded-xl p-3">
+                    <Check className="h-4 w-4 mt-0.5 text-success shrink-0" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="glass rounded-3xl p-6 md:p-8">
+              <h2 className="font-semibold flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> Who it's for</h2>
+              <p className="text-sm text-muted-foreground mt-3">{bundle.who_for}</p>
+            </section>
+
+            <section className="glass rounded-3xl p-6 md:p-8">
+              <h2 className="font-semibold flex items-center gap-2"><FileText className="h-4 w-4 text-primary" /> Preview</h2>
+              <div className="mt-4 glass-strong rounded-2xl p-6 text-center">
+                <div className="mx-auto h-32 w-24 rounded-lg bg-gradient-to-br from-primary/30 to-accent/30 border border-border/60 flex items-center justify-center">
+                  <FileText className="h-8 w-8 text-muted-foreground" />
+                </div>
+                <p className="text-xs text-muted-foreground mt-4 max-w-sm mx-auto">
+                  Sample pages from this bundle's predicted papers and mark schemes will appear here.
+                  Full PDFs are unlocked instantly after payment.
+                </p>
+              </div>
+            </section>
+
+            <section className="glass-strong rounded-2xl p-4 flex items-start gap-3">
+              <ShieldCheck className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+              <p className="text-sm text-muted-foreground">
+                <strong className="text-foreground">Digital download — non-refundable.</strong> Revizo bundles are
+                digital products. Once your purchase is confirmed, the order cannot be refunded.
+              </p>
+            </section>
+          </div>
+
+          {/* Buy card */}
+          <aside className="lg:col-span-1">
+            <div className="glass rounded-3xl p-6 lg:sticky lg:top-24">
+              <div className="text-xs text-muted-foreground">One-off price</div>
+              <div className="mt-1 flex items-baseline gap-1">
+                <span className="text-4xl font-semibold text-gradient">£{(bundle.price_pence / 100).toFixed(2)}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">Instant PDF download · Linked to your Revizo account</p>
+
+              <div className="mt-5 flex items-start gap-2">
+                <Checkbox id="agree-bundle" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
+                <Label htmlFor="agree-bundle" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
+                  I understand this is a digital product and is non-refundable once purchased.
+                </Label>
+              </div>
+
+              <Button onClick={onBuy} disabled={loading} className="mt-5 w-full bg-brand-gradient border-0 hover:opacity-90 glow-blue">
+                {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                {loading ? "Opening checkout…" : "Buy Now"}
+              </Button>
+
+              <p className="text-[11px] text-muted-foreground mt-3 text-center flex items-center justify-center gap-1">
+                <ShieldCheck className="h-3 w-3" /> Secure UK checkout via Stripe
+              </p>
+            </div>
+          </aside>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

@@ -11,6 +11,7 @@ const navLinks = [
   { label: "Past Papers", to: "/past-papers" as const },
   { label: "Tutors", to: "/tutors" as const },
   { label: "Predicted Papers", to: "/predicted" as const },
+  { label: "Bundles", to: "/bundles" as const },
   { label: "Timetable", to: "/timetable" as const },
 ];
 
