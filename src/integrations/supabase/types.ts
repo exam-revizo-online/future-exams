@@ -50,6 +50,51 @@ export type Database = {
         }
         Relationships: []
       }
+      bundles: {
+        Row: {
+          badge: string | null
+          created_at: string
+          id: string
+          included_items: Json
+          long_description: string
+          price_pence: number
+          short_description: string
+          slug: string
+          sort_order: number
+          stripe_price_id: string
+          title: string
+          who_for: string
+        }
+        Insert: {
+          badge?: string | null
+          created_at?: string
+          id?: string
+          included_items?: Json
+          long_description: string
+          price_pence: number
+          short_description: string
+          slug: string
+          sort_order?: number
+          stripe_price_id: string
+          title: string
+          who_for: string
+        }
+        Update: {
+          badge?: string | null
+          created_at?: string
+          id?: string
+          included_items?: Json
+          long_description?: string
+          price_pence?: number
+          short_description?: string
+          slug?: string
+          sort_order?: number
+          stripe_price_id?: string
+          title?: string
+          who_for?: string
+        }
+        Relationships: []
+      }
       chat_bans: {
         Row: {
           banned_until: string | null
@@ -543,6 +588,7 @@ export type Database = {
       purchases: {
         Row: {
           amount_pence: number
+          bundle_id: string | null
           confirmation_email_sent: boolean
           created_at: string
           download_token: string | null
@@ -558,6 +604,7 @@ export type Database = {
         }
         Insert: {
           amount_pence: number
+          bundle_id?: string | null
           confirmation_email_sent?: boolean
           created_at?: string
           download_token?: string | null
@@ -573,6 +620,7 @@ export type Database = {
         }
         Update: {
           amount_pence?: number
+          bundle_id?: string | null
           confirmation_email_sent?: boolean
           created_at?: string
           download_token?: string | null
@@ -587,6 +635,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "purchases_bundle_id_fkey"
+            columns: ["bundle_id"]
+            isOneToOne: false
+            referencedRelation: "bundles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "purchases_predicted_paper_id_fkey"
             columns: ["predicted_paper_id"]
