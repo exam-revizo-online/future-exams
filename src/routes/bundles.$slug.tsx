@@ -26,14 +26,19 @@ const bundleQuery = (slug: string) =>
   });
 
 export const Route = createFileRoute("/bundles/$slug")({
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${loaderData?.title ?? "Bundle"} — Revizo` },
-      { name: "description", content: loaderData?.short_description ?? "Premium GCSE revision bundle from Revizo." },
-      { property: "og:title", content: `${loaderData?.title ?? "Bundle"} — Revizo` },
-      { property: "og:description", content: loaderData?.short_description ?? "Premium GCSE revision bundle from Revizo." },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const b = loaderData as { title?: string; short_description?: string } | undefined;
+    const title = b?.title ?? "Bundle";
+    const desc = b?.short_description ?? "Premium GCSE revision bundle from Revizo.";
+    return {
+      meta: [
+        { title: `${title} — Revizo` },
+        { name: "description", content: desc },
+        { property: "og:title", content: `${title} — Revizo` },
+        { property: "og:description", content: desc },
+      ],
+    };
+  },
   loader: async ({ context, params }) => {
     const bundle = await context.queryClient.ensureQueryData(bundleQuery(params.slug));
     if (!bundle) throw notFound();
