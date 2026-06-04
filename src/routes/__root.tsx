@@ -9,6 +9,8 @@ import {
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { EduOwlBubble } from "@/components/revizo/EduOwlBubble";
+import { ClerkAuthProvider } from "@/integrations/clerk/provider";
+import { getClerkPublishableKey } from "@/lib/clerk-config.functions";
 
 import appCss from "../styles.css?url";
 
@@ -70,6 +72,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: async () => {
+    const { publishableKey } = await getClerkPublishableKey();
+    return { publishableKey };
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -116,12 +122,15 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { publishableKey } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
-      <EduOwlBubble />
-      <Toaster position="top-center" theme="dark" />
+      <ClerkAuthProvider publishableKey={publishableKey}>
+        <Outlet />
+        <EduOwlBubble />
+        <Toaster position="top-center" theme="dark" />
+      </ClerkAuthProvider>
     </QueryClientProvider>
   );
 }
