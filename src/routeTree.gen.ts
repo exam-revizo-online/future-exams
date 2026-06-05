@@ -13,8 +13,6 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as TutorsRouteImport } from './routes/tutors'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
-import { Route as SignUpRouteImport } from './routes/sign-up'
-import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
 import { Route as BundlesRouteImport } from './routes/bundles'
@@ -51,16 +49,6 @@ const TimetableRoute = TimetableRouteImport.update({
 const ThankYouRoute = ThankYouRouteImport.update({
   id: '/thank-you',
   path: '/thank-you',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignUpRoute = SignUpRouteImport.update({
-  id: '/sign-up',
-  path: '/sign-up',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignInRoute = SignInRouteImport.update({
-  id: '/sign-in',
-  path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PredictedRoute = PredictedRouteImport.update({
@@ -155,8 +143,6 @@ export interface FileRoutesByFullPath {
   '/bundles': typeof BundlesRouteWithChildren
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
-  '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -179,8 +165,6 @@ export interface FileRoutesByTo {
   '/bundles': typeof BundlesRouteWithChildren
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
-  '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -205,8 +189,6 @@ export interface FileRoutesById {
   '/bundles': typeof BundlesRouteWithChildren
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
-  '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -231,8 +213,6 @@ export interface FileRouteTypes {
     | '/bundles'
     | '/past-papers'
     | '/predicted'
-    | '/sign-in'
-    | '/sign-up'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -255,8 +235,6 @@ export interface FileRouteTypes {
     | '/bundles'
     | '/past-papers'
     | '/predicted'
-    | '/sign-in'
-    | '/sign-up'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -280,8 +258,6 @@ export interface FileRouteTypes {
     | '/bundles'
     | '/past-papers'
     | '/predicted'
-    | '/sign-in'
-    | '/sign-up'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -306,8 +282,6 @@ export interface RootRouteChildren {
   BundlesRoute: typeof BundlesRouteWithChildren
   PastPapersRoute: typeof PastPapersRoute
   PredictedRoute: typeof PredictedRoute
-  SignInRoute: typeof SignInRoute
-  SignUpRoute: typeof SignUpRoute
   ThankYouRoute: typeof ThankYouRoute
   TimetableRoute: typeof TimetableRoute
   TutorsRoute: typeof TutorsRoute
@@ -348,20 +322,6 @@ declare module '@tanstack/react-router' {
       path: '/thank-you'
       fullPath: '/thank-you'
       preLoaderRoute: typeof ThankYouRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-up': {
-      id: '/sign-up'
-      path: '/sign-up'
-      fullPath: '/sign-up'
-      preLoaderRoute: typeof SignUpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in': {
-      id: '/sign-in'
-      path: '/sign-in'
-      fullPath: '/sign-in'
-      preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/predicted': {
@@ -523,8 +483,6 @@ const rootRouteChildren: RootRouteChildren = {
   BundlesRoute: BundlesRouteWithChildren,
   PastPapersRoute: PastPapersRoute,
   PredictedRoute: PredictedRoute,
-  SignInRoute: SignInRoute,
-  SignUpRoute: SignUpRoute,
   ThankYouRoute: ThankYouRoute,
   TimetableRoute: TimetableRoute,
   TutorsRoute: TutorsRoute,
