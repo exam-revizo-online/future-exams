@@ -13,13 +13,13 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as TutorsRouteImport } from './routes/tutors'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
-import { Route as SignUpRouteImport } from './routes/sign-up'
-import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
 import { Route as BundlesRouteImport } from './routes/bundles'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
+import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as ClerkSignUpSplatRouteImport } from './routes/clerk-sign-up.$'
 import { Route as ClerkSignInSplatRouteImport } from './routes/clerk-sign-in.$'
 import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
@@ -53,16 +53,6 @@ const ThankYouRoute = ThankYouRouteImport.update({
   path: '/thank-you',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignUpRoute = SignUpRouteImport.update({
-  id: '/sign-up',
-  path: '/sign-up',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignInRoute = SignInRouteImport.update({
-  id: '/sign-in',
-  path: '/sign-in',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PredictedRoute = PredictedRouteImport.update({
   id: '/predicted',
   path: '/predicted',
@@ -85,6 +75,16 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpSplatRoute = SignUpSplatRouteImport.update({
+  id: '/sign-up/$',
+  path: '/sign-up/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInSplatRoute = SignInSplatRouteImport.update({
+  id: '/sign-in/$',
+  path: '/sign-in/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClerkSignUpSplatRoute = ClerkSignUpSplatRouteImport.update({
@@ -155,8 +155,6 @@ export interface FileRoutesByFullPath {
   '/bundles': typeof BundlesRouteWithChildren
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
-  '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -169,6 +167,8 @@ export interface FileRoutesByFullPath {
   '/bundles/$slug': typeof BundlesSlugRoute
   '/clerk-sign-in/$': typeof ClerkSignInSplatRoute
   '/clerk-sign-up/$': typeof ClerkSignUpSplatRoute
+  '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -179,8 +179,6 @@ export interface FileRoutesByTo {
   '/bundles': typeof BundlesRouteWithChildren
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
-  '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -193,6 +191,8 @@ export interface FileRoutesByTo {
   '/bundles/$slug': typeof BundlesSlugRoute
   '/clerk-sign-in/$': typeof ClerkSignInSplatRoute
   '/clerk-sign-up/$': typeof ClerkSignUpSplatRoute
+  '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -205,8 +205,6 @@ export interface FileRoutesById {
   '/bundles': typeof BundlesRouteWithChildren
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
-  '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -219,6 +217,8 @@ export interface FileRoutesById {
   '/bundles/$slug': typeof BundlesSlugRoute
   '/clerk-sign-in/$': typeof ClerkSignInSplatRoute
   '/clerk-sign-up/$': typeof ClerkSignUpSplatRoute
+  '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -231,8 +231,6 @@ export interface FileRouteTypes {
     | '/bundles'
     | '/past-papers'
     | '/predicted'
-    | '/sign-in'
-    | '/sign-up'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -245,6 +243,8 @@ export interface FileRouteTypes {
     | '/bundles/$slug'
     | '/clerk-sign-in/$'
     | '/clerk-sign-up/$'
+    | '/sign-in/$'
+    | '/sign-up/$'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -255,8 +255,6 @@ export interface FileRouteTypes {
     | '/bundles'
     | '/past-papers'
     | '/predicted'
-    | '/sign-in'
-    | '/sign-up'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -269,6 +267,8 @@ export interface FileRouteTypes {
     | '/bundles/$slug'
     | '/clerk-sign-in/$'
     | '/clerk-sign-up/$'
+    | '/sign-in/$'
+    | '/sign-up/$'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -280,8 +280,6 @@ export interface FileRouteTypes {
     | '/bundles'
     | '/past-papers'
     | '/predicted'
-    | '/sign-in'
-    | '/sign-up'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -294,6 +292,8 @@ export interface FileRouteTypes {
     | '/bundles/$slug'
     | '/clerk-sign-in/$'
     | '/clerk-sign-up/$'
+    | '/sign-in/$'
+    | '/sign-up/$'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -306,14 +306,14 @@ export interface RootRouteChildren {
   BundlesRoute: typeof BundlesRouteWithChildren
   PastPapersRoute: typeof PastPapersRoute
   PredictedRoute: typeof PredictedRoute
-  SignInRoute: typeof SignInRoute
-  SignUpRoute: typeof SignUpRoute
   ThankYouRoute: typeof ThankYouRoute
   TimetableRoute: typeof TimetableRoute
   TutorsRoute: typeof TutorsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   ClerkSignInSplatRoute: typeof ClerkSignInSplatRoute
   ClerkSignUpSplatRoute: typeof ClerkSignUpSplatRoute
+  SignInSplatRoute: typeof SignInSplatRoute
+  SignUpSplatRoute: typeof SignUpSplatRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -350,20 +350,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ThankYouRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sign-up': {
-      id: '/sign-up'
-      path: '/sign-up'
-      fullPath: '/sign-up'
-      preLoaderRoute: typeof SignUpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in': {
-      id: '/sign-in'
-      path: '/sign-in'
-      fullPath: '/sign-in'
-      preLoaderRoute: typeof SignInRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/predicted': {
       id: '/predicted'
       path: '/predicted'
@@ -397,6 +383,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up/$': {
+      id: '/sign-up/$'
+      path: '/sign-up/$'
+      fullPath: '/sign-up/$'
+      preLoaderRoute: typeof SignUpSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in/$': {
+      id: '/sign-in/$'
+      path: '/sign-in/$'
+      fullPath: '/sign-in/$'
+      preLoaderRoute: typeof SignInSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clerk-sign-up/$': {
@@ -523,14 +523,14 @@ const rootRouteChildren: RootRouteChildren = {
   BundlesRoute: BundlesRouteWithChildren,
   PastPapersRoute: PastPapersRoute,
   PredictedRoute: PredictedRoute,
-  SignInRoute: SignInRoute,
-  SignUpRoute: SignUpRoute,
   ThankYouRoute: ThankYouRoute,
   TimetableRoute: TimetableRoute,
   TutorsRoute: TutorsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   ClerkSignInSplatRoute: ClerkSignInSplatRoute,
   ClerkSignUpSplatRoute: ClerkSignUpSplatRoute,
+  SignInSplatRoute: SignInSplatRoute,
+  SignUpSplatRoute: SignUpSplatRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
@@ -539,13 +539,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
