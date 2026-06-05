@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SignUp } from "@clerk/tanstack-react-start";
 import { Logo } from "@/components/revizo/Logo";
 
-export const Route = createFileRoute("/clerk-sign-up")({
+export const Route = createFileRoute("/clerk-sign-up/$")({
   head: () => ({
     meta: [
       { title: "Sign up (Clerk test) — Revizo" },
