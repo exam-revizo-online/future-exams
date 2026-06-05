@@ -17,6 +17,8 @@ import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
+import { Route as ClerkSignUpRouteImport } from './routes/clerk-sign-up'
+import { Route as ClerkSignInRouteImport } from './routes/clerk-sign-in'
 import { Route as BundlesRouteImport } from './routes/bundles'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
@@ -69,6 +71,16 @@ const PredictedRoute = PredictedRouteImport.update({
 const PastPapersRoute = PastPapersRouteImport.update({
   id: '/past-papers',
   path: '/past-papers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClerkSignUpRoute = ClerkSignUpRouteImport.update({
+  id: '/clerk-sign-up',
+  path: '/clerk-sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClerkSignInRoute = ClerkSignInRouteImport.update({
+  id: '/clerk-sign-in',
+  path: '/clerk-sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BundlesRoute = BundlesRouteImport.update({
@@ -141,6 +153,8 @@ const ApiPublicPaymentsWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bundles': typeof BundlesRouteWithChildren
+  '/clerk-sign-in': typeof ClerkSignInRoute
+  '/clerk-sign-up': typeof ClerkSignUpRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/sign-in': typeof SignInRoute
@@ -163,6 +177,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bundles': typeof BundlesRouteWithChildren
+  '/clerk-sign-in': typeof ClerkSignInRoute
+  '/clerk-sign-up': typeof ClerkSignUpRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/sign-in': typeof SignInRoute
@@ -187,6 +203,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/bundles': typeof BundlesRouteWithChildren
+  '/clerk-sign-in': typeof ClerkSignInRoute
+  '/clerk-sign-up': typeof ClerkSignUpRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/sign-in': typeof SignInRoute
@@ -211,6 +229,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/bundles'
+    | '/clerk-sign-in'
+    | '/clerk-sign-up'
     | '/past-papers'
     | '/predicted'
     | '/sign-in'
@@ -233,6 +253,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/bundles'
+    | '/clerk-sign-in'
+    | '/clerk-sign-up'
     | '/past-papers'
     | '/predicted'
     | '/sign-in'
@@ -256,6 +278,8 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/bundles'
+    | '/clerk-sign-in'
+    | '/clerk-sign-up'
     | '/past-papers'
     | '/predicted'
     | '/sign-in'
@@ -280,6 +304,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   BundlesRoute: typeof BundlesRouteWithChildren
+  ClerkSignInRoute: typeof ClerkSignInRoute
+  ClerkSignUpRoute: typeof ClerkSignUpRoute
   PastPapersRoute: typeof PastPapersRoute
   PredictedRoute: typeof PredictedRoute
   SignInRoute: typeof SignInRoute
@@ -350,6 +376,20 @@ declare module '@tanstack/react-router' {
       path: '/past-papers'
       fullPath: '/past-papers'
       preLoaderRoute: typeof PastPapersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clerk-sign-up': {
+      id: '/clerk-sign-up'
+      path: '/clerk-sign-up'
+      fullPath: '/clerk-sign-up'
+      preLoaderRoute: typeof ClerkSignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clerk-sign-in': {
+      id: '/clerk-sign-in'
+      path: '/clerk-sign-in'
+      fullPath: '/clerk-sign-in'
+      preLoaderRoute: typeof ClerkSignInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bundles': {
@@ -481,6 +521,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   BundlesRoute: BundlesRouteWithChildren,
+  ClerkSignInRoute: ClerkSignInRoute,
+  ClerkSignUpRoute: ClerkSignUpRoute,
   PastPapersRoute: PastPapersRoute,
   PredictedRoute: PredictedRoute,
   SignInRoute: SignInRoute,
