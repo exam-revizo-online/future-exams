@@ -20,6 +20,8 @@ import { Route as PastPapersRouteImport } from './routes/past-papers'
 import { Route as BundlesRouteImport } from './routes/bundles'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ClerkSignUpSplatRouteImport } from './routes/clerk-sign-up.$'
+import { Route as ClerkSignInSplatRouteImport } from './routes/clerk-sign-in.$'
 import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -83,6 +85,16 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClerkSignUpSplatRoute = ClerkSignUpSplatRouteImport.update({
+  id: '/clerk-sign-up/$',
+  path: '/clerk-sign-up/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClerkSignInSplatRoute = ClerkSignInSplatRouteImport.update({
+  id: '/clerk-sign-in/$',
+  path: '/clerk-sign-in/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BundlesSlugRoute = BundlesSlugRouteImport.update({
@@ -155,6 +167,8 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
+  '/clerk-sign-in/$': typeof ClerkSignInSplatRoute
+  '/clerk-sign-up/$': typeof ClerkSignUpSplatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -177,6 +191,8 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
+  '/clerk-sign-in/$': typeof ClerkSignInSplatRoute
+  '/clerk-sign-up/$': typeof ClerkSignUpSplatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -201,6 +217,8 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
+  '/clerk-sign-in/$': typeof ClerkSignInSplatRoute
+  '/clerk-sign-up/$': typeof ClerkSignUpSplatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -225,6 +243,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/bundles/$slug'
+    | '/clerk-sign-in/$'
+    | '/clerk-sign-up/$'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -247,6 +267,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/bundles/$slug'
+    | '/clerk-sign-in/$'
+    | '/clerk-sign-up/$'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -270,6 +292,8 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
     | '/bundles/$slug'
+    | '/clerk-sign-in/$'
+    | '/clerk-sign-up/$'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -288,6 +312,8 @@ export interface RootRouteChildren {
   TimetableRoute: typeof TimetableRoute
   TutorsRoute: typeof TutorsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  ClerkSignInSplatRoute: typeof ClerkSignInSplatRoute
+  ClerkSignUpSplatRoute: typeof ClerkSignUpSplatRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -371,6 +397,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clerk-sign-up/$': {
+      id: '/clerk-sign-up/$'
+      path: '/clerk-sign-up/$'
+      fullPath: '/clerk-sign-up/$'
+      preLoaderRoute: typeof ClerkSignUpSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clerk-sign-in/$': {
+      id: '/clerk-sign-in/$'
+      path: '/clerk-sign-in/$'
+      fullPath: '/clerk-sign-in/$'
+      preLoaderRoute: typeof ClerkSignInSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bundles/$slug': {
@@ -489,6 +529,8 @@ const rootRouteChildren: RootRouteChildren = {
   TimetableRoute: TimetableRoute,
   TutorsRoute: TutorsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  ClerkSignInSplatRoute: ClerkSignInSplatRoute,
+  ClerkSignUpSplatRoute: ClerkSignUpSplatRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
@@ -497,3 +539,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
