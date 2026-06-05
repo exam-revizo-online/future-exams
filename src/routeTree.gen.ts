@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as TutorsRouteImport } from './routes/tutors'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
@@ -20,8 +19,6 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
-import { Route as ClerkSignUpSplatRouteImport } from './routes/clerk-sign-up.$'
-import { Route as ClerkSignInSplatRouteImport } from './routes/clerk-sign-in.$'
 import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -33,11 +30,6 @@ import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/em
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
-const VerifyEmailRoute = VerifyEmailRouteImport.update({
-  id: '/verify-email',
-  path: '/verify-email',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TutorsRoute = TutorsRouteImport.update({
   id: '/tutors',
   path: '/tutors',
@@ -85,16 +77,6 @@ const SignUpSplatRoute = SignUpSplatRouteImport.update({
 const SignInSplatRoute = SignInSplatRouteImport.update({
   id: '/sign-in/$',
   path: '/sign-in/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClerkSignUpSplatRoute = ClerkSignUpSplatRouteImport.update({
-  id: '/clerk-sign-up/$',
-  path: '/clerk-sign-up/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClerkSignInSplatRoute = ClerkSignInSplatRouteImport.update({
-  id: '/clerk-sign-in/$',
-  path: '/clerk-sign-in/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BundlesSlugRoute = BundlesSlugRouteImport.update({
@@ -158,15 +140,12 @@ export interface FileRoutesByFullPath {
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
-  '/verify-email': typeof VerifyEmailRoute
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/eduowl': typeof AuthenticatedEduowlRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
-  '/clerk-sign-in/$': typeof ClerkSignInSplatRoute
-  '/clerk-sign-up/$': typeof ClerkSignUpSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -182,15 +161,12 @@ export interface FileRoutesByTo {
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
-  '/verify-email': typeof VerifyEmailRoute
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/eduowl': typeof AuthenticatedEduowlRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
-  '/clerk-sign-in/$': typeof ClerkSignInSplatRoute
-  '/clerk-sign-up/$': typeof ClerkSignUpSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -208,15 +184,12 @@ export interface FileRoutesById {
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
-  '/verify-email': typeof VerifyEmailRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/eduowl': typeof AuthenticatedEduowlRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
-  '/clerk-sign-in/$': typeof ClerkSignInSplatRoute
-  '/clerk-sign-up/$': typeof ClerkSignUpSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -234,15 +207,12 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/timetable'
     | '/tutors'
-    | '/verify-email'
     | '/chat'
     | '/dashboard'
     | '/eduowl'
     | '/onboarding'
     | '/settings'
     | '/bundles/$slug'
-    | '/clerk-sign-in/$'
-    | '/clerk-sign-up/$'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/public/payments/webhook'
@@ -258,15 +228,12 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/timetable'
     | '/tutors'
-    | '/verify-email'
     | '/chat'
     | '/dashboard'
     | '/eduowl'
     | '/onboarding'
     | '/settings'
     | '/bundles/$slug'
-    | '/clerk-sign-in/$'
-    | '/clerk-sign-up/$'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/public/payments/webhook'
@@ -283,15 +250,12 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/timetable'
     | '/tutors'
-    | '/verify-email'
     | '/_authenticated/chat'
     | '/_authenticated/dashboard'
     | '/_authenticated/eduowl'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
     | '/bundles/$slug'
-    | '/clerk-sign-in/$'
-    | '/clerk-sign-up/$'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/public/payments/webhook'
@@ -309,9 +273,6 @@ export interface RootRouteChildren {
   ThankYouRoute: typeof ThankYouRoute
   TimetableRoute: typeof TimetableRoute
   TutorsRoute: typeof TutorsRoute
-  VerifyEmailRoute: typeof VerifyEmailRoute
-  ClerkSignInSplatRoute: typeof ClerkSignInSplatRoute
-  ClerkSignUpSplatRoute: typeof ClerkSignUpSplatRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -322,13 +283,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/verify-email': {
-      id: '/verify-email'
-      path: '/verify-email'
-      fullPath: '/verify-email'
-      preLoaderRoute: typeof VerifyEmailRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/tutors': {
       id: '/tutors'
       path: '/tutors'
@@ -397,20 +351,6 @@ declare module '@tanstack/react-router' {
       path: '/sign-in/$'
       fullPath: '/sign-in/$'
       preLoaderRoute: typeof SignInSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/clerk-sign-up/$': {
-      id: '/clerk-sign-up/$'
-      path: '/clerk-sign-up/$'
-      fullPath: '/clerk-sign-up/$'
-      preLoaderRoute: typeof ClerkSignUpSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/clerk-sign-in/$': {
-      id: '/clerk-sign-in/$'
-      path: '/clerk-sign-in/$'
-      fullPath: '/clerk-sign-in/$'
-      preLoaderRoute: typeof ClerkSignInSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bundles/$slug': {
@@ -526,9 +466,6 @@ const rootRouteChildren: RootRouteChildren = {
   ThankYouRoute: ThankYouRoute,
   TimetableRoute: TimetableRoute,
   TutorsRoute: TutorsRoute,
-  VerifyEmailRoute: VerifyEmailRoute,
-  ClerkSignInSplatRoute: ClerkSignInSplatRoute,
-  ClerkSignUpSplatRoute: ClerkSignUpSplatRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
@@ -539,3 +476,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
