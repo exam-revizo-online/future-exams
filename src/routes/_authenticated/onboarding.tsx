@@ -142,8 +142,16 @@ function OnboardingPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (saving) return;
+    if (!tokenReady) {
+      toast.error("Still loading your account — try again in a second.");
+      return;
+    }
     setSaving(true);
     try {
+      // Refresh token right before save to guarantee an auth header is attached.
+      const token = await getToken({ template: "supabase" });
+      if (token) await supabase.auth.setSession({ access_token: token, refresh_token: token });
+
       await submit({ data: {
         username: username.trim(),
         displayName: displayName.trim() || undefined,
@@ -154,7 +162,7 @@ function OnboardingPage() {
         survey: { reason, source, biggestProblem: biggestProblem || undefined, primaryUse, revisionFrequency },
       } });
       toast.success("All set — welcome to Revizo!");
-      navigate({ to: "/past-papers" });
+      navigate({ to: "/dashboard" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save");
     } finally {
