@@ -1,27 +1,29 @@
-import { useEffect, useState } from "react";
-import type { Session, User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth as useClerkAuth, useUser } from "@clerk/tanstack-react-start";
 
+/**
+ * Clerk-backed auth hook. Mimics the previous Supabase shape so existing
+ * call sites (`user`, `user.id`, `user.email`, `user.user_metadata.display_name`,
+ * `loading`) continue to work.
+ */
 export function useAuth() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { isLoaded, isSignedIn } = useClerkAuth();
+  const { user: clerkUser } = useUser();
 
-  useEffect(() => {
-    // IMPORTANT: set listener BEFORE getSession
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, s) => {
-      setSession(s);
-      setUser(s?.user ?? null);
-    });
+  const user = isSignedIn && clerkUser
+    ? {
+        id: clerkUser.id,
+        email: clerkUser.primaryEmailAddress?.emailAddress ?? "",
+        user_metadata: {
+          display_name:
+            clerkUser.fullName ??
+            clerkUser.firstName ??
+            clerkUser.username ??
+            clerkUser.primaryEmailAddress?.emailAddress?.split("@")[0] ??
+            "",
+          avatar_url: clerkUser.imageUrl,
+        },
+      }
+    : null;
 
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setUser(data.session?.user ?? null);
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  return { session, user, loading };
+  return { user, session: user ? { user } : null, loading: !isLoaded } as const;
 }

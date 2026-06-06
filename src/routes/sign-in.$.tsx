@@ -9,10 +9,15 @@ export const Route = createFileRoute("/sign-in/$")({
       { name: "description", content: "Sign in to your Revizo account." },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>) => ({
+    redirect_url: typeof search.redirect_url === "string" ? search.redirect_url : undefined,
+  }),
   component: SignInPage,
 });
 
 function SignInPage() {
+  const { redirect_url } = Route.useSearch();
+  const target = redirect_url && redirect_url.startsWith("/") ? redirect_url : "/onboarding";
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-16 relative overflow-hidden">
       <div className="absolute inset-0 grid-bg pointer-events-none" />
@@ -27,8 +32,8 @@ function SignInPage() {
             routing="path"
             path="/sign-in"
             signUpUrl="/sign-up"
-            fallbackRedirectUrl="/onboarding"
-            forceRedirectUrl="/onboarding"
+            fallbackRedirectUrl={target}
+            forceRedirectUrl={target}
           />
         </div>
       </div>

@@ -6,6 +6,7 @@ import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { useClerk } from "@clerk/tanstack-react-start";
 
 const navLinks = [
   { label: "Past Papers", to: "/past-papers" as const },
@@ -26,12 +27,14 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
+  const clerk = useClerk();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    try { await clerk.signOut(); } catch (e) { console.warn("clerk signOut", e); }
+    try { await supabase.auth.signOut(); } catch (e) { console.warn("supabase signOut", e); }
     queryClient.clear();
     setOpen(false);
     navigate({ to: "/" });
