@@ -85,7 +85,7 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
     }
 
     try {
-      const stripe = createStripeClient(data.checkoutEnv);
+      const stripe = createStripeClient(resolveCheckoutEnv());
       const price = await stripe.prices.retrieve(bundle.stripe_price_id);
       if (!price.active) return { error: "This bundle is currently unavailable." };
 
