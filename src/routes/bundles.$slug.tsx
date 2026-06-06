@@ -94,7 +94,7 @@ function BundleDetailPage() {
     }
     setLoading(true);
     try {
-      const res = await buy({ data: { slug: bundle.slug, checkoutEnv: env } });
+      const res = await buy({ data: { slug: bundle.slug } });
       if ("error" in res && res.error) {
         toast.error(res.error);
         setLoading(false);

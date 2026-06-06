@@ -303,7 +303,21 @@ export const getChatImageUploadUrl = createServerFn({ method: "POST" })
 export const getChatImageDownloadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ path: z.string().min(1).max(500) }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    // Allow if the user owns the file (path prefix) OR the image is referenced
+    // by a chat_messages row that RLS lets them read (group member, visible).
+    const ownsFile = data.path.startsWith(`${userId}/`);
+    if (!ownsFile) {
+      const { data: msg, error: msgErr } = await supabase
+        .from("chat_messages")
+        .select("id")
+        .eq("image_path", data.path)
+        .eq("visible", true)
+        .limit(1)
+        .maybeSingle();
+      if (msgErr || !msg) throw new Error("Forbidden");
+    }
     const { data: signed, error } = await supabaseAdmin.storage
       .from("chat-images")
       .createSignedUrl(data.path, 300);

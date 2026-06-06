@@ -71,7 +71,6 @@ function PredictedPage() {
         data: {
           productKey: selected.id,
           paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}) — Revizo Predicted Paper`,
-          checkoutEnv,
         },
       });
       if (res?.error) {

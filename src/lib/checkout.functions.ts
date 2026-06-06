@@ -5,7 +5,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { createStripeClient, getStripeErrorMessage, type StripeEnv } from "@/lib/stripe.server";
+import { createStripeClient, getStripeErrorMessage, resolveCheckoutEnv, type StripeEnv } from "@/lib/stripe.server";
 import { PurchaseConfirmationEmail } from "@/lib/email-templates/purchase-confirmation";
 
 const SITE_NAME = "Revizo";
@@ -90,7 +90,6 @@ const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>>> = {
 const inputSchema = z.object({
   productKey: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/),
   paperLabel: z.string().min(1).max(200),
-  checkoutEnv: z.enum(["sandbox", "live"]),
 });
 
 function getTokenStatus(token: string | undefined) {
@@ -137,7 +136,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const stripeMode = data.checkoutEnv;
+    const stripeMode = resolveCheckoutEnv();
     const priceId = PRODUCT_PRICE_MAP[stripeMode][data.productKey];
     const clientToken = getConfiguredClientToken();
     const tokenStatus = describeTokenStatus(clientToken, stripeMode);
