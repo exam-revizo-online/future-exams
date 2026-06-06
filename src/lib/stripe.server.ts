@@ -16,6 +16,20 @@ export function getConnectionApiKey(env: StripeEnv): string {
     : getEnv("STRIPE_LIVE_API_KEY");
 }
 
+/**
+ * Resolve checkout environment server-side. Never trust client input.
+ * Prefer live in production; fall back to sandbox in dev/preview.
+ */
+export function resolveCheckoutEnv(): StripeEnv {
+  const nodeEnv = process.env.NODE_ENV;
+  const hasLive = !!process.env.STRIPE_LIVE_API_KEY;
+  const hasSandbox = !!process.env.STRIPE_SANDBOX_API_KEY;
+  if (nodeEnv === "production" && hasLive) return "live";
+  if (hasSandbox) return "sandbox";
+  if (hasLive) return "live";
+  throw new Error("Stripe is not configured");
+}
+
 export function createStripeClient(env: StripeEnv): Stripe {
   const connectionApiKey = getConnectionApiKey(env);
   const lovableApiKey = getEnv("LOVABLE_API_KEY");
