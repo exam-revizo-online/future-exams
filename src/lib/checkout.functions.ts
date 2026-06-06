@@ -136,7 +136,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const stripeMode = data.checkoutEnv;
+    const stripeMode = resolveCheckoutEnv();
     const priceId = PRODUCT_PRICE_MAP[stripeMode][data.productKey];
     const clientToken = getConfiguredClientToken();
     const tokenStatus = describeTokenStatus(clientToken, stripeMode);
