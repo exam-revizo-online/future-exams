@@ -52,7 +52,6 @@ export const getBundleBySlug = createServerFn({ method: "GET" })
 
 const checkoutSchema = z.object({
   slug: z.string().min(1).max(64).regex(/^[a-z0-9-]+$/),
-  checkoutEnv: z.enum(["sandbox", "live"]),
 });
 
 function isRealStripePriceId(id: string) {
