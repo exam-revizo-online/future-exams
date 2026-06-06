@@ -32,8 +32,8 @@ function SignUpPage() {
             routing="path"
             path="/sign-up"
             signInUrl="/sign-in"
-            fallbackRedirectUrl="/onboarding"
-            forceRedirectUrl="/onboarding"
+            fallbackRedirectUrl={target}
+            forceRedirectUrl={target}
           />
         </div>
       </div>
