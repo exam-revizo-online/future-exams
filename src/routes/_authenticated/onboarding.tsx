@@ -309,7 +309,7 @@ function OnboardingPage() {
                 Continue <ArrowRight className="h-4 w-4 ml-1" />
               </Button>
             ) : (
-              <Button type="submit" disabled={saving || subjects.length === 0 || usernameStatus !== "ok"} className="bg-brand-gradient text-primary-foreground border-0 glow-blue">
+              <Button type="submit" disabled={saving || !tokenReady || subjects.length === 0 || usernameStatus !== "ok"} className="bg-brand-gradient text-primary-foreground border-0 glow-blue">
                 {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null} Finish
               </Button>
             )}
