@@ -74,11 +74,20 @@ function OnboardingPage() {
       if (!isLoaded || !isSignedIn) return;
       try {
         const token = await getToken({ template: "supabase" });
-        if (!token || cancelled) return;
+        if (!token || cancelled) {
+          console.warn("[onboarding] No Clerk token returned for template=supabase. " +
+            "Check the Clerk dashboard JWT template named 'supabase' is configured and signed with the Supabase JWT secret.");
+          return;
+        }
+        // Safe diagnostic: log issuer only (never the token itself).
+        try {
+          const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+          console.debug("[onboarding] clerk token iss=", payload.iss);
+        } catch { /* ignore */ }
         await supabase.auth.setSession({ access_token: token, refresh_token: token });
         if (!cancelled) setTokenReady(true);
       } catch (err) {
-        console.error("[onboarding] failed to get Clerk supabase token", err);
+        console.error("[onboarding] failed to get Clerk supabase token", (err as Error)?.message);
       }
     }
     void prep();
@@ -142,15 +151,21 @@ function OnboardingPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (saving) return;
+    if (!isLoaded || !isSignedIn) {
+      toast.error("You need to be signed in to finish setup.");
+      return;
+    }
     if (!tokenReady) {
       toast.error("Still loading your account — try again in a second.");
       return;
     }
     setSaving(true);
     try {
-      // Refresh token right before save to guarantee an auth header is attached.
-      const token = await getToken({ template: "supabase" });
-      if (token) await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      // Refresh token (skip cache) right before save to guarantee a fresh,
+      // valid bearer is attached by the auth attacher.
+      const token = await getToken({ template: "supabase", skipCache: true });
+      if (!token) throw new Error("Could not get a fresh auth token from Clerk. Please sign out and back in.");
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
 
       await submit({ data: {
         username: username.trim(),
