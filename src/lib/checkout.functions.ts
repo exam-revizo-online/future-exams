@@ -90,7 +90,6 @@ const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>>> = {
 const inputSchema = z.object({
   productKey: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/),
   paperLabel: z.string().min(1).max(200),
-  checkoutEnv: z.enum(["sandbox", "live"]),
 });
 
 function getTokenStatus(token: string | undefined) {
