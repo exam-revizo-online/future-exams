@@ -50,15 +50,44 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 
 function OnboardingPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
+  const { user } = useUser();
   const submit = useServerFn(completeOnboarding);
 
   const [step, setStep] = useState(1);
   const [saving, setSaving] = useState(false);
+  const [tokenReady, setTokenReady] = useState(false);
+
+  // Wait for Clerk; if not signed in, send to sign-in with redirect back.
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      navigate({ to: "/sign-in", search: { redirect_url: "/onboarding" } as never });
+    }
+  }, [isLoaded, isSignedIn, navigate]);
+
+  // Pre-fetch Clerk's Supabase JWT and bridge it into the supabase client so
+  // RLS-scoped reads (e.g. is_username_available) and the serverFn save both work.
+  useEffect(() => {
+    let cancelled = false;
+    async function prep() {
+      if (!isLoaded || !isSignedIn) return;
+      try {
+        const token = await getToken({ template: "supabase" });
+        if (!token || cancelled) return;
+        await supabase.auth.setSession({ access_token: token, refresh_token: token });
+        if (!cancelled) setTokenReady(true);
+      } catch (err) {
+        console.error("[onboarding] failed to get Clerk supabase token", err);
+      }
+    }
+    void prep();
+    return () => { cancelled = true; };
+  }, [isLoaded, isSignedIn, getToken]);
 
   // Account
   const [username, setUsername] = useState("");
-  const [displayName, setDisplayName] = useState((user?.user_metadata?.display_name as string | undefined) ?? "");
+  const [displayName, setDisplayName] = useState((user?.fullName ?? user?.firstName ?? "") as string);
   const [bio, setBio] = useState("");
   const [usernameStatus, setUsernameStatus] = useState<"idle" | "checking" | "ok" | "bad">("idle");
   const [usernameError, setUsernameError] = useState<string | null>(null);
