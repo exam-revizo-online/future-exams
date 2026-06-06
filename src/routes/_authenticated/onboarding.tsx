@@ -170,10 +170,23 @@ function OnboardingPage() {
     }
   };
 
+  if (!isLoaded || !isSignedIn) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-muted-foreground">
+        <Loader2 className="h-5 w-5 animate-spin mr-2" /> Loading your account…
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <main className="pt-28 pb-20 mx-auto max-w-2xl px-4 md:px-6">
+        {!tokenReady && (
+          <div className="mb-3 text-xs text-muted-foreground flex items-center gap-2">
+            <Loader2 className="h-3 w-3 animate-spin" /> Connecting your account…
+          </div>
+        )}
         <div className="mb-6">
           <div className="h-1 rounded-full bg-secondary/60 overflow-hidden">
             <div className="h-full bg-brand-gradient transition-all" style={{ width: `${(step / total) * 100}%` }} />
