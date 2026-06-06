@@ -60,9 +60,24 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       }
     );
 
+    // Safe diagnostics: decode header/payload (no signature check) to log the
+    // issuer / kid / alg so production token problems are debuggable without
+    // ever logging the token itself.
+    let diag: { iss?: unknown; kid?: unknown; alg?: unknown; aud?: unknown } = {};
+    try {
+      const [h, p] = token.split('.');
+      const header = JSON.parse(Buffer.from(h, 'base64url').toString('utf8'));
+      const payload = JSON.parse(Buffer.from(p, 'base64url').toString('utf8'));
+      diag = { iss: payload.iss, aud: payload.aud, kid: header.kid, alg: header.alg };
+    } catch { /* ignore */ }
+
     const { data, error } = await supabase.auth.getClaims(token);
     if (error || !data?.claims) {
-      throw new Error('Unauthorized: Invalid token');
+      console.error('[requireSupabaseAuth] Invalid token', {
+        error: error?.message,
+        ...diag,
+      });
+      throw new Error(`Unauthorized: Invalid token (iss=${String(diag.iss ?? 'unknown')})`);
     }
 
     if (!data.claims.sub) {
