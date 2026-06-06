@@ -1,5 +1,5 @@
 import { createMiddleware } from "@tanstack/react-start";
-import { supabase } from "./client";
+import { supabase } from "@/integrations/supabase/client";
 
 /**
  * Client middleware that attaches a bearer token to every serverFn RPC.
