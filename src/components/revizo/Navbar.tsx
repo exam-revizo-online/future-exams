@@ -6,6 +6,7 @@ import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { useClerk } from "@clerk/tanstack-react-start";
 
 const navLinks = [
   { label: "Past Papers", to: "/past-papers" as const },
