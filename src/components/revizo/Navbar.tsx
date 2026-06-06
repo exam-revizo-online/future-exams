@@ -39,10 +39,6 @@ export function Navbar() {
     setOpen(false);
     navigate({ to: "/" });
   };
-    queryClient.clear();
-    setOpen(false);
-    navigate({ to: "/" });
-  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
