@@ -1,6 +1,7 @@
 import { createMiddleware } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { createClient } from '@supabase/supabase-js'
+import { createRemoteJWKSet, jwtVerify } from 'jose'
 import type { Database } from './types'
 
 type JwtDiagnostics = {
@@ -39,6 +40,8 @@ function getJwtDiagnostics(token: string): JwtDiagnostics {
     alg: header?.alg,
   }
 }
+
+const clerkJwks = createRemoteJWKSet(new URL('https://clerk.examrevizo.online/.well-known/jwks.json'))
 
 export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server(
   async ({ next }) => {
@@ -85,6 +88,32 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       kid: diagnostics.kid,
       alg: diagnostics.alg,
     })
+
+    try {
+      const verified = await jwtVerify(token, clerkJwks, {
+        issuer: 'https://clerk.examrevizo.online',
+      })
+      diagnostics.iss = verified.payload.iss
+      diagnostics.sub = typeof verified.payload.sub === 'string' ? verified.payload.sub : diagnostics.sub
+      diagnostics.aud = verified.payload.aud as string | string[] | undefined
+      diagnostics.azp = typeof verified.payload.azp === 'string' ? verified.payload.azp : diagnostics.azp
+      console.debug('[requireSupabaseAuth] token verified', {
+        iss: diagnostics.iss,
+        sub: diagnostics.sub,
+        aud: diagnostics.aud,
+        azp: diagnostics.azp,
+        kid: diagnostics.kid,
+      })
+    } catch (error) {
+      console.error('[requireSupabaseAuth] token verification failed', {
+        iss: diagnostics.iss,
+        aud: diagnostics.aud,
+        azp: diagnostics.azp,
+        kid: diagnostics.kid,
+        message: error instanceof Error ? error.message : 'unknown error',
+      })
+      throw new Error('Unauthorized: Invalid token')
+    }
 
     if (!diagnostics.sub) {
       console.error('[requireSupabaseAuth] token rejected: missing sub', {
