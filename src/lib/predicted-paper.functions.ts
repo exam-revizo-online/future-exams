@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const BUCKET = "predicted-papers";
