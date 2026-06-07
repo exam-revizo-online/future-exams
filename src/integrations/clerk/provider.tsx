@@ -18,10 +18,24 @@ function ClerkSupabaseBridge() {
     let cancelled = false;
 
     async function sync() {
-      if (!isSignedIn) return;
+      if (!isSignedIn) {
+        await supabase.auth.signOut().catch(() => undefined);
+        return;
+      }
       try {
-        const token = await getToken({ template: "supabase" });
-        if (!token || cancelled) return;
+        const token = await getToken({ template: "supabase", skipCache: true });
+        if (!token || cancelled) {
+          if (!cancelled) {
+            await supabase.auth.signOut().catch(() => undefined);
+          }
+          return;
+        }
+        try {
+          const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+          console.debug("[clerk-supabase-bridge] syncing token", { template: "supabase", iss: payload.iss });
+        } catch {
+          console.debug("[clerk-supabase-bridge] syncing token", { template: "supabase", iss: undefined });
+        }
         // Use the Clerk JWT as both access and refresh token. Supabase only
         // validates the access token signature against the shared JWT secret
         // configured in the Clerk "supabase" template.
