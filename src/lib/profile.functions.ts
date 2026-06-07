@@ -3,7 +3,7 @@ import { render } from "@react-email/components";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createHash } from "crypto";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { AccountDeletionEmail } from "@/lib/email-templates/account-deletion";
 

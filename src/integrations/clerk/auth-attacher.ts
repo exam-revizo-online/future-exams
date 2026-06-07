@@ -1,6 +1,8 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 
+const CLERK_TEMPLATE = "supabase";
+
 /**
  * Decode a JWT's header + payload for safe diagnostics. Never logs the token.
  */
@@ -24,6 +26,8 @@ function decodeJwtSafe(token: string): { iss?: string; kid?: string; alg?: strin
 export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(
   async ({ next }) => {
     let token: string | undefined;
+    let clerkLoaded = false;
+    let clerkSessionPresent = false;
 
     try {
       const w =
@@ -37,18 +41,31 @@ export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(
               };
             })
           : undefined;
-      const clerkToken = await w?.Clerk?.session?.getToken?.({ template: "supabase" });
+      clerkLoaded = !!w?.Clerk?.loaded;
+      clerkSessionPresent = !!w?.Clerk?.session;
+      const clerkToken = await w?.Clerk?.session?.getToken?.({ template: CLERK_TEMPLATE, skipCache: true });
       if (clerkToken) {
         token = clerkToken;
         const diag = decodeJwtSafe(clerkToken);
         // One-shot safe log per request — issuer only, never the token.
-        console.debug("[attachSupabaseAuth] clerk token", { iss: diag.iss, alg: diag.alg, kid: diag.kid });
+        console.debug("[attachSupabaseAuth] clerk token", {
+          template: CLERK_TEMPLATE,
+          tokenExists: "yes",
+          iss: diag.iss,
+          alg: diag.alg,
+          kid: diag.kid,
+        });
+      } else if (clerkLoaded && clerkSessionPresent) {
+        console.warn("[attachSupabaseAuth] Clerk session is active but no template token was returned", {
+          template: CLERK_TEMPLATE,
+          tokenExists: "no",
+        });
       }
     } catch (err) {
       console.warn("[attachSupabaseAuth] Clerk token fetch failed", (err as Error)?.message);
     }
 
-    if (!token) {
+    if (!token && !(clerkLoaded && clerkSessionPresent)) {
       const { data } = await supabase.auth.getSession();
       token = data.session?.access_token;
     }

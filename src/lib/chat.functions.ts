@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 
 const messageSchema = z.object({
   role: z.enum(["user", "assistant"]),

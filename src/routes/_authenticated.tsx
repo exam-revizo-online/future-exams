@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Loader2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+const CLERK_TEMPLATE = "supabase";
+
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
 });
@@ -43,10 +45,23 @@ function AuthenticatedLayout() {
       // a clear error instead of looping on "Loading your account…".
       let bridged = false;
       try {
-        const token = await getToken({ template: "supabase" });
+        const token = await getToken({ template: CLERK_TEMPLATE, skipCache: true });
         if (token) {
+          try {
+            const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+            console.debug("[auth-guard] bridge token", {
+              template: CLERK_TEMPLATE,
+              tokenExists: "yes",
+              issuer: payload.iss,
+            });
+          } catch {
+            console.debug("[auth-guard] bridge token", { template: CLERK_TEMPLATE, tokenExists: "yes", issuer: undefined });
+          }
           await supabase.auth.setSession({ access_token: token, refresh_token: token });
           bridged = true;
+        } else {
+          console.warn("[auth-guard] no Clerk token returned", { template: CLERK_TEMPLATE, tokenExists: "no" });
+          await supabase.auth.signOut().catch(() => undefined);
         }
       } catch (err) {
         console.warn("[auth-guard] Clerk→Supabase JWT bridge failed", err);

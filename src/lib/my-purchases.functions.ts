@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 
 export const listMyPurchases = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
