@@ -15,6 +15,8 @@ import { qualifications, examBoards } from "@/lib/exam-data";
 import { ALL_SUBJECTS } from "@/lib/channels";
 import { completeOnboarding } from "@/lib/profile.functions";
 
+const CLERK_TEMPLATE = "supabase";
+
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [{ title: "Set up your account — Revizo" }] }),
   component: OnboardingPage,
@@ -58,6 +60,24 @@ function OnboardingPage() {
   const [saving, setSaving] = useState(false);
   const [tokenReady, setTokenReady] = useState(false);
 
+  const logTokenDiagnostics = (label: string, token: string | null | undefined) => {
+    let issuer: string | undefined;
+    try {
+      if (token) {
+        issuer = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).iss;
+      }
+    } catch {
+      issuer = undefined;
+    }
+    console.debug(label, {
+      isLoaded,
+      isSignedIn,
+      template: CLERK_TEMPLATE,
+      tokenExists: token ? "yes" : "no",
+      issuer,
+    });
+  };
+
   // Wait for Clerk; if not signed in, send to sign-in with redirect back.
   useEffect(() => {
     if (!isLoaded) return;
@@ -73,17 +93,14 @@ function OnboardingPage() {
     async function prep() {
       if (!isLoaded || !isSignedIn) return;
       try {
-        const token = await getToken({ template: "supabase" });
+        const token = await getToken({ template: CLERK_TEMPLATE, skipCache: true });
+        logTokenDiagnostics("[onboarding] prep token", token);
         if (!token || cancelled) {
           console.warn("[onboarding] No Clerk token returned for template=supabase. " +
             "Check the Clerk dashboard JWT template named 'supabase' is configured and signed with the Supabase JWT secret.");
+          await supabase.auth.signOut().catch(() => undefined);
           return;
         }
-        // Safe diagnostic: log issuer only (never the token itself).
-        try {
-          const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-          console.debug("[onboarding] clerk token iss=", payload.iss);
-        } catch { /* ignore */ }
         await supabase.auth.setSession({ access_token: token, refresh_token: token });
         if (!cancelled) setTokenReady(true);
       } catch (err) {
@@ -151,6 +168,12 @@ function OnboardingPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (saving) return;
+    console.debug("[onboarding] finish gate", {
+      isLoaded,
+      isSignedIn,
+      tokenExists: tokenReady ? "yes" : "no",
+      template: CLERK_TEMPLATE,
+    });
     if (!isLoaded || !isSignedIn) {
       toast.error("You need to be signed in to finish setup.");
       return;
@@ -163,7 +186,8 @@ function OnboardingPage() {
     try {
       // Refresh token (skip cache) right before save to guarantee a fresh,
       // valid bearer is attached by the auth attacher.
-      const token = await getToken({ template: "supabase", skipCache: true });
+      const token = await getToken({ template: CLERK_TEMPLATE, skipCache: true });
+      logTokenDiagnostics("[onboarding] submit token", token);
       if (!token) throw new Error("Could not get a fresh auth token from Clerk. Please sign out and back in.");
       await supabase.auth.setSession({ access_token: token, refresh_token: token });
 
