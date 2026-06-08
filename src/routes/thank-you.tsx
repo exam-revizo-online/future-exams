@@ -63,7 +63,7 @@ function ThankYouPage() {
           if ("error" in res && res.error) { setErrorMsg(res.error); setStatus("error"); return; }
           if ("status" in res) {
             setLabel(res.paperLabel ?? null);
-            setPurchaseId(res.purchaseId);
+            setPurchaseId(res.purchaseId ?? null);
             if (res.status === "paid") { setStatus("paid"); setEmailStatus("unavailable"); return; }
           }
         } else {
