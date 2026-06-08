@@ -17,7 +17,7 @@ export const Route = createFileRoute("/sign-in/$")({
 
 function SignInPage() {
   const { redirect_url } = Route.useSearch();
-  const target = redirect_url && redirect_url.startsWith("/") ? redirect_url : "/onboarding";
+  const target = redirect_url && redirect_url.startsWith("/") ? redirect_url : "/dashboard";
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-16 relative overflow-hidden">
       <div className="absolute inset-0 grid-bg pointer-events-none" />
