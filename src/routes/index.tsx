@@ -6,7 +6,7 @@ import { Qualifications } from "@/components/revizo/Qualifications";
 import { Features } from "@/components/revizo/Features";
 import { PastPapers } from "@/components/revizo/PastPapers";
 import { PredictedPapers } from "@/components/revizo/PredictedPapers";
-import { ExamBoards } from "@/components/revizo/ExamBoards";
+import { ExamBoardCarousel } from "@/components/revizo/ExamBoardCarousel";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { Footer } from "@/components/revizo/Footer";
 
@@ -35,12 +35,12 @@ function Index() {
       <Navbar />
       <main>
         <Hero />
+        <ExamBoardCarousel />
         <Stats />
         <Qualifications />
         <Features />
         <PastPapers />
         <PredictedPapers />
-        <ExamBoards />
       </main>
       <Footer />
       <SupportWidget />
