@@ -20,6 +20,7 @@ import { pastPapers, upcomingExams } from "@/lib/exam-data";
 import { channelsForSubjects } from "@/lib/channels";
 import { supabase } from "@/integrations/supabase/client";
 import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
+import { listMyPurchases } from "@/lib/my-purchases.functions";
 import { Button } from "@/components/ui/button";
 
 interface Purchase {
@@ -83,6 +84,7 @@ function CountdownTile({ exam }: { exam: typeof upcomingExams[number] }) {
 function Dashboard() {
   const { user } = useAuth();
   const { profile } = useProfile();
+  const fetchPurchases = useServerFn(listMyPurchases);
   const { exam } = useNextExam();
   const { days, hours, mins, secs } = useCountdown(exam.date);
   const name = profile?.display_name || profile?.username || user?.email?.split("@")[0] || "there";
@@ -118,17 +120,19 @@ function Dashboard() {
   useEffect(() => {
     let cancel = false;
     (async () => {
-      const { data } = await supabase
-        .from("purchases")
-        .select("id, status, amount_pence, paper_label, notes, created_at, download_token")
-        .order("created_at", { ascending: false });
+      const data = await fetchPurchases();
       if (!cancel) {
         setPurchases((data as Purchase[] | null) ?? []);
         setLoadingPurchases(false);
       }
-    })();
+    })().catch(() => {
+      if (!cancel) {
+        setPurchases([]);
+        setLoadingPurchases(false);
+      }
+    });
     return () => { cancel = true; };
-  }, [user?.id]);
+  }, [user?.id, fetchPurchases]);
 
   const subjectShortcuts = userSubjects.length ? userSubjects.slice(0, 8)
     : ["Mathematics", "Biology", "Chemistry", "Physics", "English Literature", "Computer Science"];
@@ -422,8 +426,7 @@ function DownloadButton({ purchaseId }: { purchaseId: string }) {
   const onClick = async () => {
     try {
       setLoading(true);
-      const { token } = await ensureClerkSupabaseToken({ action: "dashboard download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "dashboard download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const res = await getUrl({ data: { purchaseId } });
       window.open(res.url, "_blank", "noopener");
     } catch (e) {

@@ -31,10 +31,10 @@ const messageSchema = z.object({
 export const listEduOwlConversations = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase } = context;
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from("educudo_conversations")
       .select("id,title,created_at,updated_at")
+      .eq("user_id", context.userId)
       .order("updated_at", { ascending: false })
       .limit(50);
     if (error) throw new Error(error.message);
@@ -45,8 +45,16 @@ export const getEduOwlMessages = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
-    const { data: msgs, error } = await supabase
+    const { data: conversation, error: conversationError } = await supabaseAdmin
+      .from("educudo_conversations")
+      .select("id")
+      .eq("id", data.conversationId)
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (conversationError) throw new Error(conversationError.message);
+    if (!conversation) throw new Error("Conversation not found");
+
+    const { data: msgs, error } = await supabaseAdmin
       .from("educudo_messages")
       .select("id,role,content,created_at")
       .eq("conversation_id", data.conversationId)
@@ -59,8 +67,8 @@ export const createEduOwlConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ title: z.string().min(1).max(120).optional() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: conv, error } = await supabase
+    const { userId } = context;
+    const { data: conv, error } = await supabaseAdmin
       .from("educudo_conversations")
       .insert({ user_id: userId, title: data.title ?? "New chat" })
       .select("id,title,created_at,updated_at")
@@ -73,8 +81,11 @@ export const deleteEduOwlConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
-    const { error } = await supabase.from("educudo_conversations").delete().eq("id", data.conversationId);
+    const { error } = await supabaseAdmin
+      .from("educudo_conversations")
+      .delete()
+      .eq("id", data.conversationId)
+      .eq("user_id", context.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -91,23 +102,32 @@ export const sendEduOwlMessage = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+    const { userId } = context;
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("EduOwl is not configured. Please contact support.");
 
     let conversationId = data.conversationId ?? null;
     if (!conversationId) {
       const title = data.content.length > 60 ? data.content.slice(0, 57) + "…" : data.content;
-      const { data: conv, error } = await supabase
+      const { data: conv, error } = await supabaseAdmin
         .from("educudo_conversations")
         .insert({ user_id: userId, title })
         .select("id")
         .single();
       if (error) throw new Error(error.message);
       conversationId = conv.id;
+    } else {
+      const { data: conversation, error } = await supabaseAdmin
+        .from("educudo_conversations")
+        .select("id")
+        .eq("id", conversationId)
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!conversation) throw new Error("Conversation not found");
     }
 
-    await supabase.from("educudo_messages").insert({
+    await supabaseAdmin.from("educudo_messages").insert({
       conversation_id: conversationId,
       user_id: userId,
       role: "user",
@@ -136,14 +156,18 @@ export const sendEduOwlMessage = createServerFn({ method: "POST" })
     const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
     const reply = json.choices?.[0]?.message?.content?.trim() ?? "Hoot! Couldn't think of anything. Try again?";
 
-    await supabase.from("educudo_messages").insert({
+    await supabaseAdmin.from("educudo_messages").insert({
       conversation_id: conversationId,
       user_id: userId,
       role: "assistant",
       content: reply,
     });
 
-    await supabase.from("educudo_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+    await supabaseAdmin
+      .from("educudo_conversations")
+      .update({ updated_at: new Date().toISOString() })
+      .eq("id", conversationId)
+      .eq("user_id", userId);
 
     const { data: ids } = await supabaseAdmin
       .from("educudo_messages")

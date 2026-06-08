@@ -5,7 +5,6 @@ import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { sendChat } from "@/lib/chat.functions";
 import { quotes } from "@/lib/exam-data";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -52,8 +51,7 @@ export function SupportWidget() {
     setInput("");
     setSending(true);
     try {
-      const { token } = await ensureClerkSupabaseToken({ action: "support chat", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "support chat", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const { reply } = await chat({ data: { messages: next.slice(-20) } });
       setMessages((m) => [...m, { role: "assistant", content: reply }]);
     } catch (e) {

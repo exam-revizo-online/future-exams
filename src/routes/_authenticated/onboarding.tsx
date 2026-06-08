@@ -10,13 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { supabase } from "@/integrations/supabase/client";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { qualifications, examBoards } from "@/lib/exam-data";
 import { ALL_SUBJECTS } from "@/lib/channels";
-import { completeOnboarding } from "@/lib/profile.functions";
-
-const CLERK_TEMPLATE = "supabase";
+import { checkUsernameAvailability, completeOnboarding } from "@/lib/profile.functions";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [{ title: "Set up your account — Revizo" }] }),
@@ -56,11 +53,10 @@ function OnboardingPage() {
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const { user } = useUser();
   const submit = useServerFn(completeOnboarding);
+  const checkUsernameFn = useServerFn(checkUsernameAvailability);
 
   const [step, setStep] = useState(1);
   const [saving, setSaving] = useState(false);
-  const [tokenReady, setTokenReady] = useState(false);
-
   // Wait for Clerk; if not signed in, send to sign-in with redirect back.
   useEffect(() => {
     if (!isLoaded) return;
@@ -68,26 +64,6 @@ function OnboardingPage() {
       navigate({ to: "/sign-in", search: { redirect_url: "/onboarding" } as never });
     }
   }, [isLoaded, isSignedIn, navigate]);
-
-  // Pre-fetch Clerk's Supabase JWT and bridge it into the supabase client so
-  // RLS-scoped reads (e.g. is_username_available) and the serverFn save both work.
-  useEffect(() => {
-    let cancelled = false;
-    async function prep() {
-      if (!isLoaded || !isSignedIn) return;
-      try {
-        const { token } = await ensureClerkSupabaseToken({ action: "onboarding prep", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-        if (cancelled) return;
-        await supabase.auth.setSession({ access_token: token, refresh_token: token });
-        if (!cancelled) setTokenReady(true);
-      } catch (err) {
-        logProtectedActionError("onboarding prep", err);
-        console.error("[onboarding] failed to get Clerk supabase token", (err as Error)?.message);
-      }
-    }
-    void prep();
-    return () => { cancelled = true; };
-  }, [isLoaded, isSignedIn, getToken]);
 
   // Account
   const [username, setUsername] = useState("");
@@ -130,9 +106,8 @@ function OnboardingPage() {
       return;
     }
     setUsernameStatus("checking");
-    const { data, error } = await supabase.rpc("is_username_available", { _username: clean });
-    if (error) { setUsernameStatus("bad"); setUsernameError(error.message); return; }
-    if (!data) { setUsernameStatus("bad"); setUsernameError("That username isn't available."); return; }
+    const { available } = await checkUsernameFn({ data: { username: clean } });
+    if (!available) { setUsernameStatus("bad"); setUsernameError("That username isn't available."); return; }
     setUsernameStatus("ok");
   };
 
@@ -150,15 +125,9 @@ function OnboardingPage() {
       toast.error("You need to be signed in to finish setup.");
       return;
     }
-    if (!tokenReady) {
-      toast.error("Still loading your account — try again in a second.");
-      return;
-    }
     setSaving(true);
     try {
-      const { token } = await ensureClerkSupabaseToken({ action: "onboarding finish", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
-
+      await ensureClerkSupabaseToken({ action: "onboarding finish", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       await submit({ data: {
         username: username.trim(),
         displayName: displayName.trim() || undefined,
@@ -190,11 +159,6 @@ function OnboardingPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <main className="pt-28 pb-20 mx-auto max-w-2xl px-4 md:px-6">
-        {!tokenReady && (
-          <div className="mb-3 text-xs text-muted-foreground flex items-center gap-2">
-            <Loader2 className="h-3 w-3 animate-spin" /> Connecting your account…
-          </div>
-        )}
         <div className="mb-6">
           <div className="h-1 rounded-full bg-secondary/60 overflow-hidden">
             <div className="h-full bg-brand-gradient transition-all" style={{ width: `${(step / total) * 100}%` }} />
@@ -317,7 +281,7 @@ function OnboardingPage() {
                 Continue <ArrowRight className="h-4 w-4 ml-1" />
               </Button>
             ) : (
-              <Button type="submit" disabled={saving || !tokenReady || subjects.length === 0 || usernameStatus !== "ok"} className="bg-brand-gradient text-primary-foreground border-0 glow-blue">
+              <Button type="submit" disabled={saving || subjects.length === 0 || usernameStatus !== "ok"} className="bg-brand-gradient text-primary-foreground border-0 glow-blue">
                 {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null} Finish
               </Button>
             )}

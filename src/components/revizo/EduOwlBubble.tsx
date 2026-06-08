@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, Send, X, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { Link } from "@tanstack/react-router";
 import { sendEduOwlMessage } from "@/lib/eduowl.functions";
 import { useAuth } from "@/hooks/use-auth";
+import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { toast } from "sonner";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
 export function EduOwlBubble() {
   const { user } = useAuth();
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -31,12 +34,14 @@ export function EduOwlBubble() {
     setInput("");
     setSending(true);
     try {
+      await ensureClerkSupabaseToken({ action: "eduowl bubble", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const res = await send({
         data: { conversationId, history: messages.slice(-20), content: t },
       });
       setConversationId(res.conversationId);
       setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
     } catch (e) {
+      logProtectedActionError("eduowl bubble", e);
       toast.error(e instanceof Error ? e.message : "EduOwl couldn't reply");
     } finally {
       setSending(false);

@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createHash } from "crypto";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
+import { getClerkUserIdentity } from "@/integrations/clerk/server-auth.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { AccountDeletionEmail } from "@/lib/email-templates/account-deletion";
 
@@ -68,6 +69,39 @@ export const checkEmailAllowed = createServerFn({ method: "POST" })
 
 const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,20}$/;
 
+export const checkUsernameAvailability = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ username: z.string().regex(USERNAME_REGEX) }).parse(input))
+  .handler(async ({ data }) => {
+    const { data: available, error } = await supabaseAdmin.rpc("is_username_available", { _username: data.username.trim() });
+    if (error) throw new Error(error.message);
+    return { available: Boolean(available) };
+  });
+
+export const getMyProfile = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await supabaseAdmin
+      .from("profiles")
+      .select("id, username, display_name, bio, avatar_url, qualification, exam_board, year_group, exam_year, subjects, reminders_opt_in, onboarding_completed_at")
+      .eq("id", context.userId)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return (data ?? null) as null | {
+      id: string;
+      username: string | null;
+      display_name: string | null;
+      bio: string | null;
+      avatar_url: string | null;
+      qualification: string | null;
+      exam_board: string | null;
+      year_group: string | null;
+      exam_year: number | null;
+      subjects: string[];
+      reminders_opt_in: boolean;
+      onboarding_completed_at: string | null;
+    };
+  });
+
 export const setUsername = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ username: z.string().regex(USERNAME_REGEX) }).parse(input))
@@ -84,7 +118,7 @@ export const setUsername = createServerFn({ method: "POST" })
     if (blocked) throw new Error("That username can't be reused.");
     if (taken) throw new Error("That username is taken.");
 
-    const { error } = await context.supabase
+    const { error } = await supabaseAdmin
       .from("profiles")
       .update({ username: u, updated_at: new Date().toISOString() })
       .eq("id", context.userId);
@@ -128,9 +162,17 @@ export const ensureProfile = createServerFn({ method: "POST" })
       };
     }
 
+    const identity = await getClerkUserIdentity(context.userId).catch((error) => {
+      console.warn("[ensureProfile] clerk identity lookup failed", error instanceof Error ? error.message : error);
+      return { email: null, displayName: null };
+    });
+
     const { data: inserted, error } = await supabaseAdmin
       .from("profiles")
-      .insert({ id: context.userId })
+      .insert({
+        id: context.userId,
+        display_name: identity.displayName,
+      })
       .select("id, onboarding_completed_at, username, display_name, subjects")
       .single();
     if (error) throw new Error(error.message);
@@ -155,7 +197,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
     if (banned || blocked) throw new Error("That username isn't allowed.");
     if (taken) throw new Error("That username is taken.");
 
-    const { error } = await context.supabase.from("profiles").update({
+    const { error } = await supabaseAdmin.from("profiles").update({
       username: data.username,
       display_name: data.displayName ?? null,
       bio: data.bio ?? null,
@@ -189,7 +231,7 @@ export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => UpdateProfileSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("profiles").update({
+    const { error } = await supabaseAdmin.from("profiles").update({
       updated_at: new Date().toISOString(),
       ...(data.displayName !== undefined ? { display_name: data.displayName } : {}),
       ...(data.bio !== undefined ? { bio: data.bio } : {}),
@@ -203,6 +245,15 @@ export const updateProfile = createServerFn({ method: "POST" })
     }).eq("id", context.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+export const getAvatarUploadUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const path = `${context.userId}/avatar.webp`;
+    const { data, error } = await supabaseAdmin.storage.from("avatars").createSignedUploadUrl(path);
+    if (error || !data) throw new Error(error?.message ?? "Failed to create upload URL");
+    return { path, signedUrl: data.signedUrl, token: data.token };
   });
 
 export const deleteMyAccount = createServerFn({ method: "POST" })

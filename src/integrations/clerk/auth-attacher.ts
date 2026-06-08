@@ -1,7 +1,4 @@
 import { createMiddleware } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
-
-const CLERK_TEMPLATE = "supabase";
 
 /**
  * Decode a JWT's header + payload for safe diagnostics. Never logs the token.
@@ -19,9 +16,8 @@ function decodeJwtSafe(token: string): { iss?: string; kid?: string; alg?: strin
 }
 
 /**
- * Client middleware that attaches a Clerk-issued Supabase JWT to every
- * serverFn RPC. Requires a JWT template named "supabase" in the Clerk
- * dashboard, signed with the project's Supabase JWT secret.
+ * Client middleware that attaches the current Clerk session token to every
+ * serverFn RPC. The server verifies it directly against Clerk's JWKS.
  */
 export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(
   async ({ next }) => {
@@ -43,21 +39,20 @@ export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(
           : undefined;
       clerkLoaded = !!w?.Clerk?.loaded;
       clerkSessionPresent = !!w?.Clerk?.session;
-      const clerkToken = await w?.Clerk?.session?.getToken?.({ template: CLERK_TEMPLATE, skipCache: true });
+      const clerkToken = await w?.Clerk?.session?.getToken?.({ skipCache: true });
       if (clerkToken) {
         token = clerkToken;
         const diag = decodeJwtSafe(clerkToken);
-        // One-shot safe log per request — issuer only, never the token.
         console.debug("[attachSupabaseAuth] clerk token", {
-          template: CLERK_TEMPLATE,
+          template: "session",
           tokenExists: "yes",
           iss: diag.iss,
           alg: diag.alg,
           kid: diag.kid,
         });
       } else if (clerkLoaded && clerkSessionPresent) {
-        console.warn("[attachSupabaseAuth] Clerk session is active but no template token was returned", {
-          template: CLERK_TEMPLATE,
+        console.warn("[attachSupabaseAuth] Clerk session is active but no session token was returned", {
+          template: "session",
           tokenExists: "no",
         });
       }
@@ -65,26 +60,11 @@ export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(
       console.warn("[attachSupabaseAuth] Clerk token fetch failed", (err as Error)?.message);
     }
 
-    if (!token) {
-      const { data } = await supabase.auth.getSession();
-      const sessionToken = data.session?.access_token;
-      const sessionDiag = sessionToken ? decodeJwtSafe(sessionToken) : {};
-      if (sessionToken && sessionDiag.iss === "https://clerk.examrevizo.online") {
-        token = sessionToken;
-        console.debug("[attachSupabaseAuth] reusing bridged session token", {
-          template: CLERK_TEMPLATE,
-          tokenExists: "yes",
-          iss: sessionDiag.iss,
-          alg: sessionDiag.alg,
-          kid: sessionDiag.kid,
-        });
-      } else if (clerkLoaded && clerkSessionPresent) {
-        console.warn("[attachSupabaseAuth] missing Clerk supabase token for active session", {
-          template: CLERK_TEMPLATE,
-          tokenExists: "no",
-          sessionIssuer: sessionDiag.iss,
-        });
-      }
+    if (!token && clerkLoaded && clerkSessionPresent) {
+      console.warn("[attachSupabaseAuth] missing Clerk session token for active session", {
+        template: "session",
+        tokenExists: "no",
+      });
     }
 
     return next({

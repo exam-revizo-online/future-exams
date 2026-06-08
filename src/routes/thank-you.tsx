@@ -8,7 +8,6 @@ import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { Button } from "@/components/ui/button";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
-import { supabase } from "@/integrations/supabase/client";
 import { verifyCheckoutSession } from "@/lib/checkout.functions";
 import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
 
@@ -43,8 +42,7 @@ function ThankYouPage() {
     let attempts = 0;
     const tick = async () => {
       try {
-        const { token } = await ensureClerkSupabaseToken({ action: "thank you verify", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-        await supabase.auth.setSession({ access_token: token, refresh_token: token });
+        await ensureClerkSupabaseToken({ action: "thank you verify", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
         const res = await verify({ data: { purchaseId: purchase, sessionId: session_id } });
         if ("error" in res) {
           setErrorMsg(res.error);
@@ -181,8 +179,7 @@ function ThankYouDownloadButton({ purchaseId }: { purchaseId: string }) {
   const onClick = async () => {
     try {
       setLoading(true);
-      const { token } = await ensureClerkSupabaseToken({ action: "thank you download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "thank you download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const res = await getUrl({ data: { purchaseId } });
       window.open(res.url, "_blank", "noopener");
     } catch (e) {

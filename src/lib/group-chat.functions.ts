@@ -125,8 +125,8 @@ async function sendSafeguardingEmail(opts: {
 export const listChatGroups = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase, userId } = context;
-    const { data: profile } = await supabase
+    const { userId } = context;
+    const { data: profile } = await supabaseAdmin
       .from("profiles")
       .select("qualification,exam_board,subjects")
       .eq("id", userId)
@@ -149,11 +149,14 @@ export const listChatMessages = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ groupId: z.string().uuid(), limit: z.number().min(1).max(200).optional() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
-    const { data: messages, error } = await supabase
+    const { data: allowed } = await supabaseAdmin.rpc("user_matches_group", { _user_id: context.userId, _group_id: data.groupId });
+    if (!allowed) throw new Error("Forbidden");
+
+    const { data: messages, error } = await supabaseAdmin
       .from("chat_messages")
       .select("id,group_id,user_id,content,image_path,flagged,visible,created_at")
       .eq("group_id", data.groupId)
+      .eq("visible", true)
       .order("created_at", { ascending: false })
       .limit(data.limit ?? 50);
     if (error) throw new Error(error.message);
@@ -203,12 +206,15 @@ export const sendChatMessage = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+    const { userId } = context;
 
     // Prevent spoofing another user's image by requiring the path to be in the caller's folder.
     if (data.imagePath && !data.imagePath.startsWith(`${userId}/`)) {
       throw new Error("Invalid image path");
     }
+
+    const { data: allowed } = await supabaseAdmin.rpc("user_matches_group", { _user_id: userId, _group_id: data.groupId });
+    if (!allowed) throw new Error("Forbidden");
 
 
     // Ban check
@@ -224,7 +230,7 @@ export const sendChatMessage = createServerFn({ method: "POST" })
     const flagged = mod.flagged && (mod.severity === "medium" || mod.severity === "high");
 
     // Insert (user's session RLS ensures membership)
-    const { data: inserted, error } = await supabase
+    const { data: inserted, error } = await supabaseAdmin
       .from("chat_messages")
       .insert({
         group_id: data.groupId,
@@ -315,19 +321,21 @@ export const getChatImageDownloadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ path: z.string().min(1).max(500) }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+    const { userId } = context;
     // Allow if the user owns the file (path prefix) OR the image is referenced
     // by a chat_messages row that RLS lets them read (group member, visible).
     const ownsFile = data.path.startsWith(`${userId}/`);
     if (!ownsFile) {
-      const { data: msg, error: msgErr } = await supabase
+      const { data: msg, error: msgErr } = await supabaseAdmin
         .from("chat_messages")
-        .select("id")
+        .select("id,group_id")
         .eq("image_path", data.path)
         .eq("visible", true)
         .limit(1)
         .maybeSingle();
       if (msgErr || !msg) throw new Error("Forbidden");
+      const { data: allowed } = await supabaseAdmin.rpc("user_matches_group", { _user_id: userId, _group_id: msg.group_id });
+      if (!allowed) throw new Error("Forbidden");
     }
     const { data: signed, error } = await supabaseAdmin.storage
       .from("chat-images")

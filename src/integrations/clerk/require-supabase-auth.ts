@@ -2,6 +2,7 @@ import { createMiddleware } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/integrations/supabase/types'
+import { verifyClerkSessionToken } from '@/integrations/clerk/server-auth.server'
 
 type JwtDiagnostics = {
   iss?: string
@@ -41,7 +42,6 @@ function getJwtDiagnostics(token: string): JwtDiagnostics {
 }
 
 const ACCEPTED_ISSUER = 'https://clerk.examrevizo.online'
-const ACCEPTED_TEMPLATE_AUDIENCE = 'authenticated'
 
 export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server(
   async ({ next }) => {
@@ -96,8 +96,22 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
         azp: diagnostics.azp,
         kid: diagnostics.kid,
         expectedIssuer: ACCEPTED_ISSUER,
-        expectedAudience: ACCEPTED_TEMPLATE_AUDIENCE,
         message: 'Unexpected token issuer',
+      })
+      throw new Error('Unauthorized: Invalid token')
+    }
+
+    let clerkClaims: Awaited<ReturnType<typeof verifyClerkSessionToken>>
+    try {
+      clerkClaims = await verifyClerkSessionToken(token)
+    } catch (error) {
+      console.error('[requireSupabaseAuth] token verification failed', {
+        iss: diagnostics.iss,
+        aud: diagnostics.aud,
+        azp: diagnostics.azp,
+        kid: diagnostics.kid,
+        expectedIssuer: ACCEPTED_ISSUER,
+        message: error instanceof Error ? error.message : 'Clerk verification failed',
       })
       throw new Error('Unauthorized: Invalid token')
     }
@@ -115,39 +129,16 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       },
     })
 
-    const { data, error } = await supabase.auth.getClaims(token)
-    if (error || !data?.claims) {
-      console.error('[requireSupabaseAuth] token verification failed', {
-        iss: diagnostics.iss,
-        aud: diagnostics.aud,
-        azp: diagnostics.azp,
-        kid: diagnostics.kid,
-        expectedIssuer: ACCEPTED_ISSUER,
-        expectedAudience: ACCEPTED_TEMPLATE_AUDIENCE,
-        message: error?.message ?? 'No claims returned',
-      })
-      throw new Error('Unauthorized: Invalid token')
-    }
-
-    diagnostics.iss = typeof data.claims.iss === 'string' ? data.claims.iss : diagnostics.iss
-    diagnostics.sub = typeof data.claims.sub === 'string' ? data.claims.sub : diagnostics.sub
-    diagnostics.aud = (data.claims.aud as string | string[] | undefined) ?? diagnostics.aud
-    diagnostics.azp = typeof data.claims.azp === 'string' ? data.claims.azp : diagnostics.azp
+    diagnostics.iss = clerkClaims.claims.iss ?? diagnostics.iss
+    diagnostics.sub = clerkClaims.userId
+    diagnostics.aud = clerkClaims.claims.aud ?? diagnostics.aud
+    diagnostics.azp = clerkClaims.claims.azp ?? diagnostics.azp
 
     if (!diagnostics.sub) {
       console.error('[requireSupabaseAuth] token rejected: missing sub', {
         iss: diagnostics.iss,
         aud: diagnostics.aud,
         kid: diagnostics.kid,
-      })
-      throw new Error('Unauthorized: Invalid token')
-    }
-
-    if (Array.isArray(diagnostics.aud) ? !diagnostics.aud.includes(ACCEPTED_TEMPLATE_AUDIENCE) : diagnostics.aud !== ACCEPTED_TEMPLATE_AUDIENCE) {
-      console.error('[requireSupabaseAuth] token rejected: unexpected audience', {
-        iss: diagnostics.iss,
-        aud: diagnostics.aud,
-        expectedAudience: ACCEPTED_TEMPLATE_AUDIENCE,
       })
       throw new Error('Unauthorized: Invalid token')
     }
@@ -164,7 +155,10 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       context: {
         supabase,
         userId: diagnostics.sub,
-        claims: diagnostics,
+        claims: {
+          ...diagnostics,
+          email: clerkClaims.email,
+        },
       },
     })
   },
