@@ -7,6 +7,7 @@ import { BOUNDARY_SETS, findGrade, type BoundarySet } from "@/lib/grade-boundari
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sparkles, Target, TrendingUp } from "lucide-react";
 
 export const Route = createFileRoute("/grade-boundaries")({
@@ -136,35 +137,32 @@ function GradeBoundariesPage() {
 
                 <div>
                   <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Exam board</label>
-                  <select
-                    value={board}
-                    onChange={(e) => onBoardChange(e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
-                  >
-                    {boards.map((b) => <option key={b} value={b}>{b}</option>)}
-                  </select>
+                  <Select value={board} onValueChange={onBoardChange}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {boards.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div>
                   <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Subject</label>
-                  <select
-                    value={subject}
-                    onChange={(e) => onSubjectChange(e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
-                  >
-                    {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
-                  </select>
+                  <Select value={subject} onValueChange={onSubjectChange}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {subjects.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div>
                   <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Paper</label>
-                  <select
-                    value={paperId}
-                    onChange={(e) => setPaperId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
-                  >
-                    {papers.map((p) => <option key={p.id} value={p.id}>{p.paperLabel}</option>)}
-                  </select>
+                  <Select value={paperId} onValueChange={setPaperId}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {papers.map((p) => <SelectItem key={p.id} value={p.id}>{p.paperLabel}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 {set && (

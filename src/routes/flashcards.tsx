@@ -7,6 +7,7 @@ import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, Loader2, Lightbulb, Timer } from "lucide-react";
 import { generateFlashcards, type GeneratedCard } from "@/lib/flashcards.functions";
 import { toast } from "sonner";
@@ -160,23 +161,21 @@ function FlashcardsPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Qualification</label>
-                    <select
-                      value={qualification}
-                      onChange={(e) => setQualification(e.target.value as any)}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
-                    >
-                      {["GCSE", "A-Level", "BTEC", "T-Level", "Other"].map((q) => <option key={q} value={q}>{q}</option>)}
-                    </select>
+                    <Select value={qualification} onValueChange={(v) => setQualification(v as any)}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {["GCSE", "A-Level", "BTEC", "T-Level", "Other"].map((q) => <SelectItem key={q} value={q}>{q}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div>
                     <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Exam board</label>
-                    <select
-                      value={examBoard}
-                      onChange={(e) => setExamBoard(e.target.value)}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
-                    >
-                      {["AQA", "Edexcel", "OCR", "WJEC", "CCEA", "Other"].map((b) => <option key={b} value={b}>{b}</option>)}
-                    </select>
+                    <Select value={examBoard} onValueChange={setExamBoard}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {["AQA", "Edexcel", "OCR", "WJEC", "CCEA", "Other"].map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
@@ -187,13 +186,12 @@ function FlashcardsPage() {
                   </div>
                   <div>
                     <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Difficulty</label>
-                    <select
-                      value={difficulty}
-                      onChange={(e) => setDifficulty(e.target.value as any)}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
-                    >
-                      {["Easy", "Medium", "Hard"].map((d) => <option key={d} value={d}>{d}</option>)}
-                    </select>
+                    <Select value={difficulty} onValueChange={(v) => setDifficulty(v as any)}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {["Easy", "Medium", "Hard"].map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
@@ -264,16 +262,16 @@ function FlashcardsPage() {
                           <Lightbulb className="w-4 h-4 mr-1" /> {showHint ? "Hide hint" : "Hint"}
                         </Button>
                       )}
-                      <div className="flex items-center gap-1 glass rounded-lg px-2 py-1">
+                      <div className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 backdrop-blur-xl px-2.5 py-1 shadow-[0_4px_20px_-8px_rgba(0,0,0,0.4)]">
                         <Timer className="w-3.5 h-3.5 text-muted-foreground" />
-                        <select
-                          value={timerSec}
-                          onChange={(e) => setTimerSec(Number(e.target.value))}
-                          className="bg-transparent text-xs outline-none"
-                          disabled={timerActive}
-                        >
-                          {[5, 10, 15, 20, 30, 45, 60].map((s) => <option key={s} value={s}>{s}s</option>)}
-                        </select>
+                        <Select value={String(timerSec)} onValueChange={(v) => setTimerSec(Number(v))} disabled={timerActive}>
+                          <SelectTrigger className="h-6 w-auto border-0 bg-transparent shadow-none px-1 py-0 text-xs hover:bg-transparent hover:border-0 hover:shadow-none data-[state=open]:bg-transparent data-[state=open]:border-0 data-[state=open]:shadow-none focus:ring-0">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {[5, 10, 15, 20, 30, 45, 60].map((s) => <SelectItem key={s} value={String(s)}>{s}s</SelectItem>)}
+                          </SelectContent>
+                        </Select>
                       </div>
                       {timerActive ? (
                         <Button variant="outline" size="sm" onClick={stopTimer}>

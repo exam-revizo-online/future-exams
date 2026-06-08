@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
@@ -254,21 +255,30 @@ function SettingsPage() {
           <div className="grid md:grid-cols-2 gap-3">
             <div>
               <Label className="text-xs text-muted-foreground">Qualification</Label>
-              <select value={qualification} onChange={(e) => setQualification(e.target.value)} className="mt-1.5 w-full glass border border-border/60 rounded-md h-10 px-3 text-sm bg-transparent">
-                {qualifications.map((q) => <option key={q.name} value={q.name} className="bg-background">{q.name}</option>)}
-              </select>
+              <Select value={qualification} onValueChange={setQualification}>
+                <SelectTrigger className="mt-1.5 h-10"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {qualifications.map((q) => <SelectItem key={q.name} value={q.name}>{q.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground">Exam board</Label>
-              <select value={examBoard} onChange={(e) => setExamBoard(e.target.value)} className="mt-1.5 w-full glass border border-border/60 rounded-md h-10 px-3 text-sm bg-transparent">
-                {examBoards.map((b) => <option key={b} value={b} className="bg-background">{b}</option>)}
-              </select>
+              <Select value={examBoard} onValueChange={setExamBoard}>
+                <SelectTrigger className="mt-1.5 h-10"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {examBoards.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground">Year group</Label>
-              <select value={yearGroup} onChange={(e) => setYearGroup(e.target.value)} className="mt-1.5 w-full glass border border-border/60 rounded-md h-10 px-3 text-sm bg-transparent">
-                {YEAR_GROUPS.map((y) => <option key={y} value={y} className="bg-background">{y}</option>)}
-              </select>
+              <Select value={yearGroup} onValueChange={setYearGroup}>
+                <SelectTrigger className="mt-1.5 h-10"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {YEAR_GROUPS.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground">Exam year</Label>

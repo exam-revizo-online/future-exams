@@ -7,6 +7,7 @@ import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { PaperPreviewModal } from "@/components/revizo/PaperPreviewModal";
 import { pastPapers, boardPapersUrl, type PastPaper } from "@/lib/exam-data";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/past-papers")({
@@ -85,9 +86,14 @@ function PastPapersPage() {
             { value: year, set: setYear, opts: YEARS, label: "Year" },
             { value: type, set: setType, opts: PAPER_TYPES, label: "Type" },
           ] as const).map((f) => (
-            <select key={f.label} value={f.value} onChange={(e) => f.set(e.target.value)} className="bg-secondary/40 border border-border/60 rounded-xl px-3 py-2.5 text-sm">
-              {f.opts.map((o) => <option key={o} value={o}>{f.label}: {o}</option>)}
-            </select>
+            <Select key={f.label} value={f.value} onValueChange={(v) => f.set(v)}>
+              <SelectTrigger className="h-11 rounded-xl text-sm">
+                <SelectValue>{f.label}: {f.value}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {f.opts.map((o) => <SelectItem key={o} value={o}>{f.label}: {o}</SelectItem>)}
+              </SelectContent>
+            </Select>
           ))}
         </div>
 
