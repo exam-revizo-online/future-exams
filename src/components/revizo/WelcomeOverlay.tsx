@@ -55,6 +55,7 @@ function playWelcomeChime() {
 export function WelcomeOverlay() {
   const { user, isLoaded } = useUser();
   const [show, setShow] = useState(false);
+  const fireWelcome = useServerFn(triggerWelcomeEmailIfNew);
 
   useEffect(() => {
     if (!isLoaded || !user) return;
