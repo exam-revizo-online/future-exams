@@ -191,16 +191,23 @@ function ThankYouPage() {
   );
 }
 
-function ThankYouDownloadButton({ purchaseId }: { purchaseId: string }) {
+function ThankYouDownloadButton({ purchaseId, isGuest }: { purchaseId: string; isGuest: boolean }) {
   const [loading, setLoading] = useState(false);
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const getUrl = useServerFn(getPredictedPaperDownloadUrl);
+  const getGuestUrl = useServerFn(getGuestPredictedPaperDownloadUrl);
   const onClick = async () => {
     try {
       setLoading(true);
-      await ensureClerkSupabaseToken({ action: "thank you download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      const res = await getUrl({ data: { purchaseId } });
-      window.open(res.url, "_blank", "noopener");
+      if (isGuest) {
+        const guestId = getGuestId();
+        const res = await getGuestUrl({ data: { purchaseId, guestId } });
+        window.open(res.url, "_blank", "noopener");
+      } else {
+        await ensureClerkSupabaseToken({ action: "thank you download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+        const res = await getUrl({ data: { purchaseId } });
+        window.open(res.url, "_blank", "noopener");
+      }
     } catch (e) {
       logProtectedActionError("thank you download", e);
       toast.error((e as Error).message || "Could not generate download link");
