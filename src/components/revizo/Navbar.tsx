@@ -168,7 +168,7 @@ export function Navbar() {
             <div className="h-px bg-border/60 my-2" />
             {user ? (
               <button
-                onClick={handleSignOut}
+                onClick={() => { setOpen(false); setShowSignOut(true); }}
                 className="flex items-center gap-2 px-4 py-3 rounded-xl text-base text-muted-foreground hover:text-foreground hover:bg-white/[0.04] text-left"
               >
                 <LogOut className="h-4 w-4" /> Sign out
