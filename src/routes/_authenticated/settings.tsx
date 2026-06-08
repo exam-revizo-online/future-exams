@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { toast } from "sonner";
 import { Camera, CheckCircle2, Loader2, ShieldAlert, Trash2 } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
@@ -12,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
+import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { supabase } from "@/integrations/supabase/client";
 import { qualifications, examBoards } from "@/lib/exam-data";
 import { ALL_SUBJECTS } from "@/lib/channels";
@@ -53,6 +55,7 @@ function SectionSaveButton({ state, onClick, disabled, label = "Save" }: { state
 function SettingsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const { profile, refresh } = useProfile();
   const save = useServerFn(updateProfile);
   const saveUsername = useServerFn(setUsername);
@@ -99,11 +102,14 @@ function SettingsPage() {
   ) => {
     setter("saving");
     try {
+      const { token } = await ensureClerkSupabaseToken({ action: "settings save", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
       await fn();
       await refresh();
       setter("saved");
       setTimeout(() => setter("idle"), 1800);
     } catch (e) {
+      logProtectedActionError("settings save", e);
       setter("idle");
       toast.error(e instanceof Error ? e.message : "Could not save");
     }
@@ -141,6 +147,8 @@ function SettingsPage() {
     if (file.size > 5 * 1024 * 1024) { toast.error("Max 5MB."); return; }
     setUploadingAvatar(true);
     try {
+      const { token } = await ensureClerkSupabaseToken({ action: "settings avatar", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
       const blob = await resizeImage(file);
       const path = `${user.id}/avatar.webp`;
       const { error: upErr } = await supabase.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/webp" });
@@ -150,7 +158,7 @@ function SettingsPage() {
       await save({ data: { avatarUrl: cacheBusted } });
       await refresh();
       toast.success("Profile picture updated.");
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Upload failed"); }
+    } catch (e) { logProtectedActionError("settings avatar", e); toast.error(e instanceof Error ? e.message : "Upload failed"); }
     finally { setUploadingAvatar(false); }
   };
 
@@ -174,11 +182,13 @@ function SettingsPage() {
   const handleDelete = async () => {
     setDeleting(true);
     try {
+      const { token } = await ensureClerkSupabaseToken({ action: "settings delete account", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
       await deleteFn({ data: { confirmPhrase } });
       await supabase.auth.signOut();
       toast.success("Your account has been deleted.");
       navigate({ to: "/" });
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not delete"); setDeleting(false); }
+    } catch (e) { logProtectedActionError("settings delete account", e); toast.error(e instanceof Error ? e.message : "Could not delete"); setDeleting(false); }
   };
 
   const avatarUrl = profile?.avatar_url;
