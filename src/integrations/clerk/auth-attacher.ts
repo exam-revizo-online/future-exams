@@ -65,9 +65,26 @@ export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(
       console.warn("[attachSupabaseAuth] Clerk token fetch failed", (err as Error)?.message);
     }
 
-    if (!token && !(clerkLoaded && clerkSessionPresent)) {
+    if (!token) {
       const { data } = await supabase.auth.getSession();
-      token = data.session?.access_token;
+      const sessionToken = data.session?.access_token;
+      const sessionDiag = sessionToken ? decodeJwtSafe(sessionToken) : {};
+      if (sessionToken && sessionDiag.iss === "https://clerk.examrevizo.online") {
+        token = sessionToken;
+        console.debug("[attachSupabaseAuth] reusing bridged session token", {
+          template: CLERK_TEMPLATE,
+          tokenExists: "yes",
+          iss: sessionDiag.iss,
+          alg: sessionDiag.alg,
+          kid: sessionDiag.kid,
+        });
+      } else if (clerkLoaded && clerkSessionPresent) {
+        console.warn("[attachSupabaseAuth] missing Clerk supabase token for active session", {
+          template: CLERK_TEMPLATE,
+          tokenExists: "no",
+          sessionIssuer: sessionDiag.iss,
+        });
+      }
     }
 
     return next({
