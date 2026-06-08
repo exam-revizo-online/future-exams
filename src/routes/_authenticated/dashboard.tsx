@@ -437,8 +437,6 @@ function DownloadButton({ purchaseId }: { purchaseId: string }) {
       {loading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
       Download
     </Button>
-      Download
-    </Button>
   );
 }
 
