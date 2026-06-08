@@ -94,8 +94,8 @@ function FlashcardsPage() {
     }
   };
 
-  const next = () => { setFlipped(false); setShowHint(false); setIndex((i) => (i + 1) % cards.length); };
-  const prev = () => { setFlipped(false); setShowHint(false); setIndex((i) => (i - 1 + cards.length) % cards.length); };
+  const next = () => { stopTimer(); setFlipped(false); setShowHint(false); setIndex((i) => (i + 1) % cards.length); };
+  const prev = () => { stopTimer(); setFlipped(false); setShowHint(false); setIndex((i) => (i - 1 + cards.length) % cards.length); };
   const shuffle = () => {
     const shuffled = [...cards].sort(() => Math.random() - 0.5);
     setCards(shuffled); setIndex(0); setFlipped(false); setShowHint(false);
