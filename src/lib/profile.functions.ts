@@ -111,6 +111,36 @@ const OnboardingSchema = z.object({
   }).default({}),
 });
 
+export const ensureProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: existing } = await supabaseAdmin
+      .from("profiles")
+      .select("id, onboarding_completed_at, username, display_name, subjects")
+      .eq("id", context.userId)
+      .maybeSingle();
+
+    if (existing) {
+      return {
+        created: false,
+        profile: existing,
+        onboardingComplete: !!existing.onboarding_completed_at,
+      };
+    }
+
+    const { data: inserted, error } = await supabaseAdmin
+      .from("profiles")
+      .insert({ id: context.userId })
+      .select("id, onboarding_completed_at, username, display_name, subjects")
+      .single();
+    if (error) throw new Error(error.message);
+    return {
+      created: true,
+      profile: inserted,
+      onboardingComplete: false,
+    };
+  });
+
 export const completeOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => OnboardingSchema.parse(input))
