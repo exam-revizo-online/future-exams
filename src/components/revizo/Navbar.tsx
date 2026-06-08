@@ -10,11 +10,12 @@ import { useClerk } from "@clerk/tanstack-react-start";
 
 const navLinks = [
   { label: "Past Papers", to: "/past-papers" as const },
-  { label: "Tutors", to: "/tutors" as const },
   { label: "Predicted Papers", to: "/predicted" as const },
   { label: "Bundles", to: "/bundles" as const },
+  { label: "Flashcards", to: "/flashcards" as const },
   { label: "Boundaries", to: "/grade-boundaries" as const },
   { label: "Timetable", to: "/timetable" as const },
+  { label: "Tutors", to: "/tutors" as const },
 ];
 
 const authedLinks = [
