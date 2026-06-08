@@ -60,7 +60,7 @@ function ThankYouPage() {
           setIsGuest(true);
           const guestId = guestIdFromUrl || localGuestId;
           const res = await verifyGuest({ data: { sessionId: session_id, guestId } });
-          if ("error" in res) { setErrorMsg(res.error); setStatus("error"); return; }
+          if ("error" in res && res.error) { setErrorMsg(res.error); setStatus("error"); return; }
           setLabel(res.paperLabel ?? null);
           setPurchaseId(res.purchaseId);
           if (res.status === "paid") { setStatus("paid"); setEmailStatus("unavailable"); return; }
