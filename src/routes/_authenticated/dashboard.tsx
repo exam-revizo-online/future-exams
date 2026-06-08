@@ -12,6 +12,7 @@ import { Navbar } from "@/components/revizo/Navbar";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
+import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
@@ -210,6 +211,10 @@ function Dashboard() {
               </div>
             </div>
           ))}
+        </div>
+
+        <div className="mt-6">
+          <StreakMissions />
         </div>
 
         <div className="mt-6 grid lg:grid-cols-3 gap-4">
