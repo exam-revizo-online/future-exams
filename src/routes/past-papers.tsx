@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Search, FileText, Eye, Download, TrendingUp, Clock, ExternalLink, ScrollText, Lock } from "lucide-react";
+import { Search, FileText, Eye, Download, TrendingUp, Clock, ExternalLink, ScrollText } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
