@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
@@ -86,6 +86,7 @@ function CountdownTile({ exam }: { exam: typeof upcomingExams[number] }) {
 }
 
 function Dashboard() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { profile } = useProfile();
   const fetchPurchases = useServerFn(listMyPurchases);
@@ -408,7 +409,7 @@ function Dashboard() {
               <Button asChild variant="outline" className="glass border-border/60 w-full">
                 <Link to="/timetable">Open exam timetable</Link>
               </Button>
-              <Button variant="ghost" className="w-full text-destructive" onClick={() => supabase.auth.signOut()}>
+              <Button variant="ghost" className="w-full text-destructive" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/" }); }}>
                 <LogOut className="h-4 w-4 mr-2" /> Sign out
               </Button>
             </div>
