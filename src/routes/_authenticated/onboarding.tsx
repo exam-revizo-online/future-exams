@@ -76,7 +76,7 @@ function OnboardingPage() {
     async function prep() {
       if (!isLoaded || !isSignedIn) return;
       try {
-        const { token } = await ensureClerkSupabaseToken({ action: "onboarding prep", getToken, isLoaded, isSignedIn });
+        const { token } = await ensureClerkSupabaseToken({ action: "onboarding prep", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
         if (cancelled) return;
         await supabase.auth.setSession({ access_token: token, refresh_token: token });
         if (!cancelled) setTokenReady(true);
@@ -156,7 +156,7 @@ function OnboardingPage() {
     }
     setSaving(true);
     try {
-      const { token } = await ensureClerkSupabaseToken({ action: "onboarding finish", getToken, isLoaded, isSignedIn });
+      const { token } = await ensureClerkSupabaseToken({ action: "onboarding finish", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       await supabase.auth.setSession({ access_token: token, refresh_token: token });
 
       await submit({ data: {
