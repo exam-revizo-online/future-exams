@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { Link } from "@tanstack/react-router";
 import { sendEduOwlMessage } from "@/lib/eduowl.functions";
+import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { toast } from "sonner";
@@ -52,16 +53,16 @@ export function EduOwlBubble() {
     <>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-5 right-5 z-40 h-14 w-14 rounded-full bg-brand-gradient text-primary-foreground shadow-lg glow-blue inline-flex items-center justify-center hover:scale-105 transition-transform"
+        className="fixed bottom-5 right-5 z-40 h-16 w-16 rounded-full inline-flex items-center justify-center hover:scale-110 transition-transform"
         aria-label="Open EduOwl"
       >
-        <span className="text-2xl">🦉</span>
+        <EduOwl3D size={64} interactive={false} />
       </button>
 
       {open && (
         <div className="fixed bottom-24 right-5 z-40 w-[min(380px,calc(100vw-2rem))] h-[min(560px,calc(100vh-8rem))] glass-strong rounded-2xl border border-border/60 flex flex-col overflow-hidden">
           <header className="px-4 py-3 border-b border-border/60 flex items-center gap-2">
-            <span className="text-xl">🦉</span>
+            <EduOwl3D size={32} interactive={false} />
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold text-foreground">EduOwl</div>
               <div className="text-[11px] text-muted-foreground">Your Revizo study buddy</div>
