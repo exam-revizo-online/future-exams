@@ -7,6 +7,7 @@ import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { PaperPreviewModal } from "@/components/revizo/PaperPreviewModal";
 import { pastPapers, boardPapersUrl, type PastPaper } from "@/lib/exam-data";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/past-papers")({
