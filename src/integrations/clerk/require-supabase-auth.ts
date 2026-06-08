@@ -1,7 +1,8 @@
 import { createMiddleware } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { createClient } from '@supabase/supabase-js'
-import { createRemoteJWKSet, jwtVerify } from 'jose'
+import { createSecretKey } from 'crypto'
+import { jwtVerify } from 'jose'
 import type { Database } from '@/integrations/supabase/types'
 
 type JwtDiagnostics = {
@@ -41,17 +42,20 @@ function getJwtDiagnostics(token: string): JwtDiagnostics {
   }
 }
 
-const clerkJwks = createRemoteJWKSet(new URL('https://clerk.examrevizo.online/.well-known/jwks.json'))
+const ACCEPTED_ISSUER = 'https://clerk.examrevizo.online'
+const ACCEPTED_TEMPLATE_AUDIENCE = 'authenticated'
 
 export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server(
   async ({ next }) => {
     const SUPABASE_URL = process.env.SUPABASE_URL
     const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY
+    const clerkSecretKey = process.env.CLERK_SECRET_KEY
 
     if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
       const missing = [
         ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
         ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
+        ...(!clerkSecretKey ? ['CLERK_SECRET_KEY'] : []),
       ]
       const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`
       console.error(`[Supabase] ${message}`)
@@ -90,8 +94,11 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
     })
 
     try {
-      const verified = await jwtVerify(token, clerkJwks, {
-        issuer: 'https://clerk.examrevizo.online',
+      const verificationKey = createSecretKey(new TextEncoder().encode(clerkSecretKey))
+      const verified = await jwtVerify(token, verificationKey, {
+        issuer: ACCEPTED_ISSUER,
+        audience: ACCEPTED_TEMPLATE_AUDIENCE,
+        algorithms: ['HS256'],
       })
       diagnostics.iss = verified.payload.iss
       diagnostics.sub = typeof verified.payload.sub === 'string' ? verified.payload.sub : diagnostics.sub
@@ -110,6 +117,8 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
         aud: diagnostics.aud,
         azp: diagnostics.azp,
         kid: diagnostics.kid,
+        expectedIssuer: ACCEPTED_ISSUER,
+        expectedAudience: ACCEPTED_TEMPLATE_AUDIENCE,
         message: error instanceof Error ? error.message : 'unknown error',
       })
       throw new Error('Unauthorized: Invalid token')
