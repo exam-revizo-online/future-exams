@@ -230,9 +230,9 @@ function FlashcardsPage() {
                           <RotateCw className="w-3 h-3" /> Front — tap to flip
                         </div>
                         <div className="text-center max-w-prose">
-                          <p className="text-2xl font-semibold leading-snug">{card.front}</p>
+                          <p className="text-2xl font-semibold leading-snug"><MathText>{card.front}</MathText></p>
                           {card?.hint && showHint && (
-                            <p className="mt-4 text-sm text-muted-foreground italic">💡 {card.hint}</p>
+                            <p className="mt-4 text-sm text-muted-foreground italic">💡 <MathText>{card.hint}</MathText></p>
                           )}
                         </div>
                       </div>
@@ -241,7 +241,7 @@ function FlashcardsPage() {
                           <RotateCw className="w-3 h-3" /> Back — tap to flip
                         </div>
                         <div className="text-center max-w-prose">
-                          <p className="text-lg leading-snug">{card.back}</p>
+                          <p className="text-lg leading-snug"><MathText>{card.back}</MathText></p>
                         </div>
                       </div>
                     </div>
