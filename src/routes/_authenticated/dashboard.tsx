@@ -119,6 +119,9 @@ function Dashboard() {
 
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [loadingPurchases, setLoadingPurchases] = useState(true);
+  const [unlocks, setUnlocks] = useState<BundleUnlock[]>([]);
+  const [loadingUnlocks, setLoadingUnlocks] = useState(true);
+  const fetchUnlocks = useServerFn(listMyBundleUnlocks);
   useEffect(() => {
     let cancel = false;
     (async () => {
@@ -128,13 +131,19 @@ function Dashboard() {
         setLoadingPurchases(false);
       }
     })().catch(() => {
+      if (!cancel) { setPurchases([]); setLoadingPurchases(false); }
+    });
+    (async () => {
+      const data = await fetchUnlocks();
       if (!cancel) {
-        setPurchases([]);
-        setLoadingPurchases(false);
+        setUnlocks((data as BundleUnlock[] | null) ?? []);
+        setLoadingUnlocks(false);
       }
+    })().catch(() => {
+      if (!cancel) { setUnlocks([]); setLoadingUnlocks(false); }
     });
     return () => { cancel = true; };
-  }, [user?.id, fetchPurchases]);
+  }, [user?.id, fetchPurchases, fetchUnlocks]);
 
   const subjectShortcuts = userSubjects.length ? userSubjects.slice(0, 8)
     : ["Mathematics", "Biology", "Chemistry", "Physics", "English Literature", "Computer Science"];
