@@ -7,6 +7,16 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useClerk } from "@clerk/tanstack-react-start";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
 
 const navLinks = [
   { label: "Past Papers", to: "/past-papers" as const },
@@ -27,6 +37,7 @@ const authedLinks = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [showSignOut, setShowSignOut] = useState(false);
   const { user } = useAuth();
   const clerk = useClerk();
   const navigate = useNavigate();
@@ -98,7 +109,7 @@ export function Navbar() {
             <Button
               size="sm"
               variant="ghost"
-              onClick={handleSignOut}
+              onClick={() => setShowSignOut(true)}
               className="hidden md:inline-flex whitespace-nowrap text-muted-foreground hover:text-foreground"
             >
               <LogOut className="h-4 w-4 mr-1.5" /> Sign out
@@ -157,7 +168,7 @@ export function Navbar() {
             <div className="h-px bg-border/60 my-2" />
             {user ? (
               <button
-                onClick={handleSignOut}
+                onClick={() => { setOpen(false); setShowSignOut(true); }}
                 className="flex items-center gap-2 px-4 py-3 rounded-xl text-base text-muted-foreground hover:text-foreground hover:bg-white/[0.04] text-left"
               >
                 <LogOut className="h-4 w-4" /> Sign out
@@ -183,6 +194,28 @@ export function Navbar() {
           </div>
         </div>
       </div>
+
+      <AlertDialog open={showSignOut} onOpenChange={setShowSignOut}>
+        <AlertDialogContent className="glass-strong border border-white/15 shadow-2xl rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-foreground">Sign out</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure do you want to sign out? Your progress will be saved
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full border-white/15 bg-white/5 hover:bg-white/10 hover:text-foreground">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleSignOut}
+              className="rounded-full bg-brand-gradient text-primary-foreground border-0 hover:opacity-90"
+            >
+              Sign out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </header>
   );
 }
