@@ -56,10 +56,28 @@ function FlashcardsPage() {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [timerSec, setTimerSec] = useState(10);
+  const [timerActive, setTimerActive] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(0);
 
   const [decks, setDecks] = useState<SavedDeck[]>([]);
 
   useEffect(() => { setDecks(loadDecks()); }, []);
+
+  // Auto-flip when the timer hits zero
+  useEffect(() => {
+    if (!timerActive) return;
+    if (timeLeft <= 0) {
+      setTimerActive(false);
+      setFlipped((f) => !f);
+      return;
+    }
+    const t = setTimeout(() => setTimeLeft((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [timerActive, timeLeft]);
+
+  const startTimer = () => { setTimeLeft(timerSec); setTimerActive(true); };
+  const stopTimer = () => { setTimerActive(false); setTimeLeft(0); };
 
   const onGenerate = async () => {
     if (!topic.trim()) { toast.error("Enter a topic first"); return; }
