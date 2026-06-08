@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MathText } from "@/components/revizo/MathText";
 import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, Loader2, Lightbulb, Timer } from "lucide-react";
 import { generateFlashcards, type GeneratedCard } from "@/lib/flashcards.functions";
 import { toast } from "sonner";
