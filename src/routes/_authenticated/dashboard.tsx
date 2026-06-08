@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
+import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
@@ -158,15 +159,18 @@ function Dashboard() {
       <main className="pt-28 pb-20 mx-auto max-w-7xl px-4 md:px-6">
         {/* Hero strip */}
         <div className="grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 glass rounded-3xl p-6 md:p-8 relative overflow-hidden">
-            <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-brand-gradient opacity-20 blur-3xl" />
+          <div className="lg:col-span-2 glass rounded-3xl p-6 md:p-8 relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-brand-gradient opacity-20 blur-3xl animate-pulse" />
+            <div className="absolute top-4 right-4 hidden md:block">
+              <EduOwl3D size={110} />
+            </div>
             <div className="text-sm text-muted-foreground">Welcome back</div>
             <h1 className="text-2xl md:text-3xl font-semibold mt-1">Hi {name} 👋</h1>
             <p className="text-muted-foreground mt-2 text-sm max-w-md">Here's a calm overview of your next exam, study progress and shortcuts to everything you need today.</p>
 
             <div className="mt-6 grid grid-cols-4 gap-2 max-w-md">
-              {[["DAYS", days], ["HRS", hours], ["MIN", mins], ["SEC", secs]].map(([l, v]) => (
-                <div key={l as string} className="glass-strong rounded-xl py-3 text-center">
+              {[["DAYS", days], ["HRS", hours], ["MIN", mins], ["SEC", secs]].map(([l, v], i) => (
+                <div key={l as string} className="glass-strong rounded-xl py-3 text-center transition-transform hover:scale-105 animate-in fade-in zoom-in-95" style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}>
                   <div className="text-2xl font-semibold font-mono text-gradient tabular-nums">{String(v).padStart(2, "0")}</div>
                   <div className="text-[9px] tracking-widest text-muted-foreground">{l}</div>
                 </div>
