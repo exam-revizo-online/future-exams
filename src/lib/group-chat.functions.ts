@@ -205,6 +205,12 @@ export const sendChatMessage = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
+    // Prevent spoofing another user's image by requiring the path to be in the caller's folder.
+    if (data.imagePath && !data.imagePath.startsWith(`${userId}/`)) {
+      throw new Error("Invalid image path");
+    }
+
+
     // Ban check
     const { data: bans } = await supabaseAdmin
       .from("chat_bans")
