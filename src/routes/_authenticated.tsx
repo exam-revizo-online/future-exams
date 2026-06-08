@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { ensureClerkSupabaseToken } from "@/integrations/clerk/token-bridge";
 import { ensureProfile } from "@/lib/profile.functions";
+import { WelcomeOverlay } from "@/components/revizo/WelcomeOverlay";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
@@ -58,5 +59,10 @@ function AuthenticatedLayout() {
     );
   }
 
-  return <Outlet />;
+  return (
+    <>
+      <WelcomeOverlay />
+      <Outlet />
+    </>
+  );
 }
