@@ -129,6 +129,11 @@ function BundleDetailPage() {
               )}
               <h1 className="text-3xl md:text-4xl font-semibold mt-3 tracking-tight">{bundle.title}</h1>
               <p className="text-muted-foreground mt-3">{bundle.long_description}</p>
+              <p className="text-sm text-muted-foreground mt-3">
+                Premium Revizo predicted papers designed to match the style, timing and topic coverage of your exam board,
+                with mark schemes, model answers and revision extras included. Includes diagrams, data questions, graphs
+                and exam-style visual prompts where appropriate.
+              </p>
             </div>
 
             <section className="glass rounded-3xl p-6 md:p-8">
@@ -141,6 +146,9 @@ function BundleDetailPage() {
                   </li>
                 ))}
               </ul>
+              <p className="text-xs text-muted-foreground mt-4">
+                After purchase, every paper, mark scheme and resource above appears in your dashboard with its own download button.
+              </p>
             </section>
 
             <section className="glass rounded-3xl p-6 md:p-8">
