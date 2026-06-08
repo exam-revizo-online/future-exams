@@ -46,18 +46,18 @@ export function ExamBoardCarousel({ heading = "Aligned to every major UK exam bo
           <div className="pointer-events-none absolute inset-y-0 right-0 w-32 md:w-40 bg-gradient-to-l from-background via-background/90 to-transparent z-10" />
 
           <div className="overflow-hidden">
-            <div className="flex items-center gap-10 md:gap-14 animate-[scroll-x_35s_linear_infinite] w-max">
+            <div className="flex items-center gap-12 md:gap-16 animate-[scroll-x_35s_linear_infinite] w-max">
               {items.map((b, i) => (
                 <div
                   key={`${b.name}-${i}`}
-                  className="shrink-0 h-20 md:h-24 flex items-center justify-center group"
+                  className="shrink-0 h-28 md:h-36 flex items-center justify-center group"
                 >
-                  <div className="glass hover-lift rounded-xl px-5 py-3 md:px-6 md:py-4 flex items-center justify-center h-full min-w-[160px] md:min-w-[200px]">
+                  <div className="glass hover-lift rounded-xl px-6 py-4 md:px-8 md:py-6 flex items-center justify-center h-full min-w-[200px] md:min-w-[260px]">
                     <img
                       src={b.src}
                       alt={`${b.name} logo`}
                       loading="lazy"
-                      className="max-h-10 md:max-h-12 max-w-[150px] md:max-w-[170px] object-contain opacity-80 group-hover:opacity-100 transition-opacity duration-300"
+                      className="max-h-14 md:max-h-20 max-w-[180px] md:max-w-[240px] object-contain opacity-80 group-hover:opacity-100 transition-opacity duration-300"
                     />
                   </div>
                 </div>
