@@ -437,5 +437,90 @@ function DownloadButton({ purchaseId }: { purchaseId: string }) {
       {loading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
       Download
     </Button>
+      Download
+    </Button>
+  );
+}
+
+function kindLabel(kind: string) {
+  switch (kind) {
+    case "paper": return "Predicted Paper";
+    case "mark_scheme": return "Mark Scheme";
+    case "checklist": return "Checklist";
+    case "model_answers": return "Model Answers";
+    case "timetable": return "Timetable";
+    default: return "Extra";
+  }
+}
+
+function BundleUnlockCard({ unlock }: { unlock: BundleUnlock }) {
+  const [open, setOpen] = useState(true);
+  const isPaid = unlock.status === "paid";
+  return (
+    <div className="glass-strong rounded-2xl overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between gap-3 p-4 hover:bg-white/[0.02] transition-colors text-left"
+      >
+        <div className="min-w-0">
+          <div className="font-semibold truncate flex items-center gap-2">
+            <Package className="h-4 w-4 text-accent shrink-0" />
+            {unlock.bundleTitle}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-0.5">
+            {new Date(unlock.createdAt).toLocaleDateString("en-GB")} ·{" "}
+            <span className={isPaid ? "text-success" : unlock.status === "pending" ? "text-warning" : "text-destructive"}>
+              {isPaid ? `${unlock.items.length} items unlocked` : unlock.status === "pending" ? "Processing payment" : "Failed"}
+            </span>
+          </div>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="p-4 pt-0 grid sm:grid-cols-2 gap-2">
+          {unlock.items.map((item) => (
+            <div key={item.itemSlug} className="glass rounded-xl p-3 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-sm font-medium truncate flex items-center gap-1.5">
+                  <FileText className="h-3.5 w-3.5 text-primary shrink-0" /> {item.title}
+                </div>
+                <div className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wide">{kindLabel(item.kind)}</div>
+              </div>
+              {isPaid ? (
+                <BundleItemDownloadButton purchaseId={unlock.purchaseId} itemSlug={item.itemSlug} />
+              ) : (
+                <span className="text-xs text-muted-foreground">Locked</span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BundleItemDownloadButton({ purchaseId, itemSlug }: { purchaseId: string; itemSlug: string }) {
+  const [loading, setLoading] = useState(false);
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
+  const getUrl = useServerFn(getBundleItemDownloadUrl);
+  const onClick = async () => {
+    try {
+      setLoading(true);
+      await ensureClerkSupabaseToken({ action: "bundle item download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      const res = await getUrl({ data: { purchaseId, itemSlug } });
+      window.open(res.url, "_blank", "noopener");
+    } catch (e) {
+      logProtectedActionError("bundle item download", e);
+      toast.error((e as Error).message || "Could not generate download link");
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <Button size="sm" variant="outline" className="glass border-border/60 shrink-0" onClick={onClick} disabled={loading}>
+      {loading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
+      Open
+    </Button>
   );
 }
