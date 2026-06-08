@@ -7,6 +7,7 @@ import { BOUNDARY_SETS, findGrade, type BoundarySet } from "@/lib/grade-boundari
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sparkles, Target, TrendingUp } from "lucide-react";
 
 export const Route = createFileRoute("/grade-boundaries")({
