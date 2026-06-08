@@ -125,9 +125,13 @@ function BundleCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void })
       <h2 className="text-lg font-semibold leading-tight">{bundle.title}</h2>
       <p className="text-sm text-muted-foreground mt-2 min-h-[3rem]">{bundle.short_description}</p>
 
-      <div className="mt-4 flex items-baseline gap-1">
+      <div className="mt-4 flex items-baseline gap-2 flex-wrap">
         <span className="text-3xl font-semibold text-gradient">£{(bundle.price_pence / 100).toFixed(2)}</span>
-        <span className="text-xs text-muted-foreground">one-off</span>
+        <span className="text-xs text-muted-foreground">one-off · bundle deal</span>
+      </div>
+      <div className="mt-1 flex flex-wrap gap-1.5">
+        <span className="text-[10px] uppercase tracking-wide font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">Launch Price</span>
+        <span className="text-[10px] uppercase tracking-wide font-semibold px-2 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20">Bundle Deal</span>
       </div>
 
       <ul className="mt-5 space-y-2 flex-1">
