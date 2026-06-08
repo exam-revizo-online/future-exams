@@ -86,9 +86,9 @@ Respond with JSON only.`;
       cards: cards
         .filter((c) => c && typeof c.front === "string" && typeof c.back === "string")
         .map((c) => ({
-          front: c.front.slice(0, 160),
-          back: c.back.slice(0, 400),
-          hint: c.hint ? String(c.hint).slice(0, 100) : undefined,
+          front: c.front.slice(0, 220),
+          back: c.back.slice(0, 500),
+          hint: c.hint ? String(c.hint).slice(0, 120) : undefined,
         })),
     };
   });
