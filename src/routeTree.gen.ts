@@ -14,6 +14,7 @@ import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
+import { Route as GradeBoundariesRouteImport } from './routes/grade-boundaries'
 import { Route as BundlesRouteImport } from './routes/bundles'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
@@ -52,6 +53,11 @@ const PredictedRoute = PredictedRouteImport.update({
 const PastPapersRoute = PastPapersRouteImport.update({
   id: '/past-papers',
   path: '/past-papers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GradeBoundariesRoute = GradeBoundariesRouteImport.update({
+  id: '/grade-boundaries',
+  path: '/grade-boundaries',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BundlesRoute = BundlesRouteImport.update({
@@ -129,6 +135,7 @@ const ApiPublicPaymentsWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bundles': typeof BundlesRouteWithChildren
+  '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/thank-you': typeof ThankYouRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bundles': typeof BundlesRouteWithChildren
+  '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/thank-you': typeof ThankYouRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/bundles': typeof BundlesRouteWithChildren
+  '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/thank-you': typeof ThankYouRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/bundles'
+    | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
     | '/thank-you'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/bundles'
+    | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
     | '/thank-you'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/bundles'
+    | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
     | '/thank-you'
@@ -256,6 +268,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   BundlesRoute: typeof BundlesRouteWithChildren
+  GradeBoundariesRoute: typeof GradeBoundariesRoute
   PastPapersRoute: typeof PastPapersRoute
   PredictedRoute: typeof PredictedRoute
   ThankYouRoute: typeof ThankYouRoute
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       path: '/past-papers'
       fullPath: '/past-papers'
       preLoaderRoute: typeof PastPapersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grade-boundaries': {
+      id: '/grade-boundaries'
+      path: '/grade-boundaries'
+      fullPath: '/grade-boundaries'
+      preLoaderRoute: typeof GradeBoundariesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bundles': {
@@ -440,6 +460,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   BundlesRoute: BundlesRouteWithChildren,
+  GradeBoundariesRoute: GradeBoundariesRoute,
   PastPapersRoute: PastPapersRoute,
   PredictedRoute: PredictedRoute,
   ThankYouRoute: ThankYouRoute,
