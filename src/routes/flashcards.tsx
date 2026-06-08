@@ -262,16 +262,16 @@ function FlashcardsPage() {
                           <Lightbulb className="w-4 h-4 mr-1" /> {showHint ? "Hide hint" : "Hint"}
                         </Button>
                       )}
-                      <div className="flex items-center gap-1 glass rounded-lg px-2 py-1">
+                      <div className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 backdrop-blur-xl px-2.5 py-1 shadow-[0_4px_20px_-8px_rgba(0,0,0,0.4)]">
                         <Timer className="w-3.5 h-3.5 text-muted-foreground" />
-                        <select
-                          value={timerSec}
-                          onChange={(e) => setTimerSec(Number(e.target.value))}
-                          className="bg-transparent text-xs outline-none"
-                          disabled={timerActive}
-                        >
-                          {[5, 10, 15, 20, 30, 45, 60].map((s) => <option key={s} value={s}>{s}s</option>)}
-                        </select>
+                        <Select value={String(timerSec)} onValueChange={(v) => setTimerSec(Number(v))} disabled={timerActive}>
+                          <SelectTrigger className="h-6 w-auto border-0 bg-transparent shadow-none px-1 py-0 text-xs hover:bg-transparent hover:border-0 hover:shadow-none data-[state=open]:bg-transparent data-[state=open]:border-0 data-[state=open]:shadow-none focus:ring-0">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {[5, 10, 15, 20, 30, 45, 60].map((s) => <SelectItem key={s} value={String(s)}>{s}s</SelectItem>)}
+                          </SelectContent>
+                        </Select>
                       </div>
                       {timerActive ? (
                         <Button variant="outline" size="sm" onClick={stopTimer}>
