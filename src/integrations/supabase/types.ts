@@ -642,6 +642,8 @@ export type Database = {
           confirmation_email_sent: boolean
           created_at: string
           download_token: string | null
+          guest_email: string | null
+          guest_id: string | null
           id: string
           notes: string | null
           paper_label: string | null
@@ -650,7 +652,7 @@ export type Database = {
           status: string
           stripe_session_id: string | null
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           amount_pence: number
@@ -658,6 +660,8 @@ export type Database = {
           confirmation_email_sent?: boolean
           created_at?: string
           download_token?: string | null
+          guest_email?: string | null
+          guest_id?: string | null
           id?: string
           notes?: string | null
           paper_label?: string | null
@@ -666,7 +670,7 @@ export type Database = {
           status?: string
           stripe_session_id?: string | null
           updated_at?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           amount_pence?: number
@@ -674,6 +678,8 @@ export type Database = {
           confirmation_email_sent?: boolean
           created_at?: string
           download_token?: string | null
+          guest_email?: string | null
+          guest_id?: string | null
           id?: string
           notes?: string | null
           paper_label?: string | null
@@ -682,7 +688,7 @@ export type Database = {
           status?: string
           stripe_session_id?: string | null
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
