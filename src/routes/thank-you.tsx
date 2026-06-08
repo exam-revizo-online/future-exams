@@ -61,9 +61,11 @@ function ThankYouPage() {
           const guestId = guestIdFromUrl || localGuestId;
           const res = await verifyGuest({ data: { sessionId: session_id, guestId } });
           if ("error" in res && res.error) { setErrorMsg(res.error); setStatus("error"); return; }
-          setLabel(res.paperLabel ?? null);
-          setPurchaseId(res.purchaseId);
-          if (res.status === "paid") { setStatus("paid"); setEmailStatus("unavailable"); return; }
+          if ("status" in res) {
+            setLabel(res.paperLabel ?? null);
+            setPurchaseId(res.purchaseId);
+            if (res.status === "paid") { setStatus("paid"); setEmailStatus("unavailable"); return; }
+          }
         } else {
           await ensureClerkSupabaseToken({ action: "thank you verify", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
           const res = await verify({ data: { purchaseId: purchase, sessionId: session_id } });
