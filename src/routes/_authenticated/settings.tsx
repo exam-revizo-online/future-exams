@@ -5,6 +5,7 @@ import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { toast } from "sonner";
 import { Camera, CheckCircle2, Loader2, ShieldAlert, Trash2 } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
+import { EmailPreferencesCard } from "@/components/revizo/EmailPreferences";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -303,10 +304,13 @@ function SettingsPage() {
           </div>
         </div>
 
-        {/* Reminders */}
+        {/* Email preferences */}
+        <EmailPreferencesCard />
+
+        {/* Legacy exam reminder toggle (sync of profile flag) */}
         <div className="glass rounded-3xl p-6 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold">Reminders</h2>
+            <h2 className="font-semibold">Pre-exam reminders</h2>
             <SectionSaveButton state={remindersState} onClick={handleSaveReminders} />
           </div>
           <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -314,6 +318,7 @@ function SettingsPage() {
             <span className="text-muted-foreground">Send me revision reminders before exams.</span>
           </label>
         </div>
+
 
         {/* Danger */}
         <div className="glass rounded-3xl p-6 border border-destructive/30">

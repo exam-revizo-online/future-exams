@@ -344,6 +344,80 @@ export type Database = {
           },
         ]
       }
+      email_preferences: {
+        Row: {
+          bundle_promos: boolean
+          created_at: string
+          daily_revision_reminders: boolean
+          exam_reminders: boolean
+          last_bundle_promo_sent_at: string | null
+          last_bundle_variant: number
+          last_daily_sent_at: string | null
+          last_daily_variant: number
+          last_exam_reminder_sent_at: string | null
+          last_predicted_promo_sent_at: string | null
+          last_predicted_variant: number
+          last_streak_sent_at: string | null
+          last_streak_variant: number
+          marketing_opt_in: boolean
+          predicted_paper_promos: boolean
+          streak_reminders: boolean
+          updated_at: string
+          user_id: string
+          welcome_sent_at: string | null
+        }
+        Insert: {
+          bundle_promos?: boolean
+          created_at?: string
+          daily_revision_reminders?: boolean
+          exam_reminders?: boolean
+          last_bundle_promo_sent_at?: string | null
+          last_bundle_variant?: number
+          last_daily_sent_at?: string | null
+          last_daily_variant?: number
+          last_exam_reminder_sent_at?: string | null
+          last_predicted_promo_sent_at?: string | null
+          last_predicted_variant?: number
+          last_streak_sent_at?: string | null
+          last_streak_variant?: number
+          marketing_opt_in?: boolean
+          predicted_paper_promos?: boolean
+          streak_reminders?: boolean
+          updated_at?: string
+          user_id: string
+          welcome_sent_at?: string | null
+        }
+        Update: {
+          bundle_promos?: boolean
+          created_at?: string
+          daily_revision_reminders?: boolean
+          exam_reminders?: boolean
+          last_bundle_promo_sent_at?: string | null
+          last_bundle_variant?: number
+          last_daily_sent_at?: string | null
+          last_daily_variant?: number
+          last_exam_reminder_sent_at?: string | null
+          last_predicted_promo_sent_at?: string | null
+          last_predicted_variant?: number
+          last_streak_sent_at?: string | null
+          last_streak_variant?: number
+          marketing_opt_in?: boolean
+          predicted_paper_promos?: boolean
+          streak_reminders?: boolean
+          updated_at?: string
+          user_id?: string
+          welcome_sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_send_log: {
         Row: {
           created_at: string

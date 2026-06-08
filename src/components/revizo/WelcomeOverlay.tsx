@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useUser } from "@clerk/tanstack-react-start";
+import { useServerFn } from "@tanstack/react-start";
+import { triggerWelcomeEmailIfNew } from "@/lib/email/preferences.functions";
 
 const STORAGE_KEY = "revizo:welcomed";
 
@@ -53,6 +55,7 @@ function playWelcomeChime() {
 export function WelcomeOverlay() {
   const { user, isLoaded } = useUser();
   const [show, setShow] = useState(false);
+  const fireWelcome = useServerFn(triggerWelcomeEmailIfNew);
 
   useEffect(() => {
     if (!isLoaded || !user) return;
@@ -71,9 +74,12 @@ export function WelcomeOverlay() {
     localStorage.setItem(key, "1");
     setShow(true);
     playWelcomeChime();
+    // Fire-and-forget welcome email — server gates on welcome_sent_at so it
+    // never double-sends and failures are logged, not thrown.
+    fireWelcome().catch(() => {});
     const t = setTimeout(() => setShow(false), 3200);
     return () => clearTimeout(t);
-  }, [isLoaded, user]);
+  }, [isLoaded, user, fireWelcome]);
 
   if (!show) return null;
 
