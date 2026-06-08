@@ -23,7 +23,14 @@ export const Route = createFileRoute("/thank-you")({
     session_id: typeof s.session_id === "string" ? s.session_id : undefined,
     g: typeof s.g === "string" ? s.g : undefined,
   }),
-  head: () => ({ meta: [{ title: "Thank you — Revizo" }] }),
+  head: () => ({
+    meta: [
+      { title: "Thank you — Revizo" },
+      { name: "description", content: "Your Revizo order is confirmed. Download your predicted papers and revision bundle PDFs instantly." },
+      { name: "robots", content: "noindex" },
+    ],
+    links: [{ rel: "canonical", href: "https://examrevizo.online/thank-you" }],
+  }),
   component: ThankYouPage,
 });
 

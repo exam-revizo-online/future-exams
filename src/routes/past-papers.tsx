@@ -15,7 +15,21 @@ export const Route = createFileRoute("/past-papers")({
     meta: [
       { title: "Past Papers — Revizo" },
       { name: "description", content: "Search official UK exam board past papers, mark schemes and examiner reports by qualification, subject, year and board." },
+      { property: "og:title", content: "Past Papers — Revizo" },
+      { property: "og:description", content: "Free UK GCSE, A-Level, BTEC and T-Level past papers, mark schemes and examiner reports." },
+      { property: "og:url", content: "https://examrevizo.online/past-papers" },
     ],
+    links: [{ rel: "canonical", href: "https://examrevizo.online/past-papers" }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Past Papers",
+        url: "https://examrevizo.online/past-papers",
+        description: "Official UK exam board past papers, mark schemes and examiner reports.",
+      }),
+    }],
   }),
   component: PastPapersPage,
 });

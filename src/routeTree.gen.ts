@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TutorsRouteImport } from './routes/tutors'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
 import { Route as GradeBoundariesRouteImport } from './routes/grade-boundaries'
@@ -44,6 +45,11 @@ const TimetableRoute = TimetableRouteImport.update({
 const ThankYouRoute = ThankYouRouteImport.update({
   id: '/thank-you',
   path: '/thank-you',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PredictedRoute = PredictedRouteImport.update({
@@ -145,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -167,6 +174,7 @@ export interface FileRoutesByTo {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
+    | '/sitemap.xml'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -237,6 +247,7 @@ export interface FileRouteTypes {
     | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
+    | '/sitemap.xml'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -260,6 +271,7 @@ export interface FileRouteTypes {
     | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
+    | '/sitemap.xml'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -284,6 +296,7 @@ export interface RootRouteChildren {
   GradeBoundariesRoute: typeof GradeBoundariesRoute
   PastPapersRoute: typeof PastPapersRoute
   PredictedRoute: typeof PredictedRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ThankYouRoute: typeof ThankYouRoute
   TimetableRoute: typeof TimetableRoute
   TutorsRoute: typeof TutorsRoute
@@ -316,6 +329,13 @@ declare module '@tanstack/react-router' {
       path: '/thank-you'
       fullPath: '/thank-you'
       preLoaderRoute: typeof ThankYouRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/predicted': {
@@ -484,6 +504,7 @@ const rootRouteChildren: RootRouteChildren = {
   GradeBoundariesRoute: GradeBoundariesRoute,
   PastPapersRoute: PastPapersRoute,
   PredictedRoute: PredictedRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ThankYouRoute: ThankYouRoute,
   TimetableRoute: TimetableRoute,
   TutorsRoute: TutorsRoute,

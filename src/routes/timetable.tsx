@@ -12,7 +12,11 @@ export const Route = createFileRoute("/timetable")({
     meta: [
       { title: "Exam Timetable — Revizo" },
       { name: "description", content: "Live UK exam timetable across GCSE, A-Level, BTEC, T-Level and more. Past exams auto-archived." },
+      { property: "og:title", content: "Exam Timetable — Revizo" },
+      { property: "og:description", content: "Live UK exam timetable for GCSE, A-Level, BTEC and T-Level — always up to date." },
+      { property: "og:url", content: "https://examrevizo.online/timetable" },
     ],
+    links: [{ rel: "canonical", href: "https://examrevizo.online/timetable" }],
   }),
   component: TimetablePage,
 });

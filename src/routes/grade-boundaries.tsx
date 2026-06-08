@@ -15,7 +15,11 @@ export const Route = createFileRoute("/grade-boundaries")({
     meta: [
       { title: "Grade Boundaries Estimator — Revizo" },
       { name: "description", content: "Estimate your GCSE & A-Level grade from your raw mark using recent UK exam board boundaries (AQA, Edexcel, OCR)." },
+      { property: "og:title", content: "Grade Boundaries Estimator — Revizo" },
+      { property: "og:description", content: "Estimate your UK exam grade from your raw mark using recent grade boundaries." },
+      { property: "og:url", content: "https://examrevizo.online/grade-boundaries" },
     ],
+    links: [{ rel: "canonical", href: "https://examrevizo.online/grade-boundaries" }],
   }),
   component: GradeBoundariesPage,
 });
