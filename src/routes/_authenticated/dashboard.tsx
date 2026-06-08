@@ -86,6 +86,7 @@ function CountdownTile({ exam }: { exam: typeof upcomingExams[number] }) {
 }
 
 function Dashboard() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { profile } = useProfile();
   const fetchPurchases = useServerFn(listMyPurchases);
