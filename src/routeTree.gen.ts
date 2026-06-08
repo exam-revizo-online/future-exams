@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TutorsRouteImport } from './routes/tutors'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
@@ -36,6 +37,11 @@ import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/em
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TutorsRoute = TutorsRouteImport.update({
   id: '/tutors',
   path: '/tutors',
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/eduowl': typeof AuthenticatedEduowlRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -208,6 +215,7 @@ export interface FileRoutesByTo {
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/eduowl': typeof AuthenticatedEduowlRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/eduowl': typeof AuthenticatedEduowlRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
@@ -266,6 +275,7 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/timetable'
     | '/tutors'
+    | '/unsubscribe'
     | '/dashboard'
     | '/eduowl'
     | '/onboarding'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/timetable'
     | '/tutors'
+    | '/unsubscribe'
     | '/dashboard'
     | '/eduowl'
     | '/onboarding'
@@ -321,6 +332,7 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/timetable'
     | '/tutors'
+    | '/unsubscribe'
     | '/_authenticated/dashboard'
     | '/_authenticated/eduowl'
     | '/_authenticated/onboarding'
@@ -350,6 +362,7 @@ export interface RootRouteChildren {
   ThankYouRoute: typeof ThankYouRoute
   TimetableRoute: typeof TimetableRoute
   TutorsRoute: typeof TutorsRoute
+  UnsubscribeRoute: typeof UnsubscribeRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
@@ -364,6 +377,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tutors': {
       id: '/tutors'
       path: '/tutors'
@@ -590,6 +610,7 @@ const rootRouteChildren: RootRouteChildren = {
   ThankYouRoute: ThankYouRoute,
   TimetableRoute: TimetableRoute,
   TutorsRoute: TutorsRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,

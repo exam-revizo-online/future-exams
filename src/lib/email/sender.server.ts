@@ -129,7 +129,7 @@ export async function sendAppEmail(input: SendAppEmailInput): Promise<{ ok: bool
 
     const { error } = await supabaseAdmin.rpc("enqueue_email", {
       queue_name: "transactional_emails",
-      payload,
+      payload: payload as never,
     });
 
     if (error) {
