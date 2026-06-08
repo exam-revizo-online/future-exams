@@ -21,7 +21,9 @@ import { channelsForSubjects } from "@/lib/channels";
 import { supabase } from "@/integrations/supabase/client";
 import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
 import { listMyPurchases } from "@/lib/my-purchases.functions";
+import { listMyBundleUnlocks, getBundleItemDownloadUrl, type BundleUnlock } from "@/lib/bundle-access.functions";
 import { Button } from "@/components/ui/button";
+import { Package, FileText, ChevronDown, ChevronUp } from "lucide-react";
 
 interface Purchase {
   id: string; status: string; amount_pence: number;
