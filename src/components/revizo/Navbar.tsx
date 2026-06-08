@@ -194,6 +194,28 @@ export function Navbar() {
           </div>
         </div>
       </div>
+
+      <AlertDialog open={showSignOut} onOpenChange={setShowSignOut}>
+        <AlertDialogContent className="glass-strong border border-white/15 shadow-2xl rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-foreground">Sign out</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure do you want to sign out? Your progress will be saved
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full border-white/15 bg-white/5 hover:bg-white/10 hover:text-foreground">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleSignOut}
+              className="rounded-full bg-brand-gradient text-primary-foreground border-0 hover:opacity-90"
+            >
+              Sign out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </header>
   );
 }
