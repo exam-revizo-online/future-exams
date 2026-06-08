@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Camera, Loader2, ShieldAlert, Trash2 } from "lucide-react";
+import { Camera, CheckCircle2, Loader2, ShieldAlert, Trash2 } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,7 @@ import { useProfile } from "@/hooks/use-profile";
 import { supabase } from "@/integrations/supabase/client";
 import { qualifications, examBoards } from "@/lib/exam-data";
 import { ALL_SUBJECTS } from "@/lib/channels";
-import { updateProfile, deleteMyAccount } from "@/lib/profile.functions";
+import { updateProfile, setUsername, deleteMyAccount } from "@/lib/profile.functions";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Settings — Revizo" }] }),
@@ -38,13 +38,28 @@ async function resizeImage(file: File, max = 512): Promise<Blob> {
   );
 }
 
+type SaveState = "idle" | "saving" | "saved";
+
+function SectionSaveButton({ state, onClick, disabled, label = "Save" }: { state: SaveState; onClick: () => void; disabled?: boolean; label?: string }) {
+  return (
+    <Button size="sm" onClick={onClick} disabled={disabled || state === "saving"} className="bg-brand-gradient text-primary-foreground border-0">
+      {state === "saving" && <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />}
+      {state === "saved" && <CheckCircle2 className="h-3.5 w-3.5 mr-1" />}
+      {state === "saved" ? "Saved" : label}
+    </Button>
+  );
+}
+
 function SettingsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { profile, refresh } = useProfile();
   const save = useServerFn(updateProfile);
+  const saveUsername = useServerFn(setUsername);
   const deleteFn = useServerFn(deleteMyAccount);
 
+  // Field state
+  const [username, setUsernameInput] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [qualification, setQualification] = useState("GCSE");
@@ -53,12 +68,19 @@ function SettingsPage() {
   const [examYear, setExamYear] = useState(new Date().getFullYear() + 1);
   const [subjects, setSubjects] = useState<string[]>([]);
   const [reminders, setReminders] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // Per-section save state
+  const [usernameState, setUsernameState] = useState<SaveState>("idle");
+  const [profileState, setProfileState] = useState<SaveState>("idle");
+  const [studyState, setStudyState] = useState<SaveState>("idle");
+  const [subjectsState, setSubjectsState] = useState<SaveState>("idle");
+  const [remindersState, setRemindersState] = useState<SaveState>("idle");
+
   useEffect(() => {
     if (!profile) return;
+    setUsernameInput(profile.username ?? "");
     setDisplayName(profile.display_name ?? "");
     setBio(profile.bio ?? "");
     setQualification(profile.qualification ?? "GCSE");
@@ -71,20 +93,46 @@ function SettingsPage() {
 
   const toggleSubject = (s: string) => setSubjects((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
 
-  const handleSave = async () => {
-    setSaving(true);
+  const runSave = async (
+    setter: (s: SaveState) => void,
+    fn: () => Promise<unknown>,
+  ) => {
+    setter("saving");
     try {
-      await save({ data: {
-        displayName: displayName.trim() || undefined,
-        bio: bio.trim(),
-        qualification, examBoard, yearGroup, examYear,
-        subjects, remindersOptIn: reminders,
-      } });
+      await fn();
       await refresh();
-      toast.success("Saved.");
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not save"); }
-    finally { setSaving(false); }
+      setter("saved");
+      setTimeout(() => setter("idle"), 1800);
+    } catch (e) {
+      setter("idle");
+      toast.error(e instanceof Error ? e.message : "Could not save");
+    }
   };
+
+  const handleSaveUsername = () => {
+    const clean = username.trim();
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(clean)) {
+      toast.error("Username must be 3–20 chars (letters, numbers, underscore).");
+      return;
+    }
+    void runSave(setUsernameState, () => saveUsername({ data: { username: clean } }));
+  };
+
+  const handleSaveProfile = () =>
+    runSave(setProfileState, () =>
+      save({ data: { displayName: displayName.trim() || undefined, bio: bio.trim() } }),
+    );
+
+  const handleSaveStudy = () =>
+    runSave(setStudyState, () =>
+      save({ data: { qualification, examBoard, yearGroup, examYear } }),
+    );
+
+  const handleSaveSubjects = () =>
+    runSave(setSubjectsState, () => save({ data: { subjects } }));
+
+  const handleSaveReminders = () =>
+    runSave(setRemindersState, () => save({ data: { remindersOptIn: reminders } }));
 
   const handleAvatar = async (file: File) => {
     if (!user) return;
@@ -140,6 +188,7 @@ function SettingsPage() {
       <Navbar />
       <main className="pt-28 pb-20 mx-auto max-w-3xl px-4 md:px-6 space-y-4">
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+        <p className="text-sm text-muted-foreground">Save each section individually — your changes apply right away.</p>
 
         {/* Avatar */}
         <div className="glass rounded-3xl p-6 flex items-center gap-4">
@@ -147,12 +196,12 @@ function SettingsPage() {
             <div className="h-20 w-20 rounded-full overflow-hidden glass-strong flex items-center justify-center">
               {avatarUrl
                 ? <img src={avatarUrl} alt="Profile" className="h-full w-full object-cover" />
-                : <span className="text-2xl">{(profile?.username ?? "?")[0]?.toUpperCase()}</span>}
+                : <span className="text-2xl">{(profile?.username ?? user?.email ?? "?")[0]?.toUpperCase()}</span>}
             </div>
             {uploadingAvatar && <div className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-white" /></div>}
           </div>
           <div className="flex-1">
-            <div className="font-semibold">@{profile?.username}</div>
+            <div className="font-semibold">{profile?.username ? `@${profile.username}` : "Set a username below"}</div>
             <div className="text-xs text-muted-foreground">{user?.email}</div>
             <Button size="sm" variant="outline" className="mt-2 glass border-border/60" onClick={() => fileRef.current?.click()}>
               <Camera className="h-4 w-4 mr-1.5" /> Change photo
@@ -162,26 +211,39 @@ function SettingsPage() {
           </div>
         </div>
 
+        {/* Username */}
+        <div className="glass rounded-3xl p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold">Username</h2>
+            <SectionSaveButton state={usernameState} onClick={handleSaveUsername} />
+          </div>
+          <Input value={username} onChange={(e) => setUsernameInput(e.target.value)} maxLength={20} placeholder="alex_p" className="glass border-border/60" />
+          <p className="text-[11px] text-muted-foreground">3–20 characters. Letters, numbers and underscores only.</p>
+        </div>
+
         {/* Profile */}
         <div className="glass rounded-3xl p-6 space-y-4">
-          <h2 className="font-semibold">Your profile</h2>
-          <div className="grid md:grid-cols-2 gap-3">
-            <div>
-              <Label className="text-xs text-muted-foreground">Display name</Label>
-              <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} className="mt-1.5 glass border-border/60" />
-            </div>
-            <div>
-              <Label className="text-xs text-muted-foreground">Year group</Label>
-              <select value={yearGroup} onChange={(e) => setYearGroup(e.target.value)} className="mt-1.5 w-full glass border border-border/60 rounded-md h-10 px-3 text-sm bg-transparent">
-                {YEAR_GROUPS.map((y) => <option key={y} value={y} className="bg-background">{y}</option>)}
-              </select>
-            </div>
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold">Display name & bio</h2>
+            <SectionSaveButton state={profileState} onClick={handleSaveProfile} />
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground">Display name</Label>
+            <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} className="mt-1.5 glass border-border/60" />
           </div>
           <div>
             <Label className="text-xs text-muted-foreground">Bio</Label>
             <Textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={280} className="mt-1.5 glass border-border/60" />
           </div>
-          <div className="grid md:grid-cols-3 gap-3">
+        </div>
+
+        {/* Study */}
+        <div className="glass rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold">Qualification & year</h2>
+            <SectionSaveButton state={studyState} onClick={handleSaveStudy} />
+          </div>
+          <div className="grid md:grid-cols-2 gap-3">
             <div>
               <Label className="text-xs text-muted-foreground">Qualification</Label>
               <select value={qualification} onChange={(e) => setQualification(e.target.value)} className="mt-1.5 w-full glass border border-border/60 rounded-md h-10 px-3 text-sm bg-transparent">
@@ -195,28 +257,44 @@ function SettingsPage() {
               </select>
             </div>
             <div>
+              <Label className="text-xs text-muted-foreground">Year group</Label>
+              <select value={yearGroup} onChange={(e) => setYearGroup(e.target.value)} className="mt-1.5 w-full glass border border-border/60 rounded-md h-10 px-3 text-sm bg-transparent">
+                {YEAR_GROUPS.map((y) => <option key={y} value={y} className="bg-background">{y}</option>)}
+              </select>
+            </div>
+            <div>
               <Label className="text-xs text-muted-foreground">Exam year</Label>
               <Input type="number" min={2025} max={2035} value={examYear} onChange={(e) => setExamYear(Number(e.target.value))} className="mt-1.5 glass border-border/60" />
             </div>
           </div>
-          <div>
-            <div className="text-xs text-muted-foreground mb-2">Subjects ({subjects.length})</div>
-            <div className="flex flex-wrap gap-2 max-h-64 overflow-y-auto p-1">
-              {ALL_SUBJECTS.map((s) => (
-                <button key={s} type="button" onClick={() => toggleSubject(s)}
-                  className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${subjects.includes(s) ? "bg-brand-gradient text-primary-foreground border-transparent" : "glass border-border/60 hover:bg-secondary/60"}`}>
-                  {s}
-                </button>
-              ))}
-            </div>
+        </div>
+
+        {/* Subjects */}
+        <div className="glass rounded-3xl p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold">Subjects ({subjects.length})</h2>
+            <SectionSaveButton state={subjectsState} onClick={handleSaveSubjects} />
+          </div>
+          <div className="flex flex-wrap gap-2 max-h-64 overflow-y-auto p-1">
+            {ALL_SUBJECTS.map((s) => (
+              <button key={s} type="button" onClick={() => toggleSubject(s)}
+                className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${subjects.includes(s) ? "bg-brand-gradient text-primary-foreground border-transparent" : "glass border-border/60 hover:bg-secondary/60"}`}>
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Reminders */}
+        <div className="glass rounded-3xl p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold">Reminders</h2>
+            <SectionSaveButton state={remindersState} onClick={handleSaveReminders} />
           </div>
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <Checkbox checked={reminders} onCheckedChange={(v) => setReminders(!!v)} />
             <span className="text-muted-foreground">Send me revision reminders before exams.</span>
           </label>
-          <Button disabled={saving} onClick={handleSave} className="bg-brand-gradient text-primary-foreground border-0">
-            {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null} Save changes
-          </Button>
         </div>
 
         {/* Danger */}
