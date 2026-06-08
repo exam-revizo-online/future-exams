@@ -5,6 +5,7 @@ import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { toast } from "sonner";
 import { Camera, CheckCircle2, Loader2, ShieldAlert, Trash2 } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
+import { EmailPreferencesCard } from "@/components/revizo/EmailPreferences";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
