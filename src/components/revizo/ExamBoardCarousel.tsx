@@ -26,36 +26,47 @@ export function ExamBoardCarousel({ heading = "Aligned to every major UK exam bo
   const items = [...BOARDS, ...BOARDS];
 
   return (
-    <section className="relative overflow-hidden py-12 md:py-16">
-      <div className="max-w-7xl mx-auto px-4">
-        <p className="text-center text-xs uppercase tracking-[0.2em] text-muted-foreground mb-8">
-          {heading}
-        </p>
+    <section className="relative overflow-hidden py-16 md:py-20">
+      {/* Subtle section background glow */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] rounded-full bg-gradient-to-r from-neon-blue/8 to-neon-purple/8 blur-[100px]" />
+      </div>
+
+      <div className="relative max-w-7xl mx-auto px-4">
+        <div className="text-center mb-10">
+          <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground mb-3">
+            {heading}
+          </p>
+          <div className="w-12 h-0.5 bg-gradient-to-r from-transparent via-primary/50 to-transparent mx-auto" />
+        </div>
 
         <div className="relative">
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-background to-transparent z-10" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-background to-transparent z-10" />
+          {/* Softer, wider gradient masks */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-32 md:w-40 bg-gradient-to-r from-background via-background/90 to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-32 md:w-40 bg-gradient-to-l from-background via-background/90 to-transparent z-10" />
 
           <div className="overflow-hidden">
-            <div className="flex items-center gap-12 md:gap-16 animate-[scroll-x_40s_linear_infinite] w-max">
+            <div className="flex items-center gap-10 md:gap-14 animate-[scroll-x_35s_linear_infinite] w-max">
               {items.map((b, i) => (
                 <div
                   key={`${b.name}-${i}`}
-                  className="shrink-0 h-16 md:h-20 flex items-center justify-center px-4"
+                  className="shrink-0 h-20 md:h-24 flex items-center justify-center group"
                 >
-                  <img
-                    src={b.src}
-                    alt={`${b.name} logo`}
-                    loading="lazy"
-                    className="max-h-full max-w-[180px] md:max-w-[200px] object-contain bg-white rounded-lg p-3 shadow-sm"
-                  />
+                  <div className="glass hover-lift rounded-xl px-5 py-3 md:px-6 md:py-4 flex items-center justify-center h-full min-w-[160px] md:min-w-[200px]">
+                    <img
+                      src={b.src}
+                      alt={`${b.name} logo`}
+                      loading="lazy"
+                      className="max-h-10 md:max-h-12 max-w-[150px] md:max-w-[170px] object-contain opacity-80 group-hover:opacity-100 transition-opacity duration-300"
+                    />
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        <p className="text-center text-[10px] text-muted-foreground/70 mt-6 max-w-2xl mx-auto">
+        <p className="text-center text-[10px] text-muted-foreground/50 mt-8 max-w-2xl mx-auto leading-relaxed">
           Revizo is an independent revision platform. We are not affiliated with, endorsed by, or sponsored by AQA,
           Pearson Edexcel, OCR, WJEC, Eduqas, CCEA, SQA or Cambridge Assessment International Education. Exam board
           names and logos are used solely to indicate the syllabus our content is aligned to.
