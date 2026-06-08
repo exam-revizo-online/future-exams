@@ -409,7 +409,7 @@ function Dashboard() {
               <Button asChild variant="outline" className="glass border-border/60 w-full">
                 <Link to="/timetable">Open exam timetable</Link>
               </Button>
-              <Button variant="ghost" className="w-full text-destructive" onClick={() => supabase.auth.signOut()}>
+              <Button variant="ghost" className="w-full text-destructive" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/" }); }}>
                 <LogOut className="h-4 w-4 mr-2" /> Sign out
               </Button>
             </div>
