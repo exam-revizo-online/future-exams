@@ -161,23 +161,21 @@ function FlashcardsPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Qualification</label>
-                    <select
-                      value={qualification}
-                      onChange={(e) => setQualification(e.target.value as any)}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
-                    >
-                      {["GCSE", "A-Level", "BTEC", "T-Level", "Other"].map((q) => <option key={q} value={q}>{q}</option>)}
-                    </select>
+                    <Select value={qualification} onValueChange={(v) => setQualification(v as any)}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {["GCSE", "A-Level", "BTEC", "T-Level", "Other"].map((q) => <SelectItem key={q} value={q}>{q}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div>
                     <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Exam board</label>
-                    <select
-                      value={examBoard}
-                      onChange={(e) => setExamBoard(e.target.value)}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
-                    >
-                      {["AQA", "Edexcel", "OCR", "WJEC", "CCEA", "Other"].map((b) => <option key={b} value={b}>{b}</option>)}
-                    </select>
+                    <Select value={examBoard} onValueChange={setExamBoard}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {["AQA", "Edexcel", "OCR", "WJEC", "CCEA", "Other"].map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
@@ -188,13 +186,12 @@ function FlashcardsPage() {
                   </div>
                   <div>
                     <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Difficulty</label>
-                    <select
-                      value={difficulty}
-                      onChange={(e) => setDifficulty(e.target.value as any)}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
-                    >
-                      {["Easy", "Medium", "Hard"].map((d) => <option key={d} value={d}>{d}</option>)}
-                    </select>
+                    <Select value={difficulty} onValueChange={(v) => setDifficulty(v as any)}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {["Easy", "Medium", "Hard"].map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
