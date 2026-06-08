@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Heart, X, Send, Sparkles, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { sendChat } from "@/lib/chat.functions";
 import { quotes } from "@/lib/exam-data";
+import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -18,6 +21,7 @@ const quickPrompts = [
 const STORAGE_KEY = "revizo-chat-history";
 
 export function SupportWidget() {
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -48,9 +52,12 @@ export function SupportWidget() {
     setInput("");
     setSending(true);
     try {
+      const { token } = await ensureClerkSupabaseToken({ action: "support chat", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
       const { reply } = await chat({ data: { messages: next.slice(-20) } });
       setMessages((m) => [...m, { role: "assistant", content: reply }]);
     } catch (e) {
+      logProtectedActionError("support chat", e);
       const msg = e instanceof Error ? e.message : "Something went wrong";
       toast.error(msg);
       setMessages((m) => [...m, { role: "assistant", content: "I couldn't reach support just now. Try again in a moment — you've got this." }]);

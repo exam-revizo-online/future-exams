@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { Lock, ShieldCheck, Sparkles, Loader2 } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
@@ -14,6 +15,8 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
+import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 function getCheckoutEnvironment() {
@@ -41,6 +44,7 @@ function PredictedPage() {
   const [loading, setLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const { user, loading: authLoading } = useAuth();
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const navigate = useNavigate();
   const startCheckout = useServerFn(createPredictedPaperCheckout);
 
@@ -67,6 +71,8 @@ function PredictedPage() {
     setLoading(true);
     let redirecting = false;
     try {
+      const { token } = await ensureClerkSupabaseToken({ action: "predicted checkout", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
       const res = await startCheckout({
         data: {
           productKey: selected.id,
@@ -88,6 +94,7 @@ function PredictedPage() {
       setCheckoutError(message);
       toast.error(message);
     } catch (e) {
+      logProtectedActionError("predicted checkout", e);
       redirecting = false;
       const message = (e as Error).message || "Checkout failed.";
       setCheckoutError(message);

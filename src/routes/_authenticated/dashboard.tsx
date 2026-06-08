@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import {
   BookOpen, Calendar, Clock, Download, Flame, GraduationCap,
   LineChart, ListChecks, LogOut, Settings, Sparkles, Target, TrendingUp, Youtube,
@@ -14,6 +15,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useNextExam } from "@/hooks/use-next-exam";
+import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { pastPapers, upcomingExams } from "@/lib/exam-data";
 import { channelsForSubjects } from "@/lib/channels";
 import { supabase } from "@/integrations/supabase/client";
@@ -415,13 +417,17 @@ function Dashboard() {
 
 function DownloadButton({ purchaseId }: { purchaseId: string }) {
   const [loading, setLoading] = useState(false);
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const getUrl = useServerFn(getPredictedPaperDownloadUrl);
   const onClick = async () => {
     try {
       setLoading(true);
+      const { token } = await ensureClerkSupabaseToken({ action: "dashboard download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
       const res = await getUrl({ data: { purchaseId } });
       window.open(res.url, "_blank", "noopener");
     } catch (e) {
+      logProtectedActionError("dashboard download", e);
       toast.error((e as Error).message || "Could not generate download link");
     } finally {
       setLoading(false);
