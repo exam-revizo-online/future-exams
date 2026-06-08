@@ -193,7 +193,12 @@ export const sendChatMessage = createServerFn({ method: "POST" })
       .object({
         groupId: z.string().uuid(),
         content: z.string().trim().min(1).max(1000),
-        imagePath: z.string().max(500).optional().nullable(),
+        imagePath: z
+          .string()
+          .max(500)
+          .regex(/^[0-9a-f-]{36}\/[A-Za-z0-9._\-\/]+$/i, "Invalid image path")
+          .optional()
+          .nullable(),
       })
       .parse(d),
   )
