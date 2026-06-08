@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { Send, Loader2, Sparkles, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
+import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { supabase } from "@/integrations/supabase/client";
 import {
   listEduOwlConversations,
@@ -16,10 +18,6 @@ import {
 } from "@/lib/eduowl.functions";
 
 export const Route = createFileRoute("/_authenticated/eduowl")({
-  beforeLoad: async () => {
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) throw redirect({ to: "/sign-in" });
-  },
   component: EduOwlPage,
   errorComponent: ({ error }) => (
     <div className="min-h-screen bg-background pt-32 px-4 text-center text-muted-foreground">
@@ -31,6 +29,7 @@ export const Route = createFileRoute("/_authenticated/eduowl")({
 type Msg = { role: "user" | "assistant"; content: string };
 
 function EduOwlPage() {
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const listConv = useServerFn(listEduOwlConversations);
   const getMsgs = useServerFn(getEduOwlMessages);
   const send = useServerFn(sendEduOwlMessage);
@@ -72,6 +71,8 @@ function EduOwlPage() {
     setInput("");
     setSending(true);
     try {
+      const { token } = await ensureClerkSupabaseToken({ action: "eduowl send", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
       const res = await send({
         data: { conversationId: selectedId, history: messages.slice(-20), content: t },
       });
@@ -79,6 +80,7 @@ function EduOwlPage() {
       setDraft([]);
       await Promise.all([convQ.refetch(), msgsQ.refetch()]);
     } catch (e) {
+      logProtectedActionError("eduowl send", e);
       setDraft((d) => d.slice(0, -1));
       toast.error(e instanceof Error ? e.message : "EduOwl couldn't reply");
     } finally {
@@ -87,15 +89,29 @@ function EduOwlPage() {
   };
 
   const newChat = async () => {
-    const { conversation } = await createConv({ data: {} });
-    setSelectedId(conversation.id);
-    await convQ.refetch();
+    try {
+      const { token } = await ensureClerkSupabaseToken({ action: "eduowl new chat", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      const { conversation } = await createConv({ data: {} });
+      setSelectedId(conversation.id);
+      await convQ.refetch();
+    } catch (e) {
+      logProtectedActionError("eduowl new chat", e);
+      toast.error(e instanceof Error ? e.message : "Couldn't start a new chat");
+    }
   };
 
   const remove = async (id: string) => {
-    await delConv({ data: { conversationId: id } });
-    if (selectedId === id) setSelectedId(null);
-    await convQ.refetch();
+    try {
+      const { token } = await ensureClerkSupabaseToken({ action: "eduowl delete chat", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await delConv({ data: { conversationId: id } });
+      if (selectedId === id) setSelectedId(null);
+      await convQ.refetch();
+    } catch (e) {
+      logProtectedActionError("eduowl delete chat", e);
+      toast.error(e instanceof Error ? e.message : "Couldn't delete that chat");
+    }
   };
 
   return (
