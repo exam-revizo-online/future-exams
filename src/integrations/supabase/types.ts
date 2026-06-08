@@ -50,6 +50,56 @@ export type Database = {
         }
         Relationships: []
       }
+      bundle_items: {
+        Row: {
+          bundle_id: string
+          created_at: string
+          exam_board: string | null
+          id: string
+          kind: string
+          notes: string | null
+          paper_label: string | null
+          slug: string
+          sort_order: number
+          subject: string | null
+          title: string
+        }
+        Insert: {
+          bundle_id: string
+          created_at?: string
+          exam_board?: string | null
+          id?: string
+          kind: string
+          notes?: string | null
+          paper_label?: string | null
+          slug: string
+          sort_order?: number
+          subject?: string | null
+          title: string
+        }
+        Update: {
+          bundle_id?: string
+          created_at?: string
+          exam_board?: string | null
+          id?: string
+          kind?: string
+          notes?: string | null
+          paper_label?: string | null
+          slug?: string
+          sort_order?: number
+          subject?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bundle_items_bundle_id_fkey"
+            columns: ["bundle_id"]
+            isOneToOne: false
+            referencedRelation: "bundles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bundles: {
         Row: {
           badge: string | null

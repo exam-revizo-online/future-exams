@@ -21,7 +21,9 @@ import { channelsForSubjects } from "@/lib/channels";
 import { supabase } from "@/integrations/supabase/client";
 import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
 import { listMyPurchases } from "@/lib/my-purchases.functions";
+import { listMyBundleUnlocks, getBundleItemDownloadUrl, type BundleUnlock } from "@/lib/bundle-access.functions";
 import { Button } from "@/components/ui/button";
+import { Package, FileText, ChevronDown, ChevronUp } from "lucide-react";
 
 interface Purchase {
   id: string; status: string; amount_pence: number;
@@ -117,6 +119,9 @@ function Dashboard() {
 
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [loadingPurchases, setLoadingPurchases] = useState(true);
+  const [unlocks, setUnlocks] = useState<BundleUnlock[]>([]);
+  const [loadingUnlocks, setLoadingUnlocks] = useState(true);
+  const fetchUnlocks = useServerFn(listMyBundleUnlocks);
   useEffect(() => {
     let cancel = false;
     (async () => {
@@ -126,13 +131,19 @@ function Dashboard() {
         setLoadingPurchases(false);
       }
     })().catch(() => {
+      if (!cancel) { setPurchases([]); setLoadingPurchases(false); }
+    });
+    (async () => {
+      const data = await fetchUnlocks();
       if (!cancel) {
-        setPurchases([]);
-        setLoadingPurchases(false);
+        setUnlocks((data as BundleUnlock[] | null) ?? []);
+        setLoadingUnlocks(false);
       }
+    })().catch(() => {
+      if (!cancel) { setUnlocks([]); setLoadingUnlocks(false); }
     });
     return () => { cancel = true; };
-  }, [user?.id, fetchPurchases]);
+  }, [user?.id, fetchPurchases, fetchUnlocks]);
 
   const subjectShortcuts = userSubjects.length ? userSubjects.slice(0, 8)
     : ["Mathematics", "Biology", "Chemistry", "Physics", "English Literature", "Computer Science"];
@@ -310,41 +321,26 @@ function Dashboard() {
           )}
         </div>
 
-        {/* My Bundle Purchases */}
+        {/* My Bundle Unlocks (expanded per-item) */}
         <div className="mt-6 glass rounded-3xl p-6">
           <div className="flex items-center justify-between mb-4">
-            <div className="font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4 text-accent" /> My Bundles</div>
+            <div className="font-semibold flex items-center gap-2"><Package className="h-4 w-4 text-accent" /> My Bundles</div>
             <Link to="/bundles" className="text-xs text-primary hover:underline">Browse bundles →</Link>
           </div>
-          {(() => {
-            const bundlePurchases = purchases.filter((p) => p.notes?.startsWith("bundle:"));
-            if (loadingPurchases) return <div className="text-sm text-muted-foreground">Loading your bundles…</div>;
-            if (bundlePurchases.length === 0) {
-              return (
-                <div className="glass-strong rounded-2xl p-6 text-center text-sm text-muted-foreground">
-                  You haven't purchased any bundles yet.
-                  <div className="mt-3">
-                    <Button asChild size="sm" className="bg-brand-gradient border-0"><Link to="/bundles">Explore revision bundles</Link></Button>
-                  </div>
-                </div>
-              );
-            }
-            return (
-              <div className="grid md:grid-cols-2 gap-3">
-                {bundlePurchases.map((pur) => (
-                  <div key={pur.id} className="glass-strong rounded-2xl p-4">
-                    <div className="text-sm font-semibold">{pur.paper_label ?? "Revizo Bundle"}</div>
-                    <div className="text-[11px] text-muted-foreground mt-1">
-                      {new Date(pur.created_at).toLocaleDateString("en-GB")} · £{(pur.amount_pence / 100).toFixed(2)} ·
-                      <span className={`ml-1 ${pur.status === "paid" ? "text-success" : pur.status === "pending" ? "text-warning" : "text-destructive"}`}>
-                        {pur.status === "paid" ? "Paid" : pur.status === "pending" ? "Processing" : "Failed"}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+          {loadingUnlocks ? (
+            <div className="text-sm text-muted-foreground">Loading your bundles…</div>
+          ) : unlocks.length === 0 ? (
+            <div className="glass-strong rounded-2xl p-6 text-center text-sm text-muted-foreground">
+              You haven't purchased any bundles yet.
+              <div className="mt-3">
+                <Button asChild size="sm" className="bg-brand-gradient border-0"><Link to="/bundles">Explore revision bundles</Link></Button>
               </div>
-            );
-          })()}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {unlocks.map((u) => <BundleUnlockCard key={u.purchaseId} unlock={u} />)}
+            </div>
+          )}
         </div>
 
         {/* My Purchased Papers + Account */}
@@ -440,6 +436,89 @@ function DownloadButton({ purchaseId }: { purchaseId: string }) {
     <Button size="sm" variant="outline" className="glass border-border/60 shrink-0" onClick={onClick} disabled={loading}>
       {loading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
       Download
+    </Button>
+  );
+}
+
+function kindLabel(kind: string) {
+  switch (kind) {
+    case "paper": return "Predicted Paper";
+    case "mark_scheme": return "Mark Scheme";
+    case "checklist": return "Checklist";
+    case "model_answers": return "Model Answers";
+    case "timetable": return "Timetable";
+    default: return "Extra";
+  }
+}
+
+function BundleUnlockCard({ unlock }: { unlock: BundleUnlock }) {
+  const [open, setOpen] = useState(true);
+  const isPaid = unlock.status === "paid";
+  return (
+    <div className="glass-strong rounded-2xl overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between gap-3 p-4 hover:bg-white/[0.02] transition-colors text-left"
+      >
+        <div className="min-w-0">
+          <div className="font-semibold truncate flex items-center gap-2">
+            <Package className="h-4 w-4 text-accent shrink-0" />
+            {unlock.bundleTitle}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-0.5">
+            {new Date(unlock.createdAt).toLocaleDateString("en-GB")} ·{" "}
+            <span className={isPaid ? "text-success" : unlock.status === "pending" ? "text-warning" : "text-destructive"}>
+              {isPaid ? `${unlock.items.length} items unlocked` : unlock.status === "pending" ? "Processing payment" : "Failed"}
+            </span>
+          </div>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="p-4 pt-0 grid sm:grid-cols-2 gap-2">
+          {unlock.items.map((item) => (
+            <div key={item.itemSlug} className="glass rounded-xl p-3 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-sm font-medium truncate flex items-center gap-1.5">
+                  <FileText className="h-3.5 w-3.5 text-primary shrink-0" /> {item.title}
+                </div>
+                <div className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wide">{kindLabel(item.kind)}</div>
+              </div>
+              {isPaid ? (
+                <BundleItemDownloadButton purchaseId={unlock.purchaseId} itemSlug={item.itemSlug} />
+              ) : (
+                <span className="text-xs text-muted-foreground">Locked</span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BundleItemDownloadButton({ purchaseId, itemSlug }: { purchaseId: string; itemSlug: string }) {
+  const [loading, setLoading] = useState(false);
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
+  const getUrl = useServerFn(getBundleItemDownloadUrl);
+  const onClick = async () => {
+    try {
+      setLoading(true);
+      await ensureClerkSupabaseToken({ action: "bundle item download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      const res = await getUrl({ data: { purchaseId, itemSlug } });
+      window.open(res.url, "_blank", "noopener");
+    } catch (e) {
+      logProtectedActionError("bundle item download", e);
+      toast.error((e as Error).message || "Could not generate download link");
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <Button size="sm" variant="outline" className="glass border-border/60 shrink-0" onClick={onClick} disabled={loading}>
+      {loading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
+      Open
     </Button>
   );
 }
