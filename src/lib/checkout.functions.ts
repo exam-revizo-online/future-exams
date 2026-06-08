@@ -64,7 +64,7 @@ async function sendPurchaseConfirmationEmail(opts: {
   }
 }
 
-const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>>> = {
+export const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>>> = {
   sandbox: {
     predicted_gcse_maths_aqa: "price_1TaDR071sGl4pt6BnCzspDWy",
     predicted_gcse_chem_ocr: "price_1TaDQz71sGl4pt6BGGUASSKR",
