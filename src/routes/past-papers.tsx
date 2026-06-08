@@ -148,33 +148,17 @@ function PastPapersPage() {
                     <Button onClick={() => setPreview(p)} size="sm" variant="outline" className="glass border-border/60">
                       <Eye className="h-3.5 w-3.5 mr-1.5" /> Preview
                     </Button>
-                    {user ? (
-                      <Button asChild size="sm" className="bg-brand-gradient border-0">
-                        <a href={p.url} target="_blank" rel="noopener noreferrer">
-                          <Download className="h-3.5 w-3.5 mr-1.5" /> Open
+                    <Button asChild size="sm" className="bg-brand-gradient border-0">
+                      <a href={p.url} target="_blank" rel="noopener noreferrer">
+                        <Download className="h-3.5 w-3.5 mr-1.5" /> Open
+                      </a>
+                    </Button>
+                    {p.markSchemeUrl && (
+                      <Button asChild size="sm" variant="ghost" className="col-span-2 justify-start text-xs">
+                        <a href={p.markSchemeUrl} target="_blank" rel="noopener noreferrer">
+                          <ScrollText className="h-3.5 w-3.5 mr-1.5" /> Mark scheme
                         </a>
                       </Button>
-                    ) : (
-                      <Button asChild size="sm" className="bg-brand-gradient border-0" disabled={authLoading}>
-                        <Link to="/sign-up">
-                          <Lock className="h-3.5 w-3.5 mr-1.5" /> Sign up to open
-                        </Link>
-                      </Button>
-                    )}
-                    {p.markSchemeUrl && (
-                      user ? (
-                        <Button asChild size="sm" variant="ghost" className="col-span-2 justify-start text-xs">
-                          <a href={p.markSchemeUrl} target="_blank" rel="noopener noreferrer">
-                            <ScrollText className="h-3.5 w-3.5 mr-1.5" /> Mark scheme
-                          </a>
-                        </Button>
-                      ) : (
-                        <Button asChild size="sm" variant="ghost" className="col-span-2 justify-start text-xs text-muted-foreground">
-                          <Link to="/sign-up">
-                            <Lock className="h-3 w-3 mr-1.5" /> Mark scheme — sign up
-                          </Link>
-                        </Button>
-                      )
                     )}
                   </div>
                 </div>
