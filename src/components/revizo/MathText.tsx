@@ -1,6 +1,8 @@
 import { Fragment, useMemo } from "react";
-import { InlineMath, BlockMath } from "react-katex";
+import ReactKatex from "react-katex";
 import "katex/dist/katex.min.css";
+
+const { InlineMath, BlockMath } = ReactKatex;
 
 type Part =
   | { type: "text"; value: string }
