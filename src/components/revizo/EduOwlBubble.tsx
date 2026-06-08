@@ -60,7 +60,7 @@ export function EduOwlBubble() {
       </button>
 
       {open && (
-        <div className="fixed bottom-24 right-5 z-40 w-[min(380px,calc(100vw-2rem))] h-[min(560px,calc(100vh-8rem))] glass-strong rounded-2xl border border-border/60 flex flex-col overflow-hidden">
+        <div className="fixed z-40 glass-strong border border-border/60 flex flex-col overflow-hidden inset-x-3 bottom-24 top-20 rounded-2xl sm:inset-x-auto sm:right-5 sm:top-auto sm:w-[min(380px,calc(100vw-2rem))] sm:h-[min(560px,calc(100vh-12rem))] sm:max-h-[calc(100vh-12rem)]">
           <header className="px-4 py-3 border-b border-border/60 flex items-center gap-2">
             <EduOwl3D size={32} interactive={false} />
             <div className="flex-1 min-w-0">

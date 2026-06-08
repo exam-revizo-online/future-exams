@@ -50,8 +50,6 @@ export function EduOwl3D({ size = 160, className = "", interactive = true }: Pro
       onClick={() => { setWaving(true); setTimeout(() => setWaving(false), 800); }}
       aria-label="EduOwl mascot"
     >
-      {/* Soft ambient glow */}
-      <div className="absolute inset-0 -m-4 rounded-full bg-brand-gradient opacity-25 blur-2xl pointer-events-none" />
 
       <svg
         ref={ref}
