@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useServerFn } from "@tanstack/react-start";
+import { getMyProfile } from "@/lib/profile.functions";
 
 export interface ProfileRow {
   id: string;
@@ -19,6 +20,7 @@ export interface ProfileRow {
 
 export function useProfile() {
   const { user, loading: authLoading } = useAuth();
+  const fetchProfile = useServerFn(getMyProfile);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -27,17 +29,21 @@ export function useProfile() {
     if (!user) { setProfile(null); setLoading(false); return; }
     let cancel = false;
     setLoading(true);
-    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle().then(({ data }) => {
+    fetchProfile().then((data) => {
       if (cancel) return;
       setProfile((data as ProfileRow | null) ?? null);
       setLoading(false);
+    }).catch(() => {
+      if (cancel) return;
+      setProfile(null);
+      setLoading(false);
     });
     return () => { cancel = true; };
-  }, [user?.id, authLoading]);
+  }, [user?.id, authLoading, fetchProfile]);
 
   const refresh = async () => {
     if (!user) return;
-    const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    const data = await fetchProfile();
     setProfile((data as ProfileRow | null) ?? null);
   };
 

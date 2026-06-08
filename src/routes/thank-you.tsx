@@ -43,8 +43,7 @@ function ThankYouPage() {
     let attempts = 0;
     const tick = async () => {
       try {
-        const { token } = await ensureClerkSupabaseToken({ action: "thank you verify", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-        await supabase.auth.setSession({ access_token: token, refresh_token: token });
+        await ensureClerkSupabaseToken({ action: "thank you verify", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
         const res = await verify({ data: { purchaseId: purchase, sessionId: session_id } });
         if ("error" in res) {
           setErrorMsg(res.error);
@@ -181,8 +180,7 @@ function ThankYouDownloadButton({ purchaseId }: { purchaseId: string }) {
   const onClick = async () => {
     try {
       setLoading(true);
-      const { token } = await ensureClerkSupabaseToken({ action: "thank you download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "thank you download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const res = await getUrl({ data: { purchaseId } });
       window.open(res.url, "_blank", "noopener");
     } catch (e) {

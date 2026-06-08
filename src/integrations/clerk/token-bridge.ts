@@ -1,4 +1,3 @@
-const CLERK_TEMPLATE = "supabase";
 const CLERK_PRODUCTION_ISSUER = "https://clerk.examrevizo.online";
 
 function decodeJwtIssuer(token: string | null | undefined): string | undefined {
@@ -25,7 +24,7 @@ export async function ensureClerkSupabaseToken({ action, getToken, isLoaded, isS
       isSignedIn,
       tokenExists: "no",
       issuer: undefined,
-      template: CLERK_TEMPLATE,
+      template: "session",
       backendErrorReason: message,
     });
     throw new Error(message);
@@ -38,7 +37,7 @@ export async function ensureClerkSupabaseToken({ action, getToken, isLoaded, isS
       isSignedIn,
       tokenExists: "no",
       issuer: undefined,
-      template: CLERK_TEMPLATE,
+      template: "session",
       backendErrorReason: message,
     });
     throw new Error(message);
@@ -46,7 +45,7 @@ export async function ensureClerkSupabaseToken({ action, getToken, isLoaded, isS
 
   let token: string | null = null;
   try {
-    token = await getToken({ template: CLERK_TEMPLATE, skipCache: true });
+    token = await getToken({ skipCache: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not fetch auth token";
     console.debug(`[${action}] auth diagnostics`, {
@@ -54,7 +53,7 @@ export async function ensureClerkSupabaseToken({ action, getToken, isLoaded, isS
       isSignedIn,
       tokenExists: "no",
       issuer: undefined,
-      template: CLERK_TEMPLATE,
+      template: "session",
       backendErrorReason: message,
     });
     throw new Error(message);
@@ -66,7 +65,7 @@ export async function ensureClerkSupabaseToken({ action, getToken, isLoaded, isS
     isSignedIn,
     tokenExists: token ? "yes" : "no",
     issuer,
-    template: CLERK_TEMPLATE,
+    template: "session",
   });
 
   if (!token) {
@@ -77,13 +76,13 @@ export async function ensureClerkSupabaseToken({ action, getToken, isLoaded, isS
     throw new Error("Authentication token issuer is invalid. Please sign in again.");
   }
 
-  return { token, issuer, template: CLERK_TEMPLATE };
+  return { token, issuer, template: "session" };
 }
 
 export function logProtectedActionError(action: string, error: unknown) {
   const message = error instanceof Error ? error.message : "Unknown error";
   console.debug(`[${action}] auth diagnostics`, {
-    template: CLERK_TEMPLATE,
+    template: "session",
     backendErrorReason: message,
   });
 }

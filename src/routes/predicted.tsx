@@ -71,8 +71,7 @@ function PredictedPage() {
     setLoading(true);
     let redirecting = false;
     try {
-      const { token } = await ensureClerkSupabaseToken({ action: "predicted checkout", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "predicted checkout", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const res = await startCheckout({
         data: {
           productKey: selected.id,

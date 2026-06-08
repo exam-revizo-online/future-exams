@@ -17,7 +17,7 @@ import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integration
 import { supabase } from "@/integrations/supabase/client";
 import { qualifications, examBoards } from "@/lib/exam-data";
 import { ALL_SUBJECTS } from "@/lib/channels";
-import { updateProfile, setUsername, deleteMyAccount } from "@/lib/profile.functions";
+import { updateProfile, setUsername, deleteMyAccount, getAvatarUploadUrl } from "@/lib/profile.functions";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Settings — Revizo" }] }),
@@ -60,6 +60,7 @@ function SettingsPage() {
   const save = useServerFn(updateProfile);
   const saveUsername = useServerFn(setUsername);
   const deleteFn = useServerFn(deleteMyAccount);
+  const getAvatarUpload = useServerFn(getAvatarUploadUrl);
 
   // Field state
   const [username, setUsernameInput] = useState("");
@@ -102,8 +103,7 @@ function SettingsPage() {
   ) => {
     setter("saving");
     try {
-      const { token } = await ensureClerkSupabaseToken({ action: "settings save", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "settings save", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       await fn();
       await refresh();
       setter("saved");
@@ -147,12 +147,11 @@ function SettingsPage() {
     if (file.size > 5 * 1024 * 1024) { toast.error("Max 5MB."); return; }
     setUploadingAvatar(true);
     try {
-      const { token } = await ensureClerkSupabaseToken({ action: "settings avatar", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "settings avatar", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const blob = await resizeImage(file);
-      const path = `${user.id}/avatar.webp`;
-      const { error: upErr } = await supabase.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/webp" });
-      if (upErr) throw upErr;
+      const { path, signedUrl } = await getAvatarUpload();
+      const up = await fetch(signedUrl, { method: "PUT", body: blob, headers: { "Content-Type": "image/webp" } });
+      if (!up.ok) throw new Error("Upload failed");
       const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
       const cacheBusted = `${pub.publicUrl}?v=${Date.now()}`;
       await save({ data: { avatarUrl: cacheBusted } });
@@ -182,8 +181,7 @@ function SettingsPage() {
   const handleDelete = async () => {
     setDeleting(true);
     try {
-      const { token } = await ensureClerkSupabaseToken({ action: "settings delete account", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "settings delete account", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       await deleteFn({ data: { confirmPhrase } });
       await supabase.auth.signOut();
       toast.success("Your account has been deleted.");

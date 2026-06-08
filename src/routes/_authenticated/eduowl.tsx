@@ -71,8 +71,7 @@ function EduOwlPage() {
     setInput("");
     setSending(true);
     try {
-      const { token } = await ensureClerkSupabaseToken({ action: "eduowl send", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "eduowl send", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const res = await send({
         data: { conversationId: selectedId, history: messages.slice(-20), content: t },
       });
@@ -90,8 +89,7 @@ function EduOwlPage() {
 
   const newChat = async () => {
     try {
-      const { token } = await ensureClerkSupabaseToken({ action: "eduowl new chat", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "eduowl new chat", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const { conversation } = await createConv({ data: {} });
       setSelectedId(conversation.id);
       await convQ.refetch();
@@ -103,8 +101,7 @@ function EduOwlPage() {
 
   const remove = async (id: string) => {
     try {
-      const { token } = await ensureClerkSupabaseToken({ action: "eduowl delete chat", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "eduowl delete chat", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       await delConv({ data: { conversationId: id } });
       if (selectedId === id) setSelectedId(null);
       await convQ.refetch();

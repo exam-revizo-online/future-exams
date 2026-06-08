@@ -98,8 +98,7 @@ function ChatPage() {
     mutationFn: async () => {
       if (!selectedId || (!input.trim() && !pendingImage)) return;
       const content = input.trim() || "(image)";
-      const { token } = await ensureClerkSupabaseToken({ action: "group chat send", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "group chat send", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       await sendMsg({
         data: { groupId: selectedId, content, imagePath: pendingImage?.path ?? null },
       });
@@ -122,8 +121,7 @@ function ChatPage() {
     const ext = (file.name.split(".").pop() || "png").toLowerCase().replace("jpeg", "jpg");
     setUploading(true);
     try {
-      const { token } = await ensureClerkSupabaseToken({ action: "group chat upload", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await supabase.auth.setSession({ access_token: token, refresh_token: token });
+      await ensureClerkSupabaseToken({ action: "group chat upload", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const { path, signedUrl } = await getUpload({
         data: { contentType: file.type as `image/${string}`, ext: ext as "png" | "jpg" | "jpeg" | "webp" | "gif" },
       });
