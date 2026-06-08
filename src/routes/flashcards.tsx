@@ -18,7 +18,11 @@ export const Route = createFileRoute("/flashcards")({
     meta: [
       { title: "AI Flashcard Generator — Revizo" },
       { name: "description", content: "Generate exam-ready flashcards for any GCSE, A-Level, BTEC or T-Level topic with Revizo's AI. Study, save and revise." },
+      { property: "og:title", content: "AI Flashcard Generator — Revizo" },
+      { property: "og:description", content: "Generate exam-ready flashcards for any UK exam topic with Revizo's AI." },
+      { property: "og:url", content: "https://examrevizo.online/flashcards" },
     ],
+    links: [{ rel: "canonical", href: "https://examrevizo.online/flashcards" }],
   }),
   component: FlashcardsPage,
 });

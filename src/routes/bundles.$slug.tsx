@@ -26,17 +26,34 @@ const bundleQuery = (slug: string) =>
   });
 
 export const Route = createFileRoute("/bundles/$slug")({
-  head: ({ loaderData }) => {
-    const b = loaderData as { title?: string; short_description?: string } | undefined;
+  head: ({ params, loaderData }) => {
+    const b = loaderData as { title?: string; short_description?: string; price_cents?: number } | undefined;
     const title = b?.title ?? "Bundle";
     const desc = b?.short_description ?? "Premium GCSE revision bundle from Revizo.";
+    const url = `https://examrevizo.online/bundles/${params.slug}`;
+    const priceGbp = b?.price_cents != null ? (b.price_cents / 100).toFixed(2) : undefined;
     return {
       meta: [
         { title: `${title} — Revizo` },
         { name: "description", content: desc },
         { property: "og:title", content: `${title} — Revizo` },
         { property: "og:description", content: desc },
+        { property: "og:type", content: "product" },
+        { property: "og:url", content: url },
       ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [{
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: title,
+          description: desc,
+          url,
+          brand: { "@type": "Brand", name: "Revizo" },
+          ...(priceGbp ? { offers: { "@type": "Offer", price: priceGbp, priceCurrency: "GBP", url, availability: "https://schema.org/InStock" } } : {}),
+        }),
+      }],
     };
   },
   loader: async ({ context, params }) => {

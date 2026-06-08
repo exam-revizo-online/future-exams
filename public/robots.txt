@@ -1,2 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /thank-you
+Disallow: /dashboard
+Disallow: /_authenticated/
+
+Sitemap: https://examrevizo.online/sitemap.xml

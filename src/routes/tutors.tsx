@@ -14,7 +14,19 @@ export const Route = createFileRoute("/tutors")({
       { name: "description", content: "A curated hub of the best UK YouTube tutors for GCSE, A-Level and BTEC revision, by subject and exam board." },
       { property: "og:title", content: "UK Study YouTube Tutors — Revizo" },
       { property: "og:description", content: "The best UK revision channels, organised by subject and qualification." },
+      { property: "og:url", content: "https://examrevizo.online/tutors" },
     ],
+    links: [{ rel: "canonical", href: "https://examrevizo.online/tutors" }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "UK Study YouTube Tutors",
+        url: "https://examrevizo.online/tutors",
+        description: "Curated UK YouTube tutors for GCSE, A-Level and BTEC revision.",
+      }),
+    }],
   }),
   component: TutorsPage,
 });

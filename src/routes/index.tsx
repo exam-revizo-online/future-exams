@@ -22,9 +22,9 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Revizo — Your exam season, organised" },
       { property: "og:description", content: "Live UK exam countdowns, revision tools and past papers in one calm dashboard." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: "https://examrevizo.online/" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://examrevizo.online/" }],
   }),
   component: Index,
 });

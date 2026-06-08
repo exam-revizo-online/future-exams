@@ -37,7 +37,11 @@ export const Route = createFileRoute("/predicted")({
     meta: [
       { title: "Predicted Papers — Revizo" },
       { name: "description", content: "Custom Revizo predicted papers written in official UK exam board style — GCSE & A-Level, secure checkout." },
+      { property: "og:title", content: "Predicted Papers — Revizo" },
+      { property: "og:description", content: "AI-crafted predicted exam papers in official UK exam board style, with secure guest or member checkout." },
+      { property: "og:url", content: "https://examrevizo.online/predicted" },
     ],
+    links: [{ rel: "canonical", href: "https://examrevizo.online/predicted" }],
   }),
   component: PredictedPage,
 });
