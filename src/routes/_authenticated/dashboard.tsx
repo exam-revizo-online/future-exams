@@ -211,7 +211,7 @@ function Dashboard() {
                 Complete your subject setup to start tracking performance.
                 <div className="mt-3">
                   <Button asChild size="sm" className="bg-brand-gradient border-0">
-                    <Link to="/onboarding">Choose your subjects</Link>
+                    <Link to="/settings">Choose your subjects</Link>
                   </Button>
                 </div>
               </div>
