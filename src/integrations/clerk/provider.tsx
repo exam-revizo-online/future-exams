@@ -2,6 +2,16 @@ import { ClerkProvider, useAuth as useClerkAuth, useUser } from "@clerk/tanstack
 import { useEffect, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
+const CLERK_TEMPLATE = "supabase";
+
+function decodeJwtIssuer(token: string): string | undefined {
+  try {
+    return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).iss;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Bridges a signed-in Clerk session into Supabase by minting a JWT from the
  * Clerk "supabase" template and handing it to supabase.auth.setSession.
@@ -11,31 +21,27 @@ import { supabase } from "@/integrations/supabase/client";
  * works untouched).
  */
 function ClerkSupabaseBridge() {
-  const { isSignedIn, getToken } = useClerkAuth();
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const { user } = useUser();
 
   useEffect(() => {
     let cancelled = false;
 
     async function sync() {
+      if (!isLoaded) return;
       if (!isSignedIn) {
         await supabase.auth.signOut().catch(() => undefined);
         return;
       }
       try {
-        const token = await getToken({ template: "supabase", skipCache: true });
+        const token = await getToken({ template: CLERK_TEMPLATE, skipCache: true });
         if (!token || cancelled) {
           if (!cancelled) {
             await supabase.auth.signOut().catch(() => undefined);
           }
           return;
         }
-        try {
-          const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-          console.debug("[clerk-supabase-bridge] syncing token", { template: "supabase", iss: payload.iss });
-        } catch {
-          console.debug("[clerk-supabase-bridge] syncing token", { template: "supabase", iss: undefined });
-        }
+        console.debug("[clerk-supabase-bridge] syncing token", { template: CLERK_TEMPLATE, iss: decodeJwtIssuer(token) });
         // Use the Clerk JWT as both access and refresh token. Supabase only
         // validates the access token signature against the shared JWT secret
         // configured in the Clerk "supabase" template.
@@ -55,7 +61,7 @@ function ClerkSupabaseBridge() {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [isSignedIn, user?.id, getToken]);
+  }, [isLoaded, isSignedIn, user?.id, getToken]);
 
   return null;
 }
