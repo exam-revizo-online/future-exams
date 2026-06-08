@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Send, Image as ImageIcon, AlertTriangle, Loader2, Users, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
+import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { supabase } from "@/integrations/supabase/client";
 import {
   listChatGroups,
@@ -17,10 +19,6 @@ import {
 } from "@/lib/group-chat.functions";
 
 export const Route = createFileRoute("/_authenticated/chat")({
-  beforeLoad: async () => {
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) throw redirect({ to: "/sign-in" });
-  },
   component: ChatPage,
   errorComponent: ({ error }) => (
     <div className="min-h-screen bg-background pt-32 px-4 text-center text-muted-foreground">
@@ -43,6 +41,7 @@ type MessageRow = {
 };
 
 function ChatPage() {
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const qc = useQueryClient();
   const fetchGroups = useServerFn(listChatGroups);
   const fetchStatus = useServerFn(getChatStatus);
@@ -99,6 +98,8 @@ function ChatPage() {
     mutationFn: async () => {
       if (!selectedId || (!input.trim() && !pendingImage)) return;
       const content = input.trim() || "(image)";
+      const { token } = await ensureClerkSupabaseToken({ action: "group chat send", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
       await sendMsg({
         data: { groupId: selectedId, content, imagePath: pendingImage?.path ?? null },
       });
@@ -109,7 +110,10 @@ function ChatPage() {
       qc.invalidateQueries({ queryKey: ["chat-messages", selectedId] });
       qc.invalidateQueries({ queryKey: ["chat-status"] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Failed to send"),
+    onError: (e) => {
+      logProtectedActionError("group chat send", e);
+      toast.error(e instanceof Error ? e.message : "Failed to send");
+    },
   });
 
   const handleFile = async (file: File) => {
@@ -118,6 +122,8 @@ function ChatPage() {
     const ext = (file.name.split(".").pop() || "png").toLowerCase().replace("jpeg", "jpg");
     setUploading(true);
     try {
+      const { token } = await ensureClerkSupabaseToken({ action: "group chat upload", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
       const { path, signedUrl } = await getUpload({
         data: { contentType: file.type as `image/${string}`, ext: ext as "png" | "jpg" | "jpeg" | "webp" | "gif" },
       });
@@ -125,6 +131,7 @@ function ChatPage() {
       if (!up.ok) throw new Error("Upload failed");
       setPendingImage({ path, localUrl: URL.createObjectURL(file) });
     } catch (e) {
+      logProtectedActionError("group chat upload", e);
       toast.error(e instanceof Error ? e.message : "Upload failed");
     } finally {
       setUploading(false);
