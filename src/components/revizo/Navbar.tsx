@@ -109,7 +109,7 @@ export function Navbar() {
             <Button
               size="sm"
               variant="ghost"
-              onClick={handleSignOut}
+              onClick={() => setShowSignOut(true)}
               className="hidden md:inline-flex whitespace-nowrap text-muted-foreground hover:text-foreground"
             >
               <LogOut className="h-4 w-4 mr-1.5" /> Sign out
