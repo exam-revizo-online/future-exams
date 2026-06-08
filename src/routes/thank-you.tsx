@@ -8,7 +8,6 @@ import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { Button } from "@/components/ui/button";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
-import { supabase } from "@/integrations/supabase/client";
 import { verifyCheckoutSession } from "@/lib/checkout.functions";
 import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
 

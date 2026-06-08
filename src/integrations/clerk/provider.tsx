@@ -1,4 +1,4 @@
-import { ClerkProvider, useAuth as useClerkAuth, useUser } from "@clerk/tanstack-react-start";
+import { ClerkProvider } from "@clerk/tanstack-react-start";
 import type { ReactNode } from "react";
 
 export function ClerkAuthProvider({
