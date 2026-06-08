@@ -19,14 +19,14 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background cursor-pointer data-[placeholder]:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+      "group flex h-9 w-full items-center justify-between whitespace-nowrap rounded-xl border border-white/15 bg-white/5 backdrop-blur-xl px-3 py-2 text-sm shadow-[0_4px_24px_-8px_rgba(0,0,0,0.4)] ring-offset-background cursor-pointer transition-all duration-300 hover:border-white/25 hover:bg-white/10 hover:shadow-[0_6px_28px_-6px_rgba(99,102,241,0.35)] data-[placeholder]:text-muted-foreground data-[state=open]:border-primary/40 data-[state=open]:bg-white/10 data-[state=open]:shadow-[0_8px_32px_-4px_rgba(99,102,241,0.45)] focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
       className,
     )}
     {...props}
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 opacity-50" />
+      <ChevronDown className="h-4 w-4 opacity-60 transition-transform duration-300 group-data-[state=open]:rotate-180 group-data-[state=open]:opacity-100 group-data-[state=open]:text-primary" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
