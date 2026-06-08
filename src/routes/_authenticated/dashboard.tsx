@@ -9,6 +9,7 @@ import {
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
+import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
