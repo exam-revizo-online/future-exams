@@ -112,10 +112,14 @@ function p(
   markSchemeUrl?: string,
   examinerReportUrl?: string,
 ): PastPaper {
+  // Deterministic pseudo-random "downloads" so SSR and client agree (avoid hydration mismatch).
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) | 0;
+  const downloads = 1200 + Math.abs(hash) % 12000;
   return {
     id, board, qualification, subject, year, paper, paperNumber,
     paperType: "Question Paper",
-    downloads: 1200 + Math.floor(Math.random() * 12000),
+    downloads,
     url,
     markSchemeUrl,
     examinerReportUrl,
