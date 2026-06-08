@@ -37,6 +37,7 @@ const authedLinks = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [showSignOut, setShowSignOut] = useState(false);
   const { user } = useAuth();
   const clerk = useClerk();
   const navigate = useNavigate();
