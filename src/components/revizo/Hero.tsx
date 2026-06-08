@@ -1,9 +1,11 @@
+import { useMemo } from "react";
 import { ArrowRight, CalendarDays, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useNextExam } from "@/hooks/use-next-exam";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
+import { getNextSeasonEvent } from "@/lib/season-countdown";
 
 function Unit({ value, label }: { value: number; label: string }) {
   return (
@@ -18,7 +20,20 @@ function Unit({ value, label }: { value: number; label: string }) {
 
 export function Hero() {
   const { exam } = useNextExam();
-  const { days, hours, mins, secs } = useCountdown(exam.date);
+  const season = useMemo(() => getNextSeasonEvent(), []);
+
+  // If the next real exam is within ~45 days, show it.
+  // Otherwise fall back to the season countdown (mocks → real → results → resits → loop).
+  const examMs = new Date(exam.date).getTime() - Date.now();
+  const useSeason = !(examMs > 0 && examMs < 45 * 86_400_000);
+
+  const targetDate = useSeason ? season.date : exam.date;
+  const { days, hours, mins, secs } = useCountdown(targetDate);
+
+  const title = useSeason ? season.label : `${exam.qualification} ${exam.subject} ${exam.paperName}`;
+  const subtitle = useSeason ? season.note : `${exam.board} · ${exam.paperCode}`;
+  const badge = useSeason ? "Live Countdown" : "Predicted Date";
+
 
   return (
     <section className="relative overflow-hidden pt-36 pb-20 md:pt-44 md:pb-28">
@@ -62,14 +77,16 @@ export function Hero() {
             <div className="absolute -inset-px rounded-3xl bg-brand-gradient opacity-20 blur-xl -z-10" />
             <div className="flex items-start justify-between">
               <div>
-                <div className="text-xs uppercase tracking-widest text-muted-foreground">Next Exam</div>
-                <div className="mt-1 text-xl md:text-2xl font-semibold">
-                  {exam.qualification} {exam.subject} {exam.paperName}
+                <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                  {useSeason ? "Up Next" : "Next Exam"}
                 </div>
-                <div className="text-sm text-muted-foreground">{exam.board} · {exam.paperCode}</div>
+                <div className="mt-1 text-xl md:text-2xl font-semibold">
+                  {title}
+                </div>
+                <div className="text-sm text-muted-foreground">{subtitle}</div>
               </div>
               <span className="text-xs px-2 py-1 rounded-full bg-warning/15 text-warning border border-warning/30">
-                Predicted Date
+                {badge}
               </span>
             </div>
 
@@ -82,12 +99,13 @@ export function Hero() {
 
             <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
               <span>
-                {new Date(exam.date).toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
+                {new Date(targetDate).toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
                 {" · "}
-                {new Date(exam.date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" })} (UK Time)
+                {new Date(targetDate).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" })} (UK Time)
               </span>
               <span className="rounded-full glass px-2 py-0.5">London Time</span>
             </div>
+
           </div>
         </div>
       </div>
