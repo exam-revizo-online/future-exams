@@ -131,9 +131,13 @@ function Dashboard() {
   const subjectShortcuts = userSubjects.length ? userSubjects.slice(0, 8)
     : ["Mathematics", "Biology", "Chemistry", "Physics", "English Literature", "Computer Science"];
 
+  const setupIncomplete = !profile?.onboarding_completed_at
+    && (!profile?.subjects || profile.subjects.length === 0);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
+      <SetupPopup incomplete={setupIncomplete} />
       <main className="pt-28 pb-20 mx-auto max-w-7xl px-4 md:px-6">
         {/* Hero strip */}
         <div className="grid lg:grid-cols-3 gap-4">
