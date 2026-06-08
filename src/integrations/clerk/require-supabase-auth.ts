@@ -1,8 +1,6 @@
 import { createMiddleware } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { createClient } from '@supabase/supabase-js'
-import { createSecretKey } from 'crypto'
-import { jwtVerify } from 'jose'
 import type { Database } from '@/integrations/supabase/types'
 
 type JwtDiagnostics = {
@@ -49,13 +47,11 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
   async ({ next }) => {
     const SUPABASE_URL = process.env.SUPABASE_URL
     const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY
-    const clerkSecretKey = process.env.CLERK_SECRET_KEY
 
     if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
       const missing = [
         ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
         ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
-        ...(!clerkSecretKey ? ['CLERK_SECRET_KEY'] : []),
       ]
       const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`
       console.error(`[Supabase] ${message}`)
@@ -93,25 +89,7 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       alg: diagnostics.alg,
     })
 
-    try {
-      const verificationKey = createSecretKey(new TextEncoder().encode(clerkSecretKey))
-      const verified = await jwtVerify(token, verificationKey, {
-        issuer: ACCEPTED_ISSUER,
-        audience: ACCEPTED_TEMPLATE_AUDIENCE,
-        algorithms: ['HS256'],
-      })
-      diagnostics.iss = verified.payload.iss
-      diagnostics.sub = typeof verified.payload.sub === 'string' ? verified.payload.sub : diagnostics.sub
-      diagnostics.aud = verified.payload.aud as string | string[] | undefined
-      diagnostics.azp = typeof verified.payload.azp === 'string' ? verified.payload.azp : diagnostics.azp
-      console.debug('[requireSupabaseAuth] token verified', {
-        iss: diagnostics.iss,
-        sub: diagnostics.sub,
-        aud: diagnostics.aud,
-        azp: diagnostics.azp,
-        kid: diagnostics.kid,
-      })
-    } catch (error) {
+    if (diagnostics.iss !== ACCEPTED_ISSUER) {
       console.error('[requireSupabaseAuth] token verification failed', {
         iss: diagnostics.iss,
         aud: diagnostics.aud,
@@ -119,16 +97,7 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
         kid: diagnostics.kid,
         expectedIssuer: ACCEPTED_ISSUER,
         expectedAudience: ACCEPTED_TEMPLATE_AUDIENCE,
-        message: error instanceof Error ? error.message : 'unknown error',
-      })
-      throw new Error('Unauthorized: Invalid token')
-    }
-
-    if (!diagnostics.sub) {
-      console.error('[requireSupabaseAuth] token rejected: missing sub', {
-        iss: diagnostics.iss,
-        aud: diagnostics.aud,
-        kid: diagnostics.kid,
+        message: 'Unexpected token issuer',
       })
       throw new Error('Unauthorized: Invalid token')
     }
@@ -144,6 +113,51 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
         persistSession: false,
         autoRefreshToken: false,
       },
+    })
+
+    const { data, error } = await supabase.auth.getClaims(token)
+    if (error || !data?.claims) {
+      console.error('[requireSupabaseAuth] token verification failed', {
+        iss: diagnostics.iss,
+        aud: diagnostics.aud,
+        azp: diagnostics.azp,
+        kid: diagnostics.kid,
+        expectedIssuer: ACCEPTED_ISSUER,
+        expectedAudience: ACCEPTED_TEMPLATE_AUDIENCE,
+        message: error?.message ?? 'No claims returned',
+      })
+      throw new Error('Unauthorized: Invalid token')
+    }
+
+    diagnostics.iss = typeof data.claims.iss === 'string' ? data.claims.iss : diagnostics.iss
+    diagnostics.sub = typeof data.claims.sub === 'string' ? data.claims.sub : diagnostics.sub
+    diagnostics.aud = (data.claims.aud as string | string[] | undefined) ?? diagnostics.aud
+    diagnostics.azp = typeof data.claims.azp === 'string' ? data.claims.azp : diagnostics.azp
+
+    if (!diagnostics.sub) {
+      console.error('[requireSupabaseAuth] token rejected: missing sub', {
+        iss: diagnostics.iss,
+        aud: diagnostics.aud,
+        kid: diagnostics.kid,
+      })
+      throw new Error('Unauthorized: Invalid token')
+    }
+
+    if (Array.isArray(diagnostics.aud) ? !diagnostics.aud.includes(ACCEPTED_TEMPLATE_AUDIENCE) : diagnostics.aud !== ACCEPTED_TEMPLATE_AUDIENCE) {
+      console.error('[requireSupabaseAuth] token rejected: unexpected audience', {
+        iss: diagnostics.iss,
+        aud: diagnostics.aud,
+        expectedAudience: ACCEPTED_TEMPLATE_AUDIENCE,
+      })
+      throw new Error('Unauthorized: Invalid token')
+    }
+
+    console.debug('[requireSupabaseAuth] token verified', {
+      iss: diagnostics.iss,
+      sub: diagnostics.sub,
+      aud: diagnostics.aud,
+      azp: diagnostics.azp,
+      kid: diagnostics.kid,
     })
 
     return next({
