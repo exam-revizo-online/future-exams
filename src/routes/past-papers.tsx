@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Search, FileText, Eye, Download, TrendingUp, Clock, ExternalLink, ScrollText, Lock } from "lucide-react";
+import { Search, FileText, Eye, Download, TrendingUp, Clock, ExternalLink, ScrollText } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
@@ -95,11 +95,11 @@ function PastPapersPage() {
           <div className="mt-4 glass rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-3 justify-between border border-primary/20">
             <div className="flex items-start gap-3">
               <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center text-primary shrink-0">
-                <Lock className="h-5 w-5" />
+                <Download className="h-5 w-5" />
               </div>
               <div>
-                <div className="font-semibold text-sm">Create a free account to download past papers</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Takes under a minute. You'll get personalised papers, mark schemes and exam countdowns.</div>
+                <div className="font-semibold text-sm">Past papers are free for everyone</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Browse and download official papers and mark schemes — no account needed. Sign up to save favourites and unlock predicted papers.</div>
               </div>
             </div>
             <div className="flex gap-2 shrink-0">
@@ -148,33 +148,17 @@ function PastPapersPage() {
                     <Button onClick={() => setPreview(p)} size="sm" variant="outline" className="glass border-border/60">
                       <Eye className="h-3.5 w-3.5 mr-1.5" /> Preview
                     </Button>
-                    {user ? (
-                      <Button asChild size="sm" className="bg-brand-gradient border-0">
-                        <a href={p.url} target="_blank" rel="noopener noreferrer">
-                          <Download className="h-3.5 w-3.5 mr-1.5" /> Open
+                    <Button asChild size="sm" className="bg-brand-gradient border-0">
+                      <a href={p.url} target="_blank" rel="noopener noreferrer">
+                        <Download className="h-3.5 w-3.5 mr-1.5" /> Open
+                      </a>
+                    </Button>
+                    {p.markSchemeUrl && (
+                      <Button asChild size="sm" variant="ghost" className="col-span-2 justify-start text-xs">
+                        <a href={p.markSchemeUrl} target="_blank" rel="noopener noreferrer">
+                          <ScrollText className="h-3.5 w-3.5 mr-1.5" /> Mark scheme
                         </a>
                       </Button>
-                    ) : (
-                      <Button asChild size="sm" className="bg-brand-gradient border-0" disabled={authLoading}>
-                        <Link to="/sign-up">
-                          <Lock className="h-3.5 w-3.5 mr-1.5" /> Sign up to open
-                        </Link>
-                      </Button>
-                    )}
-                    {p.markSchemeUrl && (
-                      user ? (
-                        <Button asChild size="sm" variant="ghost" className="col-span-2 justify-start text-xs">
-                          <a href={p.markSchemeUrl} target="_blank" rel="noopener noreferrer">
-                            <ScrollText className="h-3.5 w-3.5 mr-1.5" /> Mark scheme
-                          </a>
-                        </Button>
-                      ) : (
-                        <Button asChild size="sm" variant="ghost" className="col-span-2 justify-start text-xs text-muted-foreground">
-                          <Link to="/sign-up">
-                            <Lock className="h-3 w-3 mr-1.5" /> Mark scheme — sign up
-                          </Link>
-                        </Button>
-                      )
                     )}
                   </div>
                 </div>

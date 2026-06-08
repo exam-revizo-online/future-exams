@@ -64,7 +64,7 @@ async function sendPurchaseConfirmationEmail(opts: {
   }
 }
 
-const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>>> = {
+export const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>>> = {
   sandbox: {
     predicted_gcse_maths_aqa: "price_1TaDR071sGl4pt6BnCzspDWy",
     predicted_gcse_chem_ocr: "price_1TaDQz71sGl4pt6BGGUASSKR",
@@ -261,7 +261,7 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
     //    thank-you flow works with only ?session_id=... in the URL).
     let purchase: {
       id: string;
-      user_id: string;
+      user_id: string | null;
       status: string;
       paper_label: string | null;
       stripe_session_id: string | null;

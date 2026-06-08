@@ -7,7 +7,7 @@ import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, Loader2, Lightbulb } from "lucide-react";
+import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, Loader2, Lightbulb, Timer } from "lucide-react";
 import { generateFlashcards, type GeneratedCard } from "@/lib/flashcards.functions";
 import { toast } from "sonner";
 
@@ -56,10 +56,28 @@ function FlashcardsPage() {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [timerSec, setTimerSec] = useState(10);
+  const [timerActive, setTimerActive] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(0);
 
   const [decks, setDecks] = useState<SavedDeck[]>([]);
 
   useEffect(() => { setDecks(loadDecks()); }, []);
+
+  // Auto-flip when the timer hits zero
+  useEffect(() => {
+    if (!timerActive) return;
+    if (timeLeft <= 0) {
+      setTimerActive(false);
+      setFlipped((f) => !f);
+      return;
+    }
+    const t = setTimeout(() => setTimeLeft((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [timerActive, timeLeft]);
+
+  const startTimer = () => { setTimeLeft(timerSec); setTimerActive(true); };
+  const stopTimer = () => { setTimerActive(false); setTimeLeft(0); };
 
   const onGenerate = async () => {
     if (!topic.trim()) { toast.error("Enter a topic first"); return; }
@@ -76,8 +94,8 @@ function FlashcardsPage() {
     }
   };
 
-  const next = () => { setFlipped(false); setShowHint(false); setIndex((i) => (i + 1) % cards.length); };
-  const prev = () => { setFlipped(false); setShowHint(false); setIndex((i) => (i - 1 + cards.length) % cards.length); };
+  const next = () => { stopTimer(); setFlipped(false); setShowHint(false); setIndex((i) => (i + 1) % cards.length); };
+  const prev = () => { stopTimer(); setFlipped(false); setShowHint(false); setIndex((i) => (i - 1 + cards.length) % cards.length); };
   const shuffle = () => {
     const shuffled = [...cards].sort(() => Math.random() - 0.5);
     setCards(shuffled); setIndex(0); setFlipped(false); setShowHint(false);
@@ -201,38 +219,72 @@ function FlashcardsPage() {
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => setFlipped((f) => !f)}
-                    className="flex-1 group relative w-full rounded-2xl border border-border bg-gradient-to-br from-card to-card/60 p-8 text-left transition-all hover:border-primary/40 hover:shadow-lg"
-                    style={{ perspective: "1000px" }}
+                  <div
+                    onClick={() => { stopTimer(); setFlipped((f) => !f); }}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); stopTimer(); setFlipped((f) => !f); } }}
+                    className="flip-card flex-1 cursor-pointer select-none min-h-[260px]"
                   >
-                    <div className="absolute top-4 right-4 text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1">
-                      <RotateCw className="w-3 h-3" /> {flipped ? "Back" : "Front"} — tap to flip
-                    </div>
-                    <div className="flex h-full min-h-[200px] items-center justify-center">
-                      <div className="text-center max-w-prose animate-in fade-in zoom-in-95 duration-300" key={`${index}-${flipped}`}>
-                        <p className={`${flipped ? "text-lg" : "text-2xl font-semibold"} leading-snug`}>
-                          {flipped ? card.back : card.front}
-                        </p>
-                        {!flipped && card?.hint && showHint && (
-                          <p className="mt-4 text-sm text-muted-foreground italic">💡 {card.hint}</p>
-                        )}
+                    <div className={`flip-card-inner ${flipped ? "is-flipped" : ""} min-h-[260px]`}>
+                      <div className="flip-card-face rounded-2xl border border-border bg-gradient-to-br from-card to-card/60 p-8 shadow-md">
+                        <div className="absolute top-4 right-4 text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1">
+                          <RotateCw className="w-3 h-3" /> Front — tap to flip
+                        </div>
+                        <div className="text-center max-w-prose">
+                          <p className="text-2xl font-semibold leading-snug">{card.front}</p>
+                          {card?.hint && showHint && (
+                            <p className="mt-4 text-sm text-muted-foreground italic">💡 {card.hint}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flip-card-face flip-card-back rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 to-card p-8 shadow-md">
+                        <div className="absolute top-4 right-4 text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1">
+                          <RotateCw className="w-3 h-3" /> Back — tap to flip
+                        </div>
+                        <div className="text-center max-w-prose">
+                          <p className="text-lg leading-snug">{card.back}</p>
+                        </div>
                       </div>
                     </div>
-                  </button>
+                  </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-2">
-                    <Button variant="outline" size="sm" onClick={prev} disabled={cards.length < 2}>
-                      <ChevronLeft className="w-4 h-4 mr-1" /> Prev
-                    </Button>
-                    {!flipped && card?.hint && (
-                      <Button variant="ghost" size="sm" onClick={() => setShowHint((s) => !s)}>
-                        <Lightbulb className="w-4 h-4 mr-1" /> {showHint ? "Hide hint" : "Hint"}
+                  <div className="mt-4 flex flex-wrap items-center gap-2 justify-between">
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm" onClick={prev} disabled={cards.length < 2}>
+                        <ChevronLeft className="w-4 h-4 mr-1" /> Prev
                       </Button>
-                    )}
-                    <Button variant="outline" size="sm" onClick={next} disabled={cards.length < 2}>
-                      Next <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
+                      <Button variant="outline" size="sm" onClick={next} disabled={cards.length < 2}>
+                        Next <ChevronRight className="w-4 h-4 ml-1" />
+                      </Button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {!flipped && card?.hint && (
+                        <Button variant="ghost" size="sm" onClick={() => setShowHint((s) => !s)}>
+                          <Lightbulb className="w-4 h-4 mr-1" /> {showHint ? "Hide hint" : "Hint"}
+                        </Button>
+                      )}
+                      <div className="flex items-center gap-1 glass rounded-lg px-2 py-1">
+                        <Timer className="w-3.5 h-3.5 text-muted-foreground" />
+                        <select
+                          value={timerSec}
+                          onChange={(e) => setTimerSec(Number(e.target.value))}
+                          className="bg-transparent text-xs outline-none"
+                          disabled={timerActive}
+                        >
+                          {[5, 10, 15, 20, 30, 45, 60].map((s) => <option key={s} value={s}>{s}s</option>)}
+                        </select>
+                      </div>
+                      {timerActive ? (
+                        <Button variant="outline" size="sm" onClick={stopTimer}>
+                          Stop ({timeLeft}s)
+                        </Button>
+                      ) : (
+                        <Button size="sm" onClick={startTimer}>
+                          Start timer
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </>
               )}

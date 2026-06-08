@@ -10,12 +10,18 @@ import { Button } from "@/components/ui/button";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { verifyCheckoutSession } from "@/lib/checkout.functions";
 import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
+import {
+  verifyGuestCheckoutSession,
+  getGuestPredictedPaperDownloadUrl,
+} from "@/lib/guest-checkout.functions";
+import { getGuestId } from "@/lib/guest-id";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/thank-you")({
   validateSearch: (s: Record<string, unknown>) => ({
-    // `purchase` is legacy/optional — flow now works with just `session_id`
     purchase: typeof s.purchase === "string" ? s.purchase : undefined,
     session_id: typeof s.session_id === "string" ? s.session_id : undefined,
+    g: typeof s.g === "string" ? s.g : undefined,
   }),
   head: () => ({ meta: [{ title: "Thank you — Revizo" }] }),
   component: ThankYouPage,
@@ -25,13 +31,16 @@ type Status = "verifying" | "paid" | "pending" | "missing" | "error";
 
 function ThankYouPage() {
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
-  const { purchase, session_id } = useSearch({ from: "/thank-you" });
+  const { user } = useAuth();
+  const { purchase, session_id, g } = useSearch({ from: "/thank-you" });
   const [status, setStatus] = useState<Status>("verifying");
   const [label, setLabel] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [emailStatus, setEmailStatus] = useState<"sent" | "failed" | "unavailable" | null>(null);
   const [purchaseId, setPurchaseId] = useState<string | null>(purchase ?? null);
+  const [isGuest, setIsGuest] = useState(false);
   const verify = useServerFn(verifyCheckoutSession);
+  const verifyGuest = useServerFn(verifyGuestCheckoutSession);
   const ran = useRef(false);
 
   useEffect(() => {
@@ -39,22 +48,31 @@ function ThankYouPage() {
     ran.current = true;
     if (!session_id) { setStatus("missing"); return; }
 
+    // Guest flow: ?g=<guestId> on URL OR no signed-in user
+    const guestIdFromUrl = g;
+    const localGuestId = typeof window !== "undefined" ? getGuestId() : "";
+    const useGuestFlow = !user && (Boolean(guestIdFromUrl) || Boolean(localGuestId));
+
     let attempts = 0;
     const tick = async () => {
       try {
-        await ensureClerkSupabaseToken({ action: "thank you verify", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-        const res = await verify({ data: { purchaseId: purchase, sessionId: session_id } });
-        if ("error" in res) {
-          setErrorMsg(res.error);
-          setStatus("error");
-          return;
-        }
-        setLabel(res.paperLabel ?? null);
-        setPurchaseId(res.purchaseId);
-        if (res.status === "paid") {
-          setStatus("paid");
-          setEmailStatus(res.emailStatus);
-          return;
+        if (useGuestFlow) {
+          setIsGuest(true);
+          const guestId = guestIdFromUrl || localGuestId;
+          const res = await verifyGuest({ data: { sessionId: session_id, guestId } });
+          if ("error" in res && res.error) { setErrorMsg(res.error); setStatus("error"); return; }
+          if ("status" in res) {
+            setLabel(res.paperLabel ?? null);
+            setPurchaseId(res.purchaseId ?? null);
+            if (res.status === "paid") { setStatus("paid"); setEmailStatus("unavailable"); return; }
+          }
+        } else {
+          await ensureClerkSupabaseToken({ action: "thank you verify", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+          const res = await verify({ data: { purchaseId: purchase, sessionId: session_id } });
+          if ("error" in res) { setErrorMsg(res.error); setStatus("error"); return; }
+          setLabel(res.paperLabel ?? null);
+          setPurchaseId(res.purchaseId);
+          if (res.status === "paid") { setStatus("paid"); setEmailStatus(res.emailStatus); return; }
         }
         if (++attempts < 8) setTimeout(tick, 1500);
         else setStatus("pending");
@@ -65,7 +83,8 @@ function ThankYouPage() {
       }
     };
     tick();
-  }, [purchase, session_id, verify, getToken, isLoaded, isSignedIn]);
+  }, [purchase, session_id, g, user, verify, verifyGuest, getToken, isLoaded, isSignedIn]);
+
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -132,7 +151,7 @@ function ThankYouPage() {
                     Your secure PDF link is generated on demand and is always available in <strong className="text-foreground">My Purchased Papers</strong> on your dashboard.
                   </p>
                   <div className="mt-3">
-                    {purchaseId && <ThankYouDownloadButton purchaseId={purchaseId} />}
+                    {purchaseId && <ThankYouDownloadButton purchaseId={purchaseId} isGuest={isGuest} />}
                   </div>
                 </div>
               </div>
@@ -172,16 +191,23 @@ function ThankYouPage() {
   );
 }
 
-function ThankYouDownloadButton({ purchaseId }: { purchaseId: string }) {
+function ThankYouDownloadButton({ purchaseId, isGuest }: { purchaseId: string; isGuest: boolean }) {
   const [loading, setLoading] = useState(false);
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const getUrl = useServerFn(getPredictedPaperDownloadUrl);
+  const getGuestUrl = useServerFn(getGuestPredictedPaperDownloadUrl);
   const onClick = async () => {
     try {
       setLoading(true);
-      await ensureClerkSupabaseToken({ action: "thank you download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      const res = await getUrl({ data: { purchaseId } });
-      window.open(res.url, "_blank", "noopener");
+      if (isGuest) {
+        const guestId = getGuestId();
+        const res = await getGuestUrl({ data: { purchaseId, guestId } });
+        window.open(res.url, "_blank", "noopener");
+      } else {
+        await ensureClerkSupabaseToken({ action: "thank you download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+        const res = await getUrl({ data: { purchaseId } });
+        window.open(res.url, "_blank", "noopener");
+      }
     } catch (e) {
       logProtectedActionError("thank you download", e);
       toast.error((e as Error).message || "Could not generate download link");
