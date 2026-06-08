@@ -1,0 +1,272 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Navbar } from "@/components/revizo/Navbar";
+import { Footer } from "@/components/revizo/Footer";
+import { SupportWidget } from "@/components/revizo/SupportWidget";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, Loader2, Lightbulb } from "lucide-react";
+import { generateFlashcards, type GeneratedCard } from "@/lib/flashcards.functions";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/flashcards")({
+  head: () => ({
+    meta: [
+      { title: "AI Flashcard Generator — Revizo" },
+      { name: "description", content: "Generate exam-ready flashcards for any GCSE, A-Level, BTEC or T-Level topic with Revizo's AI. Study, save and revise." },
+    ],
+  }),
+  component: FlashcardsPage,
+});
+
+type SavedDeck = {
+  id: string;
+  title: string;
+  qualification: string;
+  examBoard?: string;
+  difficulty: string;
+  cards: GeneratedCard[];
+  createdAt: number;
+};
+
+const STORAGE_KEY = "revizo:flashcard-decks:v1";
+
+function loadDecks(): SavedDeck[] {
+  if (typeof window === "undefined") return [];
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
+}
+function saveDecks(decks: SavedDeck[]) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(decks));
+}
+
+function FlashcardsPage() {
+  const generate = useServerFn(generateFlashcards);
+
+  const [topic, setTopic] = useState("");
+  const [qualification, setQualification] = useState<"GCSE" | "A-Level" | "BTEC" | "T-Level" | "Other">("GCSE");
+  const [examBoard, setExamBoard] = useState("AQA");
+  const [count, setCount] = useState(10);
+  const [difficulty, setDifficulty] = useState<"Easy" | "Medium" | "Hard">("Medium");
+  const [loading, setLoading] = useState(false);
+
+  const [cards, setCards] = useState<GeneratedCard[]>([]);
+  const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+
+  const [decks, setDecks] = useState<SavedDeck[]>([]);
+
+  useEffect(() => { setDecks(loadDecks()); }, []);
+
+  const onGenerate = async () => {
+    if (!topic.trim()) { toast.error("Enter a topic first"); return; }
+    setLoading(true);
+    try {
+      const res = await generate({ data: { topic: topic.trim(), qualification, examBoard, count, difficulty } });
+      setCards(res.cards);
+      setIndex(0); setFlipped(false); setShowHint(false);
+      toast.success(`Generated ${res.cards.length} flashcards`);
+    } catch (e: any) {
+      toast.error(e?.message || "Generation failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const next = () => { setFlipped(false); setShowHint(false); setIndex((i) => (i + 1) % cards.length); };
+  const prev = () => { setFlipped(false); setShowHint(false); setIndex((i) => (i - 1 + cards.length) % cards.length); };
+  const shuffle = () => {
+    const shuffled = [...cards].sort(() => Math.random() - 0.5);
+    setCards(shuffled); setIndex(0); setFlipped(false); setShowHint(false);
+  };
+
+  const onSave = () => {
+    if (cards.length === 0) return;
+    const deck: SavedDeck = {
+      id: crypto.randomUUID(),
+      title: topic.trim() || "Untitled deck",
+      qualification, examBoard, difficulty,
+      cards, createdAt: Date.now(),
+    };
+    const next = [deck, ...decks].slice(0, 50);
+    setDecks(next); saveDecks(next);
+    toast.success("Deck saved to your device");
+  };
+
+  const onLoad = (d: SavedDeck) => {
+    setCards(d.cards); setIndex(0); setFlipped(false); setShowHint(false);
+    setTopic(d.title); setQualification(d.qualification as any); setExamBoard(d.examBoard || "");
+    setDifficulty(d.difficulty as any);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const onDelete = (id: string) => {
+    const next = decks.filter((d) => d.id !== id);
+    setDecks(next); saveDecks(next);
+  };
+
+  const card = cards[index];
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <Navbar />
+      <main className="flex-1 pt-28 pb-16 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass text-xs text-muted-foreground mb-4">
+              <Sparkles className="w-3.5 h-3.5 text-primary" />
+              Powered by Revizo AI
+            </div>
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Flashcard Generator</h1>
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+              Turn any topic into a deck of exam-ready flashcards in seconds. Flip, shuffle, save and revise.
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-[1fr,1.3fr] gap-6">
+            {/* Generator panel */}
+            <Card className="p-6 glass h-fit">
+              <h2 className="font-semibold mb-4">Create a deck</h2>
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Topic</label>
+                  <Input
+                    value={topic}
+                    onChange={(e) => setTopic(e.target.value)}
+                    placeholder="e.g. Photosynthesis, Macbeth Act 1, Trigonometry"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Qualification</label>
+                    <select
+                      value={qualification}
+                      onChange={(e) => setQualification(e.target.value as any)}
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
+                    >
+                      {["GCSE", "A-Level", "BTEC", "T-Level", "Other"].map((q) => <option key={q} value={q}>{q}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Exam board</label>
+                    <select
+                      value={examBoard}
+                      onChange={(e) => setExamBoard(e.target.value)}
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
+                    >
+                      {["AQA", "Edexcel", "OCR", "WJEC", "CCEA", "Other"].map((b) => <option key={b} value={b}>{b}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Cards: {count}</label>
+                    <input type="range" min={3} max={20} value={count} onChange={(e) => setCount(Number(e.target.value))} className="w-full" />
+                  </div>
+                  <div>
+                    <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Difficulty</label>
+                    <select
+                      value={difficulty}
+                      onChange={(e) => setDifficulty(e.target.value as any)}
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background"
+                    >
+                      {["Easy", "Medium", "Hard"].map((d) => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <Button onClick={onGenerate} disabled={loading} className="w-full">
+                  {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</> : <><Sparkles className="w-4 h-4 mr-2" /> Generate flashcards</>}
+                </Button>
+              </div>
+            </Card>
+
+            {/* Study panel */}
+            <Card className="p-6 glass min-h-[420px] flex flex-col">
+              {cards.length === 0 ? (
+                <div className="flex-1 flex items-center justify-center text-center text-muted-foreground text-sm">
+                  Your flashcards will appear here. Enter a topic and hit generate.
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between mb-4">
+                    <p className="text-xs text-muted-foreground">Card {index + 1} of {cards.length}</p>
+                    <div className="flex gap-2">
+                      <Button variant="ghost" size="sm" onClick={shuffle}><Shuffle className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="sm" onClick={onSave}><Save className="w-4 h-4" /></Button>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setFlipped((f) => !f)}
+                    className="flex-1 group relative w-full rounded-2xl border border-border bg-gradient-to-br from-card to-card/60 p-8 text-left transition-all hover:border-primary/40 hover:shadow-lg"
+                    style={{ perspective: "1000px" }}
+                  >
+                    <div className="absolute top-4 right-4 text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1">
+                      <RotateCw className="w-3 h-3" /> {flipped ? "Back" : "Front"} — tap to flip
+                    </div>
+                    <div className="flex h-full min-h-[200px] items-center justify-center">
+                      <div className="text-center max-w-prose animate-in fade-in zoom-in-95 duration-300" key={`${index}-${flipped}`}>
+                        <p className={`${flipped ? "text-lg" : "text-2xl font-semibold"} leading-snug`}>
+                          {flipped ? card.back : card.front}
+                        </p>
+                        {!flipped && card?.hint && showHint && (
+                          <p className="mt-4 text-sm text-muted-foreground italic">💡 {card.hint}</p>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+
+                  <div className="mt-4 flex items-center justify-between gap-2">
+                    <Button variant="outline" size="sm" onClick={prev} disabled={cards.length < 2}>
+                      <ChevronLeft className="w-4 h-4 mr-1" /> Prev
+                    </Button>
+                    {!flipped && card?.hint && (
+                      <Button variant="ghost" size="sm" onClick={() => setShowHint((s) => !s)}>
+                        <Lightbulb className="w-4 h-4 mr-1" /> {showHint ? "Hide hint" : "Hint"}
+                      </Button>
+                    )}
+                    <Button variant="outline" size="sm" onClick={next} disabled={cards.length < 2}>
+                      Next <ChevronRight className="w-4 h-4 ml-1" />
+                    </Button>
+                  </div>
+                </>
+              )}
+            </Card>
+          </div>
+
+          {/* Saved decks */}
+          {decks.length > 0 && (
+            <div className="mt-12">
+              <h2 className="text-xl font-semibold mb-4">Your saved decks</h2>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {decks.map((d) => (
+                  <Card key={d.id} className="p-4 glass flex flex-col">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-medium line-clamp-1">{d.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {d.qualification}{d.examBoard ? ` • ${d.examBoard}` : ""} • {d.cards.length} cards • {d.difficulty}
+                        </p>
+                      </div>
+                      <button onClick={() => onDelete(d.id)} className="text-muted-foreground hover:text-destructive transition">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <Button size="sm" variant="outline" className="mt-3" onClick={() => onLoad(d)}>Study deck</Button>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+      <Footer />
+      <SupportWidget />
+    </div>
+  );
+}
