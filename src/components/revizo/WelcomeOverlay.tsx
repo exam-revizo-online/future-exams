@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useUser } from "@clerk/tanstack-react-start";
+import { useServerFn } from "@tanstack/react-start";
+import { triggerWelcomeEmailIfNew } from "@/lib/email/preferences.functions";
 
 const STORAGE_KEY = "revizo:welcomed";
 
