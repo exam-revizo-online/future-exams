@@ -86,9 +86,14 @@ function PastPapersPage() {
             { value: year, set: setYear, opts: YEARS, label: "Year" },
             { value: type, set: setType, opts: PAPER_TYPES, label: "Type" },
           ] as const).map((f) => (
-            <select key={f.label} value={f.value} onChange={(e) => f.set(e.target.value)} className="bg-secondary/40 border border-border/60 rounded-xl px-3 py-2.5 text-sm">
-              {f.opts.map((o) => <option key={o} value={o}>{f.label}: {o}</option>)}
-            </select>
+            <Select key={f.label} value={f.value} onValueChange={(v) => f.set(v)}>
+              <SelectTrigger className="h-11 rounded-xl text-sm">
+                <SelectValue>{f.label}: {f.value}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {f.opts.map((o) => <SelectItem key={o} value={o}>{f.label}: {o}</SelectItem>)}
+              </SelectContent>
+            </Select>
           ))}
         </div>
 
