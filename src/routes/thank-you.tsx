@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { CheckCircle2, Download, Loader2, Mail, ShieldCheck, Sparkles, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { Button } from "@/components/ui/button";
+import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
+import { supabase } from "@/integrations/supabase/client";
 import { verifyCheckoutSession } from "@/lib/checkout.functions";
 import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
 
@@ -22,6 +25,7 @@ export const Route = createFileRoute("/thank-you")({
 type Status = "verifying" | "paid" | "pending" | "missing" | "error";
 
 function ThankYouPage() {
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const { purchase, session_id } = useSearch({ from: "/thank-you" });
   const [status, setStatus] = useState<Status>("verifying");
   const [label, setLabel] = useState<string | null>(null);
@@ -39,6 +43,8 @@ function ThankYouPage() {
     let attempts = 0;
     const tick = async () => {
       try {
+        const { token } = await ensureClerkSupabaseToken({ action: "thank you verify", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+        await supabase.auth.setSession({ access_token: token, refresh_token: token });
         const res = await verify({ data: { purchaseId: purchase, sessionId: session_id } });
         if ("error" in res) {
           setErrorMsg(res.error);
@@ -55,12 +61,13 @@ function ThankYouPage() {
         if (++attempts < 8) setTimeout(tick, 1500);
         else setStatus("pending");
       } catch (e) {
+        logProtectedActionError("thank you verify", e);
         setErrorMsg((e as Error).message);
         setStatus("error");
       }
     };
     tick();
-  }, [purchase, session_id, verify]);
+  }, [purchase, session_id, verify, getToken, isLoaded, isSignedIn]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -169,13 +176,17 @@ function ThankYouPage() {
 
 function ThankYouDownloadButton({ purchaseId }: { purchaseId: string }) {
   const [loading, setLoading] = useState(false);
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const getUrl = useServerFn(getPredictedPaperDownloadUrl);
   const onClick = async () => {
     try {
       setLoading(true);
+      const { token } = await ensureClerkSupabaseToken({ action: "thank you download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
+      await supabase.auth.setSession({ access_token: token, refresh_token: token });
       const res = await getUrl({ data: { purchaseId } });
       window.open(res.url, "_blank", "noopener");
     } catch (e) {
+      logProtectedActionError("thank you download", e);
       toast.error((e as Error).message || "Could not generate download link");
     } finally {
       setLoading(false);
