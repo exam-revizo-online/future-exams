@@ -261,7 +261,7 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
     //    thank-you flow works with only ?session_id=... in the URL).
     let purchase: {
       id: string;
-      user_id: string;
+      user_id: string | null;
       status: string;
       paper_label: string | null;
       stripe_session_id: string | null;
