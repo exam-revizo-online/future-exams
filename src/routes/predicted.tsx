@@ -181,7 +181,10 @@ function PredictedPage() {
               <h3 className="mt-3 font-semibold">{p.qualification} {p.subject}</h3>
               <p className="text-sm text-muted-foreground">{p.board}</p>
               <p className="text-xs text-muted-foreground mt-2 line-clamp-3 flex-1">{p.description}</p>
-              <div className="mt-4 text-2xl font-semibold text-gradient">£{(p.pricePence / 100).toFixed(2)}</div>
+              <div className="mt-4 flex items-baseline gap-2 flex-wrap">
+                <div className="text-2xl font-semibold text-gradient">£{(p.pricePence / 100).toFixed(2)}</div>
+                <span className="text-[10px] uppercase tracking-wide font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">Launch Price</span>
+              </div>
               <Button
                 onClick={() => openBuy(p)}
                 size="sm"
