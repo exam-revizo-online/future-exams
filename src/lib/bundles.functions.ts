@@ -27,6 +27,19 @@ export type BundleRow = {
   sort_order: number;
 };
 
+export type BundleItemRow = {
+  id: string;
+  bundle_id: string;
+  slug: string;
+  kind: "paper" | "mark_scheme" | "checklist" | "model_answers" | "extra" | "timetable";
+  title: string;
+  subject: string | null;
+  exam_board: string | null;
+  paper_label: string | null;
+  notes: string | null;
+  sort_order: number;
+};
+
 export const listBundles = createServerFn({ method: "GET" }).handler(async (): Promise<BundleRow[]> => {
   const { data, error } = await supabaseAdmin
     .from("bundles")
@@ -50,18 +63,28 @@ export const getBundleBySlug = createServerFn({ method: "GET" })
     return (row as BundleRow | null) ?? null;
   });
 
+export const listBundleItems = createServerFn({ method: "GET" })
+  .inputValidator((i: unknown) => slugSchema.parse(i))
+  .handler(async ({ data }): Promise<BundleItemRow[]> => {
+    const { data: rows, error } = await supabaseAdmin
+      .from("bundle_items")
+      .select("id, bundle_id, slug, kind, title, subject, exam_board, paper_label, notes, sort_order, bundles!inner(slug)")
+      .eq("bundles.slug", data.slug)
+      .order("sort_order", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (rows ?? []).map((r: any) => ({
+      id: r.id, bundle_id: r.bundle_id, slug: r.slug, kind: r.kind, title: r.title,
+      subject: r.subject, exam_board: r.exam_board, paper_label: r.paper_label,
+      notes: r.notes, sort_order: r.sort_order,
+    })) as BundleItemRow[];
+  });
+
 const checkoutSchema = z.object({
   slug: z.string().min(1).max(64).regex(/^[a-z0-9-]+$/),
 });
 
-function isRealStripePriceId(id: string) {
-  return /^price_[A-Za-z0-9]{14,}$/.test(id);
-}
-
 function getSiteOrigin(referer: string | null) {
-  if (referer) {
-    try { return new URL(referer).origin; } catch { /* ignore */ }
-  }
+  if (referer) { try { return new URL(referer).origin; } catch { /* ignore */ } }
   return process.env.SITE_URL || process.env.VITE_SITE_URL || `https://${ROOT_DOMAIN}`;
 }
 
@@ -77,17 +100,16 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
     if (bErr) return { error: bErr.message };
     if (!bundle) return { error: "Bundle not found." };
 
-    // Placeholder price IDs (e.g. "price_gcse_maths_bundle") aren't real Stripe IDs yet.
-    if (!isRealStripePriceId(bundle.stripe_price_id)) {
-      return {
-        error: "This bundle's checkout is being finalised. Stripe price IDs will be wired up shortly — please check back soon.",
-      };
-    }
-
     try {
-      const stripe = createStripeClient(resolveCheckoutEnv());
-      const price = await stripe.prices.retrieve(bundle.stripe_price_id);
-      if (!price.active) return { error: "This bundle is currently unavailable." };
+      const stripeMode = resolveCheckoutEnv();
+      const stripe = createStripeClient(stripeMode);
+
+      // Resolve real price via lookup_key (stable across sandbox/live).
+      const prices = await stripe.prices.list({ lookup_keys: [bundle.stripe_price_id], limit: 1 });
+      const price = prices.data[0];
+      if (!price || !price.active) {
+        return { error: "This bundle is currently unavailable." };
+      }
 
       const { data: purchase, error: pErr } = await supabaseAdmin
         .from("purchases")
@@ -115,12 +137,14 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
         metadata: {
           purchase_id: purchase.id,
           userId: context.userId,
+          bundle_id: bundle.id,
           bundle_slug: bundle.slug,
+          bundle_name: bundle.title,
           paper_label: bundle.title,
         },
         payment_intent_data: {
           description: bundle.title,
-          metadata: { purchase_id: purchase.id, userId: context.userId },
+          metadata: { purchase_id: purchase.id, userId: context.userId, bundle_id: bundle.id },
         },
       });
 
