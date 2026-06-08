@@ -24,7 +24,6 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedEduowlRouteImport } from './routes/_authenticated/eduowl'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -104,11 +103,6 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
-  id: '/chat',
-  path: '/chat',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const LovableEmailQueueProcessRoute =
   LovableEmailQueueProcessRouteImport.update({
     id: '/lovable/email/queue/process',
@@ -140,7 +134,6 @@ export interface FileRoutesByFullPath {
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
-  '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/eduowl': typeof AuthenticatedEduowlRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -161,7 +154,6 @@ export interface FileRoutesByTo {
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
-  '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/eduowl': typeof AuthenticatedEduowlRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -184,7 +176,6 @@ export interface FileRoutesById {
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
-  '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/eduowl': typeof AuthenticatedEduowlRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
@@ -207,7 +198,6 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/timetable'
     | '/tutors'
-    | '/chat'
     | '/dashboard'
     | '/eduowl'
     | '/onboarding'
@@ -228,7 +218,6 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/timetable'
     | '/tutors'
-    | '/chat'
     | '/dashboard'
     | '/eduowl'
     | '/onboarding'
@@ -250,7 +239,6 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/timetable'
     | '/tutors'
-    | '/_authenticated/chat'
     | '/_authenticated/dashboard'
     | '/_authenticated/eduowl'
     | '/_authenticated/onboarding'
@@ -388,13 +376,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/chat': {
-      id: '/_authenticated/chat'
-      path: '/chat'
-      fullPath: '/chat'
-      preLoaderRoute: typeof AuthenticatedChatRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/lovable/email/queue/process': {
       id: '/lovable/email/queue/process'
       path: '/lovable/email/queue/process'
@@ -427,7 +408,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEduowlRoute: typeof AuthenticatedEduowlRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
@@ -435,7 +415,6 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEduowlRoute: AuthenticatedEduowlRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,

@@ -29,31 +29,19 @@ export const sendChat = createServerFn({ method: "POST" })
   .inputValidator((data) => inputSchema.parse(data))
   .handler(async ({ data }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) {
-      throw new Error("AI is not configured. Please contact support.");
-    }
+    if (!apiKey) throw new Error("AI is not configured. Please contact support.");
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          ...data.messages,
-        ],
+        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...data.messages],
       }),
     });
 
-    if (res.status === 429) {
-      throw new Error("Rate limit reached. Please try again shortly.");
-    }
-    if (res.status === 402) {
-      throw new Error("AI credits exhausted. Please try again later.");
-    }
+    if (res.status === 429) throw new Error("Rate limit reached. Please try again shortly.");
+    if (res.status === 402) throw new Error("AI credits exhausted. Please try again later.");
     if (!res.ok) {
       const text = await res.text();
       console.error("AI gateway error", res.status, text);
