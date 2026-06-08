@@ -332,7 +332,7 @@ function Dashboard() {
             <Link to="/bundles" className="text-xs text-primary hover:underline">Browse bundles →</Link>
           </div>
           {loadingUnlocks ? (
-            <div className="text-sm text-muted-foreground">Loading your bundles…</div>
+            <div className="text-sm text-muted-foreground flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading your bundles…</div>
           ) : unlocks.length === 0 ? (
             <div className="glass-strong rounded-2xl p-6 text-center text-sm text-muted-foreground">
               You haven't purchased any bundles yet.
