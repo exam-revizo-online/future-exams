@@ -1,13 +1,27 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Mail, Loader2 } from "lucide-react";
+import { Mail, Loader2, Send } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
 import {
   getMyEmailPreferences,
   updateMyEmailPreferences,
+  sendTestEmail,
   type EmailPreferences,
 } from "@/lib/email/preferences.functions";
+
+const TEST_TEMPLATES = [
+  { key: "welcome", label: "Welcome email" },
+  { key: "purchase_confirmation", label: "Purchase confirmation" },
+  { key: "streak_reminder", label: "Streak reminder" },
+  { key: "daily_revision", label: "Daily revision" },
+  { key: "exam_reminder", label: "Exam reminder" },
+  { key: "predicted_paper_promo", label: "Predicted paper promo" },
+  { key: "bundle_promo", label: "Bundle promo" },
+  { key: "account_deletion", label: "Account deletion" },
+  { key: "account_permanently_deleted", label: "Account permanently deleted" },
+] as const;
 
 const TRANSACTIONAL = [
   { key: "streak_reminders", label: "Streak reminders", desc: "Daily 'you vs you' nudges to keep your streak alive." },
@@ -23,12 +37,28 @@ const MARKETING = [
 export function EmailPreferencesCard() {
   const fetchPrefs = useServerFn(getMyEmailPreferences);
   const savePrefs = useServerFn(updateMyEmailPreferences);
+  const testSend = useServerFn(sendTestEmail);
   const [prefs, setPrefs] = useState<EmailPreferences | null>(null);
   const [saving, setSaving] = useState(false);
+  const [testingKey, setTestingKey] = useState<string | null>(null);
 
   useEffect(() => {
     fetchPrefs().then((p) => setPrefs(p as EmailPreferences | null));
   }, [fetchPrefs]);
+
+  const handleTest = async (key: typeof TEST_TEMPLATES[number]["key"]) => {
+    setTestingKey(key);
+    try {
+      const res = await testSend({ data: { templateName: key } });
+      if (res.ok) toast.success(`Test sent to ${res.sentTo}`);
+      else toast.error(`Could not send: ${res.reason ?? "unknown"}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Test send failed");
+    } finally {
+      setTestingKey(null);
+    }
+  };
+
 
   const update = async (patch: Partial<EmailPreferences>) => {
     if (!prefs) return;
