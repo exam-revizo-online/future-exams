@@ -128,3 +128,62 @@ export const triggerWelcomeEmailIfNew = createServerFn({ method: "POST" })
     });
     return { ok: res.ok };
   });
+
+/**
+ * Manual test-send button for the email preferences page.
+ * Always sends to the logged-in user's email, regardless of preferences /
+ * suppression / idempotency — so failures are visible in email_send_log.
+ */
+const TestSendSchema = z.object({
+  templateName: z.enum([
+    "welcome",
+    "purchase_confirmation",
+    "streak_reminder",
+    "daily_revision",
+    "exam_reminder",
+    "predicted_paper_promo",
+    "bundle_promo",
+    "account_deletion",
+    "account_permanently_deleted",
+  ]),
+});
+
+export const sendTestEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => TestSendSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const userId = context.userId as string;
+    const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(userId);
+    const email = authUser?.user?.email;
+    if (!email) throw new Error("Could not find your email address");
+
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("display_name, subjects")
+      .eq("id", userId)
+      .maybeSingle();
+    const firstName = profile?.display_name?.trim().split(/\s+/)[0];
+    const subject = profile?.subjects?.[0];
+
+    const entry = TEMPLATES[data.templateName];
+    const previewData = entry?.previewData ?? {};
+    const templateData: Record<string, unknown> = {
+      ...previewData,
+      firstName,
+      ...(subject ? { subject } : {}),
+    };
+
+    const marketing =
+      data.templateName === "predicted_paper_promo" ||
+      data.templateName === "bundle_promo";
+
+    const res = await sendAppEmail({
+      templateName: data.templateName,
+      recipientEmail: email,
+      templateData,
+      marketing,
+      // Force a new id every time so test sends are never skipped
+      idempotencyKey: `test-${data.templateName}-${Date.now()}`,
+    });
+    return { ok: res.ok, reason: res.reason, sentTo: email };
+  });
