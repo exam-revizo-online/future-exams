@@ -136,9 +136,39 @@ export function EmailPreferencesCard() {
           />
         ))}
       </div>
+
+      <div className="mt-6 pt-5 border-t border-white/10">
+        <h3 className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
+          Send test email
+        </h3>
+        <p className="text-[11px] text-muted-foreground mb-3">
+          Sends each template to your own email so you can verify delivery and design.
+          Test sends bypass frequency caps and appear in email_send_log.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {TEST_TEMPLATES.map((t) => (
+            <Button
+              key={t.key}
+              size="sm"
+              variant="outline"
+              className="glass border-white/10 h-8 text-xs"
+              disabled={testingKey !== null}
+              onClick={() => handleTest(t.key)}
+            >
+              {testingKey === t.key ? (
+                <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />
+              ) : (
+                <Send className="h-3 w-3 mr-1.5" />
+              )}
+              {t.label}
+            </Button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
+
 
 function Row({
   label,
