@@ -249,3 +249,98 @@ export async function runScheduledEmails(): Promise<CronStats> {
 
   return stats;
 }
+
+import { createHash } from "crypto";
+
+function hashEmail(email: string): string {
+  return createHash("sha256").update(email.toLowerCase().trim()).digest("hex");
+}
+
+/**
+ * Hard-delete accounts whose 30-day soft-delete window has elapsed.
+ * Sends the final "permanently deleted" email BEFORE hard-deleting the auth
+ * user (so we still have an email address to send to), then blocks reuse and
+ * deletes the auth user.
+ *
+ * Safe by design: per-user errors are logged, never thrown.
+ */
+export async function processPermanentDeletions(): Promise<{ deleted: number; errors: number }> {
+  const stats = { deleted: 0, errors: 0 };
+  const cutoff = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
+
+  const { data: due, error } = await supabaseAdmin
+    .from("profiles")
+    .select("id, display_name, username")
+    .lte("deletion_scheduled_at", cutoff)
+    .limit(50);
+  if (error) {
+    console.error("[permanent-deletion] query failed", error.message);
+    return { deleted: 0, errors: 1 };
+  }
+  if (!due?.length) return stats;
+
+  for (const row of due) {
+    try {
+      const userId = row.id as string;
+
+      // Skip if already processed (cron may overlap)
+      const { data: pref } = await supabaseAdmin
+        .from("email_preferences")
+        .select("permanent_deletion_email_sent_at")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (pref?.permanent_deletion_email_sent_at) continue;
+
+      const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(userId);
+      const email = authUser?.user?.email ?? null;
+      const firstName = (row as { display_name: string | null }).display_name
+        ?.trim()
+        .split(/\s+/)[0];
+
+      // 1. Send the final email (best-effort)
+      if (email) {
+        try {
+          await sendAppEmail({
+            templateName: "account_permanently_deleted",
+            recipientEmail: email,
+            templateData: { firstName },
+            idempotencyKey: `perm-delete-${userId}`,
+          });
+        } catch (e) {
+          console.error("[permanent-deletion] email failed", userId, e);
+        }
+      }
+
+      // 2. Mark email sent (best-effort, cascade-safe)
+      await supabaseAdmin
+        .from("email_preferences")
+        .upsert(
+          { user_id: userId, permanent_deletion_email_sent_at: new Date().toISOString() },
+          { onConflict: "user_id" },
+        );
+
+      // 3. Block reuse of email + username
+      const username = (row as { username: string | null }).username;
+      await supabaseAdmin.from("blocked_identities").insert({
+        email_hash: email ? hashEmail(email) : null,
+        username_lower: username ? String(username).toLowerCase() : null,
+        reason: "scheduled_deletion_completed",
+      });
+
+      // 4. Hard delete the auth user (cascades to profiles, email_preferences, etc.)
+      const { error: delErr } = await supabaseAdmin.auth.admin.deleteUser(userId);
+      if (delErr) {
+        console.error("[permanent-deletion] auth delete failed", userId, delErr.message);
+        stats.errors++;
+        continue;
+      }
+
+      stats.deleted++;
+    } catch (e) {
+      console.error("[permanent-deletion] unexpected", e);
+      stats.errors++;
+    }
+  }
+
+  return stats;
+}

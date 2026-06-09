@@ -360,6 +360,7 @@ export type Database = {
           last_streak_sent_at: string | null
           last_streak_variant: number
           marketing_opt_in: boolean
+          permanent_deletion_email_sent_at: string | null
           predicted_paper_promos: boolean
           streak_reminders: boolean
           updated_at: string
@@ -381,6 +382,7 @@ export type Database = {
           last_streak_sent_at?: string | null
           last_streak_variant?: number
           marketing_opt_in?: boolean
+          permanent_deletion_email_sent_at?: string | null
           predicted_paper_promos?: boolean
           streak_reminders?: boolean
           updated_at?: string
@@ -402,6 +404,7 @@ export type Database = {
           last_streak_sent_at?: string | null
           last_streak_variant?: number
           marketing_opt_in?: boolean
+          permanent_deletion_email_sent_at?: string | null
           predicted_paper_promos?: boolean
           streak_reminders?: boolean
           updated_at?: string
@@ -660,6 +663,7 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           created_at: string
+          deletion_scheduled_at: string | null
           display_name: string | null
           exam_board: string | null
           exam_year: number | null
@@ -677,6 +681,7 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          deletion_scheduled_at?: string | null
           display_name?: string | null
           exam_board?: string | null
           exam_year?: number | null
@@ -694,6 +699,7 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          deletion_scheduled_at?: string | null
           display_name?: string | null
           exam_board?: string | null
           exam_year?: number | null

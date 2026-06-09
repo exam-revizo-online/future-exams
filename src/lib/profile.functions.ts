@@ -17,13 +17,11 @@ function hashEmail(email: string): string {
   return createHash("sha256").update(email.toLowerCase().trim()).digest("hex");
 }
 
-async function sendAccountDeletionEmail(recipient: string): Promise<void> {
+async function sendAccountDeletionEmail(recipient: string, firstName?: string): Promise<void> {
   try {
     const element = React.createElement(AccountDeletionEmail, {
-      siteName: SITE_NAME,
-      siteUrl: `https://${ROOT_DOMAIN}`,
-      cancelUrl: `https://${ROOT_DOMAIN}/sign-up`,
-      scheduledDeletionDate: "Now — your account has been removed",
+      firstName,
+      scheduledDeletionDate: "in 30 days",
     });
     const html = await render(element);
     const text = await render(element, { plainText: true });
@@ -41,7 +39,7 @@ async function sendAccountDeletionEmail(recipient: string): Promise<void> {
         to: recipient,
         from: FROM_ADDRESS,
         sender_domain: SENDER_DOMAIN,
-        subject: "Your Revizo account has been deleted",
+        subject: "Your Revizo account deletion request has been received",
         html,
         text,
         purpose: "transactional",
@@ -256,6 +254,13 @@ export const getAvatarUploadUrl = createServerFn({ method: "POST" })
     return { path, signedUrl: data.signedUrl, token: data.token };
   });
 
+/**
+ * Schedules account deletion 30 days from now (soft delete).
+ * Sends the "scheduled" email; account is hard-deleted by the cron after 30 days,
+ * which then sends the final permanent-deletion email.
+ *
+ * Email failure NEVER blocks the deletion request being recorded.
+ */
 export const deleteMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({
@@ -266,25 +271,36 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       throw new Error("Confirmation phrase does not match.");
     }
 
-    // Fetch profile + auth user for email + username.
     const { data: profile } = await supabaseAdmin
-      .from("profiles").select("username").eq("id", context.userId).maybeSingle();
+      .from("profiles")
+      .select("display_name, deletion_scheduled_at")
+      .eq("id", context.userId)
+      .maybeSingle();
+
+    // Idempotent: if already scheduled, don't reset the clock or re-send the email.
+    if (profile?.deletion_scheduled_at) {
+      return { ok: true, alreadyScheduled: true };
+    }
+
+    const scheduledAt = new Date().toISOString();
+    const { error: schedErr } = await supabaseAdmin
+      .from("profiles")
+      .update({
+        deletion_scheduled_at: scheduledAt,
+        updated_at: scheduledAt,
+      })
+      .eq("id", context.userId);
+    if (schedErr) throw new Error(schedErr.message);
+
     const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(context.userId);
     const email = userRes?.user?.email ?? null;
+    const firstName = profile?.display_name?.trim().split(/\s+/)[0];
 
-    // Block reuse.
-    await supabaseAdmin.from("blocked_identities").insert({
-      email_hash: email ? hashEmail(email) : null,
-      username_lower: profile?.username ? String(profile.username).toLowerCase() : null,
-      reason: "self_deletion",
-    });
+    if (email) {
+      // Best-effort — never throws back to the caller.
+      await sendAccountDeletionEmail(email, firstName);
+    }
 
-    // Delete the auth user (cascades to profiles via FK ON DELETE CASCADE in default schema).
-    const { error: delErr } = await supabaseAdmin.auth.admin.deleteUser(context.userId);
-    if (delErr) throw new Error(delErr.message);
-
-    // Best-effort: send branded confirmation that the account was deleted.
-    if (email) await sendAccountDeletionEmail(email);
-
-    return { ok: true };
+    return { ok: true, scheduledAt };
   });
+

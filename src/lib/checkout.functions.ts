@@ -24,8 +24,6 @@ async function sendPurchaseConfirmationEmail(opts: {
       paperLabel: opts.paperLabel,
       downloadUrl: dashboardUrl,
       dashboardUrl,
-      siteName: SITE_NAME,
-      siteUrl: `https://${ROOT_DOMAIN}`,
     });
     const html = await render(element);
     const text = await render(element, { plainText: true });

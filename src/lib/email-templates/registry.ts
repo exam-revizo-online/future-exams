@@ -5,8 +5,9 @@ import { template as streakReminderTemplate } from './streak-reminder'
 import { template as dailyRevisionTemplate } from './daily-revision'
 import { template as predictedPaperPromoTemplate } from './predicted-paper-promo'
 import { template as bundlePromoTemplate } from './bundle-promo'
+import { template as accountDeletionTemplate } from './account-deletion'
+import { template as accountPermanentlyDeletedTemplate } from './account-permanently-deleted'
 import { PurchaseConfirmationEmail } from './purchase-confirmation'
-import { AccountDeletionEmail } from './account-deletion'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -24,6 +25,8 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   daily_revision: dailyRevisionTemplate,
   predicted_paper_promo: predictedPaperPromoTemplate,
   bundle_promo: bundlePromoTemplate,
+  account_deletion: accountDeletionTemplate,
+  account_permanently_deleted: accountPermanentlyDeletedTemplate,
   purchase_confirmation: {
     component: PurchaseConfirmationEmail,
     subject: 'Your Revizo purchase is ready',
@@ -33,16 +36,6 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
       paperLabel: 'AQA GCSE Maths Predicted Paper 2026',
       downloadUrl: 'https://examrevizo.online/dashboard',
       dashboardUrl: 'https://examrevizo.online/dashboard',
-    },
-  },
-  account_deletion: {
-    component: AccountDeletionEmail,
-    subject: 'Your Revizo account deletion request',
-    displayName: 'Account deletion confirmation',
-    previewData: {
-      confirmUrl: 'https://examrevizo.online/dashboard',
-      cancelUrl: 'https://examrevizo.online/dashboard',
-      scheduledDeletionDate: 'in 30 days',
     },
   },
 }
