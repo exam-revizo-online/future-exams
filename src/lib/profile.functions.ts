@@ -17,13 +17,11 @@ function hashEmail(email: string): string {
   return createHash("sha256").update(email.toLowerCase().trim()).digest("hex");
 }
 
-async function sendAccountDeletionEmail(recipient: string): Promise<void> {
+async function sendAccountDeletionEmail(recipient: string, firstName?: string): Promise<void> {
   try {
     const element = React.createElement(AccountDeletionEmail, {
-      siteName: SITE_NAME,
-      siteUrl: `https://${ROOT_DOMAIN}`,
-      cancelUrl: `https://${ROOT_DOMAIN}/sign-up`,
-      scheduledDeletionDate: "Now — your account has been removed",
+      firstName,
+      scheduledDeletionDate: "in 30 days",
     });
     const html = await render(element);
     const text = await render(element, { plainText: true });
@@ -41,7 +39,7 @@ async function sendAccountDeletionEmail(recipient: string): Promise<void> {
         to: recipient,
         from: FROM_ADDRESS,
         sender_domain: SENDER_DOMAIN,
-        subject: "Your Revizo account has been deleted",
+        subject: "Your Revizo account deletion request has been received",
         html,
         text,
         purpose: "transactional",
