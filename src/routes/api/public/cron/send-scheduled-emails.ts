@@ -18,9 +18,12 @@ export const Route = createFileRoute("/api/public/cron/send-scheduled-emails")({
           return new Response("Unauthorized", { status: 401 });
         }
         try {
-          const { runScheduledEmails } = await import("@/lib/email/scheduled.server");
-          const stats = await runScheduledEmails();
-          return Response.json({ ok: true, stats });
+          const { runScheduledEmails, processPermanentDeletions } = await import("@/lib/email/scheduled.server");
+          const [stats, deletions] = await Promise.all([
+            runScheduledEmails(),
+            processPermanentDeletions(),
+          ]);
+          return Response.json({ ok: true, stats, deletions });
         } catch (e) {
           console.error("[cron] runScheduledEmails crashed", e);
           return Response.json({ ok: false, error: "internal" }, { status: 500 });
