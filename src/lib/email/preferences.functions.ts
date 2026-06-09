@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { sendAppEmail } from "./sender.server";
+import { TEMPLATES } from "@/lib/email-templates/registry";
 
 const PrefsSchema = z.object({
   marketing_opt_in: z.boolean().optional(),
