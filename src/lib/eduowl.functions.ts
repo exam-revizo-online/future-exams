@@ -23,10 +23,6 @@ Boundaries:
 
 Always end longer answers with one small, doable next step.`;
 
-const messageSchema = z.object({
-  role: z.enum(["user", "assistant"]),
-  content: z.string().min(1).max(4000),
-});
 
 export const listEduOwlConversations = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
