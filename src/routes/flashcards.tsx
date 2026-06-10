@@ -12,6 +12,8 @@ import { MathText } from "@/components/revizo/MathText";
 import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, Loader2, Lightbulb, Timer } from "lucide-react";
 import { generateFlashcards, type GeneratedCard } from "@/lib/flashcards.functions";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/flashcards")({
   head: () => ({
