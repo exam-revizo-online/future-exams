@@ -72,7 +72,7 @@ function EduOwlPage() {
     try {
       await ensureClerkSupabaseToken({ action: "eduowl send", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const res = await send({
-        data: { conversationId: selectedId, history: messages.slice(-20), content: t },
+        data: { conversationId: selectedId, content: t },
       });
       setSelectedId(res.conversationId);
       setDraft([]);
