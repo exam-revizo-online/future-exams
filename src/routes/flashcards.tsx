@@ -90,6 +90,7 @@ function FlashcardsPage() {
   const stopTimer = () => { setTimerActive(false); setTimeLeft(0); };
 
   const onGenerate = async () => {
+    if (!user) { toast.error("Please sign in to generate flashcards"); return; }
     if (!topic.trim()) { toast.error("Enter a topic first"); return; }
     setLoading(true);
     try {
