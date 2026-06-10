@@ -52,6 +52,8 @@ function saveDecks(decks: SavedDeck[]) {
 
 function FlashcardsPage() {
   const generate = useServerFn(generateFlashcards);
+  const { user, loading: authLoading } = useAuth();
+
 
   const [topic, setTopic] = useState("");
   const [qualification, setQualification] = useState<"GCSE" | "A-Level" | "BTEC" | "T-Level" | "Other">("GCSE");
