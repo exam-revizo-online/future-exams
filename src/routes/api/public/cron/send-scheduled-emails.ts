@@ -1,20 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { timingSafeEqual } from "crypto";
 
 /**
  * Cron-only endpoint to send scheduled Revizo emails.
- * Protected by the Supabase anon key (apikey header) — same pattern as
- * other public cron callers. Add this URL to a pg_cron job.
+ * Protected by the Supabase service role key (server-only secret) provided
+ * by pg_cron in the Authorization: Bearer header. The publishable/anon key
+ * is NOT accepted here — it is in the public client bundle and would let
+ * anyone trigger email sends and permanent account deletions.
  */
+
+function safeEqual(a: string, b: string): boolean {
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  if (ab.length !== bb.length) return false;
+  return timingSafeEqual(ab, bb);
+}
 
 export const Route = createFileRoute("/api/public/cron/send-scheduled-emails")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const expected = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
-        const apikey =
+        const expected = process.env.SUPABASE_SERVICE_ROLE_KEY;
+        const provided =
+          request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ??
           request.headers.get("apikey") ??
-          request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
-        if (!expected || apikey !== expected) {
+          "";
+        if (!expected || !provided || !safeEqual(provided, expected)) {
           return new Response("Unauthorized", { status: 401 });
         }
         try {
@@ -32,3 +43,4 @@ export const Route = createFileRoute("/api/public/cron/send-scheduled-emails")({
     },
   },
 });
+
