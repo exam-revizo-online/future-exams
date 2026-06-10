@@ -35,6 +35,7 @@ const InputSchema = z.object({
 export type GeneratedCard = { front: string; back: string; hint?: string };
 
 export const generateFlashcards = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => InputSchema.parse(d))
   .handler(async ({ data }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
