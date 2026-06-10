@@ -2,13 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 
-const messageSchema = z.object({
-  role: z.enum(["user", "assistant"]),
-  content: z.string().min(1).max(4000),
-});
-
 const inputSchema = z.object({
-  messages: z.array(messageSchema).min(1).max(40),
+  // Only the latest user message is trusted. The support chat does not persist
+  // history, so sending client-supplied prior turns would let users fabricate
+  // assistant-role messages and prompt-inject the model.
+  content: z.string().trim().min(1).max(4000),
 });
 
 const SYSTEM_PROMPT = `You are Revizo Support — a calm, practical, judgement-free study coach for UK students preparing for GCSEs, A-Levels, BTECs, T-Levels and other UK qualifications.
@@ -36,7 +34,10 @@ export const sendChat = createServerFn({ method: "POST" })
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...data.messages],
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: data.content },
+        ],
       }),
     });
 
@@ -52,3 +53,4 @@ export const sendChat = createServerFn({ method: "POST" })
     const reply = json.choices?.[0]?.message?.content?.trim() ?? "Sorry — I couldn't think of anything just now. Try again?";
     return { reply };
   });
+

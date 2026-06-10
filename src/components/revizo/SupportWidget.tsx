@@ -52,7 +52,7 @@ export function SupportWidget() {
     setSending(true);
     try {
       await ensureClerkSupabaseToken({ action: "support chat", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      const { reply } = await chat({ data: { messages: next.slice(-20) } });
+      const { reply } = await chat({ data: { content: trimmed } });
       setMessages((m) => [...m, { role: "assistant", content: reply }]);
     } catch (e) {
       logProtectedActionError("support chat", e);
