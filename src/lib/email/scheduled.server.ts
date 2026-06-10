@@ -78,8 +78,9 @@ async function loadCandidates(filter: (q: any) => any): Promise<Candidate[]> {
     supabaseAdmin
       .from("email_preferences")
       .select(
-        "user_id, marketing_opt_in, streak_reminders, daily_revision_reminders, predicted_paper_promos, bundle_promos, last_streak_variant, last_daily_variant, last_predicted_variant, last_bundle_variant, last_streak_sent_at, last_daily_sent_at, last_predicted_promo_sent_at, last_bundle_promo_sent_at"
+        "user_id, app_emails_enabled, marketing_opt_in, streak_reminders, daily_revision_reminders, predicted_paper_promos, bundle_promos, last_streak_variant, last_daily_variant, last_predicted_variant, last_bundle_variant, last_streak_sent_at, last_daily_sent_at, last_predicted_promo_sent_at, last_bundle_promo_sent_at"
       )
+      .eq("app_emails_enabled", true)
       .limit(BATCH_PER_KIND)
   );
   if (error || !data?.length) return [];
