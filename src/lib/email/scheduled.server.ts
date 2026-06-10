@@ -24,6 +24,7 @@ const BATCH_PER_KIND = 25;
 
 interface PrefRow {
   user_id: string;
+  app_emails_enabled: boolean;
   marketing_opt_in: boolean;
   streak_reminders: boolean;
   daily_revision_reminders: boolean;
