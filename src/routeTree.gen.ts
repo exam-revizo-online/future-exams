@@ -30,6 +30,7 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedEduowlRouteImport } from './routes/_authenticated/eduowl'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
+import { Route as AuthenticatedAdminEmailTestsRouteImport } from './routes/_authenticated/admin/email-tests'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -142,6 +143,12 @@ const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   path: '/lovable/email/suppression',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminEmailTestsRoute =
+  AuthenticatedAdminEmailTestsRouteImport.update({
+    id: '/admin/email-tests',
+    path: '/admin/email-tests',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const LovableEmailTransactionalSendRoute =
   LovableEmailTransactionalSendRouteImport.update({
     id: '/lovable/email/transactional/send',
@@ -203,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -232,6 +240,7 @@ export interface FileRoutesByTo {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -263,6 +272,7 @@ export interface FileRoutesById {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/_authenticated/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -294,6 +304,7 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/admin/email-tests'
     | '/lovable/email/suppression'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
@@ -323,6 +334,7 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/admin/email-tests'
     | '/lovable/email/suppression'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
@@ -353,6 +365,7 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/_authenticated/admin/email-tests'
     | '/lovable/email/suppression'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
@@ -538,6 +551,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailSuppressionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/email-tests': {
+      id: '/_authenticated/admin/email-tests'
+      path: '/admin/email-tests'
+      fullPath: '/admin/email-tests'
+      preLoaderRoute: typeof AuthenticatedAdminEmailTestsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/lovable/email/transactional/send': {
       id: '/lovable/email/transactional/send'
       path: '/lovable/email/transactional/send'
@@ -595,6 +615,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedEduowlRoute: typeof AuthenticatedEduowlRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedAdminEmailTestsRoute: typeof AuthenticatedAdminEmailTestsRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -602,6 +623,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedEduowlRoute: AuthenticatedEduowlRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedAdminEmailTestsRoute: AuthenticatedAdminEmailTestsRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

@@ -346,6 +346,7 @@ export type Database = {
       }
       email_preferences: {
         Row: {
+          app_emails_enabled: boolean
           bundle_promos: boolean
           created_at: string
           daily_revision_reminders: boolean
@@ -368,6 +369,7 @@ export type Database = {
           welcome_sent_at: string | null
         }
         Insert: {
+          app_emails_enabled?: boolean
           bundle_promos?: boolean
           created_at?: string
           daily_revision_reminders?: boolean
@@ -390,6 +392,7 @@ export type Database = {
           welcome_sent_at?: string | null
         }
         Update: {
+          app_emails_enabled?: boolean
           bundle_promos?: boolean
           created_at?: string
           daily_revision_reminders?: boolean
