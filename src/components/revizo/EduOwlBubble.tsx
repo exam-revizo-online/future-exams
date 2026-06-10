@@ -37,7 +37,7 @@ export function EduOwlBubble() {
     try {
       await ensureClerkSupabaseToken({ action: "eduowl bubble", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const res = await send({
-        data: { conversationId, history: messages.slice(-20), content: t },
+        data: { conversationId, content: t },
       });
       setConversationId(res.conversationId);
       setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
