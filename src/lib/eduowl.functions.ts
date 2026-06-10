@@ -96,7 +96,6 @@ export const sendEduOwlMessage = createServerFn({ method: "POST" })
     z
       .object({
         conversationId: z.string().uuid().optional().nullable(),
-        history: z.array(messageSchema).min(0).max(40),
         content: z.string().trim().min(1).max(4000),
       })
       .parse(d),
@@ -134,6 +133,19 @@ export const sendEduOwlMessage = createServerFn({ method: "POST" })
       content: data.content,
     });
 
+    // Build AI context from server-stored history only — never trust client-supplied
+    // history, which would allow prompt injection via fabricated assistant turns.
+    const { data: stored } = await supabaseAdmin
+      .from("educudo_messages")
+      .select("role,content,created_at")
+      .eq("conversation_id", conversationId)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    const history = (stored ?? [])
+      .reverse()
+      .filter((m) => m.role === "user" || m.role === "assistant")
+      .map((m) => ({ role: m.role as "user" | "assistant", content: String(m.content) }));
+
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -141,8 +153,7 @@ export const sendEduOwlMessage = createServerFn({ method: "POST" })
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          ...data.history.slice(-20),
-          { role: "user", content: data.content },
+          ...history,
         ],
       }),
     });
