@@ -205,9 +205,15 @@ function FlashcardsPage() {
                   </div>
                 </div>
 
-                <Button onClick={onGenerate} disabled={loading} className="w-full">
-                  {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</> : <><Sparkles className="w-4 h-4 mr-2" /> Generate flashcards</>}
-                </Button>
+                {!authLoading && !user ? (
+                  <Button asChild className="w-full">
+                    <Link to="/sign-in/$" params={{ _splat: "" }}>Sign in to generate flashcards</Link>
+                  </Button>
+                ) : (
+                  <Button onClick={onGenerate} disabled={loading} className="w-full">
+                    {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</> : <><Sparkles className="w-4 h-4 mr-2" /> Generate flashcards</>}
+                  </Button>
+                )}
               </div>
             </Card>
 
