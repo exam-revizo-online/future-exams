@@ -12,6 +12,8 @@ import { MathText } from "@/components/revizo/MathText";
 import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, Loader2, Lightbulb, Timer } from "lucide-react";
 import { generateFlashcards, type GeneratedCard } from "@/lib/flashcards.functions";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/flashcards")({
   head: () => ({
@@ -50,6 +52,8 @@ function saveDecks(decks: SavedDeck[]) {
 
 function FlashcardsPage() {
   const generate = useServerFn(generateFlashcards);
+  const { user, loading: authLoading } = useAuth();
+
 
   const [topic, setTopic] = useState("");
   const [qualification, setQualification] = useState<"GCSE" | "A-Level" | "BTEC" | "T-Level" | "Other">("GCSE");
@@ -86,6 +90,7 @@ function FlashcardsPage() {
   const stopTimer = () => { setTimerActive(false); setTimeLeft(0); };
 
   const onGenerate = async () => {
+    if (!user) { toast.error("Please sign in to generate flashcards"); return; }
     if (!topic.trim()) { toast.error("Enter a topic first"); return; }
     setLoading(true);
     try {
@@ -200,9 +205,15 @@ function FlashcardsPage() {
                   </div>
                 </div>
 
-                <Button onClick={onGenerate} disabled={loading} className="w-full">
-                  {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</> : <><Sparkles className="w-4 h-4 mr-2" /> Generate flashcards</>}
-                </Button>
+                {!authLoading && !user ? (
+                  <Button asChild className="w-full">
+                    <Link to="/sign-in/$" params={{ _splat: "" }}>Sign in to generate flashcards</Link>
+                  </Button>
+                ) : (
+                  <Button onClick={onGenerate} disabled={loading} className="w-full">
+                    {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</> : <><Sparkles className="w-4 h-4 mr-2" /> Generate flashcards</>}
+                  </Button>
+                )}
               </div>
             </Card>
 
