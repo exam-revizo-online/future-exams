@@ -49,11 +49,10 @@ export function SupportWidget() {
     setInput("");
     setSending(true);
     try {
-      await ensureClerkSupabaseToken({ action: "support chat", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       const { reply } = await chat({ data: { content: trimmed } });
       setMessages((m) => [...m, { role: "assistant", content: reply }]);
     } catch (e) {
-      logProtectedActionError("support chat", e);
+      console.error("[support chat]", e);
       const msg = e instanceof Error ? e.message : "Something went wrong";
       toast.error(msg);
       setMessages((m) => [...m, { role: "assistant", content: "I couldn't reach support just now. Try again in a moment — you've got this." }]);
