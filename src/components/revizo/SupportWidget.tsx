@@ -18,7 +18,7 @@ const quickPrompts = [
 const STORAGE_KEY = "revizo-chat-history";
 
 export function SupportWidget() {
-  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
+  
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
