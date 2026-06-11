@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 
 const inputSchema = z.object({
   // Only the latest user message is trusted. The support chat does not persist
@@ -22,8 +21,9 @@ Boundaries:
 
 Always offer one small first step the student can do right now.`;
 
+// Public endpoint — no auth required so logged-off visitors can use the support widget.
+// Input is hard-capped to 4000 chars; only the latest user message is forwarded to the model.
 export const sendChat = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data) => inputSchema.parse(data))
   .handler(async ({ data }) => {
     const apiKey = process.env.LOVABLE_API_KEY;

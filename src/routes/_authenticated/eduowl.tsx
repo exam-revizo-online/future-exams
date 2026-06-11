@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
-import { Send, Loader2, Sparkles, Plus, Trash2 } from "lucide-react";
+import { Send, Loader2, Sparkles, Plus, Trash2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
@@ -115,12 +115,19 @@ function EduOwlPage() {
       <Navbar />
       <main className="pt-28 pb-12 px-4">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-6 flex items-center gap-3">
+          <div className="mb-6 flex items-center gap-3 flex-wrap">
             <span className="text-3xl">🦉</span>
-            <div>
+            <div className="flex-1 min-w-0">
               <h1 className="text-3xl font-bold tracking-tight text-foreground">EduOwl</h1>
               <p className="text-sm text-muted-foreground">Your friendly Revizo study mascot.</p>
             </div>
+            <a
+              href="mailto:kadominique11@gmail.com?subject=Revizo%20support%20request&body=Hi%20Revizo%20team%2C%0A%0AI%27m%20having%20a%20problem%20with%3A%0A%0A"
+              className="inline-flex items-center gap-1.5 rounded-xl glass px-3 py-2 text-sm text-foreground hover:bg-white/[0.08] transition-colors"
+              title="Email Revizo support"
+            >
+              <Mail className="h-4 w-4" /> Contact Revizo
+            </a>
           </div>
 
           <div className="grid md:grid-cols-[260px_1fr] gap-4">
