@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
+import { useAuth as useClerkAuth, useClerk } from "@clerk/tanstack-react-start";
 import { toast } from "sonner";
 import { Camera, CheckCircle2, Loader2, ShieldAlert, Trash2 } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
@@ -58,6 +58,7 @@ function SettingsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
+  const clerk = useClerk();
   const { profile, refresh } = useProfile();
   const save = useServerFn(updateProfile);
   const saveUsername = useServerFn(setUsername);
@@ -185,9 +186,10 @@ function SettingsPage() {
     try {
       await ensureClerkSupabaseToken({ action: "settings delete account", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
       await deleteFn({ data: { confirmPhrase } });
-      await supabase.auth.signOut();
+      try { await clerk.signOut(); } catch (e) { console.warn("clerk signOut after delete", e); }
+      try { await supabase.auth.signOut(); } catch (e) { console.warn("supabase signOut after delete", e); }
       toast.success("Your account has been deleted.");
-      navigate({ to: "/" });
+      window.location.replace("/");
     } catch (e) { logProtectedActionError("settings delete account", e); toast.error(e instanceof Error ? e.message : "Could not delete"); setDeleting(false); }
   };
 
