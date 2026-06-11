@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Heart, X, Send, Sparkles, Loader2 } from "lucide-react";
+import { Heart, X, Send, Sparkles, Loader2, Mail } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { sendChat } from "@/lib/chat.functions";
 import { quotes } from "@/lib/exam-data";
-import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { toast } from "sonner";
 
 type Msg = { role: "user" | "assistant"; content: string };
