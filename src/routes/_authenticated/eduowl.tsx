@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
-import { Send, Loader2, Sparkles, Plus, Trash2 } from "lucide-react";
+import { Send, Loader2, Sparkles, Plus, Trash2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
