@@ -27,11 +27,6 @@ export function ExamBoardCarousel({ heading = "Aligned to every major UK exam bo
 
   return (
     <section className="relative overflow-hidden py-16 md:py-20">
-      {/* Subtle section background glow */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] rounded-full bg-gradient-to-r from-neon-blue/8 to-neon-purple/8 blur-[100px]" />
-      </div>
-
       <div className="relative max-w-7xl mx-auto px-4">
         <div className="text-center mb-10">
           <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground mb-3">
@@ -41,9 +36,6 @@ export function ExamBoardCarousel({ heading = "Aligned to every major UK exam bo
         </div>
 
         <div className="relative">
-          {/* Softer, wider gradient masks */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-32 md:w-40 bg-gradient-to-r from-background via-background/90 to-transparent z-10" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-32 md:w-40 bg-gradient-to-l from-background via-background/90 to-transparent z-10" />
 
           <div className="overflow-hidden">
             <div className="flex items-center gap-12 md:gap-16 animate-[scroll-x_35s_linear_infinite] w-max">
