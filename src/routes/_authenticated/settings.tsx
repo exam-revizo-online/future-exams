@@ -58,6 +58,7 @@ function SettingsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
+  const clerk = useClerk();
   const { profile, refresh } = useProfile();
   const save = useServerFn(updateProfile);
   const saveUsername = useServerFn(setUsername);
