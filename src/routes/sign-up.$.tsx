@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SignUp } from "@clerk/tanstack-react-start";
 import { Logo } from "@/components/revizo/Logo";
+import { SupportWidget } from "@/components/revizo/SupportWidget";
 
 export const Route = createFileRoute("/sign-up/$")({
   head: () => ({
