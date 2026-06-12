@@ -25,7 +25,7 @@ function makeCaptcha() {
 }
 
 export function SupportWidget() {
-  
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -34,6 +34,10 @@ export function SupportWidget() {
   const [captcha, setCaptcha] = useState(() => makeCaptcha());
   const [captchaInput, setCaptchaInput] = useState("");
   const [captchaError, setCaptchaError] = useState<string | null>(null);
+  const [guestEmail, setGuestEmail] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const lastSentAt = useRef(0);
+  const lastSentText = useRef("");
   const chat = useServerFn(sendChat);
   const scrollRef = useRef<HTMLDivElement>(null);
   const quote = quotes[new Date().getDate() % quotes.length];
