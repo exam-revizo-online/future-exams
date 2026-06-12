@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Heart, X, Send, Sparkles, Loader2, Mail } from "lucide-react";
+import { Heart, X, Send, Sparkles, Loader2 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { sendChat } from "@/lib/chat.functions";
 import { quotes } from "@/lib/exam-data";
