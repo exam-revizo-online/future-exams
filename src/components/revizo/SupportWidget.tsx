@@ -60,21 +60,65 @@ export function SupportWidget() {
     const trimmed = text.trim();
     if (!trimmed || sending) return;
     if (!verified) {
-      setCaptchaError("Please solve the quick check below first.");
+      setCaptchaError("Please complete the verification before sending your message.");
       return;
     }
+    if (trimmed.length < 2) {
+      toast.error("Please write a real message.");
+      return;
+    }
+    // Block messages that are only repeated characters / random gibberish (e.g. "ffff", "....").
+    if (/^(.)\1{3,}$/.test(trimmed) || /^[^a-zA-Z0-9]+$/.test(trimmed)) {
+      toast.error("Please write a proper question so we can help.");
+      return;
+    }
+    const now = Date.now();
+    if (trimmed === lastSentText.current && now - lastSentAt.current < 30_000) {
+      toast.error("Looks like a duplicate — please wait a moment before resending.");
+      return;
+    }
+    if (now - lastSentAt.current < 1500) {
+      toast.error("Slow down a touch — try again in a second.");
+      return;
+    }
+    // For first message from a logged-out user, require a valid email so we can follow up.
+    const firstMessage = messages.length === 0;
+    if (!user && firstMessage) {
+      const email = guestEmail.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setEmailError("Please enter a valid email so we can follow up.");
+        return;
+      }
+      setEmailError(null);
+    }
+
+    // Prepend a small context block on the first message so the model (and the
+    // operator reading the chat in console) has page URL, auth state and contact.
+    let payload = trimmed;
+    if (firstMessage && typeof window !== "undefined") {
+      const ctx = [
+        `Page: ${window.location.href}`,
+        `Signed in: ${user ? "yes" : "no"}`,
+        user ? `User ID: ${user.id}` : `Contact email: ${guestEmail.trim()}`,
+        user?.email ? `User email: ${user.email}` : null,
+        `When: ${new Date().toISOString()}`,
+      ].filter(Boolean).join("\n");
+      payload = `[Context]\n${ctx}\n\n[Message]\n${trimmed}`;
+    }
+
     const next: Msg[] = [...messages, { role: "user", content: trimmed }];
     setMessages(next);
     setInput("");
     setSending(true);
+    lastSentText.current = trimmed;
+    lastSentAt.current = now;
     try {
-      const { reply } = await chat({ data: { content: trimmed } });
+      const { reply } = await chat({ data: { content: payload } });
       setMessages((m) => [...m, { role: "assistant", content: reply }]);
     } catch (e) {
       console.error("[support chat]", e);
-      const msg = e instanceof Error ? e.message : "Something went wrong";
+      const msg = e instanceof Error ? e.message : "Something went wrong. Please try again in a moment.";
       toast.error(msg);
-      setMessages((m) => [...m, { role: "assistant", content: "I couldn't reach support just now. Try again in a moment — you've got this." }]);
     } finally {
       setSending(false);
     }
