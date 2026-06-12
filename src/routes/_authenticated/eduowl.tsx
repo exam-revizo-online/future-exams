@@ -216,6 +216,7 @@ function EduOwlPage() {
         </div>
       </main>
       <Footer />
+      <SupportWidget />
     </div>
   );
 }
