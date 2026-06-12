@@ -245,23 +245,38 @@ export function SupportWidget() {
             ) : (
               <form
                 onSubmit={(e) => { e.preventDefault(); send(input); }}
-                className="p-3 border-t border-border/60 flex gap-2"
+                className="p-3 border-t border-border/60 space-y-2"
               >
-                <input
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask anything — revision, planning, nerves…"
-                  className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/50"
-                  disabled={sending}
-                />
-                <button
-                  type="submit"
-                  disabled={sending || !input.trim()}
-                  className="h-10 w-10 rounded-xl bg-brand-gradient flex items-center justify-center text-primary-foreground disabled:opacity-50"
-                  aria-label="Send"
-                >
-                  {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                </button>
+                {!user && messages.length === 0 && (
+                  <div>
+                    <input
+                      type="email"
+                      value={guestEmail}
+                      onChange={(e) => setGuestEmail(e.target.value)}
+                      placeholder="Your email (so we can follow up)"
+                      className="w-full bg-secondary/40 border border-border/60 rounded-xl px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                      disabled={sending}
+                    />
+                    {emailError && <p className="text-xs text-destructive mt-1">{emailError}</p>}
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Ask about revision, login, payments, downloads…"
+                    className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                    disabled={sending}
+                  />
+                  <button
+                    type="submit"
+                    disabled={sending || !input.trim()}
+                    className="h-10 w-10 rounded-xl bg-brand-gradient flex items-center justify-center text-primary-foreground disabled:opacity-50"
+                    aria-label="Send"
+                  >
+                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  </button>
+                </div>
               </form>
             )}
 
