@@ -7,6 +7,7 @@ import { Send, Loader2, Sparkles, Plus, Trash2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
+import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import {
   listEduOwlConversations,
@@ -215,6 +216,7 @@ function EduOwlPage() {
         </div>
       </main>
       <Footer />
+      <SupportWidget />
     </div>
   );
 }

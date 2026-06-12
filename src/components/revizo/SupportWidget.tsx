@@ -17,12 +17,22 @@ const quickPrompts = [
 
 const STORAGE_KEY = "revizo-chat-history";
 
+function makeCaptcha() {
+  const a = Math.floor(Math.random() * 8) + 2;
+  const b = Math.floor(Math.random() * 8) + 2;
+  return { a, b, answer: a + b };
+}
+
 export function SupportWidget() {
   
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
+  const [verified, setVerified] = useState(false);
+  const [captcha, setCaptcha] = useState(() => makeCaptcha());
+  const [captchaInput, setCaptchaInput] = useState("");
+  const [captchaError, setCaptchaError] = useState<string | null>(null);
   const chat = useServerFn(sendChat);
   const scrollRef = useRef<HTMLDivElement>(null);
   const quote = quotes[new Date().getDate() % quotes.length];
@@ -44,6 +54,10 @@ export function SupportWidget() {
   const send = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || sending) return;
+    if (!verified) {
+      setCaptchaError("Please solve the quick check below first.");
+      return;
+    }
     const next: Msg[] = [...messages, { role: "user", content: trimmed }];
     setMessages(next);
     setInput("");
@@ -58,6 +72,19 @@ export function SupportWidget() {
       setMessages((m) => [...m, { role: "assistant", content: "I couldn't reach support just now. Try again in a moment — you've got this." }]);
     } finally {
       setSending(false);
+    }
+  };
+
+  const verifyCaptcha = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (Number(captchaInput.trim()) === captcha.answer) {
+      setVerified(true);
+      setCaptchaError(null);
+      setCaptchaInput("");
+    } else {
+      setCaptchaError("That's not quite right — try again.");
+      setCaptcha(makeCaptcha());
+      setCaptchaInput("");
     }
   };
 
@@ -129,7 +156,7 @@ export function SupportWidget() {
               )}
             </div>
 
-            {messages.length === 0 && (
+            {messages.length === 0 && verified && (
               <div className="px-4 pb-2 flex flex-wrap gap-2">
                 {quickPrompts.map((p) => (
                   <button
@@ -143,26 +170,51 @@ export function SupportWidget() {
               </div>
             )}
 
-            <form
-              onSubmit={(e) => { e.preventDefault(); send(input); }}
-              className="p-3 border-t border-border/60 flex gap-2"
-            >
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask anything — revision, planning, nerves…"
-                className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/50"
-                disabled={sending}
-              />
-              <button
-                type="submit"
-                disabled={sending || !input.trim()}
-                className="h-10 w-10 rounded-xl bg-brand-gradient flex items-center justify-center text-primary-foreground disabled:opacity-50"
-                aria-label="Send"
+            {!verified ? (
+              <form onSubmit={verifyCaptcha} className="p-3 border-t border-border/60 space-y-2">
+                <label className="text-xs text-muted-foreground">
+                  Quick check to keep things spam-free: what is <span className="font-semibold text-foreground">{captcha.a} + {captcha.b}</span>?
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    value={captchaInput}
+                    onChange={(e) => setCaptchaInput(e.target.value)}
+                    inputMode="numeric"
+                    placeholder="Your answer"
+                    className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!captchaInput.trim()}
+                    className="h-10 px-4 rounded-xl bg-brand-gradient text-primary-foreground text-sm font-medium disabled:opacity-50"
+                  >
+                    Verify
+                  </button>
+                </div>
+                {captchaError && <p className="text-xs text-destructive">{captchaError}</p>}
+              </form>
+            ) : (
+              <form
+                onSubmit={(e) => { e.preventDefault(); send(input); }}
+                className="p-3 border-t border-border/60 flex gap-2"
               >
-                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              </button>
-            </form>
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask anything — revision, planning, nerves…"
+                  className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                  disabled={sending}
+                />
+                <button
+                  type="submit"
+                  disabled={sending || !input.trim()}
+                  className="h-10 w-10 rounded-xl bg-brand-gradient flex items-center justify-center text-primary-foreground disabled:opacity-50"
+                  aria-label="Send"
+                >
+                  {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                </button>
+              </form>
+            )}
 
             <p className="px-4 pb-3 text-[10px] text-muted-foreground leading-relaxed">
               Revizo is not a crisis or medical service. If you feel unsafe, please speak to a trusted adult or call Samaritans on 116 123.
