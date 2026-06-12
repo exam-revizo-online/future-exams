@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Heart, X, Send, Sparkles, Loader2, Mail } from "lucide-react";
+import { Heart, X, Send, Sparkles, Loader2 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { sendChat } from "@/lib/chat.functions";
 import { quotes } from "@/lib/exam-data";
@@ -24,7 +25,7 @@ function makeCaptcha() {
 }
 
 export function SupportWidget() {
-  
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -33,6 +34,10 @@ export function SupportWidget() {
   const [captcha, setCaptcha] = useState(() => makeCaptcha());
   const [captchaInput, setCaptchaInput] = useState("");
   const [captchaError, setCaptchaError] = useState<string | null>(null);
+  const [guestEmail, setGuestEmail] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const lastSentAt = useRef(0);
+  const lastSentText = useRef("");
   const chat = useServerFn(sendChat);
   const scrollRef = useRef<HTMLDivElement>(null);
   const quote = quotes[new Date().getDate() % quotes.length];
@@ -55,21 +60,65 @@ export function SupportWidget() {
     const trimmed = text.trim();
     if (!trimmed || sending) return;
     if (!verified) {
-      setCaptchaError("Please solve the quick check below first.");
+      setCaptchaError("Please complete the verification before sending your message.");
       return;
     }
+    if (trimmed.length < 2) {
+      toast.error("Please write a real message.");
+      return;
+    }
+    // Block messages that are only repeated characters / random gibberish (e.g. "ffff", "....").
+    if (/^(.)\1{3,}$/.test(trimmed) || /^[^a-zA-Z0-9]+$/.test(trimmed)) {
+      toast.error("Please write a proper question so we can help.");
+      return;
+    }
+    const now = Date.now();
+    if (trimmed === lastSentText.current && now - lastSentAt.current < 30_000) {
+      toast.error("Looks like a duplicate — please wait a moment before resending.");
+      return;
+    }
+    if (now - lastSentAt.current < 1500) {
+      toast.error("Slow down a touch — try again in a second.");
+      return;
+    }
+    // For first message from a logged-out user, require a valid email so we can follow up.
+    const firstMessage = messages.length === 0;
+    if (!user && firstMessage) {
+      const email = guestEmail.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setEmailError("Please enter a valid email so we can follow up.");
+        return;
+      }
+      setEmailError(null);
+    }
+
+    // Prepend a small context block on the first message so the model (and the
+    // operator reading the chat in console) has page URL, auth state and contact.
+    let payload = trimmed;
+    if (firstMessage && typeof window !== "undefined") {
+      const ctx = [
+        `Page: ${window.location.href}`,
+        `Signed in: ${user ? "yes" : "no"}`,
+        user ? `User ID: ${user.id}` : `Contact email: ${guestEmail.trim()}`,
+        user?.email ? `User email: ${user.email}` : null,
+        `When: ${new Date().toISOString()}`,
+      ].filter(Boolean).join("\n");
+      payload = `[Context]\n${ctx}\n\n[Message]\n${trimmed}`;
+    }
+
     const next: Msg[] = [...messages, { role: "user", content: trimmed }];
     setMessages(next);
     setInput("");
     setSending(true);
+    lastSentText.current = trimmed;
+    lastSentAt.current = now;
     try {
-      const { reply } = await chat({ data: { content: trimmed } });
+      const { reply } = await chat({ data: { content: payload } });
       setMessages((m) => [...m, { role: "assistant", content: reply }]);
     } catch (e) {
       console.error("[support chat]", e);
-      const msg = e instanceof Error ? e.message : "Something went wrong";
+      const msg = e instanceof Error ? e.message : "Something went wrong. Please try again in a moment.";
       toast.error(msg);
-      setMessages((m) => [...m, { role: "assistant", content: "I couldn't reach support just now. Try again in a moment — you've got this." }]);
     } finally {
       setSending(false);
     }
@@ -130,7 +179,7 @@ export function SupportWidget() {
                     <p className="mt-1 text-xs text-muted-foreground">— {quote.a}</p>
                   </div>
                   <div className="glass rounded-2xl p-4 text-sm">
-                    Hey 👋 I'm your Revizo study coach. Tell me what's going on and I'll help you take the next small step.
+                    Hey 👋 I'm Revizo Support. Ask me about revision, login problems, payments, missing downloads or anything Revizo. Heads up: Revizo digital products are <span className="font-semibold text-foreground">non-refundable</span> once purchased — but if a payment went wrong or your download didn't arrive, tell me and we'll sort it.
                   </div>
                 </>
               )}
@@ -196,23 +245,38 @@ export function SupportWidget() {
             ) : (
               <form
                 onSubmit={(e) => { e.preventDefault(); send(input); }}
-                className="p-3 border-t border-border/60 flex gap-2"
+                className="p-3 border-t border-border/60 space-y-2"
               >
-                <input
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask anything — revision, planning, nerves…"
-                  className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/50"
-                  disabled={sending}
-                />
-                <button
-                  type="submit"
-                  disabled={sending || !input.trim()}
-                  className="h-10 w-10 rounded-xl bg-brand-gradient flex items-center justify-center text-primary-foreground disabled:opacity-50"
-                  aria-label="Send"
-                >
-                  {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                </button>
+                {!user && messages.length === 0 && (
+                  <div>
+                    <input
+                      type="email"
+                      value={guestEmail}
+                      onChange={(e) => setGuestEmail(e.target.value)}
+                      placeholder="Your email (so we can follow up)"
+                      className="w-full bg-secondary/40 border border-border/60 rounded-xl px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                      disabled={sending}
+                    />
+                    {emailError && <p className="text-xs text-destructive mt-1">{emailError}</p>}
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Ask about revision, login, payments, downloads…"
+                    className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                    disabled={sending}
+                  />
+                  <button
+                    type="submit"
+                    disabled={sending || !input.trim()}
+                    className="h-10 w-10 rounded-xl bg-brand-gradient flex items-center justify-center text-primary-foreground disabled:opacity-50"
+                    aria-label="Send"
+                  >
+                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  </button>
+                </div>
               </form>
             )}
 
