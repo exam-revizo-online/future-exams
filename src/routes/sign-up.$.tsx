@@ -38,6 +38,7 @@ function SignUpPage() {
           />
         </div>
       </div>
+      <SupportWidget />
     </div>
   );
 }
