@@ -17,12 +17,22 @@ const quickPrompts = [
 
 const STORAGE_KEY = "revizo-chat-history";
 
+function makeCaptcha() {
+  const a = Math.floor(Math.random() * 8) + 2;
+  const b = Math.floor(Math.random() * 8) + 2;
+  return { a, b, answer: a + b };
+}
+
 export function SupportWidget() {
   
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
+  const [verified, setVerified] = useState(false);
+  const [captcha, setCaptcha] = useState(() => makeCaptcha());
+  const [captchaInput, setCaptchaInput] = useState("");
+  const [captchaError, setCaptchaError] = useState<string | null>(null);
   const chat = useServerFn(sendChat);
   const scrollRef = useRef<HTMLDivElement>(null);
   const quote = quotes[new Date().getDate() % quotes.length];
