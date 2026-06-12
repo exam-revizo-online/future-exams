@@ -1,12 +1,38 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 const inputSchema = z.object({
   // Only the latest user message is trusted. The support chat does not persist
   // history, so sending client-supplied prior turns would let users fabricate
   // assistant-role messages and prompt-inject the model.
-  content: z.string().trim().min(1).max(4000),
+  content: z.string().trim().min(2).max(4000),
 });
+
+// Per-IP in-memory rate limit + duplicate guard.
+// 10 messages / 60s, and the same message within 30s is rejected as a duplicate.
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 10;
+const DUPE_WINDOW_MS = 30_000;
+const rate = new Map<string, { count: number; windowStart: number; lastMsg?: string; lastAt?: number }>();
+function checkRate(ip: string, content: string) {
+  const now = Date.now();
+  const r = rate.get(ip);
+  if (!r || now - r.windowStart > RATE_WINDOW_MS) {
+    rate.set(ip, { count: 1, windowStart: now, lastMsg: content, lastAt: now });
+    return;
+  }
+  if (r.lastMsg === content && r.lastAt && now - r.lastAt < DUPE_WINDOW_MS) {
+    throw new Error("Looks like a duplicate message — please wait a moment before resending.");
+  }
+  if (r.count >= RATE_MAX) {
+    throw new Error("You're sending messages too quickly. Please wait a moment and try again.");
+  }
+  r.count += 1;
+  r.lastMsg = content;
+  r.lastAt = now;
+}
+
 
 const SUPPORT_EMAIL = process.env.REVIZO_SUPPORT_EMAIL ?? "kadominique11@gmail.com";
 
