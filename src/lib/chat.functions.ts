@@ -64,6 +64,9 @@ Always offer one small, concrete next step the user can take right now.`;
 export const sendChat = createServerFn({ method: "POST" })
   .inputValidator((data) => inputSchema.parse(data))
   .handler(async ({ data }) => {
+    const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? "unknown"; } catch { return "unknown"; } })();
+    checkRate(ip, data.content);
+
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("AI is not configured. Please contact support.");
 
