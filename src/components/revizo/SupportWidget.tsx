@@ -54,6 +54,10 @@ export function SupportWidget() {
   const send = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || sending) return;
+    if (!verified) {
+      setCaptchaError("Please solve the quick check below first.");
+      return;
+    }
     const next: Msg[] = [...messages, { role: "user", content: trimmed }];
     setMessages(next);
     setInput("");
@@ -68,6 +72,19 @@ export function SupportWidget() {
       setMessages((m) => [...m, { role: "assistant", content: "I couldn't reach support just now. Try again in a moment — you've got this." }]);
     } finally {
       setSending(false);
+    }
+  };
+
+  const verifyCaptcha = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (Number(captchaInput.trim()) === captcha.answer) {
+      setVerified(true);
+      setCaptchaError(null);
+      setCaptchaInput("");
+    } else {
+      setCaptchaError("That's not quite right — try again.");
+      setCaptcha(makeCaptcha());
+      setCaptchaInput("");
     }
   };
 
