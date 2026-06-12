@@ -179,7 +179,7 @@ export function SupportWidget() {
                     <p className="mt-1 text-xs text-muted-foreground">— {quote.a}</p>
                   </div>
                   <div className="glass rounded-2xl p-4 text-sm">
-                    Hey 👋 I'm your Revizo study coach. Tell me what's going on and I'll help you take the next small step.
+                    Hey 👋 I'm Revizo Support. Ask me about revision, login problems, payments, missing downloads or anything Revizo. Heads up: Revizo digital products are <span className="font-semibold text-foreground">non-refundable</span> once purchased — but if a payment went wrong or your download didn't arrive, tell me and we'll sort it.
                   </div>
                 </>
               )}
