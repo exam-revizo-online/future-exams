@@ -38,6 +38,7 @@ function SignInPage() {
           />
         </div>
       </div>
+      <SupportWidget />
     </div>
   );
 }
