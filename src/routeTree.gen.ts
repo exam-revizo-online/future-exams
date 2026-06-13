@@ -27,7 +27,6 @@ import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe
 import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
-import { Route as AuthenticatedEduowlRouteImport } from './routes/_authenticated/eduowl'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as AuthenticatedAdminEmailTestsRouteImport } from './routes/_authenticated/admin/email-tests'
@@ -128,11 +127,6 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedEduowlRoute = AuthenticatedEduowlRouteImport.update({
-  id: '/eduowl',
-  path: '/eduowl',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -203,7 +197,6 @@ export interface FileRoutesByFullPath {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/eduowl': typeof AuthenticatedEduowlRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
@@ -233,7 +226,6 @@ export interface FileRoutesByTo {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/eduowl': typeof AuthenticatedEduowlRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
@@ -265,7 +257,6 @@ export interface FileRoutesById {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/eduowl': typeof AuthenticatedEduowlRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
@@ -297,7 +288,6 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/dashboard'
-    | '/eduowl'
     | '/onboarding'
     | '/settings'
     | '/bundles/$slug'
@@ -327,7 +317,6 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/dashboard'
-    | '/eduowl'
     | '/onboarding'
     | '/settings'
     | '/bundles/$slug'
@@ -358,7 +347,6 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/_authenticated/dashboard'
-    | '/_authenticated/eduowl'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
     | '/bundles/$slug'
@@ -530,13 +518,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/eduowl': {
-      id: '/_authenticated/eduowl'
-      path: '/eduowl'
-      fullPath: '/eduowl'
-      preLoaderRoute: typeof AuthenticatedEduowlRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -612,7 +593,6 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedEduowlRoute: typeof AuthenticatedEduowlRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedAdminEmailTestsRoute: typeof AuthenticatedAdminEmailTestsRoute
@@ -620,7 +600,6 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedEduowlRoute: AuthenticatedEduowlRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedAdminEmailTestsRoute: AuthenticatedAdminEmailTestsRoute,
@@ -669,13 +648,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
