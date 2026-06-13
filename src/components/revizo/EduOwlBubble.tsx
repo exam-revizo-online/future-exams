@@ -66,9 +66,6 @@ export function EduOwlBubble() {
               <div className="text-sm font-semibold text-foreground">EduOwl</div>
               <div className="text-[11px] text-muted-foreground">Your Revizo study buddy</div>
             </div>
-            <Link to="/eduowl" className="text-[11px] text-primary hover:underline">
-              Full chat
-            </Link>
             <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground" aria-label="Close">
               <X className="h-4 w-4" />
             </button>
