@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Sparkles, Send, X, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
-import { Link } from "@tanstack/react-router";
 import { sendEduOwlMessage } from "@/lib/eduowl.functions";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { useAuth } from "@/hooks/use-auth";
