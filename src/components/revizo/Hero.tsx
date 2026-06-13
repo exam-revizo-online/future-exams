@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useNextExam } from "@/hooks/use-next-exam";
-import { EduOwl3D } from "@/components/revizo/EduOwl3D";
+
 import { getNextSeasonEvent } from "@/lib/season-countdown";
 
 function Unit({ value, label }: { value: number; label: string }) {
@@ -71,9 +71,6 @@ export function Hero() {
 
         <div className="lg:col-span-5 animate-fade-up [animation-delay:120ms]">
           <div className="relative glass rounded-3xl p-6 md:p-8 glow-soft">
-            <div className="absolute -top-12 -right-6 md:-top-16 md:-right-10 pointer-events-auto z-10 hidden sm:block">
-              <EduOwl3D size={120} />
-            </div>
             <div className="absolute -inset-px rounded-3xl bg-brand-gradient opacity-20 blur-xl -z-10" />
             <div className="flex items-start justify-between">
               <div>
