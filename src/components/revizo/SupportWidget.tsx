@@ -141,16 +141,16 @@ export function SupportWidget() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-40 h-14 w-14 rounded-full bg-brand-gradient text-primary-foreground shadow-[0_8px_40px_oklch(0.6_0.27_295/0.5)] animate-pulse-glow flex items-center justify-center hover:scale-105 transition-transform"
+        className="fixed bottom-6 left-6 z-40 h-14 w-14 rounded-full bg-brand-gradient text-primary-foreground shadow-[0_8px_40px_oklch(0.6_0.27_295/0.5)] animate-pulse-glow flex items-center justify-center hover:scale-105 transition-transform"
         aria-label="Open Revizo Support"
       >
         <Heart className="h-6 w-6" />
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end md:items-center md:justify-end p-0 md:p-4 bg-background/40 backdrop-blur-sm" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-end md:items-center md:justify-start p-0 md:p-4 bg-background/40 backdrop-blur-sm" onClick={() => setOpen(false)}>
           <div
-            className="glass-strong rounded-t-3xl md:rounded-3xl w-full md:w-[440px] md:mr-6 md:max-h-[80vh] h-[88vh] md:h-[640px] flex flex-col animate-fade-up overflow-hidden"
+            className="glass-strong rounded-t-3xl md:rounded-3xl w-full md:w-[440px] md:ml-6 md:max-h-[80vh] h-[88vh] md:h-[640px] flex flex-col animate-fade-up overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-5 border-b border-border/60">

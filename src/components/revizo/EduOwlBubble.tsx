@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Sparkles, Send, X, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
-import { Link } from "@tanstack/react-router";
 import { sendEduOwlMessage } from "@/lib/eduowl.functions";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { useAuth } from "@/hooks/use-auth";
@@ -67,9 +66,6 @@ export function EduOwlBubble() {
               <div className="text-sm font-semibold text-foreground">EduOwl</div>
               <div className="text-[11px] text-muted-foreground">Your Revizo study buddy</div>
             </div>
-            <Link to="/eduowl" className="text-[11px] text-primary hover:underline">
-              Full chat
-            </Link>
             <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground" aria-label="Close">
               <X className="h-4 w-4" />
             </button>

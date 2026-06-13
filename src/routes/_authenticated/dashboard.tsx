@@ -162,7 +162,6 @@ function Dashboard() {
         {/* Hero strip */}
         <div className="grid lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 glass rounded-3xl p-6 md:p-8 relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-brand-gradient opacity-20 blur-3xl animate-pulse" />
             <div className="absolute top-4 right-4 hidden md:block">
               <EduOwl3D size={110} />
             </div>
