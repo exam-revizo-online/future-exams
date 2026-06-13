@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useNextExam } from "@/hooks/use-next-exam";
-import { EduOwl3D } from "@/components/revizo/EduOwl3D";
+
 import { getNextSeasonEvent } from "@/lib/season-countdown";
 
 function Unit({ value, label }: { value: number; label: string }) {
