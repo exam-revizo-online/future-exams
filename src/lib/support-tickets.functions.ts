@@ -1,0 +1,174 @@
+import { createServerFn } from "@tanstack/react-start";
+import { getRequestIP } from "@tanstack/react-start/server";
+import { z } from "zod";
+
+const SUPPORT_EMAIL = process.env.REVIZO_SUPPORT_EMAIL ?? "kadominique11@gmail.com";
+
+const createSchema = z.object({
+  message: z.string().trim().min(2).max(4000),
+  userEmail: z.string().email().optional().nullable(),
+  userId: z.string().optional().nullable(),
+  pageUrl: z.string().max(1024).optional().nullable(),
+  userAgent: z.string().max(1024).optional().nullable(),
+  quickCheckPassed: z.boolean().optional(),
+});
+
+// Per-IP rate limit: 3 tickets / 10 min
+const RATE_WINDOW_MS = 10 * 60_000;
+const RATE_MAX = 3;
+const ticketRate = new Map<string, { count: number; windowStart: number }>();
+function checkTicketRate(ip: string) {
+  const now = Date.now();
+  const r = ticketRate.get(ip);
+  if (!r || now - r.windowStart > RATE_WINDOW_MS) {
+    ticketRate.set(ip, { count: 1, windowStart: now });
+    return;
+  }
+  if (r.count >= RATE_MAX) {
+    throw new Error("Too many support requests from your network. Please wait a few minutes.");
+  }
+  r.count += 1;
+}
+
+function esc(s: string | null | undefined): string {
+  if (!s) return "";
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
+
+async function sendTicketEmail(opts: {
+  ticketId: string;
+  message: string;
+  userEmail?: string | null;
+  userId?: string | null;
+  loggedIn: boolean;
+  pageUrl?: string | null;
+  userAgent?: string | null;
+  quickCheckPassed: boolean;
+}): Promise<boolean> {
+  const lovableKey = process.env.LOVABLE_API_KEY;
+  const resendKey = process.env.RESEND_API_KEY;
+  if (!lovableKey || !resendKey) {
+    console.warn("[support-ticket] missing LOVABLE_API_KEY or RESEND_API_KEY — skipping email");
+    return false;
+  }
+  const isLogin = /login|sign[\s-]?in|password|account/i.test(opts.message);
+  const subject = isLogin
+    ? `[${opts.ticketId}] Revizo Login Support Request`
+    : `[${opts.ticketId}] New Revizo Support Message`;
+  const html = `
+    <div style="font-family: -apple-system, Segoe UI, Roboto, sans-serif; color: #111; max-width: 600px;">
+      <h2 style="margin:0 0 8px">New Revizo Support Ticket</h2>
+      <p style="color:#666;margin:0 0 16px">Ticket ID: <strong>${esc(opts.ticketId)}</strong></p>
+      <table style="border-collapse:collapse;width:100%;font-size:14px">
+        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Status</strong></td><td style="padding:6px 8px">pending_admin_response</td></tr>
+        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Signed in</strong></td><td style="padding:6px 8px">${opts.loggedIn ? "yes" : "no"}</td></tr>
+        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>User email</strong></td><td style="padding:6px 8px">${esc(opts.userEmail) || "(none)"}</td></tr>
+        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>User ID</strong></td><td style="padding:6px 8px">${esc(opts.userId) || "(none)"}</td></tr>
+        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Page URL</strong></td><td style="padding:6px 8px">${esc(opts.pageUrl) || "(none)"}</td></tr>
+        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Browser</strong></td><td style="padding:6px 8px">${esc(opts.userAgent) || "(none)"}</td></tr>
+        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Quick check</strong></td><td style="padding:6px 8px">${opts.quickCheckPassed ? "passed" : "skipped"}</td></tr>
+        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Time</strong></td><td style="padding:6px 8px">${new Date().toISOString()}</td></tr>
+      </table>
+      <h3 style="margin:18px 0 6px">Message</h3>
+      <div style="white-space:pre-wrap;background:#f6f6f8;padding:12px 14px;border-radius:8px;font-size:14px">${esc(opts.message)}</div>
+    </div>
+  `;
+  try {
+    const res = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${lovableKey}`,
+        "X-Connection-Api-Key": resendKey,
+      },
+      body: JSON.stringify({
+        from: "Revizo Support <noreply@examrevizo.online>",
+        to: [SUPPORT_EMAIL],
+        reply_to: opts.userEmail || undefined,
+        subject,
+        html,
+      }),
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      console.error("[support-ticket] resend failed", res.status, text);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error("[support-ticket] email error", e);
+    return false;
+  }
+}
+
+export const createSupportTicket = createServerFn({ method: "POST" })
+  .inputValidator((d) => createSchema.parse(d))
+  .handler(async ({ data }) => {
+    const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? "unknown"; } catch { return "unknown"; } })();
+    checkTicketRate(ip);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const loggedIn = !!data.userId;
+    const { data: row, error } = await supabaseAdmin
+      .from("support_tickets")
+      .insert({
+        user_id: data.userId ?? null,
+        user_email: data.userEmail ?? null,
+        logged_in: loggedIn,
+        message: data.message,
+        page_url: data.pageUrl ?? null,
+        user_agent: data.userAgent ?? null,
+        quick_check_passed: data.quickCheckPassed ?? true,
+        status: "pending_admin_response",
+      })
+      .select("ticket_id")
+      .single();
+    if (error || !row) {
+      console.error("[support-ticket] insert failed", error);
+      throw new Error("Could not create your support ticket. Please try again.");
+    }
+    const sent = await sendTicketEmail({
+      ticketId: row.ticket_id,
+      message: data.message,
+      userEmail: data.userEmail,
+      userId: data.userId,
+      loggedIn,
+      pageUrl: data.pageUrl,
+      userAgent: data.userAgent,
+      quickCheckPassed: data.quickCheckPassed ?? true,
+    });
+    if (sent) {
+      await supabaseAdmin
+        .from("support_tickets")
+        .update({ email_sent: true })
+        .eq("ticket_id", row.ticket_id);
+    }
+    return { ticketId: row.ticket_id, emailSent: sent };
+  });
+
+const ratingSchema = z.object({
+  ticketId: z.string().min(3).max(64),
+  rating: z.number().int().min(1).max(5),
+  feedback: z.string().max(2000).optional().nullable(),
+  closureReason: z.enum(["solved", "inactive"]).optional(),
+});
+
+export const submitSupportRating = createServerFn({ method: "POST" })
+  .inputValidator((d) => ratingSchema.parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("support_tickets")
+      .update({
+        rating: data.rating,
+        feedback: data.feedback ?? null,
+        closure_reason: data.closureReason ?? null,
+        status: "closed",
+      })
+      .eq("ticket_id", data.ticketId);
+    if (error) {
+      console.error("[support-ticket] rating update failed", error);
+      throw new Error("Could not save your rating.");
+    }
+    return { ok: true };
+  });
