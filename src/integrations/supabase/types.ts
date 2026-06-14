@@ -876,6 +876,66 @@ export type Database = {
           },
         ]
       }
+      support_tickets: {
+        Row: {
+          closure_reason: string | null
+          created_at: string
+          email_sent: boolean
+          feedback: string | null
+          id: string
+          last_response_at: string | null
+          logged_in: boolean
+          message: string
+          page_url: string | null
+          quick_check_passed: boolean | null
+          rating: number | null
+          status: string
+          ticket_id: string
+          updated_at: string
+          user_agent: string | null
+          user_email: string | null
+          user_id: string | null
+        }
+        Insert: {
+          closure_reason?: string | null
+          created_at?: string
+          email_sent?: boolean
+          feedback?: string | null
+          id?: string
+          last_response_at?: string | null
+          logged_in?: boolean
+          message: string
+          page_url?: string | null
+          quick_check_passed?: boolean | null
+          rating?: number | null
+          status?: string
+          ticket_id?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          closure_reason?: string | null
+          created_at?: string
+          email_sent?: boolean
+          feedback?: string | null
+          id?: string
+          last_response_at?: string | null
+          logged_in?: boolean
+          message?: string
+          page_url?: string | null
+          quick_check_passed?: boolean | null
+          rating?: number | null
+          status?: string
+          ticket_id?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -935,6 +995,7 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      generate_support_ticket_id: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

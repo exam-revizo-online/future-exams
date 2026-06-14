@@ -1,108 +1,61 @@
+# Revizo Final Updates Plan
 
-## Scope
+This is a large multi-part change. I'll split it into 5 phases and ship them in order. Please confirm before I start (or tell me to skip/reorder phases).
 
-Clerk keeps owning auth emails (sign-in, sign-up, verification, password reset, security). Everything else moves to Lovable App Emails from `noreply@examrevizo.online`, with a shared premium glassmorphism design system, rotation, preferences, and safe server-only sending.
+## Phase 1 — Floating button branding
+- **Revizo Support button**: pill-shaped, glass background, shows Revizo logo + "Support" text. Removes heart icon. Position stays (right when logged out, left when logged in).
+- **EduOwl button**: pill-shaped, shows owl mascot + "EduOwl" text. Removes the large circular owl-only bubble.
 
-## 1. Email infrastructure
+## Phase 2 — Chat behaviour, sounds, typing, tickets
 
-- Configure the email domain `examrevizo.online` (sender `noreply@examrevizo.online`) and run the email infrastructure setup so we get the queue, send route, suppression list, unsubscribe tokens, logs, and cron processing.
-- Scaffold the app email templates module so we have the registry, send route (`/lovable/email/transactional/send`), preview route, public unsubscribe API, and a branded unsubscribe page.
-- Do NOT scaffold auth email templates — Clerk continues to handle those.
+### Both widgets
+- Auto-greeting on open (EduOwl: "Hi, I'm EduOwl 👋…"; Support: warning + "Hello, welcome to Revizo Support…").
+- Send sound (soft pop) + different response chime (soft chime). Mute toggle in widget header, persisted in `localStorage`. Default volume 25%. Failed-send rejection sound.
+- Typing indicator + 2.5–3.5s delay before reply appears. Response sound plays only when message renders. Send button disabled while waiting; duplicate-message guard.
+- Sounds generated client-side via WebAudio (no asset files needed) — keeps it lightweight and respects autoplay.
 
-## 2. Shared design system (reusable components)
+### Revizo Support only
+- Auto-close on solved keywords ("thanks", "sorted", "fixed", "done", "that worked", "problem solved", "okay thanks", "cheers") with goodbye message → rating prompt.
+- Auto-close after 5 min inactivity with notice → rating prompt.
+- Spam detection: 3 repeated/low-quality messages → warning + 30s cooldown. **No** rating after spam.
+- Rating prompt: 1–5 stars + optional feedback box → stored in `support_ratings`.
 
-New file `src/lib/email-templates/_shared/RevizoLayout.tsx` providing:
+### EduOwl
+- No auto-close, no rating, no ticket creation. Stays open until user closes.
 
-- `RevizoEmailShell` — white outer body, soft gradient backdrop band, centered glass card (rounded, soft border, subtle shadow, faint glow), Revizo wordmark header matching the navbar (gradient text logo, no random emojis), footer with address, preferences link, and conditional unsubscribe link.
-- `RevizoButton` — gradient CTA matching dashboard buttons.
-- `RevizoBadge`, `RevizoDivider`, `RevizoInfoBox`, `RevizoMutedNote` — small reusable bits.
-- Mobile-first inline styles, system font stack, max-width 560px.
+### Support tickets
+- New table `support_tickets` with auto-generated ID `REV-000001` format (sequence).
+- Created on first user message in a Support conversation. Stores: ticket_id, user_email, user_id (nullable), message, page_url, user_agent, logged_in flag, status (`open` | `pending_admin_response` | `responded` | `closed`), quick_check_passed, timestamps, rating, feedback, closure_reason.
+- Email to `kadominique11@gmail.com` via Resend with subject `[REV-000123] New Revizo Support Message` (or `[…] Revizo Login Support Request` if "login" detected). Body includes all ticket fields.
+- After submit, chat confirms: "Thanks — Revizo Support has received your message. Your ticket ID is REV-000123."
+- Admin reply mechanism is out of scope for this phase (status flips manual via DB / future admin UI) — tickets remain `open`/`pending_admin_response` until manually flipped.
 
-Every template imports from this shell so styling stays consistent.
+## Phase 3 — Premium glassmorphism navbar dropdowns
+- Restructure `Navbar.tsx` into dropdowns: **Study** (Past Papers, Flashcards, Timetable, Tutors), **Shop** (Predicted Papers, Bundles), **Progress** (Grade Boundaries, Revision Tracker, Exam Progress), **Dashboard** link, **Profile** dropdown (Settings, Sign out).
+- Built on Radix `NavigationMenu` for hover+click+keyboard support.
+- Styling: dark translucent panels, strong `backdrop-blur-xl`, soft white/blue/purple border, glow shadow, rounded-2xl, hover items slide right 2px + glass highlight, 180ms cubic-bezier fade+slide+scale animation.
+- Active route gets subtle pill highlight.
 
-## 3. Templates (all branded, all using shared shell)
+> Note: "Revision Tracker" and "Exam Progress" routes don't exist yet. I'll add them as dropdown items that link to `/dashboard` (or `/dashboard#tracker` anchors) for now and flag this — let me know if you want full new pages built (separate task).
 
-Transactional (no marketing consent needed):
-- `welcome.tsx` — first sign-up welcome
-- `purchase-confirmation.tsx` — already exists, rewrap in shared shell
-- `account-deletion.tsx` — already exists, rewrap in shared shell
-- `exam-reminder.tsx` — upcoming exam countdown nudge
-- `streak-reminder.tsx` — daily streak/"you vs you" reminder (10 rotating variants from your brief)
-- `daily-revision.tsx` — 3 rotating variants from your brief
+## Phase 4 — Clean navbar in every state
+- Signed-in: logo • Study • Shop • Progress • Dashboard • Profile dropdown. Hide Sign in / Get Started.
+- Signed-out: logo • Study • Shop • Progress • Sign in • Get Started. Hide Profile / Settings / Sign out.
+- Mobile: animated hamburger → full-width glass sheet with collapsible Study/Shop/Progress groups, smooth expand/collapse. Sign in/Get Started or Profile/Sign out at bottom depending on auth state. Single source of truth — no duplicated buttons.
 
-Marketing (require consent + include unsubscribe link):
-- `predicted-paper-promo.tsx` — 6 rotating variants
-- `bundle-promo.tsx` — 6 rotating variants (incl. subject-personalised)
-
-Each rotating template accepts a `variant` prop. Copy lifted verbatim from your brief, with `{firstName}`, `{streak}`, `{subject}`, `{examBoard}`, `{lastSubject}`, `{daysUntilExam}`, `{recommendedPaper}`, `{recommendedBundle}` interpolation where relevant. No guaranteed-grades wording, no fake discounts.
-
-## 4. User preferences
-
-New `email_preferences` table (one row per user):
-
-- `marketing_opt_in` (bool, default false)
-- `streak_reminders` (bool, default true)
-- `daily_revision_reminders` (bool, default true)
-- `exam_reminders` (bool, default true)
-- `predicted_paper_promos` (bool, default false — requires marketing consent)
-- `bundle_promos` (bool, default false — requires marketing consent)
-- `last_streak_variant`, `last_predicted_variant`, `last_bundle_variant`, `last_daily_variant` (smallint, for "don't send same variant twice in a row")
-- `last_sent_at_*` per category, for frequency capping
-- RLS: user can read/update own row; service_role full access.
-
-UI: new `src/components/revizo/EmailPreferences.tsx` panel added to `/dashboard/settings` (or the existing settings route) with toggles + an explanation that marketing toggles control promo emails. The public unsubscribe page also updates the marketing toggle.
-
-## 5. Rotation + frequency rules
-
-Server helper `src/lib/email/rotation.ts`:
-
-- `pickNextVariant(userId, kind, totalVariants)` — reads `last_*_variant`, returns next index that isn't the previous one, updates the row after send.
-- `canSend(userId, kind)` — returns false if `last_sent_at_*` is within the per-kind cooldown:
-  - streak: max 1/day
-  - daily revision: max 1/day, and not same day as streak
-  - exam reminders: 7-day, 3-day, 1-day before each exam (idempotency key per exam+window)
-  - predicted promo: max 1/week
-  - bundle promo: max 1/week, and at least 3 days after a predicted promo
-- All sends require the user's preference flag to be on, plus marketing consent for promo kinds.
-
-## 6. Triggers
-
-- Welcome: send from server fn called by the existing first-login flow (replace localStorage-only welcome overlay's email side, the overlay stays as UI).
-- Purchase confirmation: already triggered from Stripe webhook — keep working even if email fails (wrap in try/catch, log to `email_send_log`, never throw back to webhook handler so unlock still succeeds).
-- Account deletion confirmation: from existing deletion server fn.
-- Exam reminders / streak / daily revision / promos: new server route `/api/public/cron/send-scheduled-emails` (apikey-protected), invoked by a new `pg_cron` job hourly. The route:
-  1. queries users with relevant preferences enabled,
-  2. picks personalisation data + variant,
-  3. enqueues via the standard app email sender,
-  4. logs failures and continues — never throws.
-
-## 7. Pricing copy (honest, premium)
-
-- Update `src/routes/predicted.tsx`, `src/routes/bundles.tsx`, `src/routes/bundles.$slug.tsx`, and the predicted/bundle promo emails:
-  - Replace any "X% off" / fake-discount wording with badges: `Launch Price`, `Early Access`, `Best Value`, `Most Popular`, `Bundle Deal`, `Save with Bundle`.
-  - For bundles, compute savings only from real sum-of-individual-paper prices vs bundle price; only show "save £X vs buying separately" when that math is genuinely positive.
-  - Glassmorphism pricing cards + CTAs `Get Predicted Paper`, `Start Practising`, `View Bundle`, `Get the Bundle`.
-  - No guaranteed grades / guaranteed questions wording anywhere.
-
-## 8. Safety + observability
-
-- All sends go through server functions / server routes — no API keys in client bundles.
-- Every send wrapped: failures are caught, logged to `email_send_log` (`status: 'failed'` with truncated error), and never propagate to user-facing flows.
-- Suppression list is respected by the standard send route — no extra work needed.
-- Unsubscribe link in every promo email; transactional emails get a "manage preferences" link instead.
+## Phase 5 — Verification
+- Visit preview at `/`, `/dashboard`, `/sign-in` on desktop + mobile viewports.
+- Confirm: buttons labelled correctly, greetings fire, sounds play after interaction, tickets create + email sends, dropdowns animate, no duplicate nav items, signed-in/out states clean.
 
 ## Technical notes
+- **DB migration** for `support_tickets` + `support_ratings` + sequence for ticket IDs (requires your approval — I'll surface it via the migration tool).
+- **Email**: Resend already configured (`RESEND_API_KEY` present). New server fn `createSupportTicket` sends mail + inserts row.
+- **Sounds**: WebAudio API generated tones — zero new assets, no autoplay issues.
+- **No reCAPTCHA** added (per earlier instruction).
 
-- Email domain status check first; if domain isn't set up I'll open the setup dialog before continuing.
-- TanStack server fns + `/api/public/*` route for cron. No Supabase Edge Functions.
-- New migration: `email_preferences` table + RLS + GRANTs + trigger to auto-insert on new profile.
-- New `pg_cron` job calling the public cron route with the anon key.
-- Will register `attachSupabaseAuth` if not already wired (check first).
+## Scope confirmations needed
+1. OK to add `support_tickets` / `support_ratings` tables via migration?
+2. OK that "Revision Tracker" and "Exam Progress" dropdown items link to `/dashboard` for now (full pages are a separate task)?
+3. OK that admin-reply UI is out of scope here (you'd flip ticket status manually for now)?
 
-## Out of scope (confirm if you want these too)
-
-- Re-engagement / win-back emails (you didn't list these and they edge into marketing).
-- A separate "weekly digest" — current plan only does the daily/streak/exam/promo cadence you described.
-- Localisation — emails will be English only for now.
-
-Want me to proceed with this exact plan? If anything (cooldown windows, which page hosts the preferences UI, whether welcome email replaces the overlay or runs alongside it) should change, tell me and I'll revise before building.
+Reply "go" (or with answers) and I'll start with Phase 1.
