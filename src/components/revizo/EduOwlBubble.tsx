@@ -1,49 +1,86 @@
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, Send, X, Loader2 } from "lucide-react";
+import { Send, X, Loader2, Volume2, VolumeX } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { sendEduOwlMessage } from "@/lib/eduowl.functions";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
+import { playSendSound, playReceiveSound, playRejectSound, isMuted, setMuted } from "@/lib/sounds";
 import { toast } from "sonner";
 
 type Msg = { role: "user" | "assistant"; content: string };
+
+const GREETING: Msg = {
+  role: "assistant",
+  content: "Hi, I'm EduOwl 👋 What would you like help revising today? I can help with revision, homework, equations, study plans, timetables, motivation, or subject explanations.",
+};
 
 export function EduOwlBubble() {
   const { user } = useAuth();
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const [open, setOpen] = useState(false);
+  const [muted, setMutedState] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const send = useServerFn(sendEduOwlMessage);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastMsgRef = useRef("");
 
+  useEffect(() => { setMutedState(isMuted()); }, []);
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-  }, [messages, open]);
+  }, [messages, open, waiting]);
+
+  // Auto-greet on open
+  useEffect(() => {
+    if (open && messages.length === 0) {
+      setMessages([GREETING]);
+      setTimeout(() => playReceiveSound(), 200);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   if (!user) return null;
 
+  const handleMute = () => {
+    const next = !muted;
+    setMutedState(next);
+    setMuted(next);
+  };
+
   const submit = async (text: string) => {
     const t = text.trim();
-    if (!t || sending) return;
+    if (!t || sending || waiting) return;
+    if (t === lastMsgRef.current) {
+      toast.error("Looks like a duplicate — please change your message.");
+      playRejectSound();
+      return;
+    }
+    lastMsgRef.current = t;
     setMessages((m) => [...m, { role: "user", content: t }]);
     setInput("");
+    playSendSound();
+
+    setWaiting(true);
+    const delay = 2500 + Math.random() * 1000;
+    await new Promise((r) => setTimeout(r, delay));
     setSending(true);
     try {
       await ensureClerkSupabaseToken({ action: "eduowl bubble", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      const res = await send({
-        data: { conversationId, content: t },
-      });
+      const res = await send({ data: { conversationId, content: t } });
       setConversationId(res.conversationId);
       setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
+      playReceiveSound();
     } catch (e) {
       logProtectedActionError("eduowl bubble", e);
+      playRejectSound();
       toast.error(e instanceof Error ? e.message : "EduOwl couldn't reply");
     } finally {
+      setWaiting(false);
       setSending(false);
     }
   };
@@ -52,10 +89,11 @@ export function EduOwlBubble() {
     <>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-5 right-5 z-40 h-16 w-16 rounded-full inline-flex items-center justify-center hover:scale-110 transition-transform"
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 h-12 pl-1.5 pr-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform"
         aria-label="Open EduOwl"
       >
-        <EduOwl3D size={64} interactive={false} />
+        <EduOwl3D size={36} interactive={false} />
+        <span className="text-sm font-semibold text-foreground">EduOwl</span>
       </button>
 
       {open && (
@@ -66,18 +104,15 @@ export function EduOwlBubble() {
               <div className="text-sm font-semibold text-foreground">EduOwl</div>
               <div className="text-[11px] text-muted-foreground">Your Revizo study buddy</div>
             </div>
-            <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground" aria-label="Close">
+            <button onClick={handleMute} className="text-muted-foreground hover:text-foreground p-1" aria-label={muted ? "Unmute" : "Mute"} title={muted ? "Unmute" : "Mute"}>
+              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            </button>
+            <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground p-1" aria-label="Close">
               <X className="h-4 w-4" />
             </button>
           </header>
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
-            {messages.length === 0 && (
-              <div className="text-sm text-muted-foreground text-center py-6">
-                <Sparkles className="h-5 w-5 mx-auto mb-2 text-primary" />
-                Ask me about revision, your timetable, or how to use Revizo safely.
-              </div>
-            )}
             {messages.map((m, i) => (
               <div
                 key={i}
@@ -90,40 +125,35 @@ export function EduOwlBubble() {
                 {m.content}
               </div>
             ))}
-            {sending && (
+            {(waiting || sending) && (
               <div className="bg-white/[0.06] text-muted-foreground rounded-2xl px-3 py-2 text-sm inline-flex items-center gap-2">
-                <Loader2 className="h-3 w-3 animate-spin" /> EduOwl is thinking…
+                <Loader2 className="h-3 w-3 animate-spin" /> EduOwl is typing…
               </div>
             )}
           </div>
 
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              submit(input);
-            }}
+            onSubmit={(e) => { e.preventDefault(); submit(input); }}
             className="border-t border-border/60 p-2 flex items-end gap-2"
           >
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  submit(input);
-                }
+                if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(input); }
               }}
               rows={1}
               maxLength={4000}
               placeholder="Ask EduOwl…"
-              className="flex-1 resize-none rounded-xl bg-white/[0.03] border border-border/60 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              disabled={sending || waiting}
+              className="flex-1 resize-none rounded-xl bg-white/[0.03] border border-border/60 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
             />
             <button
               type="submit"
-              disabled={sending || !input.trim()}
+              disabled={sending || waiting || !input.trim()}
               className="h-9 px-3 inline-flex items-center rounded-xl bg-brand-gradient text-primary-foreground text-sm font-medium disabled:opacity-40"
             >
-              <Send className="h-4 w-4" />
+              {sending || waiting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </button>
           </form>
         </div>
