@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 
 export function useCountdown(targetIso: string) {
-  const [now, setNow] = useState(() => Date.now());
+  // SSR-safe: start at the target (diff=0) so server and first client render
+  // produce identical HTML. Real countdown starts after mount.
+  const [now, setNow] = useState(() => new Date(targetIso).getTime());
   useEffect(() => {
+    setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [targetIso]);
 
   const diff = Math.max(0, new Date(targetIso).getTime() - now);
   const days = Math.floor(diff / 86_400_000);
