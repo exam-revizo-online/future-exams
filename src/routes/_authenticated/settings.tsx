@@ -164,20 +164,41 @@ function SettingsPage() {
     finally { setUploadingAvatar(false); }
   };
 
-  // Delete flow
+  // Delete flow — 2 steps: leaving reason -> final 30-day warning + typed confirm
+  type DeleteStep = "reason" | "confirm";
+  type LeaveReason = "no_longer_needed" | "not_using_enough" | "found_alternative" | "technical_issues" | "other";
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteStep, setDeleteStep] = useState<DeleteStep>("reason");
+  const [leaveReason, setLeaveReason] = useState<LeaveReason | null>(null);
+  const [leaveDetails, setLeaveDetails] = useState("");
   const [confirmPhrase, setConfirmPhrase] = useState("");
   const [countdown, setCountdown] = useState(5);
   const [deleting, setDeleting] = useState(false);
   const requiredPhrase = "I want to permanently delete my Revizo account";
 
+  const REASONS: { value: LeaveReason; label: string }[] = [
+    { value: "no_longer_needed", label: "I don't need Revizo anymore" },
+    { value: "not_using_enough", label: "I'm not using it enough" },
+    { value: "found_alternative", label: "I found another revision tool" },
+    { value: "technical_issues", label: "I'm having account or technical issues" },
+    { value: "other", label: "Other / I'm not sure" },
+  ];
+
   useEffect(() => {
-    if (!deleteOpen) { setCountdown(5); setConfirmPhrase(""); return; }
+    if (!deleteOpen) {
+      setDeleteStep("reason");
+      setLeaveReason(null);
+      setLeaveDetails("");
+      setCountdown(5);
+      setConfirmPhrase("");
+      return;
+    }
+    if (deleteStep !== "confirm") return;
     if (confirmPhrase.trim() !== requiredPhrase) return;
     if (countdown <= 0) return;
     const t = setTimeout(() => setCountdown((c) => c - 1), 1000);
     return () => clearTimeout(t);
-  }, [deleteOpen, confirmPhrase, countdown]);
+  }, [deleteOpen, deleteStep, confirmPhrase, countdown]);
 
   const canDelete = confirmPhrase.trim() === requiredPhrase && countdown === 0 && !deleting;
 
@@ -185,10 +206,14 @@ function SettingsPage() {
     setDeleting(true);
     try {
       await ensureClerkSupabaseToken({ action: "settings delete account", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      await deleteFn({ data: { confirmPhrase } });
+      await deleteFn({ data: {
+        confirmPhrase,
+        reason: leaveReason ?? undefined,
+        reasonDetails: leaveReason === "other" ? leaveDetails.trim() || undefined : undefined,
+      } });
       try { await clerk.signOut(); } catch (e) { console.warn("clerk signOut after delete", e); }
       try { await supabase.auth.signOut(); } catch (e) { console.warn("supabase signOut after delete", e); }
-      toast.success("Your account has been deleted.");
+      toast.success("Your account has been deactivated. Check your email for next steps.");
       window.location.replace("/");
     } catch (e) { logProtectedActionError("settings delete account", e); toast.error(e instanceof Error ? e.message : "Could not delete"); setDeleting(false); }
   };
@@ -329,7 +354,7 @@ function SettingsPage() {
             <div className="flex-1">
               <h2 className="font-semibold">Delete account</h2>
               <p className="text-sm text-muted-foreground mt-1">
-                Permanently deletes your Revizo account, dashboard, purchases and saved data. Digital products are non-refundable.
+                Deactivates your account today and schedules permanent deletion in 30 days. You can sign back in before then to reactivate. Digital products are non-refundable once access has been provided.
               </p>
               <Button variant="destructive" className="mt-3" onClick={() => setDeleteOpen(true)}>
                 <Trash2 className="h-4 w-4 mr-1.5" /> Delete my account
@@ -341,24 +366,74 @@ function SettingsPage() {
 
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-destructive">Permanently delete your account</DialogTitle>
-            <DialogDescription>
-              This is final. You'll lose access to your dashboard, purchases, downloads and saved data. Digital products are non-refundable.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Label className="text-xs text-muted-foreground">Type to confirm:</Label>
-            <p className="text-xs text-muted-foreground font-mono">{requiredPhrase}</p>
-            <Input value={confirmPhrase} onChange={(e) => setConfirmPhrase(e.target.value)} className="glass border-border/60" />
-          </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setDeleteOpen(false)}>Cancel</Button>
-            <Button variant="destructive" disabled={!canDelete} onClick={handleDelete}>
-              {deleting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null}
-              {countdown > 0 && confirmPhrase.trim() === requiredPhrase ? `Delete (${countdown})` : "Yes, permanently delete my account"}
-            </Button>
-          </DialogFooter>
+          {deleteStep === "reason" ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Why are you leaving Revizo?</DialogTitle>
+                <DialogDescription>
+                  Your feedback helps us improve. This is optional — you can pick "Other / I'm not sure" or skip details.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-2">
+                {REASONS.map((r) => (
+                  <button
+                    key={r.value}
+                    type="button"
+                    onClick={() => setLeaveReason(r.value)}
+                    className={`w-full text-left px-3 py-2.5 rounded-xl border text-sm transition-colors ${
+                      leaveReason === r.value
+                        ? "bg-brand-gradient text-primary-foreground border-transparent"
+                        : "glass border-border/60 hover:bg-secondary/60"
+                    }`}
+                  >
+                    {r.label}
+                  </button>
+                ))}
+                {leaveReason === "other" && (
+                  <Textarea
+                    value={leaveDetails}
+                    onChange={(e) => setLeaveDetails(e.target.value)}
+                    maxLength={500}
+                    placeholder="Tell us more if you want to."
+                    className="mt-2 glass border-border/60"
+                  />
+                )}
+              </div>
+              <DialogFooter>
+                <Button variant="ghost" onClick={() => setDeleteOpen(false)}>Cancel</Button>
+                <Button
+                  onClick={() => setDeleteStep("confirm")}
+                  className="bg-brand-gradient text-primary-foreground border-0"
+                >
+                  Continue
+                </Button>
+              </DialogFooter>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-destructive">Confirm account deletion</DialogTitle>
+                <DialogDescription>
+                  Your account will be deactivated today and scheduled for permanent deletion in 30 days.
+                  You can sign back in before then to reactivate it.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3">
+                <Label className="text-xs text-muted-foreground">Type to confirm:</Label>
+                <p className="text-xs text-muted-foreground font-mono">{requiredPhrase}</p>
+                <Input value={confirmPhrase} onChange={(e) => setConfirmPhrase(e.target.value)} className="glass border-border/60" />
+              </div>
+              <DialogFooter>
+                <Button variant="ghost" onClick={() => setDeleteStep("reason")}>Back</Button>
+                <Button variant="destructive" disabled={!canDelete} onClick={handleDelete}>
+                  {deleting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null}
+                  {countdown > 0 && confirmPhrase.trim() === requiredPhrase
+                    ? `Continue with deletion (${countdown})`
+                    : "Continue with deletion"}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>

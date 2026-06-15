@@ -16,6 +16,10 @@ export interface ProfileRow {
   subjects: string[];
   reminders_opt_in: boolean;
   onboarding_completed_at: string | null;
+  account_status: "active" | "pending_deletion" | "deactivated";
+  deletion_requested_at: string | null;
+  deletion_scheduled_at: string | null;
+  reactivated_at: string | null;
 }
 
 export function useProfile() {

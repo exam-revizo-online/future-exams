@@ -3,10 +3,10 @@ import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth, useUser } from "@clerk/tanstack-react-start";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 import { ensureClerkSupabaseToken } from "@/integrations/clerk/token-bridge";
-import { ensureProfile } from "@/lib/profile.functions";
+import { ensureProfile, getMyProfile } from "@/lib/profile.functions";
 import { WelcomeOverlay } from "@/components/revizo/WelcomeOverlay";
+import { PremiumLoader } from "@/components/revizo/PremiumLoader";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
@@ -17,6 +17,7 @@ function AuthenticatedLayout() {
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const { user } = useUser();
   const ensure = useServerFn(ensureProfile);
+  const fetchProfile = useServerFn(getMyProfile);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -37,11 +38,21 @@ function AuthenticatedLayout() {
         return;
       }
 
-      // Best-effort: make sure a profile row exists. Never blocks the user.
       try {
         await ensure();
       } catch (err) {
         console.warn("[auth-guard] ensureProfile failed (continuing)", err);
+      }
+
+      // Status check — block pending_deletion users from the dashboard.
+      try {
+        const profile = await fetchProfile();
+        if (profile && profile.account_status !== "active") {
+          navigate({ to: "/reactivate" });
+          return;
+        }
+      } catch (err) {
+        console.warn("[auth-guard] status check failed (continuing)", err);
       }
 
       if (!cancelled) setReady(true);
@@ -49,13 +60,14 @@ function AuthenticatedLayout() {
 
     void run();
     return () => { cancelled = true; };
-  }, [isLoaded, isSignedIn, user?.id, navigate, getToken, ensure]);
+  }, [isLoaded, isSignedIn, user?.id, navigate, getToken, ensure, fetchProfile]);
 
   if (!ready) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-muted-foreground">
-        <Loader2 className="h-5 w-5 animate-spin mr-2" /> Loading your account…
-      </div>
+      <PremiumLoader
+        variant="full"
+        label="Loading your Revizo account…"
+      />
     );
   }
 

@@ -663,9 +663,13 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_status: string
           avatar_url: string | null
           bio: string | null
           created_at: string
+          deletion_reason: string | null
+          deletion_reason_details: string | null
+          deletion_requested_at: string | null
           deletion_scheduled_at: string | null
           display_name: string | null
           exam_board: string | null
@@ -674,6 +678,7 @@ export type Database = {
           onboarding: Json
           onboarding_completed_at: string | null
           qualification: string | null
+          reactivated_at: string | null
           reminders_opt_in: boolean
           subjects: string[]
           updated_at: string
@@ -681,9 +686,13 @@ export type Database = {
           year_group: string | null
         }
         Insert: {
+          account_status?: string
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          deletion_reason?: string | null
+          deletion_reason_details?: string | null
+          deletion_requested_at?: string | null
           deletion_scheduled_at?: string | null
           display_name?: string | null
           exam_board?: string | null
@@ -692,6 +701,7 @@ export type Database = {
           onboarding?: Json
           onboarding_completed_at?: string | null
           qualification?: string | null
+          reactivated_at?: string | null
           reminders_opt_in?: boolean
           subjects?: string[]
           updated_at?: string
@@ -699,9 +709,13 @@ export type Database = {
           year_group?: string | null
         }
         Update: {
+          account_status?: string
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          deletion_reason?: string | null
+          deletion_reason_details?: string | null
+          deletion_requested_at?: string | null
           deletion_scheduled_at?: string | null
           display_name?: string | null
           exam_board?: string | null
@@ -710,6 +724,7 @@ export type Database = {
           onboarding?: Json
           onboarding_completed_at?: string | null
           qualification?: string | null
+          reactivated_at?: string | null
           reminders_opt_in?: boolean
           subjects?: string[]
           updated_at?: string
@@ -720,6 +735,7 @@ export type Database = {
       }
       purchases: {
         Row: {
+          access_granted_at: string | null
           amount_pence: number
           bundle_id: string | null
           confirmation_email_sent: boolean
@@ -732,12 +748,21 @@ export type Database = {
           paper_label: string | null
           pdf_path: string | null
           predicted_paper_id: string | null
+          refund_checked_at: string | null
+          refund_reason: string | null
+          refund_status: string
+          refunded_at: string | null
           status: string
+          stripe_payment_intent_id: string | null
+          stripe_refund_id: string | null
           stripe_session_id: string | null
+          unlock_error: string | null
+          unlock_status: string
           updated_at: string
           user_id: string | null
         }
         Insert: {
+          access_granted_at?: string | null
           amount_pence: number
           bundle_id?: string | null
           confirmation_email_sent?: boolean
@@ -750,12 +775,21 @@ export type Database = {
           paper_label?: string | null
           pdf_path?: string | null
           predicted_paper_id?: string | null
+          refund_checked_at?: string | null
+          refund_reason?: string | null
+          refund_status?: string
+          refunded_at?: string | null
           status?: string
+          stripe_payment_intent_id?: string | null
+          stripe_refund_id?: string | null
           stripe_session_id?: string | null
+          unlock_error?: string | null
+          unlock_status?: string
           updated_at?: string
           user_id?: string | null
         }
         Update: {
+          access_granted_at?: string | null
           amount_pence?: number
           bundle_id?: string | null
           confirmation_email_sent?: boolean
@@ -768,8 +802,16 @@ export type Database = {
           paper_label?: string | null
           pdf_path?: string | null
           predicted_paper_id?: string | null
+          refund_checked_at?: string | null
+          refund_reason?: string | null
+          refund_status?: string
+          refunded_at?: string | null
           status?: string
+          stripe_payment_intent_id?: string | null
+          stripe_refund_id?: string | null
           stripe_session_id?: string | null
+          unlock_error?: string | null
+          unlock_status?: string
           updated_at?: string
           user_id?: string | null
         }
@@ -887,9 +929,12 @@ export type Database = {
           logged_in: boolean
           message: string
           page_url: string | null
+          purchase_id: string | null
           quick_check_passed: boolean | null
           rating: number | null
+          refund_status: string | null
           status: string
+          stripe_refund_id: string | null
           ticket_id: string
           updated_at: string
           user_agent: string | null
@@ -906,9 +951,12 @@ export type Database = {
           logged_in?: boolean
           message: string
           page_url?: string | null
+          purchase_id?: string | null
           quick_check_passed?: boolean | null
           rating?: number | null
+          refund_status?: string | null
           status?: string
+          stripe_refund_id?: string | null
           ticket_id?: string
           updated_at?: string
           user_agent?: string | null
@@ -925,16 +973,27 @@ export type Database = {
           logged_in?: boolean
           message?: string
           page_url?: string | null
+          purchase_id?: string | null
           quick_check_passed?: boolean | null
           rating?: number | null
+          refund_status?: string | null
           status?: string
+          stripe_refund_id?: string | null
           ticket_id?: string
           updated_at?: string
           user_agent?: string | null
           user_email?: string | null
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_purchase_id_fkey"
+            columns: ["purchase_id"]
+            isOneToOne: false
+            referencedRelation: "purchases"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       suppressed_emails: {
         Row: {

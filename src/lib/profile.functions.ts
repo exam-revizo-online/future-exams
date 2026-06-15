@@ -80,7 +80,7 @@ export const getMyProfile = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await supabaseAdmin
       .from("profiles")
-      .select("id, username, display_name, bio, avatar_url, qualification, exam_board, year_group, exam_year, subjects, reminders_opt_in, onboarding_completed_at")
+      .select("id, username, display_name, bio, avatar_url, qualification, exam_board, year_group, exam_year, subjects, reminders_opt_in, onboarding_completed_at, account_status, deletion_requested_at, deletion_scheduled_at, reactivated_at")
       .eq("id", context.userId)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -97,6 +97,10 @@ export const getMyProfile = createServerFn({ method: "GET" })
       subjects: string[];
       reminders_opt_in: boolean;
       onboarding_completed_at: string | null;
+      account_status: "active" | "pending_deletion" | "deactivated";
+      deletion_requested_at: string | null;
+      deletion_scheduled_at: string | null;
+      reactivated_at: string | null;
     };
   });
 
@@ -255,17 +259,27 @@ export const getAvatarUploadUrl = createServerFn({ method: "POST" })
   });
 
 /**
- * Schedules account deletion 30 days from now (soft delete).
- * Sends the "scheduled" email; account is hard-deleted by the cron after 30 days,
- * which then sends the final permanent-deletion email.
+ * Schedules account deactivation. Account is marked pending_deletion and
+ * scheduled for permanent deletion in 30 days. Stores leaving reason.
+ * The user can sign back in during the 30-day window to reactivate.
  *
  * Email failure NEVER blocks the deletion request being recorded.
  */
+const DeletionReasonSchema = z.object({
+  confirmPhrase: z.string(),
+  reason: z.enum([
+    "no_longer_needed",
+    "not_using_enough",
+    "found_alternative",
+    "technical_issues",
+    "other",
+  ]).optional(),
+  reasonDetails: z.string().max(500).optional(),
+});
+
 export const deleteMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({
-    confirmPhrase: z.string(),
-  }).parse(input))
+  .inputValidator((input: unknown) => DeletionReasonSchema.parse(input))
   .handler(async ({ data, context }) => {
     if (data.confirmPhrase.trim() !== "I want to permanently delete my Revizo account") {
       throw new Error("Confirmation phrase does not match.");
@@ -273,21 +287,29 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
 
     const { data: profile } = await supabaseAdmin
       .from("profiles")
-      .select("display_name, deletion_scheduled_at")
+      .select("display_name, deletion_scheduled_at, account_status")
       .eq("id", context.userId)
       .maybeSingle();
 
-    // Idempotent: if already scheduled, don't reset the clock or re-send the email.
-    if (profile?.deletion_scheduled_at) {
-      return { ok: true, alreadyScheduled: true };
+    // Idempotent: if already pending, don't reset the clock or re-send the email.
+    if (profile?.deletion_scheduled_at && profile.account_status === "pending_deletion") {
+      return { ok: true, alreadyScheduled: true, scheduledAt: profile.deletion_scheduled_at };
     }
 
-    const scheduledAt = new Date().toISOString();
+    const now = new Date();
+    const scheduledAt = new Date(now.getTime() + 30 * 86_400_000).toISOString();
+    const requestedAt = now.toISOString();
+
     const { error: schedErr } = await supabaseAdmin
       .from("profiles")
       .update({
+        account_status: "pending_deletion",
+        deletion_requested_at: requestedAt,
         deletion_scheduled_at: scheduledAt,
-        updated_at: scheduledAt,
+        reactivated_at: null,
+        deletion_reason: data.reason ?? null,
+        deletion_reason_details: data.reasonDetails?.trim() || null,
+        updated_at: requestedAt,
       })
       .eq("id", context.userId);
     if (schedErr) throw new Error(schedErr.message);
@@ -303,4 +325,48 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
 
     return { ok: true, scheduledAt };
   });
+
+/**
+ * Reactivate a pending_deletion account during the 30-day grace window.
+ * Only valid if deletion_scheduled_at is still in the future.
+ */
+export const reactivateMyAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: profile, error: readErr } = await supabaseAdmin
+      .from("profiles")
+      .select("account_status, deletion_scheduled_at")
+      .eq("id", context.userId)
+      .maybeSingle();
+    if (readErr) throw new Error(readErr.message);
+    if (!profile) throw new Error("Profile not found.");
+
+    if (profile.account_status === "active") {
+      return { ok: true, alreadyActive: true };
+    }
+
+    if (
+      !profile.deletion_scheduled_at ||
+      new Date(profile.deletion_scheduled_at).getTime() <= Date.now()
+    ) {
+      throw new Error("The reactivation window has expired.");
+    }
+
+    const now = new Date().toISOString();
+    const { error } = await supabaseAdmin
+      .from("profiles")
+      .update({
+        account_status: "active",
+        deletion_requested_at: null,
+        deletion_scheduled_at: null,
+        reactivated_at: now,
+        deletion_reason: null,
+        deletion_reason_details: null,
+        updated_at: now,
+      })
+      .eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 
