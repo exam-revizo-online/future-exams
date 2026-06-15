@@ -80,7 +80,7 @@ export const getMyProfile = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await supabaseAdmin
       .from("profiles")
-      .select("id, username, display_name, bio, avatar_url, qualification, exam_board, year_group, exam_year, subjects, reminders_opt_in, onboarding_completed_at, account_status, deletion_requested_at, scheduled_deletion_at, reactivated_at")
+      .select("id, username, display_name, bio, avatar_url, qualification, exam_board, year_group, exam_year, subjects, reminders_opt_in, onboarding_completed_at, account_status, deletion_requested_at, deletion_scheduled_at, reactivated_at")
       .eq("id", context.userId)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -99,7 +99,7 @@ export const getMyProfile = createServerFn({ method: "GET" })
       onboarding_completed_at: string | null;
       account_status: "active" | "pending_deletion" | "deactivated";
       deletion_requested_at: string | null;
-      scheduled_deletion_at: string | null;
+      deletion_scheduled_at: string | null;
       reactivated_at: string | null;
     };
   });
@@ -328,14 +328,14 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
 
 /**
  * Reactivate a pending_deletion account during the 30-day grace window.
- * Only valid if scheduled_deletion_at is still in the future.
+ * Only valid if deletion_scheduled_at is still in the future.
  */
 export const reactivateMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data: profile, error: readErr } = await supabaseAdmin
       .from("profiles")
-      .select("account_status, scheduled_deletion_at")
+      .select("account_status, deletion_scheduled_at")
       .eq("id", context.userId)
       .maybeSingle();
     if (readErr) throw new Error(readErr.message);
@@ -346,8 +346,8 @@ export const reactivateMyAccount = createServerFn({ method: "POST" })
     }
 
     if (
-      !profile.scheduled_deletion_at ||
-      new Date(profile.scheduled_deletion_at).getTime() <= Date.now()
+      !profile.deletion_scheduled_at ||
+      new Date(profile.deletion_scheduled_at).getTime() <= Date.now()
     ) {
       throw new Error("The reactivation window has expired.");
     }
@@ -358,7 +358,7 @@ export const reactivateMyAccount = createServerFn({ method: "POST" })
       .update({
         account_status: "active",
         deletion_requested_at: null,
-        scheduled_deletion_at: null,
+        deletion_scheduled_at: null,
         reactivated_at: now,
         deletion_reason: null,
         deletion_reason_details: null,
