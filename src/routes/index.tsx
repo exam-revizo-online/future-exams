@@ -7,7 +7,6 @@ import { Features } from "@/components/revizo/Features";
 import { PastPapers } from "@/components/revizo/PastPapers";
 import { PredictedPapers } from "@/components/revizo/PredictedPapers";
 import { ExamBoardCarousel } from "@/components/revizo/ExamBoardCarousel";
-import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { Footer } from "@/components/revizo/Footer";
 
 export const Route = createFileRoute("/")({
@@ -43,7 +42,6 @@ function Index() {
         <PredictedPapers />
       </main>
       <Footer />
-      <SupportWidget />
     </div>
   );
 }

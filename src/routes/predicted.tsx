@@ -5,7 +5,6 @@ import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { Lock, ShieldCheck, Sparkles, Loader2, UserPlus } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
-import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { predictedPapers, type PredictedPaper } from "@/lib/exam-data";
 import { createPredictedPaperCheckout } from "@/lib/checkout.functions";
 import {
@@ -294,7 +293,6 @@ function PredictedPage() {
       </Dialog>
 
       <Footer />
-      <SupportWidget />
     </div>
   );
 }

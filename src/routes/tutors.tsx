@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Search, Youtube, Star } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
-import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { tutors } from "@/lib/exam-data";
 import { Button } from "@/components/ui/button";
 
@@ -129,7 +128,6 @@ function TutorsPage() {
         </p>
       </main>
       <Footer />
-      <SupportWidget />
     </div>
   );
 }

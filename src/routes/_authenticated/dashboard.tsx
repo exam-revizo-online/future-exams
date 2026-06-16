@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
-import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
@@ -419,7 +418,6 @@ function Dashboard() {
           </div>
         </div>
       </main>
-      <SupportWidget />
     </div>
   );
 }

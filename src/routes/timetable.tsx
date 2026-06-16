@@ -3,7 +3,6 @@ import { CalendarDays, Archive, Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
-import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { upcomingExams, type Exam } from "@/lib/exam-data";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -110,7 +109,6 @@ function TimetablePage() {
         <p className="mt-6 text-xs text-muted-foreground">Sourced from official board timetables (AQA, Pearson Edexcel, OCR, WJEC, Eduqas, CCEA). Always confirm with your school or college.</p>
       </main>
       <Footer />
-      <SupportWidget />
     </div>
   );
 }

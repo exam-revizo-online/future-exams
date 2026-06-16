@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
-import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { BOUNDARY_SETS, findGrade, type BoundarySet } from "@/lib/grade-boundaries-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -259,7 +258,6 @@ function GradeBoundariesPage() {
         </div>
       </main>
       <Footer />
-      <SupportWidget />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { EduOwlBubble } from "@/components/revizo/EduOwlBubble";
+import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { ClerkAuthProvider } from "@/integrations/clerk/provider";
 import { getClerkPublishableKey } from "@/lib/clerk-config.functions";
 
@@ -150,6 +151,7 @@ function RootComponent() {
       <ClerkAuthProvider publishableKey={publishableKey}>
         <Outlet />
         <EduOwlBubble />
+        <SupportWidget />
         <Toaster position="top-center" theme="dark" />
       </ClerkAuthProvider>
     </QueryClientProvider>

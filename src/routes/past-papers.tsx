@@ -3,7 +3,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, FileText, Eye, Download, TrendingUp, Clock, ExternalLink, ScrollText } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
-import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { PaperPreviewModal } from "@/components/revizo/PaperPreviewModal";
 import { pastPapers, boardPapersUrl, type PastPaper } from "@/lib/exam-data";
 import { Button } from "@/components/ui/button";
@@ -207,7 +206,6 @@ function PastPapersPage() {
       </main>
       <PaperPreviewModal paper={preview} onOpenChange={(o) => !o && setPreview(null)} />
       <Footer />
-      <SupportWidget />
     </div>
   );
 }
