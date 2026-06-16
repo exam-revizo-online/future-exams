@@ -17,6 +17,7 @@ function hashEmail(email: string): string {
 }
 
 async function sendAccountDeletionEmail(recipient: string, firstName?: string): Promise<void> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   try {
     const element = React.createElement(AccountDeletionEmail, {
       firstName,
