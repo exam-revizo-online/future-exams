@@ -151,6 +151,7 @@ function RootComponent() {
       <ClerkAuthProvider publishableKey={publishableKey}>
         <Outlet />
         <EduOwlBubble />
+        <SupportWidget />
         <Toaster position="top-center" theme="dark" />
       </ClerkAuthProvider>
     </QueryClientProvider>
