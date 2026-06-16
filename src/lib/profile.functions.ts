@@ -5,7 +5,6 @@ import { z } from "zod";
 import { createHash } from "crypto";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 import { getClerkUserIdentity } from "@/integrations/clerk/server-auth.server";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { AccountDeletionEmail } from "@/lib/email-templates/account-deletion";
 
 const SITE_NAME = "Revizo";
@@ -18,6 +17,7 @@ function hashEmail(email: string): string {
 }
 
 async function sendAccountDeletionEmail(recipient: string, firstName?: string): Promise<void> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   try {
     const element = React.createElement(AccountDeletionEmail, {
       firstName,
@@ -57,6 +57,7 @@ async function sendAccountDeletionEmail(recipient: string, firstName?: string): 
 export const checkEmailAllowed = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ email: z.string().email().max(255) }).parse(input))
   .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin
       .from("blocked_identities")
       .select("id")
@@ -70,6 +71,7 @@ const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,20}$/;
 export const checkUsernameAvailability = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ username: z.string().regex(USERNAME_REGEX) }).parse(input))
   .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: available, error } = await supabaseAdmin.rpc("is_username_available", { _username: data.username.trim() });
     if (error) throw new Error(error.message);
     return { available: Boolean(available) };
@@ -78,6 +80,7 @@ export const checkUsernameAvailability = createServerFn({ method: "POST" })
 export const getMyProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("profiles")
       .select("id, username, display_name, bio, avatar_url, qualification, exam_board, year_group, exam_year, subjects, reminders_opt_in, onboarding_completed_at, account_status, deletion_requested_at, deletion_scheduled_at, reactivated_at")
@@ -108,6 +111,7 @@ export const setUsername = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ username: z.string().regex(USERNAME_REGEX) }).parse(input))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const u = data.username.trim();
     const ul = u.toLowerCase();
 
@@ -150,6 +154,7 @@ const OnboardingSchema = z.object({
 export const ensureProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: existing } = await supabaseAdmin
       .from("profiles")
       .select("id, onboarding_completed_at, username, display_name, subjects")
@@ -189,6 +194,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => OnboardingSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Validate username again (atomically) via the same flow.
     const ul = data.username.toLowerCase();
     const [{ data: banned }, { data: blocked }, { data: taken }] = await Promise.all([
@@ -233,6 +239,7 @@ export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => UpdateProfileSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("profiles").update({
       updated_at: new Date().toISOString(),
       ...(data.displayName !== undefined ? { display_name: data.displayName } : {}),
@@ -252,6 +259,7 @@ export const updateProfile = createServerFn({ method: "POST" })
 export const getAvatarUploadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const path = `${context.userId}/avatar.webp`;
     const { data, error } = await supabaseAdmin.storage.from("avatars").createSignedUploadUrl(path);
     if (error || !data) throw new Error(error?.message ?? "Failed to create upload URL");
@@ -281,6 +289,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => DeletionReasonSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (data.confirmPhrase.trim() !== "I want to permanently delete my Revizo account") {
       throw new Error("Confirmation phrase does not match.");
     }
@@ -333,6 +342,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
 export const reactivateMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profile, error: readErr } = await supabaseAdmin
       .from("profiles")
       .select("account_status, deletion_scheduled_at")

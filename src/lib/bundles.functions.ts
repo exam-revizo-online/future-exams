@@ -4,7 +4,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, getStripeErrorMessage, resolveCheckoutEnv } from "@/lib/stripe.server";
 import { PurchaseConfirmationEmail } from "@/lib/email-templates/purchase-confirmation";
 
@@ -41,6 +40,7 @@ export type BundleItemRow = {
 };
 
 export const listBundles = createServerFn({ method: "GET" }).handler(async (): Promise<BundleRow[]> => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
     .from("bundles")
     .select("id, slug, title, short_description, long_description, who_for, price_pence, stripe_price_id, included_items, badge, sort_order")
@@ -54,6 +54,7 @@ const slugSchema = z.object({ slug: z.string().min(1).max(64).regex(/^[a-z0-9-]+
 export const getBundleBySlug = createServerFn({ method: "GET" })
   .inputValidator((i: unknown) => slugSchema.parse(i))
   .handler(async ({ data }): Promise<BundleRow | null> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("bundles")
       .select("id, slug, title, short_description, long_description, who_for, price_pence, stripe_price_id, included_items, badge, sort_order")
@@ -66,6 +67,7 @@ export const getBundleBySlug = createServerFn({ method: "GET" })
 export const listBundleItems = createServerFn({ method: "GET" })
   .inputValidator((i: unknown) => slugSchema.parse(i))
   .handler(async ({ data }): Promise<BundleItemRow[]> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("bundle_items")
       .select("id, bundle_id, slug, kind, title, subject, exam_board, paper_label, notes, sort_order, bundles!inner(slug)")
@@ -92,6 +94,7 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => checkoutSchema.parse(i))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: bundle, error: bErr } = await supabaseAdmin
       .from("bundles")
       .select("id, slug, title, price_pence, stripe_price_id")

@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "users read own tickets" ON public.support_tickets;

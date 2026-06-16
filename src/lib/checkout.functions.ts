@@ -4,7 +4,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, getStripeErrorMessage, resolveCheckoutEnv, type StripeEnv } from "@/lib/stripe.server";
 import { PurchaseConfirmationEmail } from "@/lib/email-templates/purchase-confirmation";
 
@@ -17,6 +16,7 @@ async function sendPurchaseConfirmationEmail(opts: {
   recipient: string;
   paperLabel: string;
 }): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   try {
     const dashboardUrl = `https://${ROOT_DOMAIN}/dashboard`;
     const element = React.createElement(PurchaseConfirmationEmail, {
@@ -134,6 +134,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const stripeMode = resolveCheckoutEnv();
     const priceId = PRODUCT_PRICE_MAP[stripeMode][data.productKey];
     const clientToken = getConfiguredClientToken();
@@ -252,6 +253,7 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => verifySchema.parse(input))
   .handler(async ({ data, context }): Promise<VerifyOk | { error: string }> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userId, claims } = context;
     const userEmail = (claims as { email?: string } | null)?.email ?? null;
 
