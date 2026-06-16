@@ -9,11 +9,31 @@ import { playSendSound, playReceiveSound, playRejectSound, isMuted, setMuted } f
 import { toast } from "sonner";
 
 type Msg = { role: "user" | "assistant" | "system"; content: string };
+type SupportCategory = "account" | "payment" | "technical";
 
 const SOLVED_RE = /\b(thanks|thank you|cheers|sorted|fixed|done|that worked|problem solved|all good|ok thanks|okay thanks)\b/i;
 const INACTIVITY_MS = 5 * 60_000;
 const SPAM_LIMIT = 3;
 const SPAM_COOLDOWN_MS = 30_000;
+
+const QUICK_OPTIONS: { id: SupportCategory; label: string; followUp: string }[] = [
+  {
+    id: "account",
+    label: "Account / Login",
+    followUp: "Got it — what happens when you try to access your account?",
+  },
+  {
+    id: "payment",
+    label: "Payment / Download",
+    followUp:
+      "Okay — is this about a failed payment, being charged, Stripe checkout not opening, or a purchased paper not downloading?",
+  },
+  {
+    id: "technical",
+    label: "Technical Issue",
+    followUp: "Understood — what page did this happen on, and what device or browser are you using?",
+  },
+];
 
 function makeCaptcha() {
   const a = Math.floor(Math.random() * 8) + 2;
@@ -36,7 +56,7 @@ export function SupportWidget() {
   const [muted, setMutedState] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [waiting, setWaiting] = useState(false); // typing delay window
+  const [waiting, setWaiting] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [verified, setVerified] = useState(false);
   const [captcha, setCaptcha] = useState(() => makeCaptcha());
@@ -52,6 +72,16 @@ export function SupportWidget() {
   const [feedback, setFeedback] = useState("");
   const [cooldownUntil, setCooldownUntil] = useState(0);
 
+  // Greeting / quick-options state
+  const [hasGreeted, setHasGreeted] = useState(false);
+  const [showQuickOptions, setShowQuickOptions] = useState(false);
+  const [currentSupportCategory, setCurrentSupportCategory] = useState<SupportCategory | null>(null);
+
+  // Unread badge
+  const [unreadCount, setUnreadCount] = useState(0);
+  const openRef = useRef(open);
+  useEffect(() => { openRef.current = open; }, [open]);
+
   const spamCount = useRef(0);
   const lastMsgRef = useRef("");
   const inactivityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -65,45 +95,60 @@ export function SupportWidget() {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, open, waiting]);
 
-  const greeting = (): Msg[] => {
+  // Helper: append an assistant message and track unread when closed
+  const appendAssistant = useCallback((content: string, opts: { sound?: boolean } = { sound: true }) => {
+    setMessages((m) => [...m, { role: "assistant", content }]);
+    if (opts.sound !== false) playReceiveSound();
+    if (!openRef.current) setUnreadCount((c) => c + 1);
+  }, []);
+
+  const greetOnce = useCallback(() => {
+    if (hasGreeted) return;
     const warn = isSignedIn
       ? "Revizo Support is only for website, account, payment, download, and technical issues. For revision help, homework, equations, study questions, or timetable help, please use EduOwl instead."
       : "Revizo Support is only for website, account, payment, download, and technical issues. For revision help, homework, equations, study questions, or timetable help, please log in to use EduOwl.";
-    return [
+    setMessages([
       { role: "system", content: warn },
-      { role: "assistant", content: "Hello, welcome to Revizo Support. How can I help with your account, payment, download, login, or technical issue today?" },
-    ];
-  };
+      {
+        role: "assistant",
+        content:
+          "Hello, welcome to Revizo Support. How can I help with your account, payment, download, login, or technical issue today?",
+      },
+    ]);
+    setHasGreeted(true);
+    setShowQuickOptions(true);
+    setTimeout(() => playReceiveSound(), 200);
+  }, [hasGreeted, isSignedIn]);
 
   const resetInactivity = useCallback(() => {
     if (inactivityTimer.current) clearTimeout(inactivityTimer.current);
     if (!open || closed || !verified) return;
     inactivityTimer.current = setTimeout(() => {
-      setMessages((m) => [...m, { role: "assistant", content: "I'll close this support chat for now because there hasn't been any activity. You can reopen Revizo Support anytime if you still need help." }]);
+      appendAssistant(
+        "I'll close this support chat for now because there hasn't been any activity. You can reopen Revizo Support anytime if you still need help.",
+      );
       setClosureReason("inactive");
       setClosed(true);
       if (ticketId) setShowRating(true);
     }, INACTIVITY_MS);
-  }, [open, closed, verified, ticketId]);
+  }, [open, closed, verified, ticketId, appendAssistant]);
 
-  useEffect(() => { resetInactivity(); return () => { if (inactivityTimer.current) clearTimeout(inactivityTimer.current); }; }, [resetInactivity, messages.length]);
+  useEffect(() => {
+    resetInactivity();
+    return () => { if (inactivityTimer.current) clearTimeout(inactivityTimer.current); };
+  }, [resetInactivity, messages.length]);
 
-  // Greeting on open
+  // Greet only once when the widget is first opened AND verified
+  useEffect(() => {
+    if (open && verified && !hasGreeted) {
+      greetOnce();
+    }
+  }, [open, verified, hasGreeted, greetOnce]);
+
   const openWidget = () => {
     setOpen(true);
-    if (messages.length === 0 && verified) {
-      setMessages(greeting());
-      setTimeout(() => playReceiveSound(), 200);
-    }
+    setUnreadCount(0);
   };
-  useEffect(() => {
-    if (open && verified && messages.length === 0) {
-      setMessages(greeting());
-      setTimeout(() => playReceiveSound(), 200);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, verified]);
-
   const closeWidget = () => setOpen(false);
 
   const handleMute = () => {
@@ -138,6 +183,19 @@ export function SupportWidget() {
     }
   };
 
+  const handleQuickOption = (opt: typeof QUICK_OPTIONS[number]) => {
+    if (sending || waiting || closed) return;
+    setShowQuickOptions(false);
+    setCurrentSupportCategory(opt.id);
+    setMessages((m) => [
+      ...m,
+      { role: "user", content: opt.label },
+      { role: "assistant", content: opt.followUp },
+    ]);
+    playSendSound();
+    setTimeout(() => playReceiveSound(), 250);
+  };
+
   const send = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || sending || waiting || closed) return;
@@ -148,12 +206,19 @@ export function SupportWidget() {
       return;
     }
 
-    // Spam detection
     const dupe = trimmed === lastMsgRef.current;
     if (isLowQuality(trimmed) || dupe) {
       spamCount.current += 1;
       if (spamCount.current >= SPAM_LIMIT) {
-        setMessages((m) => [...m, { role: "user", content: trimmed }, { role: "assistant", content: "Please avoid sending repeated or spam messages. Revizo Support is only for genuine website, account, payment, download, and technical issues." }]);
+        setMessages((m) => [
+          ...m,
+          { role: "user", content: trimmed },
+          {
+            role: "assistant",
+            content:
+              "Please avoid sending repeated or spam messages. Revizo Support is only for genuine website, account, payment, download, and technical issues.",
+          },
+        ]);
         setCooldownUntil(Date.now() + SPAM_COOLDOWN_MS);
         spamCount.current = 0;
         playRejectSound();
@@ -166,9 +231,16 @@ export function SupportWidget() {
     spamCount.current = 0;
     lastMsgRef.current = trimmed;
 
-    // Logged-out first message: require email
-    const firstMessage = messages.filter((m) => m.role === "user").length === 0;
-    if (!user && firstMessage) {
+    // Hide quick options once the user types
+    setShowQuickOptions(false);
+
+    // Count only "real issue" user messages (exclude the quick-option label echoes)
+    const realIssueCount = messages.filter(
+      (m) => m.role === "user" && !QUICK_OPTIONS.some((q) => q.label === m.content),
+    ).length;
+    const firstRealMessage = realIssueCount === 0;
+
+    if (!user && firstRealMessage) {
       const email = guestEmail.trim();
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         setEmailError("Please enter a valid email so we can follow up.");
@@ -182,24 +254,24 @@ export function SupportWidget() {
     setInput("");
     playSendSound();
 
-    // Create ticket on the very first user message
-    if (firstMessage) {
+    if (firstRealMessage) {
       try {
         const pageUrl = typeof window !== "undefined" ? window.location.href : null;
         const userAgent = typeof navigator !== "undefined" ? navigator.userAgent : null;
+        const messageWithCategory = currentSupportCategory
+          ? `[${currentSupportCategory.toUpperCase()}] ${trimmed}`
+          : trimmed;
         const res = await mkTicket({
           data: {
-            message: trimmed,
+            message: messageWithCategory,
             userEmail: user?.email || guestEmail.trim() || null,
-            userId: user?.id || null,
             pageUrl,
             userAgent,
             quickCheckPassed: true,
           },
         });
         setTicketId(res.ticketId);
-        setMessages((m) => [...m, { role: "assistant", content: `Thanks — Revizo Support has received your message. Your ticket ID is ${res.ticketId}.` }]);
-        playReceiveSound();
+        appendAssistant(`Thanks — Revizo Support has received your message. Your ticket ID is ${res.ticketId}.`);
       } catch (e) {
         playRejectSound();
         toast.error(e instanceof Error ? e.message : "Could not create your ticket.");
@@ -207,20 +279,19 @@ export function SupportWidget() {
       }
     }
 
-    // Typing delay + AI reply
     setWaiting(true);
     const delay = 2500 + Math.random() * 1000;
     await new Promise((r) => setTimeout(r, delay));
     setSending(true);
     try {
       const { reply } = await chat({ data: { content: trimmed } });
-      setMessages((m) => [...m, { role: "assistant", content: reply }]);
-      playReceiveSound();
+      appendAssistant(reply);
 
-      // Solved detection
       if (SOLVED_RE.test(trimmed)) {
         setTimeout(() => {
-          setMessages((m) => [...m, { role: "assistant", content: "Glad I could help. I'll close this support chat now, but you can reopen Revizo Support anytime if you need more help." }]);
+          appendAssistant(
+            "Glad I could help. I'll close this support chat now, but you can reopen Revizo Support anytime if you need more help.",
+          );
           setClosureReason("solved");
           setClosed(true);
           if (ticketId) setShowRating(true);
@@ -242,14 +313,25 @@ export function SupportWidget() {
         className={`fixed bottom-6 z-40 inline-flex items-center gap-2 h-12 pl-2 pr-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform ${isSignedIn ? "left-6" : "right-6"}`}
         aria-label="Open Revizo Support"
       >
-        <span className="h-9 w-9 rounded-full bg-white/[0.06] flex items-center justify-center">
+        <span className="relative h-9 w-9 rounded-full bg-white/[0.06] flex items-center justify-center">
           <Logo size={22} />
+          {unreadCount > 0 && (
+            <span
+              className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center border-2 border-background shadow"
+              aria-label={`${unreadCount} unread support ${unreadCount === 1 ? "message" : "messages"}`}
+            >
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          )}
         </span>
         <span className="text-sm font-semibold text-foreground">Support</span>
       </button>
 
       {open && (
-        <div className={`fixed inset-0 z-50 flex items-end md:items-center p-0 md:p-4 bg-background/40 backdrop-blur-sm ${isSignedIn ? "md:justify-start" : "md:justify-end"}`} onClick={closeWidget}>
+        <div
+          className={`fixed inset-0 z-50 flex items-end md:items-center p-0 md:p-4 bg-background/40 backdrop-blur-sm ${isSignedIn ? "md:justify-start" : "md:justify-end"}`}
+          onClick={closeWidget}
+        >
           <div
             className={`glass-strong rounded-t-3xl md:rounded-3xl w-full md:w-[440px] md:max-h-[80vh] h-[88vh] md:h-[640px] flex flex-col animate-fade-up overflow-hidden ${isSignedIn ? "md:ml-6" : "md:mr-6"}`}
             onClick={(e) => e.stopPropagation()}
@@ -265,7 +347,12 @@ export function SupportWidget() {
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={handleMute} className="h-8 w-8 rounded-lg glass flex items-center justify-center" aria-label={muted ? "Unmute sounds" : "Mute sounds"} title={muted ? "Unmute" : "Mute"}>
+                <button
+                  onClick={handleMute}
+                  className="h-8 w-8 rounded-lg glass flex items-center justify-center"
+                  aria-label={muted ? "Unmute sounds" : "Mute sounds"}
+                  title={muted ? "Unmute" : "Mute"}
+                >
                   {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
                 </button>
                 <button onClick={closeWidget} className="h-8 w-8 rounded-lg glass flex items-center justify-center" aria-label="Close">
@@ -291,6 +378,21 @@ export function SupportWidget() {
                   </div>
                 );
               })}
+
+              {showQuickOptions && verified && !closed && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {QUICK_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleQuickOption(opt)}
+                      className="px-3.5 py-2 rounded-full glass border border-white/10 text-xs sm:text-sm font-medium text-foreground hover:bg-white/[0.08] hover:border-white/20 transition-colors active:scale-[0.98]"
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {(waiting || sending) && (
                 <div className="flex justify-start">

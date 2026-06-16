@@ -26,23 +26,27 @@ export function EduOwlBubble() {
   const [waiting, setWaiting] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [hasGreeted, setHasGreeted] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const send = useServerFn(sendEduOwlMessage);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastMsgRef = useRef("");
+  const openRef = useRef(open);
+  useEffect(() => { openRef.current = open; }, [open]);
 
   useEffect(() => { setMutedState(isMuted()); }, []);
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, open, waiting]);
 
-  // Auto-greet on open
+  // Greet only once per session, on first open
   useEffect(() => {
-    if (open && messages.length === 0) {
+    if (open && !hasGreeted) {
       setMessages([GREETING]);
+      setHasGreeted(true);
       setTimeout(() => playReceiveSound(), 200);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, hasGreeted]);
 
   if (!user) return null;
 
@@ -50,6 +54,14 @@ export function EduOwlBubble() {
     const next = !muted;
     setMutedState(next);
     setMuted(next);
+  };
+
+  const openWidget = () => {
+    setOpen((v) => {
+      const next = !v;
+      if (next) setUnreadCount(0);
+      return next;
+    });
   };
 
   const submit = async (text: string) => {
@@ -75,6 +87,7 @@ export function EduOwlBubble() {
       setConversationId(res.conversationId);
       setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
       playReceiveSound();
+      if (!openRef.current) setUnreadCount((c) => c + 1);
     } catch (e) {
       logProtectedActionError("eduowl bubble", e);
       playRejectSound();
@@ -88,13 +101,24 @@ export function EduOwlBubble() {
   return (
     <>
       <button
-        onClick={() => setOpen((v) => !v)}
+        onClick={openWidget}
         className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 h-12 pl-1.5 pr-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform"
         aria-label="Open EduOwl"
       >
-        <EduOwl3D size={36} interactive={false} />
+        <span className="relative inline-flex">
+          <EduOwl3D size={36} interactive={false} />
+          {unreadCount > 0 && (
+            <span
+              className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center border-2 border-background shadow"
+              aria-label={`${unreadCount} unread EduOwl ${unreadCount === 1 ? "message" : "messages"}`}
+            >
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          )}
+        </span>
         <span className="text-sm font-semibold text-foreground">EduOwl</span>
       </button>
+
 
       {open && (
         <div className="fixed z-40 glass-strong border border-border/60 flex flex-col overflow-hidden inset-x-3 bottom-24 top-20 rounded-2xl sm:inset-x-auto sm:right-5 sm:top-auto sm:w-[min(380px,calc(100vw-2rem))] sm:h-[min(560px,calc(100vh-12rem))] sm:max-h-[calc(100vh-12rem)]">
