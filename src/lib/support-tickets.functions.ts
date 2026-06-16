@@ -1,13 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestIP } from "@tanstack/react-start/server";
+import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
+import { verifyClerkSessionToken } from "@/integrations/clerk/server-auth.server";
 
 const SUPPORT_EMAIL = process.env.REVIZO_SUPPORT_EMAIL ?? "kadominique11@gmail.com";
 
 const createSchema = z.object({
   message: z.string().trim().min(2).max(4000),
   userEmail: z.string().email().optional().nullable(),
-  userId: z.string().optional().nullable(),
   pageUrl: z.string().max(1024).optional().nullable(),
   userAgent: z.string().max(1024).optional().nullable(),
   quickCheckPassed: z.boolean().optional(),
@@ -33,6 +34,21 @@ function checkTicketRate(ip: string) {
 function esc(s: string | null | undefined): string {
   if (!s) return "";
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
+
+// Try to verify a Clerk bearer token from the incoming request. Returns null if no/invalid token.
+async function tryGetClerkUserId(): Promise<string | null> {
+  try {
+    const req = getRequest();
+    const authHeader = req?.headers?.get("authorization");
+    if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
+    const token = authHeader.slice("Bearer ".length).trim();
+    if (!token) return null;
+    const claims = await verifyClerkSessionToken(token);
+    return claims.userId ?? null;
+  } catch {
+    return null;
+  }
 }
 
 async function sendTicketEmail(opts: {
@@ -107,12 +123,15 @@ export const createSupportTicket = createServerFn({ method: "POST" })
     const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? "unknown"; } catch { return "unknown"; } })();
     checkTicketRate(ip);
 
+    // Derive identity from a verified bearer token only — never trust client-supplied userId.
+    const verifiedUserId = await tryGetClerkUserId();
+    const loggedIn = !!verifiedUserId;
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const loggedIn = !!data.userId;
     const { data: row, error } = await supabaseAdmin
       .from("support_tickets")
       .insert({
-        user_id: data.userId ?? null,
+        user_id: verifiedUserId,
         user_email: data.userEmail ?? null,
         logged_in: loggedIn,
         message: data.message,
@@ -131,7 +150,7 @@ export const createSupportTicket = createServerFn({ method: "POST" })
       ticketId: row.ticket_id,
       message: data.message,
       userEmail: data.userEmail,
-      userId: data.userId,
+      userId: verifiedUserId,
       loggedIn,
       pageUrl: data.pageUrl,
       userAgent: data.userAgent,
@@ -154,9 +173,28 @@ const ratingSchema = z.object({
 });
 
 export const submitSupportRating = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => ratingSchema.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Ownership check: only the ticket owner can rate/close their ticket.
+    const { data: ticket, error: readErr } = await supabaseAdmin
+      .from("support_tickets")
+      .select("user_id, status")
+      .eq("ticket_id", data.ticketId)
+      .maybeSingle();
+    if (readErr) {
+      console.error("[support-ticket] rating read failed", readErr);
+      throw new Error("Could not save your rating.");
+    }
+    if (!ticket) {
+      throw new Error("Ticket not found.");
+    }
+    if (!ticket.user_id || ticket.user_id !== context.userId) {
+      throw new Error("You can only rate your own support tickets.");
+    }
+
     const { error } = await supabaseAdmin
       .from("support_tickets")
       .update({
@@ -165,7 +203,8 @@ export const submitSupportRating = createServerFn({ method: "POST" })
         closure_reason: data.closureReason ?? null,
         status: "closed",
       })
-      .eq("ticket_id", data.ticketId);
+      .eq("ticket_id", data.ticketId)
+      .eq("user_id", context.userId);
     if (error) {
       console.error("[support-ticket] rating update failed", error);
       throw new Error("Could not save your rating.");
