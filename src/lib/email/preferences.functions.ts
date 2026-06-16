@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { sendAppEmail } from "./sender.server";
 import { TEMPLATES } from "@/lib/email-templates/registry";
 
@@ -31,6 +30,7 @@ const SELECT_COLS =
 export const getMyEmailPreferences = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const userId = context.userId as string;
     const { data, error } = await supabaseAdmin
       .from("email_preferences")
@@ -62,6 +62,7 @@ export const updateMyEmailPreferences = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => PrefsSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const userId = context.userId as string;
     const patch: Record<string, unknown> = { ...data };
 
@@ -102,6 +103,7 @@ export const updateMyEmailPreferences = createServerFn({ method: "POST" })
 export const triggerWelcomeEmailIfNew = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const userId = context.userId as string;
     const { data: pref } = await supabaseAdmin
       .from("email_preferences")
@@ -161,6 +163,7 @@ export const triggerWelcomeEmailIfNew = createServerFn({ method: "POST" })
 export const getMyAdminStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const userId = context.userId as string;
     const { data } = await supabaseAdmin
       .from("user_roles")
@@ -193,6 +196,7 @@ export const sendTestEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => TestSendSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const userId = context.userId as string;
 
     // Hard admin gate — only admins may trigger arbitrary test sends.

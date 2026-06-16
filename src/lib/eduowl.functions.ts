@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const SYSTEM_PROMPT = `You are EduOwl, Revizo's friendly AI study mascot — a smart, kind, slightly cheeky owl who helps UK students (GCSE, A-Level, BTEC, T-Level) revise smarter and use Revizo safely.
 
@@ -27,6 +26,7 @@ Always end longer answers with one small, doable next step.`;
 export const listEduOwlConversations = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("educudo_conversations")
       .select("id,title,created_at,updated_at")
@@ -41,6 +41,7 @@ export const getEduOwlMessages = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: conversation, error: conversationError } = await supabaseAdmin
       .from("educudo_conversations")
       .select("id")
@@ -63,6 +64,7 @@ export const createEduOwlConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ title: z.string().min(1).max(120).optional() }).parse(d))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userId } = context;
     const { data: conv, error } = await supabaseAdmin
       .from("educudo_conversations")
@@ -77,6 +79,7 @@ export const deleteEduOwlConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("educudo_conversations")
       .delete()
@@ -97,6 +100,7 @@ export const sendEduOwlMessage = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userId } = context;
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("EduOwl is not configured. Please contact support.");

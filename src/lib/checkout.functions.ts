@@ -4,7 +4,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, getStripeErrorMessage, resolveCheckoutEnv, type StripeEnv } from "@/lib/stripe.server";
 import { PurchaseConfirmationEmail } from "@/lib/email-templates/purchase-confirmation";
 
@@ -134,6 +133,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const stripeMode = resolveCheckoutEnv();
     const priceId = PRODUCT_PRICE_MAP[stripeMode][data.productKey];
     const clientToken = getConfiguredClientToken();
