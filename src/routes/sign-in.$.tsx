@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SignIn } from "@clerk/tanstack-react-start";
 import { Logo } from "@/components/revizo/Logo";
-import { SupportWidget } from "@/components/revizo/SupportWidget";
 
 export const Route = createFileRoute("/sign-in/$")({
   head: () => ({
@@ -38,7 +37,6 @@ function SignInPage() {
           />
         </div>
       </div>
-      <SupportWidget />
     </div>
   );
 }
