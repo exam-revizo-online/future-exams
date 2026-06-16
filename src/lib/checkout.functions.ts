@@ -16,6 +16,7 @@ async function sendPurchaseConfirmationEmail(opts: {
   recipient: string;
   paperLabel: string;
 }): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   try {
     const dashboardUrl = `https://${ROOT_DOMAIN}/dashboard`;
     const element = React.createElement(PurchaseConfirmationEmail, {
@@ -252,6 +253,7 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => verifySchema.parse(input))
   .handler(async ({ data, context }): Promise<VerifyOk | { error: string }> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userId, claims } = context;
     const userEmail = (claims as { email?: string } | null)?.email ?? null;
 
