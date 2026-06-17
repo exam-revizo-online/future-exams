@@ -29,6 +29,7 @@ export const requestAutoRefund = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data, context }): Promise<Outcome | { error: string }> => {
     const { userId } = context;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // 1) Load purchase and verify ownership
     const { data: purchase, error } = await supabaseAdmin
