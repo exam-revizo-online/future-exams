@@ -521,7 +521,8 @@ export function SupportWidget() {
                       value={guestEmail}
                       onChange={(e) => setGuestEmail(e.target.value)}
                       placeholder="Your email (so we can follow up)"
-                      className="w-full bg-secondary/40 border border-border/60 rounded-xl px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                      style={{ fontSize: 16 }}
+                      className="w-full bg-secondary/40 border border-border/60 rounded-xl px-4 py-2 text-base outline-none focus:ring-2 focus:ring-primary/50"
                       disabled={sending || waiting}
                     />
                     {emailError && <p className="text-xs text-destructive mt-1">{emailError}</p>}
@@ -532,7 +533,8 @@ export function SupportWidget() {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Account, payment, download, login or technical issue…"
-                    className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                    style={{ fontSize: 16 }}
+                    className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-base outline-none focus:ring-2 focus:ring-primary/50"
                     disabled={sending || waiting}
                   />
                   <button
