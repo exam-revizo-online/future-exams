@@ -49,33 +49,66 @@ function isLowQuality(text: string): boolean {
   return false;
 }
 
+const STORAGE_VERSION = 1;
+type PersistedSupportState = {
+  v: number;
+  messages: Msg[];
+  ticketId: string | null;
+  verified: boolean;
+  closed: boolean;
+  closureReason: "solved" | "inactive" | null;
+  hasGreeted: boolean;
+  showQuickOptions: boolean;
+  currentSupportCategory: SupportCategory | null;
+  guestEmail: string;
+};
+
+function storageKey(userId: string | null | undefined) {
+  return `revizo.support.chat.${userId ?? "guest"}`;
+}
+
+function loadPersisted(userId: string | null | undefined): PersistedSupportState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(storageKey(userId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PersistedSupportState;
+    if (parsed.v !== STORAGE_VERSION) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export function SupportWidget() {
   const { user } = useAuth();
   const isSignedIn = !!user;
+  const persisted = loadPersisted(user?.id);
+
   const [open, setOpen] = useState(false);
   const [muted, setMutedState] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [waiting, setWaiting] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([]);
-  const [verified, setVerified] = useState(false);
+  const [messages, setMessages] = useState<Msg[]>(persisted?.messages ?? []);
+  const [verified, setVerified] = useState(persisted?.verified ?? false);
   const [captcha, setCaptcha] = useState(() => makeCaptcha());
   const [captchaInput, setCaptchaInput] = useState("");
   const [captchaError, setCaptchaError] = useState<string | null>(null);
-  const [guestEmail, setGuestEmail] = useState("");
+  const [guestEmail, setGuestEmail] = useState(persisted?.guestEmail ?? "");
   const [emailError, setEmailError] = useState<string | null>(null);
-  const [ticketId, setTicketId] = useState<string | null>(null);
-  const [closed, setClosed] = useState(false);
-  const [closureReason, setClosureReason] = useState<"solved" | "inactive" | null>(null);
+  const [ticketId, setTicketId] = useState<string | null>(persisted?.ticketId ?? null);
+  const [closed, setClosed] = useState(persisted?.closed ?? false);
+  const [closureReason, setClosureReason] = useState<"solved" | "inactive" | null>(persisted?.closureReason ?? null);
   const [showRating, setShowRating] = useState(false);
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [cooldownUntil, setCooldownUntil] = useState(0);
 
   // Greeting / quick-options state
-  const [hasGreeted, setHasGreeted] = useState(false);
-  const [showQuickOptions, setShowQuickOptions] = useState(false);
-  const [currentSupportCategory, setCurrentSupportCategory] = useState<SupportCategory | null>(null);
+  const [hasGreeted, setHasGreeted] = useState(persisted?.hasGreeted ?? false);
+  const [showQuickOptions, setShowQuickOptions] = useState(persisted?.showQuickOptions ?? false);
+  const [currentSupportCategory, setCurrentSupportCategory] = useState<SupportCategory | null>(persisted?.currentSupportCategory ?? null);
 
   // Unread badge
   const [unreadCount, setUnreadCount] = useState(0);
@@ -94,6 +127,28 @@ export function SupportWidget() {
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, open, waiting]);
+
+  // Persist chat state per user/guest
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const snapshot: PersistedSupportState = {
+        v: STORAGE_VERSION,
+        messages,
+        ticketId,
+        verified,
+        closed,
+        closureReason,
+        hasGreeted,
+        showQuickOptions,
+        currentSupportCategory,
+        guestEmail,
+      };
+      window.localStorage.setItem(storageKey(user?.id), JSON.stringify(snapshot));
+    } catch {
+      // ignore quota errors
+    }
+  }, [user?.id, messages, ticketId, verified, closed, closureReason, hasGreeted, showQuickOptions, currentSupportCategory, guestEmail]);
 
   // Helper: append an assistant message and track unread when closed
   const appendAssistant = useCallback((content: string, opts: { sound?: boolean } = { sound: true }) => {
@@ -441,7 +496,8 @@ export function SupportWidget() {
                     onChange={(e) => setCaptchaInput(e.target.value)}
                     inputMode="numeric"
                     placeholder="Your answer"
-                    className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                    style={{ fontSize: 16 }}
+                    className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-base outline-none focus:ring-2 focus:ring-primary/50"
                   />
                   <button type="submit" disabled={!captchaInput.trim()} className="h-10 px-4 rounded-xl bg-brand-gradient text-primary-foreground text-sm font-medium disabled:opacity-50">
                     Verify
@@ -465,7 +521,8 @@ export function SupportWidget() {
                       value={guestEmail}
                       onChange={(e) => setGuestEmail(e.target.value)}
                       placeholder="Your email (so we can follow up)"
-                      className="w-full bg-secondary/40 border border-border/60 rounded-xl px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                      style={{ fontSize: 16 }}
+                      className="w-full bg-secondary/40 border border-border/60 rounded-xl px-4 py-2 text-base outline-none focus:ring-2 focus:ring-primary/50"
                       disabled={sending || waiting}
                     />
                     {emailError && <p className="text-xs text-destructive mt-1">{emailError}</p>}
@@ -476,7 +533,8 @@ export function SupportWidget() {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Account, payment, download, login or technical issue…"
-                    className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                    style={{ fontSize: 16 }}
+                    className="flex-1 bg-secondary/40 border border-border/60 rounded-xl px-4 py-2.5 text-base outline-none focus:ring-2 focus:ring-primary/50"
                     disabled={sending || waiting}
                   />
                   <button

@@ -16,17 +16,43 @@ const GREETING: Msg = {
   content: "Hi, I'm EduOwl 👋 What would you like help revising today? I can help with revision, homework, equations, study plans, timetables, motivation, or subject explanations.",
 };
 
+const STORAGE_VERSION = 1;
+type PersistedEduOwlState = {
+  v: number;
+  messages: Msg[];
+  conversationId: string | null;
+  hasGreeted: boolean;
+};
+
+function storageKey(userId: string | null | undefined) {
+  return `revizo.eduowl.chat.${userId ?? "guest"}`;
+}
+
+function loadPersisted(userId: string | null | undefined): PersistedEduOwlState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(storageKey(userId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PersistedEduOwlState;
+    if (parsed.v !== STORAGE_VERSION) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export function EduOwlBubble() {
   const { user } = useAuth();
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
+  const persisted = loadPersisted(user?.id);
   const [open, setOpen] = useState(false);
   const [muted, setMutedState] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [waiting, setWaiting] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([]);
-  const [conversationId, setConversationId] = useState<string | null>(null);
-  const [hasGreeted, setHasGreeted] = useState(false);
+  const [messages, setMessages] = useState<Msg[]>(persisted?.messages ?? []);
+  const [conversationId, setConversationId] = useState<string | null>(persisted?.conversationId ?? null);
+  const [hasGreeted, setHasGreeted] = useState(persisted?.hasGreeted ?? false);
   const [unreadCount, setUnreadCount] = useState(0);
   const send = useServerFn(sendEduOwlMessage);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -38,6 +64,22 @@ export function EduOwlBubble() {
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, open, waiting]);
+
+  // Persist EduOwl chat state per user/guest
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const snapshot: PersistedEduOwlState = {
+        v: STORAGE_VERSION,
+        messages,
+        conversationId,
+        hasGreeted,
+      };
+      window.localStorage.setItem(storageKey(user?.id), JSON.stringify(snapshot));
+    } catch {
+      // ignore quota errors
+    }
+  }, [user?.id, messages, conversationId, hasGreeted]);
 
   // Greet only once per session, on first open
   useEffect(() => {
@@ -170,7 +212,8 @@ export function EduOwlBubble() {
               maxLength={4000}
               placeholder="Ask EduOwl…"
               disabled={sending || waiting}
-              className="flex-1 resize-none rounded-xl bg-white/[0.03] border border-border/60 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
+              style={{ fontSize: 16 }}
+              className="flex-1 resize-none rounded-xl bg-white/[0.03] border border-border/60 px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
             />
             <button
               type="submit"
