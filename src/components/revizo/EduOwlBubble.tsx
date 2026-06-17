@@ -212,7 +212,8 @@ export function EduOwlBubble() {
               maxLength={4000}
               placeholder="Ask EduOwl…"
               disabled={sending || waiting}
-              className="flex-1 resize-none rounded-xl bg-white/[0.03] border border-border/60 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
+              style={{ fontSize: 16 }}
+              className="flex-1 resize-none rounded-xl bg-white/[0.03] border border-border/60 px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
             />
             <button
               type="submit"
