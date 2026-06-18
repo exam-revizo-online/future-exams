@@ -43,9 +43,9 @@ function makeCaptcha() {
 
 function isLowQuality(text: string): boolean {
   const t = text.trim();
-  if (t.length < 2) return true;
-  if (/^(.)\1{3,}$/.test(t)) return true;
-  if (/^[^a-zA-Z0-9]+$/.test(t)) return true;
+  if (t.length < 1) return true;
+  // Only treat clear gibberish as low-quality (e.g. "aaaaaa", "!!!!!").
+  if (/^(.)\1{5,}$/.test(t)) return true;
   return false;
 }
 
