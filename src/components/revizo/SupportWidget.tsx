@@ -159,16 +159,16 @@ export function SupportWidget() {
 
   const greetOnce = useCallback(() => {
     if (hasGreeted) return;
-    const warn = isSignedIn
-      ? "Revizo Support is only for website, account, payment, download, and technical issues. For revision help, homework, equations, study questions, or timetable help, please use EduOwl instead."
-      : "Revizo Support is only for website, account, payment, download, and technical issues. For revision help, homework, equations, study questions, or timetable help, please log in to use EduOwl.";
+    const hint = isSignedIn
+      ? "Tip: for revision help, equations, or study questions, EduOwl is usually a better fit."
+      : "Tip: for revision help, equations, or study questions, log in to use EduOwl.";
     setMessages([
-      { role: "system", content: warn },
       {
         role: "assistant",
         content:
-          "Hello, welcome to Revizo Support. How can I help with your account, payment, download, login, or technical issue today?",
+          "Hello, welcome to Revizo Support. Tell me what's going on in your own words — anything to do with the site, your account, payments, downloads, logins, or something not working — and I'll do my best to help.",
       },
+      { role: "system", content: hint },
     ]);
     setHasGreeted(true);
     setShowQuickOptions(true);
