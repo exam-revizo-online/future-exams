@@ -43,9 +43,9 @@ function makeCaptcha() {
 
 function isLowQuality(text: string): boolean {
   const t = text.trim();
-  if (t.length < 2) return true;
-  if (/^(.)\1{3,}$/.test(t)) return true;
-  if (/^[^a-zA-Z0-9]+$/.test(t)) return true;
+  if (t.length < 1) return true;
+  // Only treat clear gibberish as low-quality (e.g. "aaaaaa", "!!!!!").
+  if (/^(.)\1{5,}$/.test(t)) return true;
   return false;
 }
 
@@ -159,16 +159,16 @@ export function SupportWidget() {
 
   const greetOnce = useCallback(() => {
     if (hasGreeted) return;
-    const warn = isSignedIn
-      ? "Revizo Support is only for website, account, payment, download, and technical issues. For revision help, homework, equations, study questions, or timetable help, please use EduOwl instead."
-      : "Revizo Support is only for website, account, payment, download, and technical issues. For revision help, homework, equations, study questions, or timetable help, please log in to use EduOwl.";
+    const hint = isSignedIn
+      ? "Tip: for revision help, equations, or study questions, EduOwl is usually a better fit."
+      : "Tip: for revision help, equations, or study questions, log in to use EduOwl.";
     setMessages([
-      { role: "system", content: warn },
       {
         role: "assistant",
         content:
-          "Hello, welcome to Revizo Support. How can I help with your account, payment, download, login, or technical issue today?",
+          "Hello, welcome to Revizo Support. Tell me what's going on in your own words — anything to do with the site, your account, payments, downloads, logins, or something not working — and I'll do my best to help.",
       },
+      { role: "system", content: hint },
     ]);
     setHasGreeted(true);
     setShowQuickOptions(true);
@@ -271,7 +271,7 @@ export function SupportWidget() {
           {
             role: "assistant",
             content:
-              "Please avoid sending repeated or spam messages. Revizo Support is only for genuine website, account, payment, download, and technical issues.",
+              "Looks like a few repeat or empty messages came through — just send one clear message describing what's happening and I'll take a look.",
           },
         ]);
         setCooldownUntil(Date.now() + SPAM_COOLDOWN_MS);
@@ -280,7 +280,7 @@ export function SupportWidget() {
         return;
       }
       playRejectSound();
-      toast.error("Please write a proper question so we can help.");
+      toast.error("Add a bit more detail so we can help.");
       return;
     }
     spamCount.current = 0;
