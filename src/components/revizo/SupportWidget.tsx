@@ -280,7 +280,7 @@ export function SupportWidget() {
         return;
       }
       playRejectSound();
-      toast.error("Please write a proper question so we can help.");
+      toast.error("Add a bit more detail so we can help.");
       return;
     }
     spamCount.current = 0;
