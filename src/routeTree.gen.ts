@@ -25,6 +25,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as DebugClerkEmailsRouteImport } from './routes/debug.clerk-emails'
 import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -118,6 +119,11 @@ const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   path: '/email/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DebugClerkEmailsRoute = DebugClerkEmailsRouteImport.update({
+  id: '/debug/clerk-emails',
+  path: '/debug/clerk-emails',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BundlesSlugRoute = BundlesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -207,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
+  '/debug/clerk-emails': typeof DebugClerkEmailsRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
+  '/debug/clerk-emails': typeof DebugClerkEmailsRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
@@ -269,6 +277,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
+  '/debug/clerk-emails': typeof DebugClerkEmailsRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/bundles/$slug'
+    | '/debug/clerk-emails'
     | '/email/unsubscribe'
     | '/sign-in/$'
     | '/sign-up/$'
@@ -331,6 +341,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/bundles/$slug'
+    | '/debug/clerk-emails'
     | '/email/unsubscribe'
     | '/sign-in/$'
     | '/sign-up/$'
@@ -362,6 +373,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
     | '/bundles/$slug'
+    | '/debug/clerk-emails'
     | '/email/unsubscribe'
     | '/sign-in/$'
     | '/sign-up/$'
@@ -390,6 +402,7 @@ export interface RootRouteChildren {
   TimetableRoute: typeof TimetableRoute
   TutorsRoute: typeof TutorsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  DebugClerkEmailsRoute: typeof DebugClerkEmailsRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
@@ -515,6 +528,13 @@ declare module '@tanstack/react-router' {
       path: '/email/unsubscribe'
       fullPath: '/email/unsubscribe'
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/debug/clerk-emails': {
+      id: '/debug/clerk-emails'
+      path: '/debug/clerk-emails'
+      fullPath: '/debug/clerk-emails'
+      preLoaderRoute: typeof DebugClerkEmailsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bundles/$slug': {
@@ -654,6 +674,7 @@ const rootRouteChildren: RootRouteChildren = {
   TimetableRoute: TimetableRoute,
   TutorsRoute: TutorsRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  DebugClerkEmailsRoute: DebugClerkEmailsRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,
