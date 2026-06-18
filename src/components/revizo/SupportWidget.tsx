@@ -271,7 +271,7 @@ export function SupportWidget() {
           {
             role: "assistant",
             content:
-              "Please avoid sending repeated or spam messages. Revizo Support is only for genuine website, account, payment, download, and technical issues.",
+              "Looks like a few repeat or empty messages came through — just send one clear message describing what's happening and I'll take a look.",
           },
         ]);
         setCooldownUntil(Date.now() + SPAM_COOLDOWN_MS);
