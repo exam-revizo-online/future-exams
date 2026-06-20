@@ -172,7 +172,7 @@ function PastPapersPage() {
           </div>
           {filtered.length === 0 ? (
             <div className="glass rounded-2xl p-8 text-center text-sm text-muted-foreground">
-              No matching papers in our curated index. Use the board archives below to browse every paper.
+              Past papers for this qualification, subject, and exam board are coming soon. In the meantime, use the official board archives below.
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
