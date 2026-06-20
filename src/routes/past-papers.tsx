@@ -9,7 +9,29 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/use-auth";
 
+const BOARDS = ["All", "AQA", "Edexcel", "Pearson", "OCR", "WJEC", "Eduqas", "CCEA", "SQA", "Cambridge International"] as const;
+const QUALS = ["All", "GCSE", "A-Level", "AS-Level", "BTEC", "T-Level", "Cambridge Nationals", "Cambridge Technicals", "Functional Skills", "EPQ", "Core Maths", "International GCSE", "International A-Level", "Scottish Highers", "IB Diploma"] as const;
+const YEARS = ["All", "2024", "2023", "2022"] as const;
+const PAPER_TYPES = ["All", "Question Paper", "Mark Scheme", "Examiner Report"] as const;
+
+type PastPapersSearch = {
+  qualification?: string;
+  board?: string;
+  subject?: string;
+  year?: string;
+  type?: string;
+  q?: string;
+};
+
 export const Route = createFileRoute("/past-papers")({
+  validateSearch: (raw: Record<string, unknown>): PastPapersSearch => ({
+    qualification: typeof raw.qualification === "string" ? raw.qualification : undefined,
+    board: typeof raw.board === "string" ? raw.board : undefined,
+    subject: typeof raw.subject === "string" ? raw.subject : undefined,
+    year: typeof raw.year === "string" ? raw.year : undefined,
+    type: typeof raw.type === "string" ? raw.type : undefined,
+    q: typeof raw.q === "string" ? raw.q : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Past Papers — Revizo" },
@@ -33,18 +55,18 @@ export const Route = createFileRoute("/past-papers")({
   component: PastPapersPage,
 });
 
-const BOARDS = ["All", "AQA", "Edexcel", "OCR", "WJEC", "Eduqas", "CCEA", "Cambridge International"];
-const QUALS = ["All", "GCSE", "A-Level", "AS-Level", "BTEC", "T-Level", "Cambridge Nationals", "Cambridge Technicals", "Functional Skills", "EPQ", "Core Maths", "International GCSE", "International A-Level"];
-const YEARS = ["All", "2024", "2023", "2022"];
-const PAPER_TYPES = ["All", "Question Paper", "Mark Scheme", "Examiner Report"];
+function pickValid<T extends string>(value: string | undefined, allowed: readonly T[]): T {
+  return (value && (allowed as readonly string[]).includes(value) ? (value as T) : (allowed[0] as T));
+}
 
 function PastPapersPage() {
   const { user, loading: authLoading } = useAuth();
-  const [q, setQ] = useState("");
-  const [board, setBoard] = useState("All");
-  const [qual, setQual] = useState("All");
-  const [year, setYear] = useState("All");
-  const [type, setType] = useState("All");
+  const search = Route.useSearch();
+  const [q, setQ] = useState(search.q ?? "");
+  const [board, setBoard] = useState<string>(pickValid(search.board, BOARDS));
+  const [qual, setQual] = useState<string>(pickValid(search.qualification, QUALS));
+  const [year, setYear] = useState<string>(pickValid(search.year, YEARS));
+  const [type, setType] = useState<string>(pickValid(search.type, PAPER_TYPES));
   const [preview, setPreview] = useState<PastPaper | null>(null);
 
   const filtered = useMemo(() => pastPapers.filter((p) =>
