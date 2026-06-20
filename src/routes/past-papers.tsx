@@ -70,7 +70,7 @@ function PastPapersPage() {
   const [preview, setPreview] = useState<PastPaper | null>(null);
 
   const filtered = useMemo(() => pastPapers.filter((p) =>
-    (board === "All" || p.board === board) &&
+    (board === "All" || p.board === board || (board === "Pearson" && p.board === "Edexcel")) &&
     (qual === "All" || p.qualification === qual) &&
     (year === "All" || String(p.year) === year) &&
     (type === "All" ||
