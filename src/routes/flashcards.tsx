@@ -52,6 +52,7 @@ function saveDecks(decks: SavedDeck[]) {
 function FlashcardsPage() {
   const generate = useServerFn(generateFlashcards);
   const { user, loading: authLoading } = useAuth();
+  useRecordActivity("flashcards");
 
 
   const [topic, setTopic] = useState("");
