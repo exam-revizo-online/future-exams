@@ -13,6 +13,7 @@ import {
   GUEST_PURCHASE_LIMIT,
 } from "@/lib/guest-checkout.functions";
 import { getGuestId } from "@/lib/guest-id";
+import { useRecordActivity } from "@/hooks/use-record-activity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
