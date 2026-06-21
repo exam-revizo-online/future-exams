@@ -8,6 +8,7 @@ import { pastPapers, boardPapersUrl, type PastPaper } from "@/lib/exam-data";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/use-auth";
+import { useRecordActivity } from "@/hooks/use-record-activity";
 
 const BOARDS = ["All", "AQA", "Edexcel", "Pearson", "OCR", "WJEC", "Eduqas", "CCEA", "SQA", "Cambridge International"] as const;
 const QUALS = ["All", "GCSE", "A-Level", "AS-Level", "BTEC", "T-Level", "Cambridge Nationals", "Cambridge Technicals", "Functional Skills", "EPQ", "Core Maths", "International GCSE", "International A-Level", "Scottish Highers", "IB Diploma"] as const;
