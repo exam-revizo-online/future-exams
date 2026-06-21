@@ -7,6 +7,7 @@ import {
   BarChart3, LineChart, Target,
 } from "lucide-react";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -174,6 +175,7 @@ export function Navbar() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle className="hidden md:inline-flex" />
           {user ? (
             <div className="hidden md:block">
               <DropdownMenu>

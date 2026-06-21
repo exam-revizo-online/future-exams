@@ -667,6 +667,7 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           created_at: string
+          current_streak: number
           deletion_reason: string | null
           deletion_reason_details: string | null
           deletion_requested_at: string | null
@@ -675,12 +676,15 @@ export type Database = {
           exam_board: string | null
           exam_year: number | null
           id: string
+          last_activity_date: string | null
+          longest_streak: number
           onboarding: Json
           onboarding_completed_at: string | null
           qualification: string | null
           reactivated_at: string | null
           reminders_opt_in: boolean
           subjects: string[]
+          theme_preference: string
           updated_at: string
           username: string | null
           year_group: string | null
@@ -690,6 +694,7 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          current_streak?: number
           deletion_reason?: string | null
           deletion_reason_details?: string | null
           deletion_requested_at?: string | null
@@ -698,12 +703,15 @@ export type Database = {
           exam_board?: string | null
           exam_year?: number | null
           id: string
+          last_activity_date?: string | null
+          longest_streak?: number
           onboarding?: Json
           onboarding_completed_at?: string | null
           qualification?: string | null
           reactivated_at?: string | null
           reminders_opt_in?: boolean
           subjects?: string[]
+          theme_preference?: string
           updated_at?: string
           username?: string | null
           year_group?: string | null
@@ -713,6 +721,7 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          current_streak?: number
           deletion_reason?: string | null
           deletion_reason_details?: string | null
           deletion_requested_at?: string | null
@@ -721,12 +730,15 @@ export type Database = {
           exam_board?: string | null
           exam_year?: number | null
           id?: string
+          last_activity_date?: string | null
+          longest_streak?: number
           onboarding?: Json
           onboarding_completed_at?: string | null
           qualification?: string | null
           reactivated_at?: string | null
           reminders_opt_in?: boolean
           subjects?: string[]
+          theme_preference?: string
           updated_at?: string
           username?: string | null
           year_group?: string | null

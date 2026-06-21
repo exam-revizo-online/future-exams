@@ -12,6 +12,7 @@ import { EduOwlBubble } from "@/components/revizo/EduOwlBubble";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { ClerkAuthProvider } from "@/integrations/clerk/provider";
 import { getClerkPublishableKey } from "@/lib/clerk-config.functions";
+import { ThemeProvider, useTheme } from "@/components/theme/ThemeProvider";
 
 import appCss from "../styles.css?url";
 
@@ -133,6 +134,11 @@ function RootShell({ children }: { children: React.ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('revizo-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var r=(t==='light'||t==='dark')?t:(d?'dark':'light');document.documentElement.classList.toggle('dark',r==='dark');document.documentElement.style.colorScheme=r;}catch(e){document.documentElement.classList.add('dark');}})();`,
+          }}
+        />
       </head>
       <body>
         {children}
@@ -142,6 +148,11 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+function ThemedToaster() {
+  const { resolved } = useTheme();
+  return <Toaster position="top-center" theme={resolved} />;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const { publishableKey } = Route.useLoaderData();
@@ -149,10 +160,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ClerkAuthProvider publishableKey={publishableKey}>
-        <Outlet />
-        <EduOwlBubble />
-        <SupportWidget />
-        <Toaster position="top-center" theme="dark" />
+        <ThemeProvider>
+          <Outlet />
+          <EduOwlBubble />
+          <SupportWidget />
+          <ThemedToaster />
+        </ThemeProvider>
       </ClerkAuthProvider>
     </QueryClientProvider>
   );

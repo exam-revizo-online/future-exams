@@ -45,10 +45,73 @@
   --animate-shimmer: shimmer 8s linear infinite;
 }
 
+/* ============================================================
+   LIGHT THEME (default :root)
+   Soft pale-blue off-white background, deep navy text,
+   premium purple/blue Revizo accents.
+   ============================================================ */
 :root {
   --radius: 1rem;
 
-  /* Dark by default */
+  --background: oklch(0.985 0.008 250);
+  --foreground: oklch(0.2 0.04 265);
+
+  --card: oklch(1 0 0 / 0.72);
+  --card-foreground: oklch(0.2 0.04 265);
+
+  --popover: oklch(0.99 0.005 250);
+  --popover-foreground: oklch(0.2 0.04 265);
+
+  --primary: oklch(0.58 0.22 265);
+  --primary-foreground: oklch(0.99 0.005 250);
+
+  --secondary: oklch(0.94 0.02 260);
+  --secondary-foreground: oklch(0.22 0.04 265);
+
+  --muted: oklch(0.94 0.015 260);
+  --muted-foreground: oklch(0.45 0.03 260);
+
+  --accent: oklch(0.6 0.22 295);
+  --accent-foreground: oklch(0.99 0.005 250);
+
+  --destructive: oklch(0.6 0.23 22);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --success: oklch(0.6 0.16 160);
+  --warning: oklch(0.72 0.18 75);
+
+  --border: oklch(0.78 0.025 260 / 0.45);
+  --input: oklch(0.78 0.025 260 / 0.35);
+  --ring: oklch(0.58 0.22 265);
+
+  --neon-blue: oklch(0.55 0.22 255);
+  --neon-purple: oklch(0.55 0.25 295);
+  --neon-pink: oklch(0.6 0.23 340);
+
+  --gradient-brand: linear-gradient(135deg, oklch(0.58 0.22 255), oklch(0.55 0.25 295) 50%, oklch(0.65 0.22 330));
+  --gradient-text: linear-gradient(135deg, oklch(0.45 0.22 255), oklch(0.42 0.25 295) 60%, oklch(0.5 0.22 330));
+  --gradient-card: linear-gradient(140deg, oklch(1 0 0 / 0.85), oklch(0.97 0.015 260 / 0.7));
+  --gradient-hero: radial-gradient(ellipse at 70% 30%, oklch(0.78 0.18 280 / 0.25), transparent 60%),
+                   radial-gradient(ellipse at 20% 80%, oklch(0.78 0.16 255 / 0.2), transparent 55%);
+
+  --glow-blue: 0 0 32px oklch(0.55 0.22 255 / 0.25);
+  --glow-purple: 0 0 40px oklch(0.55 0.25 295 / 0.25);
+  --glow-soft: 0 8px 30px oklch(0.55 0.2 280 / 0.18);
+  --shadow-elevated: 0 16px 50px -20px oklch(0.4 0.1 265 / 0.25), 0 0 0 1px oklch(0.7 0.02 260 / 0.15);
+
+  --glass-bg: linear-gradient(140deg, oklch(1 0 0 / 0.85), oklch(0.97 0.015 260 / 0.65));
+  --glass-bg-strong: linear-gradient(140deg, oklch(1 0 0 / 0.95), oklch(0.96 0.02 260 / 0.85));
+  --glass-border: oklch(0.78 0.025 260 / 0.5);
+  --body-bg-image:
+    radial-gradient(ellipse 80% 60% at 80% 0%, oklch(0.78 0.18 280 / 0.18), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 0% 30%, oklch(0.78 0.16 255 / 0.14), transparent 60%);
+  --grid-line: oklch(0.5 0.03 260 / 0.06);
+}
+
+/* ============================================================
+   DARK THEME — premium navy glassmorphism Revizo look
+   ============================================================ */
+.dark {
   --background: oklch(0.13 0.03 265);
   --foreground: oklch(0.98 0.005 250);
 
@@ -84,7 +147,6 @@
   --neon-purple: oklch(0.65 0.27 295);
   --neon-pink: oklch(0.7 0.25 340);
 
-  /* Reusable gradients & shadows */
   --gradient-brand: linear-gradient(135deg, oklch(0.65 0.22 255), oklch(0.6 0.27 295) 50%, oklch(0.7 0.25 330));
   --gradient-text: linear-gradient(135deg, oklch(0.85 0.15 255), oklch(0.78 0.2 295) 60%, oklch(0.82 0.18 330));
   --gradient-card: linear-gradient(140deg, oklch(0.22 0.04 265 / 0.65), oklch(0.16 0.04 270 / 0.45));
@@ -95,10 +157,14 @@
   --glow-purple: 0 0 50px oklch(0.6 0.27 295 / 0.45);
   --glow-soft: 0 8px 40px oklch(0.5 0.2 280 / 0.25);
   --shadow-elevated: 0 20px 60px -20px oklch(0.05 0.04 265 / 0.7), 0 0 0 1px oklch(1 0 0 / 0.05);
-}
 
-.dark {
-  /* Same as :root - dark by default */
+  --glass-bg: linear-gradient(140deg, oklch(0.22 0.04 265 / 0.65), oklch(0.16 0.04 270 / 0.45));
+  --glass-bg-strong: linear-gradient(140deg, oklch(0.2 0.04 265 / 0.85), oklch(0.14 0.04 270 / 0.7));
+  --glass-border: oklch(1 0 0 / 0.1);
+  --body-bg-image:
+    radial-gradient(ellipse 80% 60% at 80% 0%, oklch(0.4 0.22 280 / 0.18), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 0% 30%, oklch(0.4 0.2 255 / 0.12), transparent 60%);
+  --grid-line: oklch(1 0 0 / 0.04);
 }
 
 @layer base {
@@ -106,20 +172,19 @@
     border-color: var(--color-border);
   }
   html {
-    color-scheme: dark;
     scroll-behavior: smooth;
   }
+  html.dark { color-scheme: dark; }
+  html:not(.dark) { color-scheme: light; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-display);
     -webkit-font-smoothing: antialiased;
-    background-image:
-      radial-gradient(ellipse 80% 60% at 80% 0%, oklch(0.4 0.22 280 / 0.18), transparent 60%),
-      radial-gradient(ellipse 60% 50% at 0% 30%, oklch(0.4 0.2 255 / 0.12), transparent 60%);
+    background-image: var(--body-bg-image);
     background-attachment: fixed;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
-  /* Smoother default interactions across the app */
   a, button {
     transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease,
                 box-shadow 0.3s ease, transform 0.25s ease, opacity 0.25s ease;
@@ -134,17 +199,17 @@
 
 @layer utilities {
   .glass {
-    background: var(--gradient-card);
+    background: var(--glass-bg);
     backdrop-filter: blur(24px) saturate(140%);
     -webkit-backdrop-filter: blur(24px) saturate(140%);
-    border: 1px solid oklch(1 0 0 / 0.08);
+    border: 1px solid var(--glass-border);
     box-shadow: var(--shadow-elevated);
   }
   .glass-strong {
-    background: linear-gradient(140deg, oklch(0.2 0.04 265 / 0.85), oklch(0.14 0.04 270 / 0.7));
+    background: var(--glass-bg-strong);
     backdrop-filter: blur(32px) saturate(150%);
     -webkit-backdrop-filter: blur(32px) saturate(150%);
-    border: 1px solid oklch(1 0 0 / 0.1);
+    border: 1px solid var(--glass-border);
   }
   .text-gradient {
     background: var(--gradient-text);
@@ -161,19 +226,18 @@
 
   .grid-bg {
     background-image:
-      linear-gradient(oklch(1 0 0 / 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, oklch(1 0 0 / 0.04) 1px, transparent 1px);
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
     background-size: 56px 56px;
     mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent 80%);
   }
 
-  /* Interaction helpers */
   .hover-lift {
     transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
   }
   .hover-lift:hover {
     transform: translateY(-4px);
-    box-shadow: 0 18px 50px -18px oklch(0.05 0.04 265 / 0.8), var(--glow-soft);
+    box-shadow: 0 18px 50px -18px oklch(0.05 0.04 265 / 0.4), var(--glow-soft);
   }
   .hover-scale {
     transition: transform 0.25s ease;
@@ -230,19 +294,29 @@
   from { opacity: 0; transform: translateX(24px); }
   to { opacity: 1; transform: translateX(0); }
 }
+@keyframes rank-celebrate {
+  0% { transform: scale(0.6); opacity: 0; }
+  40% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes spark-burst {
+  0% { transform: translate(0,0) scale(0.5); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translate(var(--dx, 0), var(--dy, -40px)) scale(0); opacity: 0; }
+}
 
 .animate-fade-up { animation: fade-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .animate-fade-in { animation: fade-in 0.6s ease-out both; }
 .animate-scale-in { animation: scale-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .animate-slide-in-right { animation: slide-in-right 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.animate-rank-celebrate { animation: rank-celebrate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.animate-spark-burst { animation: spark-burst 1.4s ease-out forwards; }
 
-/* Stagger helpers */
 .delay-75 { animation-delay: 75ms; }
 .delay-150 { animation-delay: 150ms; }
 .delay-300 { animation-delay: 300ms; }
 .delay-500 { animation-delay: 500ms; }
 
-/* Scroll-driven reveal (progressive enhancement) */
 @supports (animation-timeline: view()) {
   .reveal-on-scroll {
     animation: fade-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -260,7 +334,6 @@
   }
 }
 
-/* Flashcard 3D flip */
 .flip-card { perspective: 1400px; }
 .flip-card-inner {
   position: relative;
@@ -282,7 +355,6 @@
 }
 .flip-card-back { transform: rotateY(180deg); }
 
-/* Welcome overlay */
 @keyframes welcome-fade {
   0% { opacity: 0; }
   10% { opacity: 1; }
