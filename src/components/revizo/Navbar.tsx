@@ -175,6 +175,7 @@ export function Navbar() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle className="hidden md:inline-flex" />
           {user ? (
             <div className="hidden md:block">
               <DropdownMenu>
