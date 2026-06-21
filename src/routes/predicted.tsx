@@ -46,6 +46,7 @@ export const Route = createFileRoute("/predicted")({
 });
 
 function PredictedPage() {
+  useRecordActivity("predicted_paper");
   const [selected, setSelected] = useState<PredictedPaper | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [guestMode, setGuestMode] = useState(false);
