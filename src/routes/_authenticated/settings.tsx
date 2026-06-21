@@ -332,6 +332,9 @@ function SettingsPage() {
           </div>
         </div>
 
+        {/* Theme */}
+        <ThemeSection />
+
         {/* Email preferences */}
         <EmailPreferencesCard />
 
