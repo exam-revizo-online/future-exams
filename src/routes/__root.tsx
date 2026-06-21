@@ -12,6 +12,7 @@ import { EduOwlBubble } from "@/components/revizo/EduOwlBubble";
 import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { ClerkAuthProvider } from "@/integrations/clerk/provider";
 import { getClerkPublishableKey } from "@/lib/clerk-config.functions";
+import { ThemeProvider, useTheme } from "@/components/theme/ThemeProvider";
 
 import appCss from "../styles.css?url";
 
