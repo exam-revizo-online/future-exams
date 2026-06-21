@@ -12,6 +12,7 @@ import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, L
 import { generateFlashcards, type GeneratedCard } from "@/lib/flashcards.functions";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
+import { useRecordActivity } from "@/hooks/use-record-activity";
 import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/flashcards")({
