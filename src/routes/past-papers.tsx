@@ -64,6 +64,9 @@ function pickValid<T extends string>(value: string | undefined, allowed: readonl
 function PastPapersPage() {
   const { user, loading: authLoading } = useAuth();
   useRecordActivity("past_paper_view");
+  useEffect(() => {
+    track("browse_papers_open", { mode: user ? "auth" : "free" });
+  }, [user]);
   const search = Route.useSearch();
   const [q, setQ] = useState(search.q ?? "");
   const [board, setBoard] = useState<string>(pickValid(search.board, BOARDS));
