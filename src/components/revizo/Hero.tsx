@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useNextExam } from "@/hooks/use-next-exam";
 import { useAuth } from "@/hooks/use-auth";
+import { track } from "@/lib/analytics";
 
 import { getNextSeasonEvent } from "@/lib/season-countdown";
 
@@ -80,13 +81,19 @@ export function Hero() {
           <div className="mt-7 flex flex-col sm:flex-row flex-wrap gap-3">
             <Button asChild size="lg" className="bg-brand-gradient border-0 text-primary-foreground hover:opacity-90 glow-blue h-12 px-6 w-full sm:w-auto">
               {user ? (
-                <Link to="/dashboard"><LayoutDashboard className="mr-2 h-4 w-4" /> Go to Dashboard <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                <Link to="/dashboard" onClick={() => track("hero_cta_click", { cta: "Go to Dashboard" })}>
+                  <LayoutDashboard className="mr-2 h-4 w-4" /> Go to Dashboard <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
               ) : (
-                <Link to="/sign-up">Get Started — it's free <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                <Link to="/dashboard-preview" onClick={() => track("hero_cta_click", { cta: "Try Free Dashboard" })}>
+                  <LayoutDashboard className="mr-2 h-4 w-4" /> Try Free Dashboard <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
               )}
             </Button>
             <Button asChild size="lg" variant="outline" className="h-12 px-6 glass border-border/60 w-full sm:w-auto">
-              <Link to="/past-papers"><FileText className="mr-2 h-4 w-4" /> Browse past papers — free</Link>
+              <Link to="/past-papers" onClick={() => track("hero_cta_click", { cta: "Browse Past Papers" })}>
+                <FileText className="mr-2 h-4 w-4" /> Browse Past Papers
+              </Link>
             </Button>
             <Button asChild size="lg" variant="ghost" className="h-12 px-6 w-full sm:w-auto">
               <Link to="/timetable"><CalendarDays className="mr-2 h-4 w-4" /> Exam timetable</Link>
@@ -95,7 +102,7 @@ export function Hero() {
 
           {!user && (
             <p className="mt-3 text-xs text-muted-foreground">
-              No sign-up needed to browse past papers, mark schemes or the exam timetable.
+              No sign-up needed — try the dashboard preview or browse past papers free.
             </p>
           )}
         </div>
