@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ArrowRight, CalendarDays, LayoutDashboard, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarDays, FileText, LayoutDashboard, LineChart, Sparkles, Wand2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useCountdown } from "@/hooks/use-countdown";
