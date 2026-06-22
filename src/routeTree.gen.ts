@@ -19,6 +19,7 @@ import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
 import { Route as GradeBoundariesRouteImport } from './routes/grade-boundaries'
 import { Route as FlashcardsRouteImport } from './routes/flashcards'
+import { Route as DashboardPreviewRouteImport } from './routes/dashboard-preview'
 import { Route as BundlesRouteImport } from './routes/bundles'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
@@ -88,6 +89,11 @@ const GradeBoundariesRoute = GradeBoundariesRouteImport.update({
 const FlashcardsRoute = FlashcardsRouteImport.update({
   id: '/flashcards',
   path: '/flashcards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardPreviewRoute = DashboardPreviewRouteImport.update({
+  id: '/dashboard-preview',
+  path: '/dashboard-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BundlesRoute = BundlesRouteImport.update({
@@ -199,6 +205,7 @@ const ApiPublicCronSendScheduledEmailsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bundles': typeof BundlesRouteWithChildren
+  '/dashboard-preview': typeof DashboardPreviewRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
@@ -230,6 +237,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bundles': typeof BundlesRouteWithChildren
+  '/dashboard-preview': typeof DashboardPreviewRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
@@ -263,6 +271,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/bundles': typeof BundlesRouteWithChildren
+  '/dashboard-preview': typeof DashboardPreviewRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
@@ -296,6 +305,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/bundles'
+    | '/dashboard-preview'
     | '/flashcards'
     | '/grade-boundaries'
     | '/past-papers'
@@ -327,6 +337,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/bundles'
+    | '/dashboard-preview'
     | '/flashcards'
     | '/grade-boundaries'
     | '/past-papers'
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/bundles'
+    | '/dashboard-preview'
     | '/flashcards'
     | '/grade-boundaries'
     | '/past-papers'
@@ -392,6 +404,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   BundlesRoute: typeof BundlesRouteWithChildren
+  DashboardPreviewRoute: typeof DashboardPreviewRoute
   FlashcardsRoute: typeof FlashcardsRoute
   GradeBoundariesRoute: typeof GradeBoundariesRoute
   PastPapersRoute: typeof PastPapersRoute
@@ -486,6 +499,13 @@ declare module '@tanstack/react-router' {
       path: '/flashcards'
       fullPath: '/flashcards'
       preLoaderRoute: typeof FlashcardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard-preview': {
+      id: '/dashboard-preview'
+      path: '/dashboard-preview'
+      fullPath: '/dashboard-preview'
+      preLoaderRoute: typeof DashboardPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bundles': {
@@ -664,6 +684,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   BundlesRoute: BundlesRouteWithChildren,
+  DashboardPreviewRoute: DashboardPreviewRoute,
   FlashcardsRoute: FlashcardsRoute,
   GradeBoundariesRoute: GradeBoundariesRoute,
   PastPapersRoute: PastPapersRoute,
