@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, FileText, Eye, Download, TrendingUp, Clock, ExternalLink, ScrollText } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/use-auth";
 import { useRecordActivity } from "@/hooks/use-record-activity";
+import { track } from "@/lib/analytics";
 
 const BOARDS = ["All", "AQA", "Edexcel", "Pearson", "OCR", "WJEC", "Eduqas", "CCEA", "SQA", "Cambridge International"] as const;
 const QUALS = ["All", "GCSE", "A-Level", "AS-Level", "BTEC", "T-Level", "Cambridge Nationals", "Cambridge Technicals", "Functional Skills", "EPQ", "Core Maths", "International GCSE", "International A-Level", "Scottish Highers", "IB Diploma"] as const;
