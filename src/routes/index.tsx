@@ -12,14 +12,14 @@ import { Footer } from "@/components/revizo/Footer";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Revizo — Your exam season, organised" },
+      { title: "Revizo — 100K+ past papers, AI-predicted papers & free progress dashboard" },
       {
         name: "description",
         content:
-          "Live UK exam countdowns, revision tools, past papers and premium predicted papers for GCSE, A-Level, BTEC and T-Level students.",
+          "Access 100,000+ official UK past papers, AI-predicted papers aligned to 2026 specs, and a free progress dashboard. GCSE, A-Level, BTEC and T-Level — no sign-up to browse.",
       },
-      { property: "og:title", content: "Revizo — Your exam season, organised" },
-      { property: "og:description", content: "Live UK exam countdowns, revision tools and past papers in one calm dashboard." },
+      { property: "og:title", content: "Revizo — 100K+ past papers, AI-predicted papers & free dashboard" },
+      { property: "og:description", content: "100K+ official past papers, AI-predicted 2026 papers and a free progress dashboard. No sign-up needed to browse." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://examrevizo.online/" },
     ],
