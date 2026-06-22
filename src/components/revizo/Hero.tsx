@@ -101,7 +101,7 @@ export function Hero() {
         </div>
 
         <div className="lg:col-span-5 animate-fade-up [animation-delay:120ms]">
-          <div className="relative glass rounded-3xl p-6 md:p-8 glow-soft">
+          <div className="relative glass rounded-3xl p-5 sm:p-6 md:p-8 glow-soft">
             <div className="absolute -inset-px rounded-3xl bg-brand-gradient opacity-20 blur-xl -z-10" />
             <div className="flex items-start justify-between">
               <div>
