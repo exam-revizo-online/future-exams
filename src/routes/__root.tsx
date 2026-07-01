@@ -13,6 +13,7 @@ import { SupportWidget } from "@/components/revizo/SupportWidget";
 import { ClerkAuthProvider } from "@/integrations/clerk/provider";
 import { getClerkPublishableKey } from "@/lib/clerk-config.functions";
 import { ThemeProvider, useTheme } from "@/components/theme/ThemeProvider";
+import { CursorGlow } from "@/components/revizo/CursorGlow";
 
 import appCss from "../styles.css?url";
 
@@ -161,11 +162,12 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ClerkAuthProvider publishableKey={publishableKey}>
         <ThemeProvider>
-          <Outlet />
-          <EduOwlBubble />
-          <SupportWidget />
-          <ThemedToaster />
-        </ThemeProvider>
+            <CursorGlow />
+            <Outlet />
+            <EduOwlBubble />
+            <SupportWidget />
+            <ThemedToaster />
+          </ThemeProvider>
       </ClerkAuthProvider>
     </QueryClientProvider>
   );
