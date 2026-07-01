@@ -1,79 +1,39 @@
-## Goal
-Two features:
-1. **Theme system** — Light / Dark / System with proper Revizo styling in both modes.
-2. **Daily Streak upgrade** — up to 365 days, with rank system and progress bar.
+# Revizo Premium Platform Upgrade Plan
 
----
+A large multi-part upgrade. I'll break it into 4 shippable phases so you can review as we go, rather than a single mega-change.
 
-## 1. Theme System
+## Phase 1 — Hero, typing effect, cursor glow, qualifications tidy
+- **Hero rewrite** (`src/components/revizo/Hero.tsx`): new headline "Revise smarter. Track exams. Unlock predicted papers.", updated subtitle, three CTAs (Start Free / Browse Past Papers / View Predicted Papers), keep dark glass style. Replace countdown-only side card with an **app mockup stack**: countdown + streak + predicted paper + progress % + EduOwl bubble + results day countdown, layered as tilted glass cards.
+- **TypewriterHelper** (`src/components/revizo/TypewriterHelper.tsx`): Revizo-original typing line under the headline. Natural type → pause → backspace → next phrase, blinking cursor, fixed min-height so mobile doesn't jump. Uses `prefers-reduced-motion` to fall back to one static phrase.
+- **CursorGlow** (`src/components/revizo/CursorGlow.tsx`): soft radial gradient follows the mouse via `requestAnimationFrame` + CSS variables (no re-renders). Blue/purple/cyan blend, stronger in dark mode, disabled on touch + reduced-motion. Mounted once in `__root.tsx`.
+- **Qualifications tidy** (`src/components/revizo/Qualifications.tsx`): swap the sprawling grid for a compact, equal-height grid capped at `max-w-6xl` with horizontal-scroll fallback on mobile. Softer hover (border glow + 2px lift, no scale), smaller icons, aligned title/desc/arrow, new intro copy.
 
-### Tokens (`src/styles.css`)
-- Keep existing dark palette under `:root` (current dark Revizo look).
-- Move dark values under `.dark` selector. Add new `:root` (light) values:
-  - `--background`: soft off-white pale-blue (`oklch(0.985 0.005 250)`)
-  - `--foreground`: deep navy (`oklch(0.18 0.03 260)`)
-  - `--card`: `oklch(1 0 0 / 0.7)` (light glass)
-  - `--card-border`: `oklch(0.85 0.02 260 / 0.6)`
-  - `--muted`, `--muted-foreground`, `--primary` (keep purple/blue), `--primary-glow`, `--input`, `--support-bg`, `--glass-bg`
-- Add smooth transition: `* { transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease; }` scoped to `html.theme-transitioning` or always on `body`.
-- Update `.glass` utility to use `var(--glass-bg)` and `var(--card-border)` so it works in both modes.
+## Phase 2 — Feature showcase, social proof, leaderboard, FAQ
+- **FeatureShowcase** (`src/components/revizo/FeatureShowcase.tsx`): alternating text+mockup rows for EduOwl, Exam Practice, Flashcards, Streaks & Ranks, Predicted Papers, Past Papers, Dashboard. Each row is a real-looking UI preview card (no external screenshots).
+- **SocialProof** (`src/components/revizo/SocialProof.tsx`): "Built for UK students" — 4 short quote cards, no fake verified badges, worded as generic student-style comments.
+- **WeeklyLeague** (`src/components/revizo/WeeklyLeague.tsx`): premium card showing Bronze→Obsidian ranks, XP bar, weekly position, streak, next rank target. Uses existing `STREAK_RANKS` where relevant, adds league tiers.
+- **FAQ** (`src/components/revizo/FAQ.tsx`): shadcn Accordion with the 8 questions you listed, legally-safe answers.
+- **Legal disclaimer**: append the independent-from-exam-boards line to `Footer.tsx` and to the PredictedPapers section.
 
-### Provider (`src/components/theme/ThemeProvider.tsx` — new)
-- Context with `theme: 'light' | 'dark' | 'system'` and `resolvedTheme`.
-- Reads from localStorage key `revizo-theme` (default `system`).
-- Listens to `matchMedia('(prefers-color-scheme: dark)')` when `system`.
-- Applies `class="dark"` on `<html>`.
-- If user signed in: syncs with `profiles.theme_preference` via a `setTheme` server fn. Local always wins on load until profile loads, then reconciles.
+## Phase 3 — Updates / Changelog page
+- **Data file** (`src/lib/updates-data.ts`): central array of update entries (id, title, date, status, summary, items[], tags[]) with all 7 entries you provided (Foundation → Coming Next).
+- **Route** (`src/routes/updates.tsx`): two-pane layout — left sidebar list of updates (highlighted selection), right pane full detail with feature cards + tags. Stacks vertically on mobile. Back button, "Revizo Updates" heading, subtitle. URL selection via search param `?id=...`.
+- **Navigation**: add "Updates" link to `Footer.tsx` and to the authenticated settings/dashboard menu. Small "New" dot when latest update is within 14 days.
 
-### Setting UI
-- Add Theme selector (3 cards: Light / Dark / Device) in `src/routes/_authenticated/settings.tsx`.
-- Also expose a small toggle in `Navbar`.
+## Phase 4 — Homepage assembly & visual hierarchy pass
+- Reorder `src/routes/index.tsx`: Hero → ExamBoardCarousel → Qualifications → FeatureShowcase → WeeklyLeague → PredictedPapers → PastPapers → SocialProof → FAQ → Footer.
+- Tighten section paddings (`py-16 md:py-24`), consistent card radii/shadows, smaller icons, ensure mobile spacing.
+- Update `index.tsx` meta title/description to match new headline.
 
-### Wire up
-- Wrap app in `__root.tsx` with `<ThemeProvider>` (client-only init via script to avoid flash — small inline script in `<head>` setting class before hydration).
-
-### DB
-- Migration: add `profiles.theme_preference text` column (`light`|`dark`|`system`, default `system`). Server fn `updateThemePreference` (requires auth) to persist.
-
----
-
-## 2. Daily Streak with Ranks
-
-### Data
-- Migration: add to `profiles` (or new table `user_streaks`):
-  - `current_streak int default 0`
-  - `longest_streak int default 0`
-  - `last_activity_date date`
-- Server fn `recordRevisionActivity({ kind })` — increments streak if `last_activity_date = today - 1`, resets if older, no-op if same day. Updates `longest_streak`. Allowed kinds: `flashcards`, `quiz`, `past_paper_view`, `past_paper_download`, `predicted_paper`, `task_revised`.
-- Server fn `getStreak()` — returns `{ current, longest, lastDate, rank, nextRank, progress }`.
-- Hook call points: flashcards open, past-papers download/preview, predicted paper start, etc. (lightweight `useServerFn` on mount of those pages).
-
-### Ranks (`src/lib/streak-ranks.ts` — new)
-Array of `{ days, name }` exactly matching the user's spec (1, 3, 7, 14, 30, 50, 75, 100, 150, 200, 250, 300, 365). Helpers `getRank(days)`, `getNextRank(days)`.
-
-### UI (`src/components/revizo/StreakMissions.tsx` — overhaul existing)
-- Card showing:
-  - Current streak number (large)
-  - Longest streak (small)
-  - Rank badge (gradient pill, premium)
-  - Next rank line + progress bar (current-prev / next-prev)
-  - Celebration confetti / pulse on milestone days (7, 30, 100, 365) — simple CSS animation, no new deps.
-- Works in both themes via tokens.
-
-### Reminder emails
-- Existing `streak-reminder.tsx` template — update copy to mention current streak + next rank. The existing scheduled job already handles sending; just enrich payload.
-
----
+## What I will NOT touch
+- Existing features (past papers, predicted, flashcards, timetable, grade boundaries, bundles, dashboard, EduOwl, Support, themes, streaks system, checkout, emails).
+- Supabase schema — no migrations needed.
+- Auto-generated files (`routeTree.gen.ts` regenerates on its own, Supabase client files).
 
 ## Technical notes
-- No new deps. Pure CSS transitions + matchMedia.
-- All colors via tokens; never hardcode `text-white` / `bg-black`.
-- Single migration for both `theme_preference` and streak columns.
-- Update `EmailPreferences` page only if needed (no change to preferences).
+- Cursor glow uses a single fixed `div` with `background: radial-gradient(...) at var(--x) var(--y)`, updated via `style.setProperty` in a `pointermove` listener throttled with rAF — no React re-renders, no perf hit.
+- Typewriter uses a single `useEffect` + `setTimeout` chain, cleaned up on unmount, respects `matchMedia('(prefers-reduced-motion: reduce)')`.
+- All new components pure presentational — no server functions, no new DB tables.
+- New route `/updates` is public (no auth), so its loader stays free of `requireSupabaseAuth`.
 
----
-
-## Files
-**New:** `src/components/theme/ThemeProvider.tsx`, `src/components/theme/ThemeToggle.tsx`, `src/lib/streak-ranks.ts`, `src/lib/streak.functions.ts`, `src/lib/theme.functions.ts`
-**Edit:** `src/styles.css`, `src/routes/__root.tsx`, `src/routes/_authenticated/settings.tsx`, `src/components/revizo/Navbar.tsx`, `src/components/revizo/StreakMissions.tsx`, `src/lib/email-templates/streak-reminder.tsx`
-**Migration:** add `profiles.theme_preference`, `profiles.current_streak`, `profiles.longest_streak`, `profiles.last_activity_date`
+Reply "go" to start Phase 1, or tell me which phases to drop / reorder.

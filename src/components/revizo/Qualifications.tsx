@@ -2,9 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { qualifications } from "@/lib/exam-data";
 import { ArrowUpRight } from "lucide-react";
 
-// Map each qualification card to the filter values used by /past-papers.
-// `qualification` matches the QUALS list in past-papers.tsx (which we keep in sync).
-// `board` is used when the card is really a board (e.g. WJEC/Eduqas, Scottish Highers).
 const QUAL_LINK: Record<string, { qualification?: string; board?: string }> = {
   "GCSE": { qualification: "GCSE" },
   "A-Level": { qualification: "A-Level" },
@@ -24,15 +21,15 @@ const QUAL_LINK: Record<string, { qualification?: string; board?: string }> = {
 
 export function Qualifications() {
   return (
-    <section id="dashboard" className="relative mx-auto max-w-7xl px-4 sm:px-6 py-20 md:py-28 pb-32 md:pb-32">
-      <div className="mb-10 text-center sm:text-left">
+    <section id="qualifications" className="relative mx-auto max-w-6xl px-4 sm:px-6 py-16 md:py-20">
+      <div className="mb-8 text-center">
         <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Choose your qualification</h2>
-        <p className="mt-2 text-muted-foreground max-w-2xl">
-          Pick your course type so Revizo can show the right subjects, papers, and resources.
+        <p className="mt-2 text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
+          Choose your qualification so Revizo shows the right subjects, papers and tools.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 auto-rows-fr">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
         {qualifications.map((q) => {
           const search = QUAL_LINK[q.name] ?? {};
           return (
@@ -40,18 +37,18 @@ export function Qualifications() {
               key={q.name}
               to="/past-papers"
               search={search}
-              className="group glass rounded-2xl p-5 flex flex-col h-full min-h-[160px] border border-white/5 hover:border-primary/40 hover:-translate-y-1 hover:shadow-[0_10px_40px_oklch(0.65_0.22_265/0.25)] transition-all duration-300"
+              className="group glass rounded-xl p-4 flex flex-col h-full min-h-[140px] border border-white/5 hover:border-primary/40 hover:-translate-y-0.5 hover:bg-white/[0.04] transition-all duration-200"
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-2">
                 <div
-                  className={`h-9 w-9 rounded-lg bg-gradient-to-br ${q.color} flex items-center justify-center text-base shadow-md shrink-0`}
+                  className={`h-8 w-8 rounded-lg bg-gradient-to-br ${q.color} flex items-center justify-center text-sm shadow-sm shrink-0`}
                 >
                   {q.icon}
                 </div>
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
               </div>
-              <h3 className="mt-4 font-semibold text-foreground text-base leading-snug">{q.name}</h3>
-              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed line-clamp-2">{q.desc}</p>
+              <h3 className="mt-3 font-semibold text-foreground text-sm leading-snug">{q.name}</h3>
+              <p className="mt-1 text-xs text-muted-foreground leading-relaxed line-clamp-2">{q.desc}</p>
             </Link>
           );
         })}

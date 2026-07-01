@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UpdatesRouteImport } from './routes/updates'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TutorsRouteImport } from './routes/tutors'
 import { Route as TimetableRouteImport } from './routes/timetable'
@@ -41,6 +42,11 @@ import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/em
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicCronSendScheduledEmailsRouteImport } from './routes/api/public/cron/send-scheduled-emails'
 
+const UpdatesRoute = UpdatesRouteImport.update({
+  id: '/updates',
+  path: '/updates',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
   path: '/unsubscribe',
@@ -216,6 +222,7 @@ export interface FileRoutesByFullPath {
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/updates': typeof UpdatesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -248,6 +255,7 @@ export interface FileRoutesByTo {
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/updates': typeof UpdatesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -282,6 +290,7 @@ export interface FileRoutesById {
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/updates': typeof UpdatesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -316,6 +325,7 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/tutors'
     | '/unsubscribe'
+    | '/updates'
     | '/dashboard'
     | '/onboarding'
     | '/settings'
@@ -348,6 +358,7 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/tutors'
     | '/unsubscribe'
+    | '/updates'
     | '/dashboard'
     | '/onboarding'
     | '/settings'
@@ -381,6 +392,7 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/tutors'
     | '/unsubscribe'
+    | '/updates'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
@@ -415,6 +427,7 @@ export interface RootRouteChildren {
   TimetableRoute: typeof TimetableRoute
   TutorsRoute: typeof TutorsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  UpdatesRoute: typeof UpdatesRoute
   DebugClerkEmailsRoute: typeof DebugClerkEmailsRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   SignInSplatRoute: typeof SignInSplatRoute
@@ -431,6 +444,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/updates': {
+      id: '/updates'
+      path: '/updates'
+      fullPath: '/updates'
+      preLoaderRoute: typeof UpdatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/unsubscribe': {
       id: '/unsubscribe'
       path: '/unsubscribe'
@@ -695,6 +715,7 @@ const rootRouteChildren: RootRouteChildren = {
   TimetableRoute: TimetableRoute,
   TutorsRoute: TutorsRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  UpdatesRoute: UpdatesRoute,
   DebugClerkEmailsRoute: DebugClerkEmailsRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   SignInSplatRoute: SignInSplatRoute,
