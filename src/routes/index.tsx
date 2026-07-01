@@ -3,7 +3,10 @@ import { Navbar } from "@/components/revizo/Navbar";
 import { Hero } from "@/components/revizo/Hero";
 import { Stats } from "@/components/revizo/Stats";
 import { Qualifications } from "@/components/revizo/Qualifications";
-import { Features } from "@/components/revizo/Features";
+import { FeatureShowcase } from "@/components/revizo/FeatureShowcase";
+import { SocialProof } from "@/components/revizo/SocialProof";
+import { WeeklyLeague } from "@/components/revizo/WeeklyLeague";
+import { FAQ } from "@/components/revizo/FAQ";
 import { PastPapers } from "@/components/revizo/PastPapers";
 import { PredictedPapers } from "@/components/revizo/PredictedPapers";
 import { ExamBoardCarousel } from "@/components/revizo/ExamBoardCarousel";
@@ -37,9 +40,12 @@ function Index() {
         <ExamBoardCarousel />
         <Stats />
         <Qualifications />
-        <Features />
-        <PastPapers />
+        <FeatureShowcase />
         <PredictedPapers />
+        <PastPapers />
+        <WeeklyLeague />
+        <SocialProof />
+        <FAQ />
       </main>
       <Footer />
     </div>
