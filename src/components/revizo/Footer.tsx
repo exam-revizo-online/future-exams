@@ -26,8 +26,13 @@ export function Footer() {
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><Link to="/sign-in" className="hover:text-foreground transition-colors">Sign in</Link></li>
             <li><Link to="/sign-up" className="hover:text-foreground transition-colors">Create account</Link></li>
+            <li><Link to="/updates" className="hover:text-foreground transition-colors">Updates</Link></li>
           </ul>
         </div>
+      </div>
+      <div className="mx-auto max-w-7xl px-6 pb-6 text-[11px] text-muted-foreground">
+        Revizo is independent and is not affiliated with, endorsed by, or sponsored by any exam board.
+        Predicted papers are Revizo-created resources written for revision practice only and are non-refundable once unlocked.
       </div>
       <div className="border-t border-border/60 py-6 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} Revizo. All times in UK/London timezone.
