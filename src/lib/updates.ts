@@ -1,0 +1,152 @@
+export type UpdateStatus = "New" | "Improved" | "Fixed" | "In progress" | "Coming soon";
+
+export type UpdateFeature = {
+  icon: string;
+  title: string;
+  tag?: UpdateStatus;
+};
+
+export type UpdateEntry = {
+  id: string;
+  title: string;
+  date: string;
+  status: UpdateStatus;
+  summary: string;
+  features: UpdateFeature[];
+};
+
+// Newest first
+export const UPDATES: UpdateEntry[] = [
+  {
+    id: "coming-next",
+    title: "Coming Next",
+    date: "Coming soon",
+    status: "Coming soon",
+    summary:
+      "Revizo is still being improved with more revision tools, better tracking, and stronger support for UK students.",
+    features: [
+      { icon: "✨", title: "More predicted papers", tag: "Coming soon" },
+      { icon: "🏫", title: "More subjects and exam boards", tag: "Coming soon" },
+      { icon: "📊", title: "Better revision analytics", tag: "Coming soon" },
+      { icon: "🔔", title: "Smarter reminders", tag: "Coming soon" },
+      { icon: "♿", title: "More accessibility tools", tag: "Coming soon" },
+      { icon: "🇬🇧", title: "More UK language support", tag: "Coming soon" },
+      { icon: "🦉", title: "Better EduOwl explanations", tag: "In progress" },
+      { icon: "📱", title: "Improved mobile experience", tag: "In progress" },
+      { icon: "🎛️", title: "More dashboard personalisation", tag: "Coming soon" },
+    ],
+  },
+  {
+    id: "homepage-2026-06-22",
+    title: "Revizo Homepage & Study Experience Upgrade",
+    date: "22 June 2026",
+    status: "New",
+    summary:
+      "Revizo's homepage and study experience were upgraded to feel cleaner, more premium, and more useful for students.",
+    features: [
+      { icon: "🎨", title: "Homepage redesign", tag: "New" },
+      { icon: "🧩", title: "Cleaner feature sections", tag: "Improved" },
+      { icon: "📱", title: "App preview / mockups", tag: "New" },
+      { icon: "🦉", title: "EduOwl improvements", tag: "Improved" },
+      { icon: "💬", title: "Revizo Support improvements", tag: "Improved" },
+      { icon: "🎓", title: "Qualification card layout", tag: "Improved" },
+      { icon: "✨", title: "Cursor glow interaction", tag: "New" },
+      { icon: "⌨️", title: "Human-style animated headline", tag: "New" },
+      { icon: "🌓", title: "Light, dark and system theme", tag: "Improved" },
+      { icon: "🔥", title: "Revision streaks up to 365 days", tag: "New" },
+      { icon: "🏆", title: "Rank system", tag: "New" },
+      { icon: "🧭", title: "Dashboard improvements", tag: "Improved" },
+      { icon: "📲", title: "Mobile layout improvements", tag: "Improved" },
+    ],
+  },
+  {
+    id: "homepage-pre-2026-06-22",
+    title: "Homepage & Study Tools",
+    date: "Before 22 June 2026",
+    status: "Improved",
+    summary:
+      "Revizo already had core study tools before the latest homepage upgrade, including qualification selection, results countdowns, exam board support, past papers, predicted papers, and revision tools.",
+    features: [
+      { icon: "🎓", title: "Qualification cards" },
+      { icon: "🎉", title: "Results day countdown" },
+      { icon: "🎠", title: "Exam board carousel" },
+      { icon: "📄", title: "Past paper browsing" },
+      { icon: "✨", title: "Predicted paper cards" },
+      { icon: "🧰", title: "Revision tools" },
+      { icon: "⚖️", title: "Exam board disclaimer" },
+      { icon: "🧑‍🎓", title: "Student-focused homepage sections" },
+    ],
+  },
+  {
+    id: "nav-support-2026-06-13",
+    title: "Navigation, Support & Settings",
+    date: "13–14 June 2026",
+    status: "Improved",
+    summary:
+      "Revizo's navigation, support experience, and settings were improved to make the platform easier to use.",
+    features: [
+      { icon: "🧭", title: "Cleaner signed-out navigation", tag: "Improved" },
+      { icon: "📂", title: "Premium dropdown menu", tag: "In progress" },
+      { icon: "💬", title: "Revizo Support improvements", tag: "Improved" },
+      { icon: "🦉", title: "EduOwl support improvements", tag: "Improved" },
+      { icon: "🌓", title: "Theme options: light, dark, system", tag: "New" },
+      { icon: "🌐", title: "Language support", tag: "Coming soon" },
+      { icon: "📝", title: "Account deletion reason screen", tag: "New" },
+      { icon: "🔊", title: "Narrator / read-aloud accessibility", tag: "Coming soon" },
+    ],
+  },
+  {
+    id: "email-2026-06-10",
+    title: "Email & Account Communication",
+    date: "10 June 2026",
+    status: "Improved",
+    summary:
+      "Revizo's email and account communication system was planned and improved so students can receive clearer updates and account messages.",
+    features: [
+      { icon: "✉️", title: "Branded emails from noreply@examrevizo.online" },
+      { icon: "👋", title: "Welcome emails" },
+      { icon: "📰", title: "Weekly predicted paper promo emails" },
+      { icon: "🔥", title: "Streak reminder emails" },
+      { icon: "⏰", title: "Exam reminder emails" },
+      { icon: "🗑️", title: "Account deletion confirmation emails" },
+      { icon: "🎛️", title: "Email preference toggle" },
+      { icon: "🚫", title: "Unsubscribe / suppression support" },
+    ],
+  },
+  {
+    id: "purchase-2026-05-30",
+    title: "Purchase & Predicted Paper Flow",
+    date: "30 May 2026",
+    status: "Improved",
+    summary:
+      "Work started on making predicted papers easier to buy, unlock, and access securely from a student account.",
+    features: [
+      { icon: "💳", title: "Stripe checkout improvements" },
+      { icon: "🧾", title: "Purchase history", tag: "In progress" },
+      { icon: "✅", title: "Thank-you / unlock page" },
+      { icon: "📁", title: "Dashboard purchased papers" },
+      { icon: "🔐", title: "Secure PDF download flow" },
+      { icon: "📧", title: "Branded purchase email", tag: "In progress" },
+      { icon: "🛡️", title: "Duplicate purchase prevention" },
+    ],
+  },
+  {
+    id: "foundation-2026-05-20",
+    title: "Revizo Foundation",
+    date: "20 May 2026",
+    status: "New",
+    summary:
+      "Revizo started as a UK revision and exam platform built around exam countdowns, past papers, predicted papers, premium resources, dashboards, and protected student tools.",
+    features: [
+      { icon: "🇬🇧", title: "UK revision platform foundation" },
+      { icon: "⏳", title: "Exam countdowns" },
+      { icon: "📄", title: "Past paper structure" },
+      { icon: "✨", title: "Predicted paper idea" },
+      { icon: "🧭", title: "Dashboard planning" },
+      { icon: "💎", title: "Premium feature planning" },
+      { icon: "🔒", title: "Protected content planning" },
+    ],
+  },
+];
+
+export const LATEST_UPDATE_ID = UPDATES.find((u) => u.status !== "Coming soon" && u.status !== "In progress")?.id ?? UPDATES[0].id;
