@@ -30,10 +30,13 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <div className="mx-auto max-w-7xl px-6 pb-6 text-[11px] text-muted-foreground">
-        Revizo is independent and is not affiliated with, endorsed by, or sponsored by any exam board.
-        Predicted papers are Revizo-created resources written for revision practice only and are non-refundable once unlocked.
+      <div className="mx-auto max-w-7xl px-6 pb-6 text-[11px] text-muted-foreground leading-relaxed">
+        Revizo is an independent revision platform and is not affiliated with, endorsed by, or sponsored by
+        AQA, Pearson Edexcel, OCR, WJEC, Eduqas, Pearson BTEC or any exam board. Exam board names are used
+        solely to indicate the syllabus our content is aligned to. Predicted papers are Revizo-created
+        resources written for revision practice only and are non-refundable once unlocked.
       </div>
+
       <div className="border-t border-border/60 py-6 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} Revizo. All times in UK/London timezone.
       </div>
