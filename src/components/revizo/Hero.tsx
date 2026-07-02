@@ -43,22 +43,23 @@ export function Hero() {
             <Button asChild size="lg" className="bg-brand-gradient border-0 text-primary-foreground hover:opacity-90 glow-blue h-12 px-6 w-full sm:w-auto">
               <Link
                 to={user ? "/dashboard" : "/sign-up"}
-                onClick={() => track("hero_cta_click", { cta: "Start Free" })}
+                onClick={() => track("hero_cta_click", { cta: "Start Revising" })}
               >
-                <Sparkles className="mr-2 h-4 w-4" /> Start Free <ArrowRight className="ml-2 h-4 w-4" />
+                <Sparkles className="mr-2 h-4 w-4" /> Start Revising <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-12 px-6 glass border-border/60 w-full sm:w-auto">
-              <Link to="/past-papers" onClick={() => track("hero_cta_click", { cta: "Browse Past Papers" })}>
-                <FileText className="mr-2 h-4 w-4" /> Browse Past Papers
+              <Link to="/past-papers" onClick={() => track("hero_cta_click", { cta: "View Past Papers" })}>
+                <FileText className="mr-2 h-4 w-4" /> View Past Papers
               </Link>
             </Button>
             <Button asChild size="lg" variant="ghost" className="h-12 px-6 w-full sm:w-auto">
-              <Link to="/predicted" onClick={() => track("hero_cta_click", { cta: "View Predicted Papers" })}>
-                <Wand2 className="mr-2 h-4 w-4" /> View Predicted Papers
+              <Link to="/predicted" onClick={() => track("hero_cta_click", { cta: "Explore Predicted Papers" })}>
+                <Wand2 className="mr-2 h-4 w-4" /> Explore Predicted Papers
               </Link>
             </Button>
           </div>
+
 
           {!user && (
             <p className="mt-3 text-xs text-muted-foreground">

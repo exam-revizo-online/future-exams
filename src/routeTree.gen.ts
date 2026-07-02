@@ -14,6 +14,7 @@ import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TutorsRouteImport } from './routes/tutors'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
+import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ReactivateRouteImport } from './routes/reactivate'
 import { Route as PredictedRouteImport } from './routes/predicted'
@@ -65,6 +66,11 @@ const TimetableRoute = TimetableRouteImport.update({
 const ThankYouRoute = ThankYouRouteImport.update({
   id: '/thank-you',
   path: '/thank-you',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubjectsRoute = SubjectsRouteImport.update({
+  id: '/subjects',
+  path: '/subjects',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -218,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/predicted': typeof PredictedRoute
   '/reactivate': typeof ReactivateRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/subjects': typeof SubjectsRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -251,6 +258,7 @@ export interface FileRoutesByTo {
   '/predicted': typeof PredictedRoute
   '/reactivate': typeof ReactivateRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/subjects': typeof SubjectsRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -286,6 +294,7 @@ export interface FileRoutesById {
   '/predicted': typeof PredictedRoute
   '/reactivate': typeof ReactivateRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/subjects': typeof SubjectsRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -321,6 +330,7 @@ export interface FileRouteTypes {
     | '/predicted'
     | '/reactivate'
     | '/sitemap.xml'
+    | '/subjects'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -354,6 +364,7 @@ export interface FileRouteTypes {
     | '/predicted'
     | '/reactivate'
     | '/sitemap.xml'
+    | '/subjects'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -388,6 +399,7 @@ export interface FileRouteTypes {
     | '/predicted'
     | '/reactivate'
     | '/sitemap.xml'
+    | '/subjects'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -423,6 +435,7 @@ export interface RootRouteChildren {
   PredictedRoute: typeof PredictedRoute
   ReactivateRoute: typeof ReactivateRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SubjectsRoute: typeof SubjectsRoute
   ThankYouRoute: typeof ThankYouRoute
   TimetableRoute: typeof TimetableRoute
   TutorsRoute: typeof TutorsRoute
@@ -477,6 +490,13 @@ declare module '@tanstack/react-router' {
       path: '/thank-you'
       fullPath: '/thank-you'
       preLoaderRoute: typeof ThankYouRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subjects': {
+      id: '/subjects'
+      path: '/subjects'
+      fullPath: '/subjects'
+      preLoaderRoute: typeof SubjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -711,6 +731,7 @@ const rootRouteChildren: RootRouteChildren = {
   PredictedRoute: PredictedRoute,
   ReactivateRoute: ReactivateRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SubjectsRoute: SubjectsRoute,
   ThankYouRoute: ThankYouRoute,
   TimetableRoute: TimetableRoute,
   TutorsRoute: TutorsRoute,
