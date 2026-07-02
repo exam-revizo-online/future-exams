@@ -1,39 +1,68 @@
-# Revizo Premium Platform Upgrade Plan
+# Revizo Premium Platform Upgrade
 
-A large multi-part upgrade. I'll break it into 4 shippable phases so you can review as we go, rather than a single mega-change.
+This is a large multi-phase upgrade. Rather than attempt everything in one turn (which would produce shallow, half-working changes across 40+ files), I'll break it into approved phases. Each phase ships working, verified UI/logic before moving on.
 
-## Phase 1 — Hero, typing effect, cursor glow, qualifications tidy
-- **Hero rewrite** (`src/components/revizo/Hero.tsx`): new headline "Revise smarter. Track exams. Unlock predicted papers.", updated subtitle, three CTAs (Start Free / Browse Past Papers / View Predicted Papers), keep dark glass style. Replace countdown-only side card with an **app mockup stack**: countdown + streak + predicted paper + progress % + EduOwl bubble + results day countdown, layered as tilted glass cards.
-- **TypewriterHelper** (`src/components/revizo/TypewriterHelper.tsx`): Revizo-original typing line under the headline. Natural type → pause → backspace → next phrase, blinking cursor, fixed min-height so mobile doesn't jump. Uses `prefers-reduced-motion` to fall back to one static phrase.
-- **CursorGlow** (`src/components/revizo/CursorGlow.tsx`): soft radial gradient follows the mouse via `requestAnimationFrame` + CSS variables (no re-renders). Blue/purple/cyan blend, stronger in dark mode, disabled on touch + reduced-motion. Mounted once in `__root.tsx`.
-- **Qualifications tidy** (`src/components/revizo/Qualifications.tsx`): swap the sprawling grid for a compact, equal-height grid capped at `max-w-6xl` with horizontal-scroll fallback on mobile. Softer hover (border glow + 2px lift, no scale), smaller icons, aligned title/desc/arrow, new intro copy.
+## Scope reality check
 
-## Phase 2 — Feature showcase, social proof, leaderboard, FAQ
-- **FeatureShowcase** (`src/components/revizo/FeatureShowcase.tsx`): alternating text+mockup rows for EduOwl, Exam Practice, Flashcards, Streaks & Ranks, Predicted Papers, Past Papers, Dashboard. Each row is a real-looking UI preview card (no external screenshots).
-- **SocialProof** (`src/components/revizo/SocialProof.tsx`): "Built for UK students" — 4 short quote cards, no fake verified badges, worded as generic student-style comments.
-- **WeeklyLeague** (`src/components/revizo/WeeklyLeague.tsx`): premium card showing Bronze→Obsidian ranks, XP bar, weekly position, streak, next rank target. Uses existing `STREAK_RANKS` where relevant, adds league tiers.
-- **FAQ** (`src/components/revizo/FAQ.tsx`): shadcn Accordion with the 8 questions you listed, legally-safe answers.
-- **Legal disclaimer**: append the independent-from-exam-boards line to `Footer.tsx` and to the PredictedPapers section.
+Your request spans ~15 major surfaces (homepage, subjects, dashboard, EduOwl, flashcards, quizzes, past papers, predicted papers, grade boundaries, planner, gamification, onboarding, pricing, theme/a11y, trust). A lot of the foundations already exist in the codebase (SupportWidget, EduOwlBubble, streak ranks, ThemeProvider, refunds, support tickets, past papers, predicted papers, updates page, FAQ, WeeklyLeague, HeroMockup, TypewriterHelper). The right move is **polish + fill gaps**, not rebuild.
 
-## Phase 3 — Updates / Changelog page
-- **Data file** (`src/lib/updates-data.ts`): central array of update entries (id, title, date, status, summary, items[], tags[]) with all 7 entries you provided (Foundation → Coming Next).
-- **Route** (`src/routes/updates.tsx`): two-pane layout — left sidebar list of updates (highlighted selection), right pane full detail with feature cards + tags. Stacks vertically on mobile. Back button, "Revizo Updates" heading, subtitle. URL selection via search param `?id=...`.
-- **Navigation**: add "Updates" link to `Footer.tsx` and to the authenticated settings/dashboard menu. Small "New" dot when latest update is within 14 days.
+I'll do this in 4 phases. You approve, I ship phase 1, we review, then phase 2, etc.
 
-## Phase 4 — Homepage assembly & visual hierarchy pass
-- Reorder `src/routes/index.tsx`: Hero → ExamBoardCarousel → Qualifications → FeatureShowcase → WeeklyLeague → PredictedPapers → PastPapers → SocialProof → FAQ → Footer.
-- Tighten section paddings (`py-16 md:py-24`), consistent card radii/shadows, smaller icons, ensure mobile spacing.
-- Update `index.tsx` meta title/description to match new headline.
+---
 
-## What I will NOT touch
-- Existing features (past papers, predicted, flashcards, timetable, grade boundaries, bundles, dashboard, EduOwl, Support, themes, streaks system, checkout, emails).
-- Supabase schema — no migrations needed.
-- Auto-generated files (`routeTree.gen.ts` regenerates on its own, Supabase client files).
+## Phase 1 — Homepage & subject system polish (visual, no schema)
+
+Goal: homepage feels premium end-to-end; subject cards exist as a real section.
+
+- **Hero**: tighten copy, wire CTAs to your exact wording — "Start Revising" / "View Past Papers" / "Explore Predicted Papers". Add exam countdown chip using existing `use-next-exam` hook. Owl mascot art already exists — surface it in hero mockup stack.
+- **Feature grid**: rebuild `FeatureShowcase` to show the 8 cards you listed (Past Papers, Predicted, AI Flashcards, Timetables, Grade Boundaries, Dashboard, EduOwl, Progress Tracker) with icon + short blurb + link. Glow-on-hover, glass surface.
+- **Built for UK students** section: 3-column band (GCSE / BTEC / A-Level) with what each includes.
+- **Exam board carousel**: audit existing `ExamBoardCarousel` — fix any stretched logos, ensure AQA/Edexcel/OCR/WJEC/Eduqas/Pearson BTEC all present, aligned, greyscale-to-color on hover.
+- **New `/subjects` route + Subjects section on homepage**: 12 subject cards (Maths, English Lang, English Lit, Bio, Chem, Phys, Combined Sci, CompSci, Business, Geo, History, BTEC IT). Each card links to `/past-papers?subject=X` and shows: exam boards available, quick links (Past papers / Predicted / Flashcards / Quizzes / Tutors). Progress % only if logged in AND real data exists; otherwise omit.
+- **Footer disclaimer**: append the full exam-board non-affiliation line you specified.
+
+## Phase 2 — Dashboard as a real control centre (uses real data only)
+
+- Rebuild `/dashboard` widgets: Selected subjects, Exam countdowns (from `exam_timetables`), Revision streak (existing), Weekly goal, Flashcards completed, Quiz accuracy, Purchased predicted papers (from `purchases`), Recent activity, Weak topics, Recommended next task.
+- Per-subject progress bars driven by real activity records only.
+- "Continue where you left off" card — reads last activity.
+- "You vs You" weekly delta card.
+- Daily revision checklist (persisted per user per day).
+- **Empty states everywhere** — if no data, show a friendly prompt to start, never fake numbers.
+- Minor schema: add `daily_checklist` table + `weekly_goals` table (migration with GRANTs + RLS).
+
+## Phase 3 — EduOwl + Flashcards + Quizzes
+
+- **EduOwl**: rotate greetings (array, pick by hash of date+user), quick-action buttons (Explain / Make flashcards / Quiz me / Mark my answer / Build revision plan / Help with past papers) that pre-fill the prompt, unread badge when closed, existing send/receive sounds retained, typing indicator already present.
+- **Flashcards**: generator by subject/board/topic, flip animation, Easy/Medium/Hard rating after each card, simple SM-2-lite spaced repetition (interval doubling on Easy, reset on Hard), timer mode, per-set completion tracking. Extend existing `flashcards` tables where present; migration if needed.
+- **Quizzes** (new surface): Quick / Timed / Exam Practice / Weak Topic / Daily Challenge. Question schema: `quiz_questions` table (subject, board, topic, difficulty, question, options[], correct_index, explanation). Instant feedback, correct/wrong animation, score + accuracy stored per attempt, XP awarded.
+
+## Phase 4 — Predicted papers store, grade boundaries, planner, onboarding polish, pricing, a11y
+
+- **Predicted store**: expand card metadata (what's included, difficulty, est. completion time, preview). Bundles page already exists — surface Subject / Board / Full GCSE bundles more prominently. Keep existing paid-unlock + refund enforcement.
+- **Grade boundaries**: improve existing page with tier selector, visual progress-to-next-grade bar, clear "estimate only" disclaimer.
+- **Revision planner** (new `/planner` route): exam date + subjects + weak topics + days + session length → generates weekly plan. Pomodoro timer. Persist plan + completion.
+- **Onboarding**: post-verification profile setup (username, avatar, qualification, year, subjects, boards, target grades). Skip allowed; nudge later. Already partially exists — polish.
+- **Pricing/FAQ**: extend FAQ with refunds / downloads / access / boards / account issues sections.
+- **Theme + a11y**: Light/Dark/System already exists — tune light mode to softer tone, add narrator mode (uses `speechSynthesis`), audit contrast + focus rings, verify keyboard nav on new surfaces.
+
+---
 
 ## Technical notes
-- Cursor glow uses a single fixed `div` with `background: radial-gradient(...) at var(--x) var(--y)`, updated via `style.setProperty` in a `pointermove` listener throttled with rAF — no React re-renders, no perf hit.
-- Typewriter uses a single `useEffect` + `setTimeout` chain, cleaned up on unmount, respects `matchMedia('(prefers-reduced-motion: reduce)')`.
-- All new components pure presentational — no server functions, no new DB tables.
-- New route `/updates` is public (no auth), so its loader stays free of `requireSupabaseAuth`.
 
-Reply "go" to start Phase 1, or tell me which phases to drop / reorder.
+- All new tables in `public` get GRANT + RLS + policies scoped to `auth.uid()::text = user_id` (Clerk id pattern used elsewhere in this project).
+- No fake data anywhere. Empty states are first-class.
+- Free routes stay free: `/past-papers`, `/dashboard-preview`, `/subjects`, `/grade-boundaries` — no auth wall.
+- Paid content stays gated: predicted papers only unlock via existing Stripe webhook path.
+- All new server logic uses `createServerFn` + `requireSupabaseAuth`, with `supabaseAdmin` imported inside handlers only (matches existing pattern).
+- No new deps expected beyond what's already installed.
+
+---
+
+## Deliverable per phase
+
+Working, verified UI. I'll run a Playwright screenshot pass at the end of each phase against localhost so you can see it before we move to the next.
+
+---
+
+**Reply "go phase 1"** to start with the homepage + subjects. Or tell me to reorder (e.g. "do dashboard first"), or to compress into fewer/bigger phases.
