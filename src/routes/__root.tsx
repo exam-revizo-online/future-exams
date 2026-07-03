@@ -14,6 +14,7 @@ import { ClerkAuthProvider } from "@/integrations/clerk/provider";
 import { getClerkPublishableKey } from "@/lib/clerk-config.functions";
 import { ThemeProvider, useTheme } from "@/components/theme/ThemeProvider";
 import { CursorGlow } from "@/components/revizo/CursorGlow";
+import { CookieBanner } from "@/components/revizo/CookieBanner";
 
 import appCss from "../styles.css?url";
 
