@@ -36,8 +36,7 @@ export const PurchaseConfirmationEmail: React.FC<PurchaseConfirmationProps> = ({
     </RevizoText>
     <RevizoDivider />
     <RevizoMuted>
-      Predicted papers are digital downloads and are non-refundable once purchased or accessed.
-      They support your revision and are not guaranteed to appear in your real exam.
+      Please note: digital purchases are non-refundable once accessed or delivered, except where required by law. If you experienced a duplicate payment or did not receive your product, contact support.
     </RevizoMuted>
   </RevizoEmailShell>
 );
