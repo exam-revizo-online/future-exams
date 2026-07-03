@@ -200,6 +200,9 @@ export function Navbar() {
                   <DropdownMenuLabel className="text-xs text-muted-foreground font-normal px-2 pt-1">
                     {user.email}
                   </DropdownMenuLabel>
+                  <div className="px-2 pt-1 lg:hidden">
+                    <ResultsDayCompact />
+                  </div>
                   <DropdownMenuSeparator className="bg-white/10" />
                   <DropdownMenuItem asChild className="rounded-lg px-2 py-2 focus:bg-white/[0.06] cursor-pointer">
                     <Link to="/dashboard" className="flex items-center gap-2">
