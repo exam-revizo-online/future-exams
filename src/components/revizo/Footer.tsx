@@ -28,6 +28,15 @@ export function Footer() {
             <li><Link to="/sign-in" className="hover:text-foreground transition-colors">Sign in</Link></li>
             <li><Link to="/sign-up" className="hover:text-foreground transition-colors">Create account</Link></li>
             <li><Link to="/updates" className="hover:text-foreground transition-colors">Updates</Link></li>
+            <li>
+              <button
+                type="button"
+                onClick={openCookiePreferences}
+                className="hover:text-foreground transition-colors text-left"
+              >
+                Cookie Preferences
+              </button>
+            </li>
           </ul>
         </div>
       </div>
