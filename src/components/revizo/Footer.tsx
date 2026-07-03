@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Logo } from "./Logo";
+import { openCookiePreferences } from "./CookieBanner";
 
 export function Footer() {
   return (
