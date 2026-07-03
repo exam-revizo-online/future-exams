@@ -193,7 +193,7 @@ function PredictedPage() {
               >
                 {guestLimitReached ? "Sign up to continue" : "Unlock Securely"}
               </Button>
-              <p className="mt-2 text-[10px] text-muted-foreground text-center">Digital download — non-refundable.</p>
+              <p className="mt-2 text-[10px] text-muted-foreground text-center">Instant digital access. Non-refundable once accessed or delivered.</p>
             </div>
           ))}
         </div>
