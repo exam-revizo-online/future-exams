@@ -193,7 +193,7 @@ function PredictedPage() {
               >
                 {guestLimitReached ? "Sign up to continue" : "Unlock Securely"}
               </Button>
-              <p className="mt-2 text-[10px] text-muted-foreground text-center">Digital download — non-refundable.</p>
+              <p className="mt-2 text-[10px] text-muted-foreground text-center">Instant digital access. Non-refundable once accessed or delivered.</p>
             </div>
           ))}
         </div>
@@ -202,7 +202,7 @@ function PredictedPage() {
           <ShieldCheck className="h-5 w-5 text-success shrink-0 mt-0.5" />
           <div className="text-sm text-muted-foreground">
             <p><strong className="text-foreground">Authenticity & ethics.</strong> Revizo predicted papers are written by our team using the official board specification, mark schemes and past examiner reports as structural references only. They are never copied from real exam papers.</p>
-            <p className="mt-2"><strong className="text-foreground">Digital download — non-refundable.</strong></p>
+            <p className="mt-2"><strong className="text-foreground">Refund policy.</strong> All digital purchases are non-refundable once the paper, bundle, download or paid content has been accessed or delivered, except where required by law. Refunds may only be considered for duplicate payments, technical delivery failures, or cases where the purchased product was not provided.</p>
           </div>
         </div>
       </main>
@@ -261,7 +261,7 @@ function PredictedPage() {
                     className="mt-0.5"
                   />
                   <Label htmlFor="agree-nonrefund" className="text-xs leading-snug font-normal cursor-pointer">
-                    I understand that predicted papers are digital products and are non-refundable.
+                    I understand that digital products are non-refundable once accessed or delivered, except where required by law.
                   </Label>
                 </div>
 

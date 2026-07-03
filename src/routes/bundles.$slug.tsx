@@ -189,8 +189,7 @@ function BundleDetailPage() {
             <section className="glass-strong rounded-2xl p-4 flex items-start gap-3">
               <ShieldCheck className="h-5 w-5 text-warning shrink-0 mt-0.5" />
               <p className="text-sm text-muted-foreground">
-                <strong className="text-foreground">Digital download — non-refundable.</strong> Revizo bundles are
-                digital products. Once your purchase is confirmed, the order cannot be refunded.
+                <strong className="text-foreground">Refund policy.</strong> All digital purchases are non-refundable once the paper, bundle, download or paid content has been accessed or delivered, except where required by law. Refunds may only be considered for duplicate payments, technical delivery failures, or cases where the purchased product was not provided.
               </p>
             </section>
           </div>
@@ -207,7 +206,7 @@ function BundleDetailPage() {
               <div className="mt-5 flex items-start gap-2">
                 <Checkbox id="agree-bundle" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
                 <Label htmlFor="agree-bundle" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
-                  I understand this is a digital product and is non-refundable once purchased.
+                  I understand that digital products are non-refundable once accessed or delivered, except where required by law.
                 </Label>
               </div>
 

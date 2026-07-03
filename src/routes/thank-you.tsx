@@ -180,8 +180,7 @@ function ThankYouPage() {
               <div className="glass-strong rounded-2xl p-4 flex items-start gap-3">
                 <ShieldCheck className="h-5 w-5 text-warning shrink-0 mt-0.5" />
                 <p className="text-sm text-muted-foreground">
-                  <strong className="text-foreground">Digital download — non-refundable.</strong> Predicted papers are
-                  digital products and cannot be refunded once your purchase is confirmed.
+                  <strong className="text-foreground">Your purchase has been delivered.</strong> As this is digital content, it is non-refundable once accessed, except where required by law. If you experienced a duplicate payment or did not receive your product, contact support.
                 </p>
               </div>
             </div>

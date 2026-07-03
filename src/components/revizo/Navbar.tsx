@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { ResultsDayCountdown, ResultsDayCompact } from "./ResultsDayCountdown";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -175,6 +176,7 @@ export function Navbar() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          <ResultsDayCountdown />
           <ThemeToggle className="hidden md:inline-flex" />
           {user ? (
             <div className="hidden md:block">
@@ -198,6 +200,9 @@ export function Navbar() {
                   <DropdownMenuLabel className="text-xs text-muted-foreground font-normal px-2 pt-1">
                     {user.email}
                   </DropdownMenuLabel>
+                  <div className="px-2 pt-1 lg:hidden">
+                    <ResultsDayCompact />
+                  </div>
                   <DropdownMenuSeparator className="bg-white/10" />
                   <DropdownMenuItem asChild className="rounded-lg px-2 py-2 focus:bg-white/[0.06] cursor-pointer">
                     <Link to="/dashboard" className="flex items-center gap-2">
@@ -252,6 +257,9 @@ export function Navbar() {
         }`}
       >
         <div className="glass-strong rounded-2xl p-3 max-h-[calc(100vh-7rem)] overflow-y-auto border border-white/15 shadow-[0_20px_60px_-15px_oklch(0.5_0.27_295/0.6)]">
+          <div className="px-2 pb-2 lg:hidden">
+            <ResultsDayCompact />
+          </div>
           {[
             { key: "Study", items: STUDY },
             { key: "Shop", items: SHOP },
