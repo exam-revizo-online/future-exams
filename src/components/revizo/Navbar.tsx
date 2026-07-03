@@ -257,6 +257,9 @@ export function Navbar() {
         }`}
       >
         <div className="glass-strong rounded-2xl p-3 max-h-[calc(100vh-7rem)] overflow-y-auto border border-white/15 shadow-[0_20px_60px_-15px_oklch(0.5_0.27_295/0.6)]">
+          <div className="px-2 pb-2 lg:hidden">
+            <ResultsDayCompact />
+          </div>
           {[
             { key: "Study", items: STUDY },
             { key: "Shop", items: SHOP },
