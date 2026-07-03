@@ -78,7 +78,7 @@ function BundlesPage() {
             and checklists — delivered as instant PDF downloads after payment.
           </p>
           <p className="text-xs text-muted-foreground mt-3 inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5" /> Secure UK checkout · Digital download · Non-refundable
+            <ShieldCheck className="h-3.5 w-3.5" /> Secure UK checkout · Instant digital access · Non-refundable once accessed or delivered
           </p>
         </header>
 
