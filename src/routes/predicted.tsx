@@ -261,7 +261,7 @@ function PredictedPage() {
                     className="mt-0.5"
                   />
                   <Label htmlFor="agree-nonrefund" className="text-xs leading-snug font-normal cursor-pointer">
-                    I understand that predicted papers are digital products and are non-refundable.
+                    I understand that digital products are non-refundable once accessed or delivered, except where required by law.
                   </Label>
                 </div>
 
