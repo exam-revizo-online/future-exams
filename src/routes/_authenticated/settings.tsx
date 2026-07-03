@@ -358,7 +358,7 @@ function SettingsPage() {
             <div className="flex-1">
               <h2 className="font-semibold">Delete account</h2>
               <p className="text-sm text-muted-foreground mt-1">
-                Deactivates your account today and schedules permanent deletion in 30 days. You can sign back in before then to reactivate. Digital products are non-refundable once access has been provided.
+                Deactivates your account today and schedules permanent deletion in 30 days. You can sign back in before then to reactivate. Digital purchases are non-refundable once accessed or delivered, except where required by law.
               </p>
               <Button variant="destructive" className="mt-3" onClick={() => setDeleteOpen(true)}>
                 <Trash2 className="h-4 w-4 mr-1.5" /> Delete my account
