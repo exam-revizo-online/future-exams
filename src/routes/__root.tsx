@@ -167,6 +167,7 @@ function RootComponent() {
             <Outlet />
             <EduOwlBubble />
             <SupportWidget />
+            <CookieBanner />
             <ThemedToaster />
           </ThemeProvider>
       </ClerkAuthProvider>
