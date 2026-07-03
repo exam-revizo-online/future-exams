@@ -48,7 +48,7 @@ const variants: VariantContent[] = [
       </>
     ),
     cta: () => "View Bundles",
-    note: "Bundles are digital revision resources. Purchases are non-refundable once accessed or downloaded.",
+    note: "Bundles are digital revision resources. All digital purchases are non-refundable once accessed or delivered, except where required by law.",
   },
   {
     subject: () => "Building a proper exam practice plan?",
