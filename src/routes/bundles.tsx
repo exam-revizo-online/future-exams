@@ -219,7 +219,7 @@ function BuyBundleDialog({ bundle, onClose }: { bundle: BundleRow | null; onClos
             <div className="flex items-start gap-2">
               <Checkbox id="agree-bundle-modal" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
               <Label htmlFor="agree-bundle-modal" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
-                I understand this is a digital product and is non-refundable once purchased.
+                I understand that digital products are non-refundable once accessed or delivered, except where required by law.
               </Label>
             </div>
             <Button onClick={onConfirm} disabled={loading} className="w-full bg-brand-gradient border-0 glow-blue">
