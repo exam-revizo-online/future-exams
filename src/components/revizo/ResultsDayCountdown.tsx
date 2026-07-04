@@ -101,14 +101,13 @@ export function ResultsDayCountdown({ className = "" }: { className?: string }) 
 /** Compact pill — for mobile menu / profile dropdown. */
 export function ResultsDayCompact({ className = "" }: { className?: string }) {
   const { days, arrived, active } = useActiveCountdown();
-  const label =
-    active.kind === "results" ? (active.event as ResultsEvent).short : "Next";
+  const label = active.kind === "results" ? active.short : "Next";
   return (
     <div
       aria-label={
         arrived
-          ? `${active.event.label} is here`
-          : `${active.event.label} in ${days} days`
+          ? `${active.label} is here`
+          : `${active.label} in ${days} days`
       }
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-primary/25 bg-primary/10 text-[11px] font-medium text-foreground ${className}`}
     >
