@@ -50,16 +50,21 @@ function diffParts(targetMs: number, nowMs: number) {
   };
 }
 
+type Active =
+  | { kind: "results"; label: string; short: string; iso: string }
+  | { kind: "season"; label: string; short: string; iso: string };
+
 function useActiveCountdown() {
   const now = useLiveNow(1000);
-  const active = useMemo(() => {
+  const active: Active = useMemo(() => {
     const next = pickNextResults(now);
-    if (next) return { kind: "results" as const, event: next };
+    if (next)
+      return { kind: "results", label: next.label, short: next.short, iso: next.iso };
     const season = getNextSeasonEvent(new Date(now));
-    return { kind: "season" as const, event: season };
+    return { kind: "season", label: season.label, short: season.label, iso: season.date };
   }, [now]);
 
-  const target = new Date(active.event.iso).getTime();
+  const target = new Date(active.iso).getTime();
   const parts = diffParts(target, now);
   return { ...parts, active };
 }
