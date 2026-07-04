@@ -193,7 +193,7 @@ function PastPapersPage() {
                   {p.paperNumber && <p className="text-[11px] text-muted-foreground mt-0.5">Code: {p.paperNumber}</p>}
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     <Button onClick={() => setPreview(p)} size="sm" variant="outline" className="glass border-border/60">
-                      <Eye className="h-3.5 w-3.5 mr-1.5" /> Preview
+                      <Eye className="h-3.5 w-3.5 mr-1.5" /> View details
                     </Button>
                     <Button asChild size="sm" className="bg-brand-gradient border-0">
                       <a href={p.url} target="_blank" rel="noopener noreferrer">
