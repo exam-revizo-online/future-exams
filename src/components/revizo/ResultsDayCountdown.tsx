@@ -73,12 +73,8 @@ function useActiveCountdown() {
 export function ResultsDayCountdown({ className = "" }: { className?: string }) {
   const { days, hours, mins, secs, arrived, active } = useActiveCountdown();
 
-  const shortLabel =
-    active.kind === "results"
-      ? (active.event as ResultsEvent).short
-      : active.event.label;
-  const fullLabel =
-    active.kind === "results" ? (active.event as ResultsEvent).label : active.event.label;
+  const shortLabel = active.short;
+  const fullLabel = active.label;
 
   const value = arrived
     ? `${fullLabel} is here`
