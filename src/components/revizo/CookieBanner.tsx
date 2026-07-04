@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
-import { X, Cookie } from "lucide-react";
+import { X, Cookie, Settings2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
-const STORAGE_KEY = "revizo-cookie-consent-v1";
+const STORAGE_KEY = "revizo-cookie-consent-v2";
 const OPEN_EVENT = "revizo:open-cookie-preferences";
 
-type Consent = "optional" | "essential";
+type Consent = {
+  essential: true; // always on
+  analytics: boolean;
+  savedAt: string;
+};
 
 export function openCookiePreferences() {
   if (typeof window !== "undefined") {
@@ -13,12 +17,30 @@ export function openCookiePreferences() {
   }
 }
 
-function saveConsent(value: Consent) {
+function readConsent(): Consent | null {
   try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ value, at: new Date().toISOString() }),
-    );
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<Consent>;
+    if (typeof parsed?.analytics !== "boolean") return null;
+    return {
+      essential: true,
+      analytics: parsed.analytics,
+      savedAt: parsed.savedAt ?? new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeConsent(analytics: boolean) {
+  const value: Consent = {
+    essential: true,
+    analytics,
+    savedAt: new Date().toISOString(),
+  };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
   } catch {}
   if (typeof window !== "undefined") {
     (window as unknown as { __revizoConsent?: Consent }).__revizoConsent = value;
@@ -27,33 +49,42 @@ function saveConsent(value: Consent) {
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false);
+  const [managing, setManaging] = useState(false);
+  const [analytics, setAnalytics] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) setVisible(true);
-      else {
-        const parsed = JSON.parse(raw) as { value?: Consent };
-        (window as unknown as { __revizoConsent?: Consent }).__revizoConsent =
-          parsed?.value ?? "essential";
-      }
-    } catch {
-      setVisible(true);
+    const existing = readConsent();
+    if (!existing) setVisible(true);
+    else {
+      (window as unknown as { __revizoConsent?: Consent }).__revizoConsent = existing;
+      setAnalytics(existing.analytics);
     }
-    const onOpen = () => setVisible(true);
+    const onOpen = () => {
+      const cur = readConsent();
+      setAnalytics(cur?.analytics ?? false);
+      setManaging(true);
+      setVisible(true);
+    };
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, []);
 
   if (!visible) return null;
 
-  const acceptOptional = () => {
-    saveConsent("optional");
+  const acceptAll = () => {
+    writeConsent(true);
     setVisible(false);
+    setManaging(false);
   };
-  const essentialOnly = () => {
-    saveConsent("essential");
+  const rejectOptional = () => {
+    writeConsent(false);
     setVisible(false);
+    setManaging(false);
+  };
+  const savePrefs = () => {
+    writeConsent(analytics);
+    setVisible(false);
+    setManaging(false);
   };
 
   return (
@@ -70,39 +101,107 @@ export function CookieBanner() {
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
               <h3 className="text-sm font-semibold text-foreground">
-                We use minimal cookies
+                {managing ? "Manage cookie preferences" : "We use minimal cookies"}
               </h3>
               <button
-                onClick={essentialOnly}
+                onClick={rejectOptional}
                 aria-label="Close — keep essential cookies only"
                 className="text-muted-foreground hover:text-foreground -mt-1 -mr-1 p-1 rounded-md hover:bg-white/[0.06]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-              Revizo uses essential cookies and local storage to keep you signed
-              in, remember your study preferences, protect your account, and
-              keep checkout working. We do not sell your data or run ad
-              trackers. See our{" "}
-              <Link to="/" className="underline hover:text-foreground">
-                Privacy Policy
-              </Link>
-              .
-            </p>
+
+            {!managing && (
+              <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                Revizo uses minimal cookies. <span className="text-foreground/90">Essential cookies</span> are required to
+                keep you signed in, secure your account, process purchases, and
+                make the site work.{" "}
+                <span className="text-foreground/90">Optional cookies</span>{" "}
+                only help us understand which pages students use so we can
+                improve Revizo. See our{" "}
+                <Link to="/privacy-policy" className="underline hover:text-foreground">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+            )}
+
+            {managing && (
+              <div className="mt-3 space-y-2">
+                <div className="flex items-start justify-between gap-3 glass rounded-xl px-3 py-2">
+                  <div>
+                    <div className="text-xs font-medium text-foreground">Essential</div>
+                    <div className="text-[11px] text-muted-foreground">
+                      Login, security, purchases, core site functionality. Always on.
+                    </div>
+                  </div>
+                  <span className="text-[10px] uppercase tracking-wider text-primary self-center">
+                    Required
+                  </span>
+                </div>
+                <label className="flex items-start justify-between gap-3 glass rounded-xl px-3 py-2 cursor-pointer">
+                  <div>
+                    <div className="text-xs font-medium text-foreground">Analytics & improvements</div>
+                    <div className="text-[11px] text-muted-foreground">
+                      Anonymous usage to help us fix bugs and improve pages.
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    className="mt-1 h-4 w-4 accent-primary"
+                    checked={analytics}
+                    onChange={(e) => setAnalytics(e.target.checked)}
+                    aria-label="Toggle optional analytics cookies"
+                  />
+                </label>
+              </div>
+            )}
+
             <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                onClick={acceptOptional}
-                className="text-xs font-medium px-3 py-2 rounded-full bg-brand-gradient text-primary-foreground border-0 hover:opacity-90"
-              >
-                Accept optional cookies
-              </button>
-              <button
-                onClick={essentialOnly}
-                className="text-xs font-medium px-3 py-2 rounded-full border border-white/15 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
-              >
-                Essential only
-              </button>
+              {managing ? (
+                <>
+                  <button
+                    onClick={savePrefs}
+                    className="text-xs font-medium px-3 py-2 rounded-full bg-brand-gradient text-primary-foreground border-0 hover:opacity-90"
+                  >
+                    Save preferences
+                  </button>
+                  <button
+                    onClick={acceptAll}
+                    className="text-xs font-medium px-3 py-2 rounded-full border border-white/15 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
+                  >
+                    Accept all
+                  </button>
+                  <button
+                    onClick={rejectOptional}
+                    className="text-xs font-medium px-3 py-2 rounded-full border border-white/15 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
+                  >
+                    Reject optional
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={acceptAll}
+                    className="text-xs font-medium px-3 py-2 rounded-full bg-brand-gradient text-primary-foreground border-0 hover:opacity-90"
+                  >
+                    Accept all
+                  </button>
+                  <button
+                    onClick={rejectOptional}
+                    className="text-xs font-medium px-3 py-2 rounded-full border border-white/15 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
+                  >
+                    Reject optional
+                  </button>
+                  <button
+                    onClick={() => setManaging(true)}
+                    className="text-xs font-medium px-3 py-2 rounded-full border border-white/15 bg-white/[0.04] text-foreground hover:bg-white/[0.08] inline-flex items-center gap-1.5"
+                  >
+                    <Settings2 className="h-3.5 w-3.5" /> Manage cookies
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
