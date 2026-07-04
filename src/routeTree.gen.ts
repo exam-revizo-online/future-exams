@@ -17,6 +17,7 @@ import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ReactivateRouteImport } from './routes/reactivate'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
 import { Route as GradeBoundariesRouteImport } from './routes/grade-boundaries'
@@ -81,6 +82,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const ReactivateRoute = ReactivateRouteImport.update({
   id: '/reactivate',
   path: '/reactivate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PredictedRoute = PredictedRouteImport.update({
@@ -222,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
@@ -292,6 +300,7 @@ export interface FileRoutesById {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
@@ -328,6 +337,7 @@ export interface FileRouteTypes {
     | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
+    | '/privacy-policy'
     | '/reactivate'
     | '/sitemap.xml'
     | '/subjects'
@@ -362,6 +372,7 @@ export interface FileRouteTypes {
     | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
+    | '/privacy-policy'
     | '/reactivate'
     | '/sitemap.xml'
     | '/subjects'
@@ -397,6 +408,7 @@ export interface FileRouteTypes {
     | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
+    | '/privacy-policy'
     | '/reactivate'
     | '/sitemap.xml'
     | '/subjects'
@@ -433,6 +445,7 @@ export interface RootRouteChildren {
   GradeBoundariesRoute: typeof GradeBoundariesRoute
   PastPapersRoute: typeof PastPapersRoute
   PredictedRoute: typeof PredictedRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ReactivateRoute: typeof ReactivateRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SubjectsRoute: typeof SubjectsRoute
@@ -511,6 +524,13 @@ declare module '@tanstack/react-router' {
       path: '/reactivate'
       fullPath: '/reactivate'
       preLoaderRoute: typeof ReactivateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/predicted': {
@@ -729,6 +749,7 @@ const rootRouteChildren: RootRouteChildren = {
   GradeBoundariesRoute: GradeBoundariesRoute,
   PastPapersRoute: PastPapersRoute,
   PredictedRoute: PredictedRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   ReactivateRoute: ReactivateRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SubjectsRoute: SubjectsRoute,
