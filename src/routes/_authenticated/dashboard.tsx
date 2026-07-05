@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import {
-  BookOpen, Calendar, Clock, Download, Flame, GraduationCap,
+  BookOpen, Calendar, CalendarCheck, Clock, Download, Flame, GraduationCap,
   LineChart, ListChecks, LogOut, Settings, Sparkles, Target, TrendingUp, Youtube,
   Lock, ShieldCheck, Loader2,
 } from "lucide-react";
