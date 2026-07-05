@@ -98,12 +98,16 @@ function Dashboard() {
   const userBoard = profile?.exam_board ?? null;
 
   const personalisedExams = useMemo(() => {
-    if (!userSubjects.length) return upcomingExams;
-    const filtered = upcomingExams.filter((e) =>
+    const now = Date.now();
+    // Hide any exam whose date has already passed — those roll over into
+    // the results-day countdown instead.
+    const future = upcomingExams.filter((e) => new Date(e.date).getTime() > now);
+    if (!userSubjects.length) return future;
+    const filtered = future.filter((e) =>
       userSubjects.some((s) => e.subject.toLowerCase().includes(s.toLowerCase())) &&
       (!userQualification || e.qualification === userQualification),
     );
-    return filtered.length ? filtered : upcomingExams;
+    return filtered.length ? filtered : future;
   }, [userSubjects, userQualification]);
 
   const recommended = useMemo(() => {
