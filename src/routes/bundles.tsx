@@ -143,12 +143,9 @@ function BundleCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void })
         ))}
       </ul>
 
-      <div className="mt-6 flex flex-col gap-2">
+      <div className="mt-6">
         <Button onClick={onBuy} className="w-full bg-brand-gradient border-0 hover:opacity-90 glow-blue">
           Buy Bundle
-        </Button>
-        <Button asChild variant="outline" className="w-full glass border-border/60">
-          <Link to="/bundles/$slug" params={{ slug: bundle.slug }}>View Details</Link>
         </Button>
       </div>
     </article>

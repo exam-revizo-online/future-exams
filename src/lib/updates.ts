@@ -18,6 +18,24 @@ export type UpdateEntry = {
 // Newest first
 export const UPDATES: UpdateEntry[] = [
   {
+    id: "polish-2026-07-05",
+    title: "Dashboard, Bundles & Mascot Polish",
+    date: "5 July 2026",
+    status: "New",
+    summary:
+      "A tidy-up pass across the site: a calmer EduOwl mascot, a cleaner dashboard, dark-only theme, smarter exam countdowns and a friendlier bundle experience.",
+    features: [
+      { icon: "🦉", title: "EduOwl now sits still (calm blinking only)", tag: "Improved" },
+      { icon: "🌙", title: "Removed the light theme — Revizo is now dark-only", tag: "Improved" },
+      { icon: "📦", title: "Bundle cards simplified — no more duplicate View Details button", tag: "Improved" },
+      { icon: "⏱️", title: "Past exams no longer appear in Upcoming Exams", tag: "Fixed" },
+      { icon: "🎉", title: "Dashboard now shows the next Results Day countdown", tag: "New" },
+      { icon: "🧭", title: "Start Revising sends signed-in users straight to their dashboard", tag: "Improved" },
+      { icon: "📝", title: "Refreshed changelog page", tag: "Improved" },
+      { icon: "📱", title: "Mobile spacing tightened across the dashboard", tag: "Improved" },
+    ],
+  },
+  {
     id: "coming-next",
     title: "Coming Next",
     date: "Coming soon",

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import {
-  BookOpen, Calendar, Clock, Download, Flame, GraduationCap,
+  BookOpen, Calendar, CalendarCheck, Clock, Download, Flame, GraduationCap,
   LineChart, ListChecks, LogOut, Settings, Sparkles, Target, TrendingUp, Youtube,
   Lock, ShieldCheck, Loader2,
 } from "lucide-react";
@@ -12,6 +12,7 @@ import { Navbar } from "@/components/revizo/Navbar";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
+import { ResultsDayCountdown, ResultsDayCompact } from "@/components/revizo/ResultsDayCountdown";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
@@ -98,12 +99,16 @@ function Dashboard() {
   const userBoard = profile?.exam_board ?? null;
 
   const personalisedExams = useMemo(() => {
-    if (!userSubjects.length) return upcomingExams;
-    const filtered = upcomingExams.filter((e) =>
+    const now = Date.now();
+    // Hide any exam whose date has already passed — those roll over into
+    // the results-day countdown instead.
+    const future = upcomingExams.filter((e) => new Date(e.date).getTime() > now);
+    if (!userSubjects.length) return future;
+    const filtered = future.filter((e) =>
       userSubjects.some((s) => e.subject.toLowerCase().includes(s.toLowerCase())) &&
       (!userQualification || e.qualification === userQualification),
     );
-    return filtered.length ? filtered : upcomingExams;
+    return filtered.length ? filtered : future;
   }, [userSubjects, userQualification]);
 
   const recommended = useMemo(() => {
@@ -216,6 +221,20 @@ function Dashboard() {
           <StreakMissions />
         </div>
 
+        {/* Results day countdown */}
+        <div className="mt-6 glass rounded-3xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div className="font-semibold flex items-center gap-2"><CalendarCheck className="h-4 w-4 text-accent" /> Next Results Day</div>
+            <p className="text-xs text-muted-foreground mt-1 max-w-md">
+              Once an exam date passes it moves out of Upcoming Exams and into the Results Day countdown here.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <ResultsDayCompact className="md:hidden" />
+            <ResultsDayCountdown className="!inline-flex" />
+          </div>
+        </div>
+
         <div className="mt-6 grid lg:grid-cols-3 gap-4">
           {/* Upcoming exams */}
           <div className="lg:col-span-2 glass rounded-3xl p-6">
@@ -223,9 +242,15 @@ function Dashboard() {
               <div className="font-semibold flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> Upcoming exams</div>
               <Link to="/timetable" className="text-xs text-primary hover:underline">View timetable →</Link>
             </div>
-            <div className="space-y-3">
-              {personalisedExams.map((e) => <CountdownTile key={e.id} exam={e} />)}
-            </div>
+            {personalisedExams.length === 0 ? (
+              <div className="glass-strong rounded-2xl p-4 text-sm text-muted-foreground">
+                No upcoming exams right now — see the Results Day countdown above for what's next.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {personalisedExams.map((e) => <CountdownTile key={e.id} exam={e} />)}
+              </div>
+            )}
           </div>
 
           {/* Performance */}
