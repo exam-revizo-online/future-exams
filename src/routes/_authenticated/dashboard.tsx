@@ -221,6 +221,20 @@ function Dashboard() {
           <StreakMissions />
         </div>
 
+        {/* Results day countdown */}
+        <div className="mt-6 glass rounded-3xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div className="font-semibold flex items-center gap-2"><CalendarCheck className="h-4 w-4 text-accent" /> Next Results Day</div>
+            <p className="text-xs text-muted-foreground mt-1 max-w-md">
+              Once an exam date passes it moves out of Upcoming Exams and into the Results Day countdown here.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <ResultsDayCompact className="md:hidden" />
+            <ResultsDayCountdown className="!inline-flex" />
+          </div>
+        </div>
+
         <div className="mt-6 grid lg:grid-cols-3 gap-4">
           {/* Upcoming exams */}
           <div className="lg:col-span-2 glass rounded-3xl p-6">
@@ -228,9 +242,15 @@ function Dashboard() {
               <div className="font-semibold flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> Upcoming exams</div>
               <Link to="/timetable" className="text-xs text-primary hover:underline">View timetable →</Link>
             </div>
-            <div className="space-y-3">
-              {personalisedExams.map((e) => <CountdownTile key={e.id} exam={e} />)}
-            </div>
+            {personalisedExams.length === 0 ? (
+              <div className="glass-strong rounded-2xl p-4 text-sm text-muted-foreground">
+                No upcoming exams right now — see the Results Day countdown above for what's next.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {personalisedExams.map((e) => <CountdownTile key={e.id} exam={e} />)}
+              </div>
+            )}
           </div>
 
           {/* Performance */}
