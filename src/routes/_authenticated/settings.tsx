@@ -445,40 +445,20 @@ function SettingsPage() {
 }
 
 function ThemeSection() {
-  const { theme, setTheme } = useTheme();
-  const options: { value: ThemeChoice; label: string; desc: string; icon: React.ReactNode }[] = [
-    { value: "light", label: "Light", desc: "Soft pale background, premium feel", icon: <Sun className="h-4 w-4" /> },
-    { value: "dark", label: "Dark", desc: "Revizo's premium glassmorphism", icon: <Moon className="h-4 w-4" /> },
-    { value: "system", label: "Device theme", desc: "Follow your device setting", icon: <Monitor className="h-4 w-4" /> },
-  ];
   return (
     <div className="glass rounded-3xl p-6 space-y-3">
       <div>
         <h2 className="font-semibold">Appearance</h2>
-        <p className="text-xs text-muted-foreground mt-0.5">Choose how Revizo looks. Saved to your account.</p>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          Revizo is built around a premium dark theme — a bright light mode
+          doesn't suit the brand, so we keep the whole app in dark mode.
+        </p>
       </div>
-      <div className="grid sm:grid-cols-3 gap-2">
-        {options.map((o) => {
-          const active = theme === o.value;
-          return (
-            <button
-              key={o.value}
-              type="button"
-              onClick={() => setTheme(o.value)}
-              className={`text-left rounded-2xl p-4 border transition-all ${
-                active
-                  ? "border-primary/60 bg-primary/10 ring-1 ring-primary/40"
-                  : "border-border/60 hover:bg-foreground/[0.04]"
-              }`}
-            >
-              <div className="flex items-center gap-2 font-medium text-sm">
-                {o.icon} {o.label}
-              </div>
-              <div className="text-[11px] text-muted-foreground mt-1">{o.desc}</div>
-            </button>
-          );
-        })}
+      <div className="rounded-2xl p-4 border border-primary/40 bg-primary/10 flex items-center gap-2 text-sm">
+        <Moon className="h-4 w-4" /> Dark theme
+        <span className="ml-auto text-[11px] text-muted-foreground">Always on</span>
       </div>
     </div>
   );
 }
+
