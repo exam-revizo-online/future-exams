@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import {
-  BookOpen, Calendar, CalendarCheck, Clock, Download, GraduationCap,
+  Calendar, Download, GraduationCap,
   ListChecks, LogOut, Settings, Sparkles, Target, Play,
   Lock, ShieldCheck, Loader2, MessageCircle, Timer, Ruler, Layers,
   ArrowRight, CheckCircle2, Package, FileText, ChevronDown, ChevronUp,
