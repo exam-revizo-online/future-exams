@@ -3,157 +3,305 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import {
-  BookOpen, Calendar, CalendarCheck, Clock, Download, Flame, GraduationCap,
-  LineChart, ListChecks, LogOut, Settings, Sparkles, Target, TrendingUp, Youtube,
-  Lock, ShieldCheck, Loader2,
+  Calendar, Download, GraduationCap,
+  ListChecks, LogOut, Settings, Sparkles, Target, Play,
+  Lock, ShieldCheck, Loader2, MessageCircle, Timer, Ruler, Layers,
+  ArrowRight, CheckCircle2, Package, FileText, ChevronDown, ChevronUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
-import { ResultsDayCountdown, ResultsDayCompact } from "@/components/revizo/ResultsDayCountdown";
+import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useNextExam } from "@/hooks/use-next-exam";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
-import { pastPapers, upcomingExams } from "@/lib/exam-data";
-import { channelsForSubjects } from "@/lib/channels";
 import { supabase } from "@/integrations/supabase/client";
 import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
 import { listMyPurchases } from "@/lib/my-purchases.functions";
 import { listMyBundleUnlocks, getBundleItemDownloadUrl, type BundleUnlock } from "@/lib/bundle-access.functions";
+import { listBundles, type BundleRow } from "@/lib/bundles.functions";
 import { Button } from "@/components/ui/button";
-import { Package, FileText, ChevronDown, ChevronUp } from "lucide-react";
 
 interface Purchase {
   id: string; status: string; amount_pence: number;
   paper_label: string | null; notes: string | null; created_at: string; download_token: string | null;
 }
 
+// -- Small helpers ----------------------------------------------------------
+
+// A minimal but genuine weak-topic hint per common subject, so "Today's Focus"
+// feels chosen rather than random. We rotate the task based on the day so the
+// same subject can suggest different work across the week.
+const SUBJECT_WEAK_TOPICS: Record<string, string[]> = {
+  Mathematics: ["Algebraic manipulation", "Quadratic equations", "Trigonometry", "Vectors"],
+  Biology: ["Cell cycle & mitosis", "Enzymes", "Homeostasis", "Genetics"],
+  Chemistry: ["Moles & stoichiometry", "Bonding", "Rates of reaction", "Organic mechanisms"],
+  Physics: ["Forces & motion", "Electric circuits", "Waves", "Nuclear physics"],
+  "English Literature": ["Macbeth key quotes", "An Inspector Calls themes", "Poetry analysis", "Unseen poetry"],
+  "Computer Science": ["Sorting algorithms", "Binary & hex", "SQL queries", "Big-O reasoning"],
+  History: ["Source analysis", "Elizabethan England", "Cold War", "Weimar Germany"],
+  Geography: ["Coastal processes", "Urban issues", "Ecosystems", "Development gap"],
+  Psychology: ["Research methods", "Memory models", "Attachment", "Psychopathology"],
+};
+
+const DEFAULT_TASKS = [
+  { label: "10-minute flashcard sprint", href: "/flashcards", time: "10 min" },
+  { label: "Non-calculator practice", href: "/past-papers", time: "20 min" },
+  { label: "Timed exam question", href: "/past-papers", time: "15 min" },
+  { label: "Predicted paper walkthrough", href: "/predicted", time: "30 min" },
+];
+
+function pickTodayFocus(subjects: string[]) {
+  const dayIdx = Math.floor(Date.now() / 86_400_000);
+  const subject = subjects.length > 0 ? subjects[dayIdx % subjects.length] : null;
+  const task = DEFAULT_TASKS[dayIdx % DEFAULT_TASKS.length];
+  const weakList = subject ? SUBJECT_WEAK_TOPICS[subject] : null;
+  const weak = weakList ? weakList[dayIdx % weakList.length] : null;
+  return { subject, task, weak };
+}
+
+// -- Layout components ------------------------------------------------------
+
+function QuickAction({
+  to, icon: Icon, label,
+}: { to: string; icon: React.ComponentType<{ className?: string }>; label: string }) {
+  return (
+    <Link
+      to={to}
+      className="glass rounded-2xl p-4 flex items-center gap-3 hover:-translate-y-0.5 hover:bg-secondary/50 transition-all group"
+    >
+      <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center text-primary shrink-0 group-hover:scale-105 transition-transform">
+        <Icon className="h-5 w-5" />
+      </div>
+      <div className="min-w-0">
+        <div className="font-medium text-sm truncate">{label}</div>
+        <div className="text-[11px] text-muted-foreground">Open</div>
+      </div>
+    </Link>
+  );
+}
+
+function ExamCountdownCard({
+  exam, hasExam,
+}: {
+  exam: ReturnType<typeof useNextExam>["exam"];
+  hasExam: boolean;
+}) {
+  const { days, hours, mins, secs } = useCountdown(exam.date);
+  if (!hasExam) {
+    // Empty state — do NOT render 00:00:00.
+    return (
+      <div className="glass rounded-3xl p-6">
+        <div className="font-semibold flex items-center gap-2 mb-1">
+          <Calendar className="h-4 w-4 text-primary" /> Next exam
+        </div>
+        <p className="text-sm text-muted-foreground">
+          No exams tracked yet. Add your subjects to see personalised countdowns.
+        </p>
+        <Button asChild size="sm" className="mt-4 bg-brand-gradient border-0">
+          <Link to="/timetable">Track an exam</Link>
+        </Button>
+        <div className="mt-4 pt-4 border-t border-border/40">
+          <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
+            Meanwhile — results day
+          </div>
+          <ResultsDayCountdown className="!inline-flex" />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="glass rounded-3xl p-6">
+      <div className="font-semibold flex items-center gap-2 mb-1">
+        <Calendar className="h-4 w-4 text-primary" /> Next exam
+      </div>
+      <div className="text-sm">{exam.subject}</div>
+      <div className="text-xs text-muted-foreground">
+        {exam.board} · {exam.qualification} · {exam.paperName}
+      </div>
+      <div className="mt-4 grid grid-cols-4 gap-2">
+        {[["DAYS", days], ["HRS", hours], ["MIN", mins], ["SEC", secs]].map(([l, v]) => (
+          <div key={l as string} className="glass-strong rounded-xl py-3 text-center">
+            <div className="text-2xl font-semibold font-mono text-gradient tabular-nums">
+              {String(v).padStart(2, "0")}
+            </div>
+            <div className="text-[9px] tracking-widest text-muted-foreground">{l}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between gap-2 flex-wrap">
+        <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          Then — results day
+        </span>
+        <ResultsDayCountdown className="!inline-flex" />
+      </div>
+    </div>
+  );
+}
+
+function SubjectCard({ subject, board }: { subject: string; board: string | null }) {
+  const weakList = SUBJECT_WEAK_TOPICS[subject];
+  const weak = weakList ? weakList[0] : "Add topics to unlock hints";
+  return (
+    <div className="glass rounded-2xl p-5 flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="font-semibold truncate">{subject}</div>
+          <div className="text-[11px] text-muted-foreground truncate">
+            {board ?? "Set exam board in settings"}
+          </div>
+        </div>
+        <span className="text-[10px] px-2 py-0.5 rounded-full glass-strong text-muted-foreground shrink-0">
+          0%
+        </span>
+      </div>
+      <div className="h-1.5 rounded-full bg-secondary/60 overflow-hidden">
+        <div className="h-full bg-brand-gradient" style={{ width: "0%" }} />
+      </div>
+      <div className="text-[11px] text-muted-foreground">
+        <span className="text-foreground/70">Focus:</span> {weak}
+      </div>
+      <div className="text-[10px] text-muted-foreground">No activity yet</div>
+      <Button asChild size="sm" variant="outline" className="glass border-border/60 mt-auto">
+        <Link to="/past-papers">Continue <ArrowRight className="h-3 w-3 ml-1" /></Link>
+      </Button>
+    </div>
+  );
+}
+
+function ToolTile({
+  to, icon: Icon, label, desc,
+}: { to: string; icon: React.ComponentType<{ className?: string }>; label: string; desc: string }) {
+  return (
+    <Link
+      to={to}
+      className="glass rounded-2xl p-4 flex flex-col gap-2 hover:-translate-y-0.5 transition-transform"
+    >
+      <div className="h-9 w-9 rounded-xl glass-strong flex items-center justify-center text-primary">
+        <Icon className="h-4 w-4" />
+      </div>
+      <div className="font-medium text-sm">{label}</div>
+      <div className="text-[11px] text-muted-foreground line-clamp-2">{desc}</div>
+    </Link>
+  );
+}
+
+function BundleTeaser({
+  bundle, status,
+}: { bundle: BundleRow; status: "unlocked" | "recommended" | "not_purchased" }) {
+  const badgeStyles = {
+    unlocked: "bg-success/15 text-success border-success/30",
+    recommended: "bg-primary/15 text-primary border-primary/30",
+    not_purchased: "bg-muted/40 text-muted-foreground border-border/50",
+  } as const;
+  const badgeLabel = {
+    unlocked: "Unlocked",
+    recommended: "Recommended",
+    not_purchased: "Not purchased",
+  } as const;
+  return (
+    <div className="glass-strong rounded-2xl p-5 flex flex-col h-full">
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <div className="font-semibold text-sm">{bundle.title}</div>
+        <span className={`text-[10px] px-2 py-0.5 rounded-full border ${badgeStyles[status]} shrink-0`}>
+          {badgeLabel[status]}
+        </span>
+      </div>
+      <p className="text-xs text-muted-foreground line-clamp-2">{bundle.short_description}</p>
+      <div className="mt-auto pt-4 flex items-center justify-between gap-2">
+        <div className="text-sm font-semibold">
+          {status === "unlocked" ? "Included" : `£${(bundle.price_pence / 100).toFixed(2)}`}
+        </div>
+        <Button asChild size="sm" variant={status === "unlocked" ? "outline" : "default"}
+          className={status === "unlocked" ? "glass border-border/60" : "bg-brand-gradient border-0"}>
+          <Link to="/bundles/$slug" params={{ slug: bundle.slug }}>
+            {status === "unlocked" ? "Open" : "View bundle"}
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// -- Main dashboard ---------------------------------------------------------
+
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
       { title: "Dashboard — Revizo" },
-      { name: "description", content: "Your personal Revizo dashboard: exam countdowns, past papers, progress and study planner." },
+      { name: "description", content: "Your Revizo control centre: today's focus, exam countdowns, subjects, unlocked papers and revision tools." },
     ],
   }),
   component: Dashboard,
 });
-
-function Ring({ value, label }: { value: number; label: string }) {
-  const r = 28;
-  const c = 2 * Math.PI * r;
-  const offset = c - (value / 100) * c;
-  return (
-    <div className="flex items-center gap-3">
-      <svg width="72" height="72" viewBox="0 0 72 72" className="-rotate-90">
-        <circle cx="36" cy="36" r={r} stroke="oklch(1 0 0 / 0.08)" strokeWidth="6" fill="none" />
-        <circle cx="36" cy="36" r={r} stroke="url(#g)" strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={offset} />
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="oklch(0.7 0.22 255)" />
-            <stop offset="100%" stopColor="oklch(0.65 0.27 295)" />
-          </linearGradient>
-        </defs>
-      </svg>
-      <div>
-        <div className="text-2xl font-semibold">{value}%</div>
-        <div className="text-xs text-muted-foreground">{label}</div>
-      </div>
-    </div>
-  );
-}
-
-function CountdownTile({ exam }: { exam: typeof upcomingExams[number] }) {
-  const { days, hours, mins } = useCountdown(exam.date);
-  return (
-    <div className="glass rounded-2xl p-4 flex items-center justify-between">
-      <div>
-        <div className="text-xs text-muted-foreground">{exam.board} · {exam.qualification}</div>
-        <div className="font-semibold mt-0.5">{exam.subject}</div>
-        <div className="text-xs text-muted-foreground mt-0.5">{exam.paperName}</div>
-      </div>
-      <div className="text-right">
-        <div className="text-2xl font-semibold font-mono text-gradient tabular-nums">{days}d {String(hours).padStart(2, "0")}h {String(mins).padStart(2, "0")}m</div>
-        <div className="text-[10px] text-muted-foreground mt-0.5">
-          {new Date(exam.date).toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" })}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function Dashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { profile } = useProfile();
   const fetchPurchases = useServerFn(listMyPurchases);
-  const { exam } = useNextExam();
-  const { days, hours, mins, secs } = useCountdown(exam.date);
+  const fetchUnlocks = useServerFn(listMyBundleUnlocks);
+  const fetchBundles = useServerFn(listBundles);
+  const { exam, loading: examLoading } = useNextExam();
   const name = profile?.display_name || profile?.username || user?.email?.split("@")[0] || "there";
 
   const userSubjects = profile?.subjects ?? [];
   const userQualification = profile?.qualification ?? null;
   const userBoard = profile?.exam_board ?? null;
 
-  const personalisedExams = useMemo(() => {
-    const now = Date.now();
-    // Hide any exam whose date has already passed — those roll over into
-    // the results-day countdown instead.
-    const future = upcomingExams.filter((e) => new Date(e.date).getTime() > now);
-    if (!userSubjects.length) return future;
-    const filtered = future.filter((e) =>
-      userSubjects.some((s) => e.subject.toLowerCase().includes(s.toLowerCase())) &&
-      (!userQualification || e.qualification === userQualification),
-    );
-    return filtered.length ? filtered : future;
-  }, [userSubjects, userQualification]);
-
-  const recommended = useMemo(() => {
-    if (!userSubjects.length) return pastPapers.slice(0, 4);
-    const filtered = pastPapers.filter((p) =>
-      userSubjects.some((s) => p.subject.toLowerCase().includes(s.toLowerCase())),
-    );
-    return (filtered.length ? filtered : pastPapers).slice(0, 4);
-  }, [userSubjects]);
-
-  const featuredChannels = useMemo(
-    () => channelsForSubjects(userSubjects.length ? userSubjects : ["Mathematics"], userQualification).slice(0, 3),
-    [userSubjects, userQualification],
-  );
+  const hasExam = !examLoading && new Date(exam.date).getTime() > Date.now();
+  const focus = useMemo(() => pickTodayFocus(userSubjects), [userSubjects]);
 
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [loadingPurchases, setLoadingPurchases] = useState(true);
   const [unlocks, setUnlocks] = useState<BundleUnlock[]>([]);
   const [loadingUnlocks, setLoadingUnlocks] = useState(true);
-  const fetchUnlocks = useServerFn(listMyBundleUnlocks);
+  const [bundles, setBundles] = useState<BundleRow[]>([]);
+  const [loadingBundles, setLoadingBundles] = useState(true);
+
   useEffect(() => {
     let cancel = false;
-    (async () => {
-      const data = await fetchPurchases();
-      if (!cancel) {
-        setPurchases((data as Purchase[] | null) ?? []);
-        setLoadingPurchases(false);
-      }
-    })().catch(() => {
-      if (!cancel) { setPurchases([]); setLoadingPurchases(false); }
-    });
-    (async () => {
-      const data = await fetchUnlocks();
-      if (!cancel) {
-        setUnlocks((data as BundleUnlock[] | null) ?? []);
-        setLoadingUnlocks(false);
-      }
-    })().catch(() => {
-      if (!cancel) { setUnlocks([]); setLoadingUnlocks(false); }
-    });
+    fetchPurchases()
+      .then((d) => { if (!cancel) { setPurchases((d as Purchase[] | null) ?? []); setLoadingPurchases(false); } })
+      .catch(() => { if (!cancel) { setPurchases([]); setLoadingPurchases(false); } });
+    fetchUnlocks()
+      .then((d) => { if (!cancel) { setUnlocks((d as BundleUnlock[] | null) ?? []); setLoadingUnlocks(false); } })
+      .catch(() => { if (!cancel) { setUnlocks([]); setLoadingUnlocks(false); } });
+    fetchBundles()
+      .then((d) => { if (!cancel) { setBundles((d as BundleRow[] | null) ?? []); setLoadingBundles(false); } })
+      .catch(() => { if (!cancel) { setBundles([]); setLoadingBundles(false); } });
     return () => { cancel = true; };
-  }, [user?.id, fetchPurchases, fetchUnlocks]);
+  }, [user?.id, fetchPurchases, fetchUnlocks, fetchBundles]);
 
-  const subjectShortcuts = userSubjects.length ? userSubjects.slice(0, 8)
-    : ["Mathematics", "Biology", "Chemistry", "Physics", "English Literature", "Computer Science"];
+  // Recommended bundles: exclude ones already unlocked, then rank by relevance
+  // to the user's qualification / subjects. Fall back to top 3 by sort_order.
+  const unlockedBundleIds = useMemo(() => new Set(unlocks.map((u) => u.bundleId)), [unlocks]);
+  const recommendedBundles = useMemo(() => {
+    const remaining = bundles.filter((b) => !unlockedBundleIds.has(b.id));
+    const qLower = (userQualification ?? "").toLowerCase();
+    const subLower = userSubjects.map((s) => s.toLowerCase());
+    const scored = remaining
+      .map((b) => {
+        const hay = `${b.title} ${b.short_description} ${b.who_for} ${b.included_items.join(" ")}`.toLowerCase();
+        let score = 0;
+        if (qLower && hay.includes(qLower)) score += 3;
+        subLower.forEach((s) => { if (s && hay.includes(s)) score += 2; });
+        return { b, score };
+      })
+      .sort((a, z) => z.score - a.score || a.b.sort_order - z.b.sort_order);
+    // Only keep positively-matched bundles when the user has a filter set; else fall back to top by sort.
+    const filtered = (qLower || subLower.length) ? scored.filter((s) => s.score > 0) : scored;
+    return (filtered.length ? filtered : scored).slice(0, 3).map((s) => s.b);
+  }, [bundles, unlockedBundleIds, userQualification, userSubjects]);
+
+  const paperPurchases = useMemo(
+    () => purchases.filter((p) => !p.notes?.startsWith("bundle:") && p.status === "paid"),
+    [purchases],
+  );
 
   const setupIncomplete = !profile?.onboarding_completed_at
     && (!profile?.subjects || profile.subjects.length === 0);
@@ -162,290 +310,256 @@ function Dashboard() {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <SetupPopup incomplete={setupIncomplete} />
-      <main className="pt-28 pb-20 mx-auto max-w-7xl px-4 md:px-6">
-        {/* Hero strip */}
-        <div className="grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 glass rounded-3xl p-6 md:p-8 relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <div className="absolute top-4 right-4 hidden md:block">
-              <EduOwl3D size={110} />
+      {/* Extra bottom padding so the floating Support/EduOwl bubbles never
+          overlap the last cards. */}
+      <main className="pt-28 pb-40 mx-auto max-w-7xl px-4 md:px-6 space-y-8">
+
+        {/* 1. Welcome + quick actions */}
+        <section>
+          <div className="glass rounded-3xl p-6 md:p-8 relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="absolute top-4 right-4 hidden md:block opacity-90">
+              <EduOwl3D size={90} />
             </div>
             <div className="text-sm text-muted-foreground">Welcome back</div>
             <h1 className="text-2xl md:text-3xl font-semibold mt-1">Hi {name} 👋</h1>
-            <p className="text-muted-foreground mt-2 text-sm max-w-md">Here's a calm overview of your next exam, study progress and shortcuts to everything you need today.</p>
-
-            <div className="mt-6 grid grid-cols-4 gap-2 max-w-md">
-              {[["DAYS", days], ["HRS", hours], ["MIN", mins], ["SEC", secs]].map(([l, v], i) => (
-                <div key={l as string} className="glass-strong rounded-xl py-3 text-center transition-transform hover:scale-105 animate-in fade-in zoom-in-95" style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}>
-                  <div className="text-2xl font-semibold font-mono text-gradient tabular-nums">{String(v).padStart(2, "0")}</div>
-                  <div className="text-[9px] tracking-widest text-muted-foreground">{l}</div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 text-xs text-muted-foreground">Next: {exam.board} {exam.qualification} {exam.subject} — {exam.paperName}</div>
-          </div>
-
-          <div className="glass rounded-3xl p-6">
-            <div className="flex items-center justify-between">
-              <div className="text-sm font-semibold flex items-center gap-2"><Target className="h-4 w-4 text-primary" /> Today's goal</div>
-              <span className="text-xs text-muted-foreground">Get started</span>
-            </div>
-            <div className="mt-4 flex items-center justify-between">
-              <Ring value={0} label="Daily revision" />
-              <Ring value={0} label="Weekly target" />
-            </div>
-            <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-              <Flame className="h-3.5 w-3.5 text-warning" /> 0-day streak
-            </div>
-          </div>
-        </div>
-
-        {/* Quick stats */}
-        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
-          {[
-            { icon: Calendar, label: "Exams tracked", value: personalisedExams.length },
-            { icon: BookOpen, label: "Your subjects", value: userSubjects.length },
-            { icon: Download, label: "Papers purchased", value: purchases.filter(p => p.status === "paid").length },
-            { icon: TrendingUp, label: "Progress this week", value: "0%" },
-          ].map((s) => (
-            <div key={s.label} className="glass rounded-2xl p-4 flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center text-primary"><s.icon className="h-5 w-5" /></div>
-              <div>
-                <div className="text-lg font-semibold">{s.value}</div>
-                <div className="text-xs text-muted-foreground">{s.label}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-6">
-          <StreakMissions />
-        </div>
-
-        {/* Results day countdown */}
-        <div className="mt-6 glass rounded-3xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="font-semibold flex items-center gap-2"><CalendarCheck className="h-4 w-4 text-accent" /> Next Results Day</div>
-            <p className="text-xs text-muted-foreground mt-1 max-w-md">
-              Once an exam date passes it moves out of Upcoming Exams and into the Results Day countdown here.
+            <p className="text-muted-foreground mt-2 text-sm max-w-lg">
+              Your revision control centre. Pick a quick action or jump straight into today's focus.
             </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <ResultsDayCompact className="md:hidden" />
-            <ResultsDayCountdown className="!inline-flex" />
-          </div>
-        </div>
-
-        <div className="mt-6 grid lg:grid-cols-3 gap-4">
-          {/* Upcoming exams */}
-          <div className="lg:col-span-2 glass rounded-3xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="font-semibold flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> Upcoming exams</div>
-              <Link to="/timetable" className="text-xs text-primary hover:underline">View timetable →</Link>
+            <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <QuickAction to="/past-papers" icon={Play} label="Start revising" />
+              <QuickAction to="/flashcards" icon={Layers} label="Flashcards" />
+              <QuickAction to="/past-papers" icon={FileText} label="Past papers" />
+              <QuickAction to="/predicted" icon={Sparkles} label="Predicted papers" />
+              <QuickAction to="/dashboard" icon={MessageCircle} label="Ask EduOwl" />
             </div>
-            {personalisedExams.length === 0 ? (
-              <div className="glass-strong rounded-2xl p-4 text-sm text-muted-foreground">
-                No upcoming exams right now — see the Results Day countdown above for what's next.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {personalisedExams.map((e) => <CountdownTile key={e.id} exam={e} />)}
-              </div>
-            )}
           </div>
+        </section>
 
-          {/* Performance */}
-          <div className="glass rounded-3xl p-6">
-            <div className="font-semibold flex items-center gap-2 mb-4"><LineChart className="h-4 w-4 text-primary" /> Performance tracker</div>
-            {userSubjects.length === 0 ? (
-              <div className="glass-strong rounded-2xl p-4 text-sm text-muted-foreground">
-                Complete your subject setup to start tracking performance.
-                <div className="mt-3">
-                  <Button asChild size="sm" className="bg-brand-gradient border-0">
-                    <Link to="/settings">Choose your subjects</Link>
-                  </Button>
-                </div>
+        {/* 2. Today's Focus + 3. Exam countdown side by side */}
+        <section className="grid lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 glass rounded-3xl p-6 relative overflow-hidden">
+            <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-gradient-to-br from-primary/25 to-accent/15 blur-3xl" />
+            <div className="relative">
+              <div className="font-semibold flex items-center gap-2 mb-1">
+                <Target className="h-4 w-4 text-primary" /> Today's Focus
               </div>
-            ) : (
-              <div className="space-y-3">
-                {userSubjects.map((s) => (
-                  <div key={s}>
-                    <div className="flex items-center justify-between text-sm"><span>{s}</span><span className="text-muted-foreground">0%</span></div>
-                    <div className="mt-1 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
-                      <div className="h-full bg-brand-gradient" style={{ width: `0%` }} />
-                    </div>
+              {focus.subject ? (
+                <>
+                  <div className="text-2xl md:text-3xl font-semibold mt-2">
+                    {focus.subject} <span className="text-muted-foreground text-lg">— {focus.task.label}</span>
                   </div>
-                ))}
-                <p className="text-[11px] text-muted-foreground pt-1">Progress updates as you complete predicted papers, quizzes and revision tasks.</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Subject shortcuts */}
-        <div className="mt-6 glass rounded-3xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="font-semibold flex items-center gap-2"><GraduationCap className="h-4 w-4 text-primary" /> Subject shortcuts</div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {subjectShortcuts.map((s) => (
-              <Link key={s} to="/past-papers" className="px-3 py-1.5 rounded-full glass text-sm hover:bg-secondary/70 transition-colors">{s}</Link>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-6 grid lg:grid-cols-3 gap-4">
-          {/* Recommended papers */}
-          <div className="lg:col-span-2 glass rounded-3xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> Recommended papers</div>
-              <Link to="/past-papers" className="text-xs text-primary hover:underline">Browse all →</Link>
-            </div>
-            <div className="grid md:grid-cols-2 gap-3">
-              {recommended.map((p) => (
-                <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className="glass-strong rounded-2xl p-4 hover:-translate-y-0.5 transition-transform block">
-                  <div className="text-xs text-muted-foreground">{p.board} · {p.qualification} · {p.year}</div>
-                  <div className="font-semibold mt-1">{p.subject}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{p.paper}</div>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Study planner */}
-          <div className="glass rounded-3xl p-6">
-            <div className="font-semibold flex items-center gap-2 mb-4"><ListChecks className="h-4 w-4 text-primary" /> Today's plan</div>
-            <ul className="space-y-2 text-sm">
-              {[
-                "25 min — Maths Paper 1 practice",
-                "20 min — Biology cell cycle flashcards",
-                "15 min — English Lit Macbeth quotes",
-                "30 min — Past paper, full timed",
-              ].map((t, i) => (
-                <li key={i} className="flex items-start gap-2 glass rounded-xl p-3">
-                  <input type="checkbox" className="mt-1 accent-[color:var(--neon-purple)]" />
-                  <span>{t}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Recommended YouTube channels */}
-        <div className="mt-6 glass rounded-3xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="font-semibold flex items-center gap-2"><Youtube className="h-4 w-4 text-destructive" /> Recommended UK channels</div>
-            <Link to="/tutors" className="text-xs text-primary hover:underline">Open hub →</Link>
-          </div>
-          {featuredChannels.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Add subjects in Settings to see channel recommendations.</p>
-          ) : (
-            <div className="grid md:grid-cols-3 gap-3">
-              {featuredChannels.map((c) => (
-                <div key={c.url} className="glass-strong rounded-2xl p-4">
-                  <div className="text-xs text-muted-foreground">YouTube</div>
-                  <div className="font-semibold mt-1">{c.name}</div>
-                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{c.description}</p>
-                  <Button asChild size="sm" variant="outline" className="mt-3 w-full glass border-border/60">
-                    <a href={c.url} target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+                  <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                    <span className="glass-strong rounded-full px-3 py-1 flex items-center gap-1.5">
+                      <Timer className="h-3 w-3 text-primary" /> {focus.task.time}
+                    </span>
+                    {focus.weak && (
+                      <span className="glass-strong rounded-full px-3 py-1">
+                        <span className="text-muted-foreground">Focus area:</span>{" "}
+                        <span className="text-foreground">{focus.weak}</span>
+                      </span>
+                    )}
+                    {userBoard && (
+                      <span className="glass-strong rounded-full px-3 py-1 text-muted-foreground">
+                        {userBoard}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    <Button asChild className="bg-brand-gradient border-0">
+                      <Link to={focus.task.href}>
+                        <Play className="h-4 w-4 mr-2" /> Start now
+                      </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="glass border-border/60">
+                      <Link to="/flashcards">Try flashcards instead</Link>
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground mt-2 max-w-md">
+                    Add your subjects so Revizo can suggest a focused revision task each day.
+                  </p>
+                  <Button asChild className="mt-4 bg-brand-gradient border-0">
+                    <Link to="/settings">Add your subjects</Link>
                   </Button>
-                </div>
+                </>
+              )}
+            </div>
+          </div>
+          <ExamCountdownCard exam={exam} hasExam={hasExam} />
+        </section>
+
+        {/* 4. Your Subjects */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-semibold flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-primary" /> Your subjects
+            </h2>
+            <Link to="/settings" className="text-xs text-primary hover:underline">Edit subjects →</Link>
+          </div>
+          {userSubjects.length === 0 ? (
+            <div className="glass rounded-2xl p-6 text-center">
+              <div className="text-sm text-muted-foreground">
+                No subjects yet — add them so we can personalise your dashboard.
+              </div>
+              <Button asChild size="sm" className="mt-4 bg-brand-gradient border-0">
+                <Link to="/settings">Add your subjects</Link>
+              </Button>
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {userSubjects.map((s) => (
+                <SubjectCard key={s} subject={s} board={userBoard} />
               ))}
             </div>
           )}
-        </div>
+        </section>
 
-        {/* My Bundle Unlocks (expanded per-item) */}
-        <div className="mt-6 glass rounded-3xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="font-semibold flex items-center gap-2"><Package className="h-4 w-4 text-accent" /> My Bundles</div>
-            <Link to="/bundles" className="text-xs text-primary hover:underline">Browse bundles →</Link>
+        {/* 5. Revision tools */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-semibold flex items-center gap-2">
+              <ListChecks className="h-4 w-4 text-primary" /> Revision tools
+            </h2>
           </div>
-          {loadingUnlocks ? (
-            <div className="text-sm text-muted-foreground flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading your bundles…</div>
-          ) : unlocks.length === 0 ? (
-            <div className="glass-strong rounded-2xl p-6 text-center text-sm text-muted-foreground">
-              You haven't purchased any bundles yet.
-              <div className="mt-3">
-                <Button asChild size="sm" className="bg-brand-gradient border-0"><Link to="/bundles">Explore revision bundles</Link></Button>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {unlocks.map((u) => <BundleUnlockCard key={u.purchaseId} unlock={u} />)}
-            </div>
-          )}
-        </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+            <ToolTile to="/flashcards" icon={Layers} label="Flashcards" desc="Spaced-repetition sets for every subject." />
+            <ToolTile to="/past-papers" icon={FileText} label="Past papers" desc="Real exam-board papers with mark schemes." />
+            <ToolTile to="/past-papers" icon={Timer} label="Timed practice" desc="Simulate real exam conditions." />
+            <ToolTile to="/grade-boundaries" icon={Ruler} label="Grade boundaries" desc="Estimate your grade from raw marks." />
+            <ToolTile to="/dashboard" icon={MessageCircle} label="Ask EduOwl" desc="AI help for tricky topics." />
+          </div>
+        </section>
 
-        {/* My Purchased Papers + Account */}
-        <div className="mt-6 grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 glass rounded-3xl p-6">
+        {/* 6. Streaks & progress */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-semibold flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary" /> Streaks & progress
+            </h2>
+          </div>
+          <StreakMissions />
+        </section>
+
+        {/* 7. Purchased papers */}
+        <section>
+          <div className="glass rounded-3xl p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="font-semibold flex items-center gap-2"><Lock className="h-4 w-4 text-accent" /> My Purchased Papers</div>
+              <h2 className="font-semibold flex items-center gap-2">
+                <Lock className="h-4 w-4 text-accent" /> My purchased papers
+              </h2>
               <Link to="/predicted" className="text-xs text-primary hover:underline">Browse predicted papers →</Link>
             </div>
-            {(() => {
-              const paperPurchases = purchases.filter((p) => !p.notes?.startsWith("bundle:"));
-              if (loadingPurchases) return <div className="text-sm text-muted-foreground">Loading your purchases…</div>;
-              if (paperPurchases.length === 0) {
-                return (
-                  <div className="glass-strong rounded-2xl p-6 text-center text-sm text-muted-foreground">
-                    You haven't purchased any predicted papers yet.
-                    <div className="mt-3">
-                      <Button asChild size="sm" className="bg-brand-gradient border-0"><Link to="/predicted">Browse predicted papers</Link></Button>
-                    </div>
-                  </div>
-                );
-              }
-              return (
-                <div className="space-y-2">
-                  {paperPurchases.map((pur) => (
-                    <div key={pur.id} className="glass-strong rounded-xl p-3 flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="text-sm font-medium truncate">{pur.paper_label ?? "Predicted Paper"}</div>
-                        <div className="text-xs text-muted-foreground truncate">{pur.notes ?? ""}</div>
-                        <div className="text-[10px] text-muted-foreground mt-0.5">
-                          {new Date(pur.created_at).toLocaleDateString("en-GB")} · £{(pur.amount_pence / 100).toFixed(2)} ·
-                          <span className={`ml-1 ${pur.status === "paid" ? "text-success" : pur.status === "pending" ? "text-warning" : "text-destructive"}`}>
-                            {pur.status === "paid" ? "Paid" : pur.status === "pending" ? "Processing" : "Failed"}
-                          </span>
-                        </div>
+            {loadingPurchases ? (
+              <div className="text-sm text-muted-foreground flex items-center gap-2">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading your papers…
+              </div>
+            ) : paperPurchases.length === 0 ? (
+              <div className="glass-strong rounded-2xl p-8 text-center">
+                <div className="text-sm font-medium">No papers unlocked yet</div>
+                <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
+                  Predicted papers appear here permanently after purchase — always available for re-download.
+                </p>
+                <Button asChild size="sm" className="mt-4 bg-brand-gradient border-0">
+                  <Link to="/predicted">Browse predicted papers</Link>
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {paperPurchases.map((pur) => (
+                  <div key={pur.id} className="glass-strong rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium truncate">{pur.paper_label ?? "Predicted Paper"}</div>
+                      <div className="text-xs text-muted-foreground truncate">{pur.notes ?? ""}</div>
+                      <div className="text-[10px] text-muted-foreground mt-0.5">
+                        {new Date(pur.created_at).toLocaleDateString("en-GB")} · £{(pur.amount_pence / 100).toFixed(2)} ·
+                        <span className="ml-1 text-success">Paid</span>
                       </div>
-                      {pur.status === "paid" ? (
-                        <DownloadButton purchaseId={pur.id} />
-                      ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
-                      )}
                     </div>
-                  ))}
-                  <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1">
-                    <ShieldCheck className="h-3 w-3" /> Digital download — non-refundable.
-                  </p>
-                </div>
-              );
-            })()}
+                    <DownloadButton purchaseId={pur.id} />
+                  </div>
+                ))}
+                <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1">
+                  <ShieldCheck className="h-3 w-3" /> Digital download — non-refundable.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 8. Bundles section */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-semibold flex items-center gap-2">
+              <Package className="h-4 w-4 text-accent" /> Bundles
+            </h2>
+            <Link to="/bundles" className="text-xs text-primary hover:underline">Browse all bundles →</Link>
           </div>
 
+          {/* My purchased bundles */}
           <div className="glass rounded-3xl p-6">
-            <div className="font-semibold mb-3 flex items-center gap-2"><Settings className="h-4 w-4" /> Account</div>
-            <div className="text-sm text-muted-foreground break-all">{user?.email}</div>
-            <div className="mt-4 flex flex-col gap-2">
-              <Button asChild variant="outline" className="glass border-border/60 w-full">
-                <Link to="/timetable">Open exam timetable</Link>
-              </Button>
-              <Button variant="ghost" className="w-full text-destructive" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/" }); }}>
-                <LogOut className="h-4 w-4 mr-2" /> Sign out
-              </Button>
+            <div className="text-sm font-medium mb-3">My purchased bundles</div>
+            {loadingUnlocks ? (
+              <div className="text-sm text-muted-foreground flex items-center gap-2">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…
+              </div>
+            ) : unlocks.length === 0 ? (
+              <div className="glass-strong rounded-2xl p-6 text-center">
+                <div className="text-sm text-muted-foreground">
+                  You haven't purchased any bundles yet.
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {unlocks.map((u) => <BundleUnlockCard key={u.purchaseId} unlock={u} />)}
+              </div>
+            )}
+          </div>
+
+          {/* Recommended bundles */}
+          {!loadingBundles && recommendedBundles.length > 0 && (
+            <div className="mt-4">
+              <div className="text-sm font-medium mb-3 text-muted-foreground">Recommended for you</div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
+                {recommendedBundles.map((b) => (
+                  <BundleTeaser key={b.id} bundle={b} status="recommended" />
+                ))}
+              </div>
             </div>
-            <div className="mt-4 glass-strong rounded-xl p-3 text-xs text-muted-foreground">
-              <div className="font-medium text-foreground mb-1 flex items-center gap-1"><Sparkles className="h-3 w-3 text-accent" /> Predicted papers</div>
-              Each purchase is delivered by email shortly before your exam and remains in this dashboard for permanent re-download.
+          )}
+        </section>
+
+        {/* Account footer */}
+        <section className="glass rounded-3xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center shrink-0">
+              <Settings className="h-4 w-4 text-muted-foreground" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs text-muted-foreground">Signed in as</div>
+              <div className="text-sm font-medium truncate">{user?.email}</div>
             </div>
           </div>
-        </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" className="glass border-border/60">
+              <Link to="/timetable">Exam timetable</Link>
+            </Button>
+            <Button asChild variant="outline" className="glass border-border/60">
+              <Link to="/settings">Settings</Link>
+            </Button>
+            <Button variant="ghost" className="text-destructive"
+              onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/" }); }}>
+              <LogOut className="h-4 w-4 mr-2" /> Sign out
+            </Button>
+          </div>
+        </section>
       </main>
     </div>
   );
 }
+
+// -- Purchase / bundle helpers (unchanged behaviour) ------------------------
 
 function DownloadButton({ purchaseId }: { purchaseId: string }) {
   const [loading, setLoading] = useState(false);
@@ -484,7 +598,7 @@ function kindLabel(kind: string) {
 }
 
 function BundleUnlockCard({ unlock }: { unlock: BundleUnlock }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const isPaid = unlock.status === "paid";
   return (
     <div className="glass-strong rounded-2xl overflow-hidden">
@@ -493,19 +607,21 @@ function BundleUnlockCard({ unlock }: { unlock: BundleUnlock }) {
         onClick={() => setOpen((v) => !v)}
         className="w-full flex items-center justify-between gap-3 p-4 hover:bg-white/[0.02] transition-colors text-left"
       >
-        <div className="min-w-0">
-          <div className="font-semibold truncate flex items-center gap-2">
-            <Package className="h-4 w-4 text-accent shrink-0" />
-            {unlock.bundleTitle}
+        <div className="min-w-0 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-xl glass flex items-center justify-center shrink-0">
+            {isPaid ? <CheckCircle2 className="h-4 w-4 text-success" /> : <Package className="h-4 w-4 text-accent" />}
           </div>
-          <div className="text-[11px] text-muted-foreground mt-0.5">
-            {new Date(unlock.createdAt).toLocaleDateString("en-GB")} ·{" "}
-            <span className={isPaid ? "text-success" : unlock.status === "pending" ? "text-warning" : "text-destructive"}>
-              {isPaid ? `${unlock.items.length} items unlocked` : unlock.status === "pending" ? "Processing payment" : "Failed"}
-            </span>
+          <div className="min-w-0">
+            <div className="font-medium truncate">{unlock.bundleTitle}</div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">
+              {new Date(unlock.createdAt).toLocaleDateString("en-GB")} ·{" "}
+              <span className={isPaid ? "text-success" : unlock.status === "pending" ? "text-warning" : "text-destructive"}>
+                {isPaid ? `${unlock.items.length} items unlocked` : unlock.status === "pending" ? "Processing" : "Failed"}
+              </span>
+            </div>
           </div>
         </div>
-        {open ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+        {open ? <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0" /> : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />}
       </button>
       {open && (
         <div className="p-4 pt-0 grid sm:grid-cols-2 gap-2">
