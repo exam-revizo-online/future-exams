@@ -15,6 +15,7 @@ export interface ProfileRow {
   exam_year: number | null;
   subjects: string[];
   reminders_opt_in: boolean;
+  target_grades: Record<string, string>;
   onboarding_completed_at: string | null;
   account_status: "active" | "pending_deletion" | "deactivated";
   deletion_requested_at: string | null;

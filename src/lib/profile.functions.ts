@@ -83,11 +83,16 @@ export const getMyProfile = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("profiles")
-      .select("id, username, display_name, bio, avatar_url, qualification, exam_board, year_group, exam_year, subjects, reminders_opt_in, onboarding_completed_at, account_status, deletion_requested_at, deletion_scheduled_at, reactivated_at")
+      .select("id, username, display_name, bio, avatar_url, qualification, exam_board, year_group, exam_year, subjects, reminders_opt_in, target_grades, onboarding_completed_at, account_status, deletion_requested_at, deletion_scheduled_at, reactivated_at")
       .eq("id", context.userId)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    return (data ?? null) as null | {
+    const row = data as (Record<string, unknown> & { target_grades?: unknown }) | null;
+    if (!row) return null;
+    return {
+      ...row,
+      target_grades: (row.target_grades && typeof row.target_grades === "object" ? row.target_grades : {}) as Record<string, string>,
+    } as {
       id: string;
       username: string | null;
       display_name: string | null;
@@ -99,6 +104,7 @@ export const getMyProfile = createServerFn({ method: "GET" })
       exam_year: number | null;
       subjects: string[];
       reminders_opt_in: boolean;
+      target_grades: Record<string, string>;
       onboarding_completed_at: string | null;
       account_status: "active" | "pending_deletion" | "deactivated";
       deletion_requested_at: string | null;
@@ -141,6 +147,7 @@ const OnboardingSchema = z.object({
   yearGroup: z.string().min(1).max(20),
   examYear: z.number().int().min(2025).max(2035),
   subjects: z.array(z.string().min(1).max(60)).min(1).max(15),
+  targetGrades: z.record(z.string(), z.string().max(10)).optional(),
   remindersOptIn: z.boolean(),
   survey: z.object({
     reason: z.string().max(120).optional(),
@@ -214,6 +221,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       year_group: data.yearGroup,
       exam_year: data.examYear,
       subjects: data.subjects,
+      target_grades: data.targetGrades ?? {},
       reminders_opt_in: data.remindersOptIn,
       onboarding: data.survey,
       onboarding_completed_at: new Date().toISOString(),

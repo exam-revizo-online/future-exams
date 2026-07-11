@@ -100,7 +100,7 @@ export function GradeVerdict() {
               {weakTopic ? (
                 <>start with <span className="text-foreground font-medium">{weakTopic}</span> and </>
               ) : null}
-              complete <span className="text-foreground font-medium">{papersToGo} more past paper{papersToGo === 1 ? "" : "s"}</span> this week.
+              complete <span className="text-foreground font-medium">{papersToGo} more past papers</span> this week.
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2 text-xs">
