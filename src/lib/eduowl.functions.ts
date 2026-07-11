@@ -158,13 +158,67 @@ export const sendEduOwlMessage = createServerFn({ method: "POST" })
       .filter((m) => m.role === "user" || m.role === "assistant")
       .map((m) => ({ role: m.role as "user" | "assistant", content: String(m.content) }));
 
+    // ── Revizo student context (personal intelligence) ─────────────────────
+    // Revizo's own data drives personalisation — never Perplexity.
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("qualification,exam_board,year_group,exam_year,subjects,target_grades,display_name")
+      .eq("id", userId)
+      .maybeSingle();
+
+    const firstName =
+      (profile?.display_name as string | undefined)?.split(" ")[0] ?? null;
+    const targetGrades = (profile?.target_grades ?? {}) as Record<string, string>;
+    const targetGradeLines = Object.entries(targetGrades)
+      .slice(0, 8)
+      .map(([subj, g]) => `  • ${subj}: target ${g}`)
+      .join("\n");
+
+    const contextLines: string[] = [];
+    if (firstName) contextLines.push(`Name: ${firstName}`);
+    if (profile?.qualification) contextLines.push(`Qualification: ${profile.qualification}`);
+    if (profile?.exam_board) contextLines.push(`Preferred exam board: ${profile.exam_board}`);
+    if (profile?.year_group) contextLines.push(`Year group: ${profile.year_group}`);
+    if (profile?.exam_year) contextLines.push(`Exam year: ${profile.exam_year}`);
+    if (Array.isArray(profile?.subjects) && profile!.subjects.length)
+      contextLines.push(`Subjects: ${(profile!.subjects as string[]).slice(0, 10).join(", ")}`);
+    if (targetGradeLines) contextLines.push(`Target grades:\n${targetGradeLines}`);
+
+    const studentContextBlock = contextLines.length
+      ? `Student context (from Revizo — treat as ground truth):\n${contextLines.join("\n")}`
+      : "Student context: (not yet completed — encourage them to finish onboarding for personalised guidance).";
+
+    // ── External knowledge (Perplexity) — only when the question needs it ──
+    const { shouldUsePerplexity, perplexityKnowledgeLookup } = await import("@/lib/perplexity.server");
+    let knowledgeBlock = "";
+    if (shouldUsePerplexity(data.content)) {
+      const knowledge = await perplexityKnowledgeLookup(data.content, {
+        qualification: profile?.qualification ?? null,
+        examBoard: profile?.exam_board ?? null,
+        subjects: (profile?.subjects as string[] | undefined) ?? [],
+      });
+      if (knowledge) {
+        const cites = knowledge.citations.length
+          ? `\n\nSources:\n${knowledge.citations.map((u, i) => `  [${i + 1}] ${u}`).join("\n")}`
+          : "";
+        knowledgeBlock =
+          `External knowledge (live web research — rewrite in your own EduOwl voice and cite the sources at the end):\n${knowledge.answer}${cites}`;
+      }
+    }
+
+    const systemMessages = [
+      { role: "system" as const, content: SYSTEM_PROMPT },
+      { role: "system" as const, content: studentContextBlock },
+      ...(knowledgeBlock ? [{ role: "system" as const, content: knowledgeBlock }] : []),
+    ];
+
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [
-          { role: "system", content: SYSTEM_PROMPT },
+          ...systemMessages,
           ...history,
         ],
       }),
