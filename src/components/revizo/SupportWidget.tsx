@@ -515,7 +515,82 @@ export function SupportWidget() {
                 </div>
               )}
 
-              {showRating && (
+              {canEscalate && !showEscalate && (
+                <div className="flex justify-start pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowEscalate(true);
+                      const lastUser = [...messages].reverse().find((m) => m.role === "user");
+                      if (lastUser && !escalateSummary) setEscalateSummary(lastUser.content);
+                      if (currentSupportCategory) {
+                        setEscalateCategory(currentSupportCategory as EscalationCategory);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-white/10 text-xs font-medium text-foreground/90 hover:bg-white/[0.08] hover:border-white/20 transition"
+                  >
+                    <LifeBuoy className="h-3.5 w-3.5" /> Escalate to our team
+                  </button>
+                </div>
+              )}
+
+              {showEscalate && !escalated && (
+                <div className="glass rounded-2xl p-4 space-y-3 border border-white/10">
+                  <div className="text-sm font-semibold">Send this to the Revizo team</div>
+                  <p className="text-xs text-muted-foreground">
+                    We'll email you back at {user?.email || guestEmail || "the address you provided"} with your ticket ID.
+                  </p>
+                  <div>
+                    <label className="text-[11px] uppercase tracking-wide text-muted-foreground">Issue category</label>
+                    <select
+                      value={escalateCategory}
+                      onChange={(e) => setEscalateCategory(e.target.value as EscalationCategory)}
+                      className="mt-1 w-full bg-secondary/40 border border-border/60 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                    >
+                      <option value="account">Account / sign-in</option>
+                      <option value="payment">Payment</option>
+                      <option value="purchase_access">Purchased paper access</option>
+                      <option value="technical">Technical / bug</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  {!user && (
+                    <input
+                      type="email"
+                      value={guestEmail}
+                      onChange={(e) => setGuestEmail(e.target.value)}
+                      placeholder="Your email"
+                      style={{ fontSize: 16 }}
+                      className="w-full bg-secondary/40 border border-border/60 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                    />
+                  )}
+                  <textarea
+                    value={escalateSummary}
+                    onChange={(e) => setEscalateSummary(e.target.value)}
+                    placeholder="Briefly describe what's going wrong…"
+                    rows={3}
+                    className="w-full bg-secondary/40 border border-border/60 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                  />
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowEscalate(false)}
+                      className="h-9 px-3 rounded-xl glass border border-white/10 text-sm"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={submitEscalation}
+                      disabled={escalating || escalateSummary.trim().length < 3}
+                      className="h-9 px-4 rounded-xl bg-brand-gradient text-primary-foreground text-sm font-medium disabled:opacity-50 inline-flex items-center gap-2"
+                    >
+                      {escalating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                      Send to team
+                    </button>
+                  </div>
+                </div>
+              )}
                 <div className="glass rounded-2xl p-4 space-y-3 border border-white/10">
                   <div className="text-sm font-medium">Before you go, how was your Revizo Support experience?</div>
                   <div className="flex items-center gap-1">
