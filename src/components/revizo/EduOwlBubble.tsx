@@ -95,14 +95,18 @@ export function EduOwlBubble() {
     }
   }, [user?.id, messages, conversationId, hasGreeted]);
 
-  // Greet only once per session, on first open
+  // Greet only once per session, on first open — time-aware and personalised.
   useEffect(() => {
     if (open && !hasGreeted) {
-      setMessages([GREETING]);
+      const name =
+        (user?.user_metadata?.first_name as string | undefined) ||
+        user?.email?.split("@")[0] ||
+        null;
+      setMessages([buildGreeting(name)]);
       setHasGreeted(true);
       setTimeout(() => playReceiveSound(), 200);
     }
-  }, [open, hasGreeted]);
+  }, [open, hasGreeted, user]);
 
   if (!user) return null;
 
