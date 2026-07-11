@@ -11,6 +11,7 @@ import {
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
+import { GradeVerdict } from "@/components/revizo/GradeVerdict";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { EduOwlEmpty } from "@/components/revizo/EduOwlEmpty";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
@@ -341,6 +342,11 @@ function Dashboard() {
             </Button>
           </div>
         </header>
+
+        {/* ── Grade Verdict — the headline insight ───────────────── */}
+        <section className="animate-in fade-in slide-in-from-bottom-3 duration-700">
+          <GradeVerdict />
+        </section>
 
         {/* ── Bento: Today's Focus (hero) + Exam countdown ─────── */}
         <section className="grid lg:grid-cols-3 gap-4 animate-in fade-in slide-in-from-bottom-3 duration-700">
