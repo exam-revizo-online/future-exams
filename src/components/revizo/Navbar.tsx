@@ -205,8 +205,8 @@ function HeaderSearch({ className = "", onSearch }: { className?: string; onSear
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      <div className="rounded-full p-[1px] bg-gradient-to-r from-neon-blue to-neon-purple opacity-70 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300">
-        <form onSubmit={handleSubmit} className="group relative flex items-center rounded-full bg-white/[0.04] backdrop-blur-sm" role="search">
+      <div className="rounded-full p-[1px] bg-gradient-to-r from-neon-blue to-neon-purple hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300">
+        <form onSubmit={handleSubmit} className="group relative flex items-center rounded-full bg-secondary" role="search">
           <span className="pointer-events-none absolute left-3.5 text-muted-foreground group-focus-within:text-primary transition-colors">
             <Search className="h-4 w-4" />
           </span>
@@ -221,10 +221,11 @@ function HeaderSearch({ className = "", onSearch }: { className?: string; onSear
             onKeyDown={handleKey}
             aria-autocomplete="list"
             aria-expanded={showDropdown}
-            className="h-10 w-full md:w-44 lg:w-56 rounded-full bg-transparent border-0 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:bg-white/[0.07] focus:w-56 md:focus:w-64 lg:focus:w-72 transition-all duration-300"
+            className="h-10 w-full md:w-56 lg:w-72 rounded-full bg-transparent border-0 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:w-64 md:focus:w-80 lg:focus:w-96 transition-all duration-300"
           />
         </form>
       </div>
+
 
 
       {showDropdown && (
