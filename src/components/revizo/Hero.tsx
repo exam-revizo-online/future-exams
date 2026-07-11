@@ -1,16 +1,15 @@
-import { ArrowRight, FileText, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { track } from "@/lib/analytics";
-import { TypewriterHelper } from "./TypewriterHelper";
 import { HeroMockup } from "./HeroMockup";
 
 export function Hero() {
   const { user } = useAuth();
 
   return (
-    <section className="relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28 md:pt-44 md:pb-32">
+    <section className="relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-24 md:pt-44 md:pb-28">
       <div className="aurora" />
       <div className="absolute inset-0 grid-bg pointer-events-none opacity-40" />
 
@@ -21,24 +20,17 @@ export function Hero() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
             </span>
-            Free revision hub · GCSE · A-Level · BTEC · T-Level
+            UK revision · GCSE · A-Level · BTEC · T-Level
           </div>
 
-          <h1 className="mt-6 text-display font-semibold">
-            Revise smarter.
-            <br />
-            <span className="font-serif italic text-gradient">Learn every topic.</span>
-            <br />
-            Walk in exam-ready.
+          <h1 className="mt-6 text-display font-semibold leading-[1.02] tracking-tight">
+            Know exactly{" "}
+            <span className="font-serif italic text-gradient">what to revise next.</span>
           </h1>
 
-          <div className="mt-5">
-            <TypewriterHelper />
-          </div>
-
           <p className="mt-6 max-w-xl text-body-lg text-muted-foreground">
-            Free past papers, topic-by-topic notes, flashcards, quizzes and a personal revision dashboard
-            — built around your subjects, exam board and exam year.
+            Revizo tracks your topics, predicts your grade, and tells you the single most useful thing to study today —
+            not a wall of PDFs.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-3">
@@ -50,23 +42,23 @@ export function Hero() {
             >
               <Link
                 to={user ? "/dashboard" : "/sign-up"}
-                onClick={() => track("hero_cta_click", { cta: "Start Revising" })}
+                onClick={() => track("hero_cta_click", { cta: "Start free" })}
               >
                 <Sparkles className="mr-1 h-4 w-4" />
-                {user ? "Open your dashboard" : "Start revising free"}
+                {user ? "Open your dashboard" : "Start free"}
                 <ArrowRight className="ml-1 h-4 w-4" />
               </Link>
             </Button>
-            <Button asChild variant="outline" size="hero" className="w-full sm:w-auto">
-              <Link to="/past-papers" onClick={() => track("hero_cta_click", { cta: "Browse Past Papers" })}>
-                <FileText className="mr-1 h-4 w-4" /> Browse past papers
+            <Button asChild variant="ghost" size="hero" className="w-full sm:w-auto">
+              <Link to="/about" onClick={() => track("hero_cta_click", { cta: "How it works" })}>
+                How it works
               </Link>
             </Button>
           </div>
 
           {!user && (
-            <p className="mt-5 text-caption">
-              No sign-up to browse · Predicted papers are an optional extra
+            <p className="mt-5 text-caption text-muted-foreground">
+              Free forever for the core tools · No credit card · Built by UK students in beta
             </p>
           )}
         </div>

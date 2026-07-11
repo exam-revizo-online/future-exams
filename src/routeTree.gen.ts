@@ -16,6 +16,7 @@ import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SecurityRouteImport } from './routes/security'
 import { Route as RevisionTrackerRouteImport } from './routes/revision-tracker'
 import { Route as ReactivateRouteImport } from './routes/reactivate'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
@@ -26,6 +27,7 @@ import { Route as FlashcardsRouteImport } from './routes/flashcards'
 import { Route as ExamProgressRouteImport } from './routes/exam-progress'
 import { Route as DashboardPreviewRouteImport } from './routes/dashboard-preview'
 import { Route as BundlesRouteImport } from './routes/bundles'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
@@ -81,6 +83,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RevisionTrackerRoute = RevisionTrackerRouteImport.update({
   id: '/revision-tracker',
   path: '/revision-tracker',
@@ -129,6 +136,11 @@ const DashboardPreviewRoute = DashboardPreviewRouteImport.update({
 const BundlesRoute = BundlesRouteImport.update({
   id: '/bundles',
   path: '/bundles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -234,6 +246,7 @@ const ApiPublicCronSendScheduledEmailsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/bundles': typeof BundlesRouteWithChildren
   '/dashboard-preview': typeof DashboardPreviewRoute
   '/exam-progress': typeof ExamProgressRoute
@@ -244,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/revision-tracker': typeof RevisionTrackerRoute
+  '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
   '/thank-you': typeof ThankYouRoute
@@ -271,6 +285,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/bundles': typeof BundlesRouteWithChildren
   '/dashboard-preview': typeof DashboardPreviewRoute
   '/exam-progress': typeof ExamProgressRoute
@@ -281,6 +296,7 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/revision-tracker': typeof RevisionTrackerRoute
+  '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
   '/thank-you': typeof ThankYouRoute
@@ -310,6 +326,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/about': typeof AboutRoute
   '/bundles': typeof BundlesRouteWithChildren
   '/dashboard-preview': typeof DashboardPreviewRoute
   '/exam-progress': typeof ExamProgressRoute
@@ -320,6 +337,7 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/revision-tracker': typeof RevisionTrackerRoute
+  '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
   '/thank-you': typeof ThankYouRoute
@@ -349,6 +367,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/bundles'
     | '/dashboard-preview'
     | '/exam-progress'
@@ -359,6 +378,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/reactivate'
     | '/revision-tracker'
+    | '/security'
     | '/sitemap.xml'
     | '/subjects'
     | '/thank-you'
@@ -386,6 +406,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/bundles'
     | '/dashboard-preview'
     | '/exam-progress'
@@ -396,6 +417,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/reactivate'
     | '/revision-tracker'
+    | '/security'
     | '/sitemap.xml'
     | '/subjects'
     | '/thank-you'
@@ -424,6 +446,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/about'
     | '/bundles'
     | '/dashboard-preview'
     | '/exam-progress'
@@ -434,6 +457,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/reactivate'
     | '/revision-tracker'
+    | '/security'
     | '/sitemap.xml'
     | '/subjects'
     | '/thank-you'
@@ -463,6 +487,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  AboutRoute: typeof AboutRoute
   BundlesRoute: typeof BundlesRouteWithChildren
   DashboardPreviewRoute: typeof DashboardPreviewRoute
   ExamProgressRoute: typeof ExamProgressRoute
@@ -473,6 +498,7 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ReactivateRoute: typeof ReactivateRoute
   RevisionTrackerRoute: typeof RevisionTrackerRoute
+  SecurityRoute: typeof SecurityRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SubjectsRoute: typeof SubjectsRoute
   ThankYouRoute: typeof ThankYouRoute
@@ -545,6 +571,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/revision-tracker': {
       id: '/revision-tracker'
       path: '/revision-tracker'
@@ -613,6 +646,13 @@ declare module '@tanstack/react-router' {
       path: '/bundles'
       fullPath: '/bundles'
       preLoaderRoute: typeof BundlesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -783,6 +823,7 @@ const BundlesRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  AboutRoute: AboutRoute,
   BundlesRoute: BundlesRouteWithChildren,
   DashboardPreviewRoute: DashboardPreviewRoute,
   ExamProgressRoute: ExamProgressRoute,
@@ -793,6 +834,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ReactivateRoute: ReactivateRoute,
   RevisionTrackerRoute: RevisionTrackerRoute,
+  SecurityRoute: SecurityRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SubjectsRoute: SubjectsRoute,
   ThankYouRoute: ThankYouRoute,
