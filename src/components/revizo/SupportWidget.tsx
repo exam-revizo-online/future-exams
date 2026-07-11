@@ -346,7 +346,11 @@ export function SupportWidget() {
     await new Promise((r) => setTimeout(r, delay));
     setSending(true);
     try {
-      const { reply } = await chat({ data: { content: trimmed } });
+      // Send the last ~12 turns so the model remembers context and never repeats itself.
+      const historyForModel = [...messages, { role: "user" as const, content: trimmed }]
+        .filter((m): m is { role: "user" | "assistant"; content: string } => m.role === "user" || m.role === "assistant")
+        .slice(-12);
+      const { reply } = await chat({ data: { messages: historyForModel } });
       appendAssistant(reply);
 
       if (SOLVED_RE.test(trimmed)) {
