@@ -111,6 +111,41 @@ function HoverDropdown({
   );
 }
 
+function HeaderSearch({ className = "" }: { className?: string }) {
+  const navigate = useNavigate();
+  const [value, setValue] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = value.trim();
+    if (!q) return;
+    navigate({ to: "/past-papers", search: { q } });
+    setValue("");
+    inputRef.current?.blur();
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className={`group relative flex items-center ${className}`}
+    >
+      <span className="pointer-events-none absolute left-3.5 text-muted-foreground group-focus-within:text-primary transition-colors">
+        <Search className="h-4 w-4" />
+      </span>
+      <input
+        ref={inputRef}
+        type="search"
+        enterKeyHint="search"
+        placeholder="Search past papers…"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        className="h-10 w-full md:w-44 lg:w-56 rounded-full bg-white/[0.04] border border-white/10 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-white/[0.07] focus:border-primary/30 focus:w-56 md:focus:w-64 lg:focus:w-72 transition-all duration-300"
+      />
+    </form>
+  );
+}
+
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
