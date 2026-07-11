@@ -11,10 +11,24 @@ import { toast } from "sonner";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-const GREETING: Msg = {
-  role: "assistant",
-  content: "Hi, I'm EduOwl 👋 What would you like help revising today? I can help with revision, homework, equations, study plans, timetables, motivation, or subject explanations.",
-};
+/** Time-aware greeting so EduOwl feels alive, not scripted. */
+function buildGreeting(name?: string | null): Msg {
+  const hour = new Date().getHours();
+  const salutation =
+    hour < 5 ? "You're up late" :
+    hour < 12 ? "Good morning" :
+    hour < 17 ? "Good afternoon" :
+    hour < 22 ? "Good evening" :
+    "You're up late";
+  const who = name ? `, ${name}` : "";
+  return {
+    role: "assistant",
+    content:
+      `${salutation}${who} 👋 I'm EduOwl — your Revizo study buddy. ` +
+      `I can help with revision, homework, equations, study plans, timetables, motivation, or subject explanations. ` +
+      `What would you like to work on?`,
+  };
+}
 
 const STORAGE_VERSION = 1;
 type PersistedEduOwlState = {
