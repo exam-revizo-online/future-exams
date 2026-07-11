@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
+import { EduOwlEmpty } from "@/components/revizo/EduOwlEmpty";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
 import { useAuth } from "@/hooks/use-auth";
@@ -432,14 +433,15 @@ function Dashboard() {
             <Link to="/settings" className="text-xs text-primary hover:underline shrink-0">Edit subjects →</Link>
           </div>
           {userSubjects.length === 0 ? (
-            <div className="glass rounded-2xl p-8 text-center">
-              <div className="text-sm text-muted-foreground">
-                No subjects yet — add them so we can personalise your dashboard.
-              </div>
-              <Button asChild size="sm" className="mt-4 bg-brand-gradient border-0">
-                <Link to="/settings">Add your subjects</Link>
-              </Button>
-            </div>
+            <EduOwlEmpty
+              title="Let's pick your subjects."
+              description="Tell me what you're studying and I'll tailor your dashboard, focus tasks and practice questions."
+              action={
+                <Button asChild size="sm" className="bg-brand-gradient border-0">
+                  <Link to="/settings">Add your subjects</Link>
+                </Button>
+              }
+            />
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {userSubjects.map((s) => (
@@ -499,15 +501,16 @@ function Dashboard() {
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading your papers…
               </div>
             ) : paperPurchases.length === 0 ? (
-              <div className="glass-strong rounded-2xl p-8 text-center">
-                <div className="text-sm font-medium">No papers unlocked yet</div>
-                <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
-                  Predicted papers appear here permanently after purchase — always available for re-download.
-                </p>
-                <Button asChild size="sm" className="mt-4 bg-brand-gradient border-0">
-                  <Link to="/predicted">Browse predicted papers</Link>
-                </Button>
-              </div>
+              <EduOwlEmpty
+                variant="inline"
+                title="No papers unlocked yet."
+                description="Predicted papers stay in your account forever after purchase — always available for re-download."
+                action={
+                  <Button asChild size="sm" className="bg-brand-gradient border-0">
+                    <Link to="/predicted">Browse predicted papers</Link>
+                  </Button>
+                }
+              />
             ) : (
               <div className="space-y-2">
                 {paperPurchases.map((pur) => (
@@ -552,11 +555,16 @@ function Dashboard() {
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…
               </div>
             ) : unlocks.length === 0 ? (
-              <div className="glass-strong rounded-2xl p-6 text-center">
-                <div className="text-sm text-muted-foreground">
-                  You haven't purchased any bundles yet.
-                </div>
-              </div>
+              <EduOwlEmpty
+                variant="inline"
+                title="No bundles yet."
+                description="Bundles group predicted papers, mark schemes and revision extras at a lower price than buying them individually."
+                action={
+                  <Button asChild size="sm" variant="outline" className="glass border-border/60">
+                    <Link to="/bundles">Browse bundles</Link>
+                  </Button>
+                }
+              />
             ) : (
               <div className="space-y-3">
                 {unlocks.map((u) => <BundleUnlockCard key={u.purchaseId} unlock={u} />)}
