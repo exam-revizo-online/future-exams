@@ -158,9 +158,10 @@ function SettingsPage() {
       const { path, signedUrl } = await getAvatarUpload();
       const up = await fetch(signedUrl, { method: "PUT", body: blob, headers: { "Content-Type": "image/webp" } });
       if (!up.ok) throw new Error("Upload failed");
-      const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
-      const cacheBusted = `${pub.publicUrl}?v=${Date.now()}`;
+      const { url } = await getAvatarRead({ data: { path } });
+      const cacheBusted = `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`;
       await save({ data: { avatarUrl: cacheBusted } });
+
       await refresh();
       toast.success("Profile picture updated.");
     } catch (e) { logProtectedActionError("settings avatar", e); toast.error(e instanceof Error ? e.message : "Upload failed"); }
