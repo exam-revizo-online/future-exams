@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { X, Send, Loader2, Volume2, VolumeX, Star } from "lucide-react";
+import { X, Send, Loader2, Volume2, VolumeX, Star, LifeBuoy } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { sendChat } from "@/lib/chat.functions";
-import { createSupportTicket, submitSupportRating } from "@/lib/support-tickets.functions";
+import { createSupportTicket, submitSupportRating, escalateSupportTicket } from "@/lib/support-tickets.functions";
 import { Logo } from "@/components/revizo/Logo";
 import { playSendSound, playReceiveSound, playRejectSound, isMuted, setMuted } from "@/lib/sounds";
 import { toast } from "sonner";
 
 type Msg = { role: "user" | "assistant" | "system"; content: string };
 type SupportCategory = "account" | "payment" | "technical";
+type EscalationCategory = "account" | "payment" | "technical" | "purchase_access" | "other";
 
 const SOLVED_RE = /\b(thanks|thank you|cheers|sorted|fixed|done|that worked|problem solved|all good|ok thanks|okay thanks)\b/i;
 const INACTIVITY_MS = 5 * 60_000;
