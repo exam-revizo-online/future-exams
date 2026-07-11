@@ -205,24 +205,27 @@ function HeaderSearch({ className = "", onSearch }: { className?: string; onSear
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      <form onSubmit={handleSubmit} className="group relative flex items-center" role="search">
-        <span className="pointer-events-none absolute left-3.5 text-muted-foreground group-focus-within:text-primary transition-colors">
-          <Search className="h-4 w-4" />
-        </span>
-        <input
-          ref={inputRef}
-          type="search"
-          enterKeyHint="search"
-          placeholder="Search subjects, papers…"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onFocus={() => setFocused(true)}
-          onKeyDown={handleKey}
-          aria-autocomplete="list"
-          aria-expanded={showDropdown}
-          className="h-10 w-full md:w-44 lg:w-56 rounded-full bg-white/[0.04] border border-white/10 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-white/[0.07] focus:border-primary/30 focus:w-56 md:focus:w-64 lg:focus:w-72 transition-all duration-300"
-        />
-      </form>
+      <div className="rounded-full p-[1px] bg-gradient-to-r from-neon-blue to-neon-purple opacity-70 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300">
+        <form onSubmit={handleSubmit} className="group relative flex items-center rounded-full bg-white/[0.04] backdrop-blur-sm" role="search">
+          <span className="pointer-events-none absolute left-3.5 text-muted-foreground group-focus-within:text-primary transition-colors">
+            <Search className="h-4 w-4" />
+          </span>
+          <input
+            ref={inputRef}
+            type="search"
+            enterKeyHint="search"
+            placeholder="Search subjects, papers…"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onKeyDown={handleKey}
+            aria-autocomplete="list"
+            aria-expanded={showDropdown}
+            className="h-10 w-full md:w-44 lg:w-56 rounded-full bg-transparent border-0 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:bg-white/[0.07] focus:w-56 md:focus:w-64 lg:focus:w-72 transition-all duration-300"
+          />
+        </form>
+      </div>
+
 
       {showDropdown && (
         <div
@@ -360,8 +363,9 @@ export function Navbar() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <HeaderSearch className="hidden md:flex" />
+          <HeaderSearch className="hidden md:flex mx-3 lg:mx-4" />
           <ResultsDayCountdown />
+
           <ThemeToggle className="hidden md:inline-flex" />
           {user ? (
             <div className="hidden md:block">
@@ -442,9 +446,10 @@ export function Navbar() {
         }`}
       >
         <div className="glass-strong rounded-2xl p-3 max-h-[calc(100vh-7rem)] overflow-y-auto border border-white/15 shadow-[0_20px_60px_-15px_oklch(0.5_0.27_295/0.6)]">
-          <div className="px-2 pb-2">
+          <div className="px-3 py-3">
             <HeaderSearch className="md:hidden" onSearch={() => setOpen(false)} />
           </div>
+
           <div className="px-2 pb-2 lg:hidden">
             <ResultsDayCompact />
           </div>
