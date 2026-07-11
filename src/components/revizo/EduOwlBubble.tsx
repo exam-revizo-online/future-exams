@@ -69,7 +69,7 @@ export function EduOwlBubble() {
   const [conversationId, setConversationId] = useState<string | null>(persisted?.conversationId ?? null);
   const [hasGreeted, setHasGreeted] = useState(persisted?.hasGreeted ?? false);
   const [unreadCount, setUnreadCount] = useState(0);
-  const send = useServerFn(sendEduOwlMessage);
+  const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastMsgRef = useRef("");
   const openRef = useRef(open);
