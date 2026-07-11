@@ -12,6 +12,7 @@ import { ResultsDayCountdown, ResultsDayCompact } from "./ResultsDayCountdown";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { SUBJECTS } from "@/lib/subjects-data";
 import { useClerk } from "@clerk/tanstack-react-start";
 import {
   DropdownMenu,
