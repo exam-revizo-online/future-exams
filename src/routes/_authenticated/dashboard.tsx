@@ -433,14 +433,15 @@ function Dashboard() {
             <Link to="/settings" className="text-xs text-primary hover:underline shrink-0">Edit subjects →</Link>
           </div>
           {userSubjects.length === 0 ? (
-            <div className="glass rounded-2xl p-8 text-center">
-              <div className="text-sm text-muted-foreground">
-                No subjects yet — add them so we can personalise your dashboard.
-              </div>
-              <Button asChild size="sm" className="mt-4 bg-brand-gradient border-0">
-                <Link to="/settings">Add your subjects</Link>
-              </Button>
-            </div>
+            <EduOwlEmpty
+              title="Let's pick your subjects."
+              description="Tell me what you're studying and I'll tailor your dashboard, focus tasks and practice questions."
+              action={
+                <Button asChild size="sm" className="bg-brand-gradient border-0">
+                  <Link to="/settings">Add your subjects</Link>
+                </Button>
+              }
+            />
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {userSubjects.map((s) => (
