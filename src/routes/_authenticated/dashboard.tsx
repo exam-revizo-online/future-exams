@@ -501,15 +501,16 @@ function Dashboard() {
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading your papers…
               </div>
             ) : paperPurchases.length === 0 ? (
-              <div className="glass-strong rounded-2xl p-8 text-center">
-                <div className="text-sm font-medium">No papers unlocked yet</div>
-                <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
-                  Predicted papers appear here permanently after purchase — always available for re-download.
-                </p>
-                <Button asChild size="sm" className="mt-4 bg-brand-gradient border-0">
-                  <Link to="/predicted">Browse predicted papers</Link>
-                </Button>
-              </div>
+              <EduOwlEmpty
+                variant="inline"
+                title="No papers unlocked yet."
+                description="Predicted papers stay in your account forever after purchase — always available for re-download."
+                action={
+                  <Button asChild size="sm" className="bg-brand-gradient border-0">
+                    <Link to="/predicted">Browse predicted papers</Link>
+                  </Button>
+                }
+              />
             ) : (
               <div className="space-y-2">
                 {paperPurchases.map((pur) => (
