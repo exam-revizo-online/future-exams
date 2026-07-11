@@ -147,25 +147,110 @@ export function EduOwlBubble() {
     playSendSound();
 
     setWaiting(true);
-    const delay = 2500 + Math.random() * 1000;
-    await new Promise((r) => setTimeout(r, delay));
     setSending(true);
+    const controller = new AbortController();
+    abortRef.current?.abort();
+    abortRef.current = controller;
+
     try {
-      await ensureClerkSupabaseToken({ action: "eduowl bubble", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      const res = await send({ data: { conversationId, content: t } });
-      setConversationId(res.conversationId);
-      setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
-      playReceiveSound();
-      if (!openRef.current) setUnreadCount((c) => c + 1);
+      const { token } = await ensureClerkSupabaseToken({
+        action: "eduowl bubble",
+        getToken,
+        isLoaded: isLoaded === true,
+        isSignedIn: isSignedIn === true,
+      });
+
+      const res = await fetch("/api/eduowl/stream", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ conversationId, content: t }),
+        signal: controller.signal,
+      });
+
+      if (!res.ok || !res.body) {
+        const errText = (await res.text().catch(() => "")) || "EduOwl couldn't reply just now.";
+        throw new Error(errText);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let assistantStarted = false;
+      let receivedAny = false;
+
+      const appendDelta = (delta: string) => {
+        if (!assistantStarted) {
+          assistantStarted = true;
+          setWaiting(false);
+          setMessages((m) => [...m, { role: "assistant", content: delta }]);
+          playReceiveSound();
+        } else {
+          setMessages((m) => {
+            if (!m.length) return m;
+            const next = m.slice();
+            const last = next[next.length - 1];
+            if (last.role === "assistant") {
+              next[next.length - 1] = { ...last, content: last.content + delta };
+            }
+            return next;
+          });
+        }
+        if (!openRef.current) setUnreadCount((c) => c + 1);
+      };
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let idx: number;
+        while ((idx = buffer.indexOf("\n")) !== -1) {
+          const line = buffer.slice(0, idx).trim();
+          buffer = buffer.slice(idx + 1);
+          if (!line) continue;
+          try {
+            const evt = JSON.parse(line) as
+              | { type: "meta"; conversationId: string }
+              | { type: "delta"; text: string }
+              | { type: "done" }
+              | { type: "error"; message: string };
+            if (evt.type === "meta") {
+              setConversationId(evt.conversationId);
+            } else if (evt.type === "delta") {
+              receivedAny = true;
+              appendDelta(evt.text);
+            } else if (evt.type === "error") {
+              throw new Error(evt.message);
+            }
+          } catch (parseErr) {
+            if (parseErr instanceof Error && parseErr.message) {
+              throw parseErr;
+            }
+          }
+        }
+      }
+
+      if (!receivedAny) {
+        setMessages((m) => [
+          ...m,
+          { role: "assistant", content: "Hoot! Couldn't think of anything. Try again?" },
+        ]);
+        playReceiveSound();
+      }
     } catch (e) {
+      if ((e as { name?: string })?.name === "AbortError") return;
       logProtectedActionError("eduowl bubble", e);
       playRejectSound();
       toast.error(e instanceof Error ? e.message : "EduOwl couldn't reply");
     } finally {
       setWaiting(false);
       setSending(false);
+      if (abortRef.current === controller) abortRef.current = null;
     }
   };
+
 
   return (
     <>
