@@ -132,7 +132,7 @@ function RevisionTrackerPage() {
       <main id="main-content" className="container-app pt-28 pb-24 relative">
         <header className="max-w-2xl">
           <p className="hairline text-sm text-muted-foreground mb-4">Progress</p>
-          <h1 className="text-display font-serif tracking-tight">Revision Tracker</h1>
+          <h1 className="text-h1 font-serif tracking-[-0.01em]">Revision Tracker</h1>
           <p className="mt-4 text-lg text-muted-foreground">
             Log a guided session — Revizo turns your revision into an honest readiness score.
           </p>
