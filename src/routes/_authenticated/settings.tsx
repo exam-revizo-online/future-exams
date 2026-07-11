@@ -65,6 +65,8 @@ function SettingsPage() {
   const saveUsername = useServerFn(setUsername);
   const deleteFn = useServerFn(deleteMyAccount);
   const getAvatarUpload = useServerFn(getAvatarUploadUrl);
+  const getAvatarRead = useServerFn(getAvatarReadUrl);
+
 
   // Field state
   const [username, setUsernameInput] = useState("");
