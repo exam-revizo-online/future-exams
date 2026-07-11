@@ -141,7 +141,7 @@ function PredictedPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-background aurora text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <Navbar />
       <main id="main-content" className="pt-28 pb-20 mx-auto max-w-7xl px-4 md:px-6">
         <div className="max-w-2xl">

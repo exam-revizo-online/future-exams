@@ -94,7 +94,7 @@ function ThankYouPage() {
 
 
   return (
-    <div className="min-h-dvh bg-background aurora text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <Navbar />
       <main className="pt-28 pb-20 mx-auto max-w-3xl px-4 md:px-6">
         <div className="glass rounded-3xl p-8 md:p-10 relative overflow-hidden">

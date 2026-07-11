@@ -92,7 +92,7 @@ function PastPapersPage() {
   const archiveBoards = Object.entries(boardPapersUrl);
 
   return (
-    <div className="min-h-dvh bg-background aurora text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <Navbar />
       <main id="main-content" className="pt-28 pb-20 mx-auto max-w-7xl px-4 md:px-6">
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Past Papers</h1>
