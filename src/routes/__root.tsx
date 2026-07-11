@@ -96,6 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "Access 100,000+ official UK past papers, AI-predicted papers aligned to 2026 specs, and a free progress dashboard. GCSE, A-Level, BTEC and T-Level — no sign-up to browse." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/8ebe7093-896a-44a0-9f7f-b7ae6e38b3ac" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/8ebe7093-896a-44a0-9f7f-b7ae6e38b3ac" },
+      { name: "google-site-verification", content: "zeTpvd10cGI_VjxpsDKE-FuFKrRtMVfkExPXBZOGwDE" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
