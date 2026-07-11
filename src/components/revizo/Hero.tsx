@@ -19,15 +19,15 @@ export function Hero() {
         <div className="lg:col-span-7 animate-fade-up">
           <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
-            Built for UK students · GCSE · A-Level · BTEC · T-Level
+            Free revision hub for UK students · GCSE · A-Level · BTEC · T-Level
           </div>
 
           <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.05]">
             Revise smarter.
             <br />
-            Track exams.
+            Learn every topic.
             <br />
-            <span className="text-gradient">Unlock predicted papers.</span>
+            <span className="text-gradient">Walk in exam-ready.</span>
           </h1>
 
           <div className="mt-4">
@@ -35,8 +35,8 @@ export function Hero() {
           </div>
 
           <p className="mt-4 max-w-xl text-base sm:text-lg text-muted-foreground">
-            Revizo brings past papers, AI revision tools, countdowns, flashcards,
-            predicted papers and progress tracking into one clean dashboard for UK students.
+            Free past papers, topic-by-topic notes, flashcards, quizzes and a personal revision dashboard —
+            built around your subjects, exam board and exam year. No paywall to start.
           </p>
 
           <div className="mt-7 flex flex-col sm:flex-row flex-wrap gap-3">
@@ -45,17 +45,17 @@ export function Hero() {
                 to={user ? "/dashboard" : "/sign-up"}
                 onClick={() => track("hero_cta_click", { cta: "Start Revising" })}
               >
-                <Sparkles className="mr-2 h-4 w-4" /> Start Revising <ArrowRight className="ml-2 h-4 w-4" />
+                <Sparkles className="mr-2 h-4 w-4" /> Start Revising Free <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-12 px-6 glass border-border/60 w-full sm:w-auto">
-              <Link to="/past-papers" onClick={() => track("hero_cta_click", { cta: "View Past Papers" })}>
-                <FileText className="mr-2 h-4 w-4" /> View Past Papers
+              <Link to="/past-papers" onClick={() => track("hero_cta_click", { cta: "Browse Past Papers" })}>
+                <FileText className="mr-2 h-4 w-4" /> Browse Past Papers
               </Link>
             </Button>
-            <Button asChild size="lg" variant="ghost" className="h-12 px-6 w-full sm:w-auto">
-              <Link to="/predicted" onClick={() => track("hero_cta_click", { cta: "Explore Predicted Papers" })}>
-                <Wand2 className="mr-2 h-4 w-4" /> Explore Predicted Papers
+            <Button asChild size="lg" variant="ghost" className="h-12 px-6 w-full sm:w-auto text-muted-foreground">
+              <Link to="/predicted" onClick={() => track("hero_cta_click", { cta: "See Predicted Papers" })}>
+                <Wand2 className="mr-2 h-4 w-4" /> See predicted papers
               </Link>
             </Button>
           </div>
@@ -63,9 +63,10 @@ export function Hero() {
 
           {!user && (
             <p className="mt-3 text-xs text-muted-foreground">
-              No sign-up needed to browse past papers or try the free dashboard preview.
+              Everything you need to revise is free — predicted papers are an optional extra.
             </p>
           )}
+
         </div>
 
         <div className="lg:col-span-5 animate-fade-up [animation-delay:120ms]">

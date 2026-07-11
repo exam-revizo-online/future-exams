@@ -18,16 +18,17 @@ import { Footer } from "@/components/revizo/Footer";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Revizo — 100K+ past papers, AI-predicted papers & free progress dashboard" },
+      { title: "Revizo — Free UK revision hub for GCSE, A-Level, BTEC & T-Level" },
       {
         name: "description",
         content:
-          "Access 100,000+ official UK past papers, AI-predicted papers aligned to 2026 specs, and a free progress dashboard. GCSE, A-Level, BTEC and T-Level — no sign-up to browse.",
+          "Free past papers, topic notes, flashcards, quizzes and a personal revision dashboard for UK students. GCSE, A-Level, BTEC and T-Level — no sign-up needed to start.",
       },
-      { property: "og:title", content: "Revizo — 100K+ past papers, AI-predicted papers & free dashboard" },
-      { property: "og:description", content: "100K+ official past papers, AI-predicted 2026 papers and a free progress dashboard. No sign-up needed to browse." },
+      { property: "og:title", content: "Revizo — Free UK revision hub for GCSE, A-Level, BTEC & T-Level" },
+      { property: "og:description", content: "Free past papers, topic notes, flashcards and a personal revision dashboard. Predicted papers are an optional extra." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://examrevizo.online/" },
+
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/" }],
   }),
@@ -46,11 +47,12 @@ function Index() {
         <Qualifications />
         <Subjects />
         <FeatureShowcase />
-        <PredictedPapers />
         <PastPapers />
         <WeeklyLeague />
         <SocialProof />
+        <PredictedPapers />
         <FAQ />
+
 
       </main>
       <Footer />

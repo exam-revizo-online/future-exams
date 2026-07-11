@@ -159,8 +159,9 @@ export function Navbar() {
         {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-1 ml-2">
           <HoverDropdown label="Study" items={STUDY} isActiveSection={sectionActive(STUDY)} />
-          <HoverDropdown label="Shop" items={SHOP} isActiveSection={sectionActive(SHOP)} />
           <HoverDropdown label="Progress" items={PROGRESS} isActiveSection={sectionActive(PROGRESS)} />
+          <HoverDropdown label="Premium" items={SHOP} isActiveSection={sectionActive(SHOP)} />
+
           {user && (
             <Link
               to="/dashboard"
@@ -262,9 +263,10 @@ export function Navbar() {
           </div>
           {[
             { key: "Study", items: STUDY },
-            { key: "Shop", items: SHOP },
             { key: "Progress", items: PROGRESS },
+            { key: "Premium", items: SHOP },
           ].map(({ key, items }) => {
+
             const isOpen = mobileSection === key;
             return (
               <div key={key} className="mb-1">
