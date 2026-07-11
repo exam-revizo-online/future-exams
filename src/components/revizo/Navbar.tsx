@@ -263,9 +263,10 @@ export function Navbar() {
           </div>
           {[
             { key: "Study", items: STUDY },
-            { key: "Shop", items: SHOP },
             { key: "Progress", items: PROGRESS },
+            { key: "Premium", items: SHOP },
           ].map(({ key, items }) => {
+
             const isOpen = mobileSection === key;
             return (
               <div key={key} className="mb-1">
