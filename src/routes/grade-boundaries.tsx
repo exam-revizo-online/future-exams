@@ -13,7 +13,7 @@ export const Route = createFileRoute("/grade-boundaries")({
   head: () => ({
     meta: [
       { title: "Grade Boundaries Estimator — Revizo" },
-      { name: "description", content: "Estimate your GCSE & A-Level grade from your raw mark using recent UK exam board boundaries (AQA, Edexcel, OCR)." },
+      { name: "description", content: "Estimate your GCSE & A-Level grade from your raw mark using recent UK exam board boundaries — AQA, Edexcel, OCR, WJEC, Eduqas & CCEA — Foundation and Higher tiers." },
       { property: "og:title", content: "Grade Boundaries Estimator — Revizo" },
       { property: "og:description", content: "Estimate your UK exam grade from your raw mark using recent grade boundaries." },
       { property: "og:url", content: "https://examrevizo.online/grade-boundaries" },
@@ -44,12 +44,28 @@ function GradeBoundariesPage() {
   );
   const [subject, setSubject] = useState<string>(subjects[0] ?? "");
 
+  const availableTiers = useMemo(() => {
+    const tiers = Array.from(
+      new Set(
+        BOUNDARY_SETS.filter(
+          (s) => s.qualification === qualification && s.examBoard === board && s.subject === subject,
+        ).map((s) => s.tier ?? "None"),
+      ),
+    );
+    return tiers;
+  }, [qualification, board, subject]);
+  const [tier, setTier] = useState<"Foundation" | "Higher" | "None">(availableTiers[0] as any ?? "None");
+
   const papers = useMemo(
     () =>
       BOUNDARY_SETS.filter(
-        (s) => s.qualification === qualification && s.examBoard === board && s.subject === subject,
+        (s) =>
+          s.qualification === qualification &&
+          s.examBoard === board &&
+          s.subject === subject &&
+          ((s.tier ?? "None") === tier),
       ),
-    [qualification, board, subject],
+    [qualification, board, subject, tier],
   );
   const [paperId, setPaperId] = useState<string>(papers[0]?.id ?? "");
   const set: BoundarySet | undefined = papers.find((p) => p.id === paperId) ?? papers[0];
@@ -68,8 +84,16 @@ function GradeBoundariesPage() {
     const nextSubjects = Array.from(
       new Set(BOUNDARY_SETS.filter((s) => s.qualification === q && s.examBoard === nextBoard).map((s) => s.subject)),
     );
-    setSubject(nextSubjects[0] ?? "");
-    const nextPaper = BOUNDARY_SETS.find((s) => s.qualification === q && s.examBoard === nextBoard);
+    const nextSubject = nextSubjects[0] ?? "";
+    setSubject(nextSubject);
+    const nextTiers = Array.from(new Set(
+      BOUNDARY_SETS.filter((s) => s.qualification === q && s.examBoard === nextBoard && s.subject === nextSubject).map((s) => s.tier ?? "None"),
+    ));
+    const nextTier = (nextTiers[0] as any) ?? "None";
+    setTier(nextTier);
+    const nextPaper = BOUNDARY_SETS.find(
+      (s) => s.qualification === q && s.examBoard === nextBoard && s.subject === nextSubject && (s.tier ?? "None") === nextTier,
+    );
     setPaperId(nextPaper?.id ?? "");
   };
 
@@ -80,16 +104,34 @@ function GradeBoundariesPage() {
     );
     const nextSubject = nextSubjects[0] ?? "";
     setSubject(nextSubject);
+    const nextTiers = Array.from(new Set(
+      BOUNDARY_SETS.filter((s) => s.qualification === qualification && s.examBoard === b && s.subject === nextSubject).map((s) => s.tier ?? "None"),
+    ));
+    const nextTier = (nextTiers[0] as any) ?? "None";
+    setTier(nextTier);
     const nextPaper = BOUNDARY_SETS.find(
-      (s) => s.qualification === qualification && s.examBoard === b && s.subject === nextSubject,
+      (s) => s.qualification === qualification && s.examBoard === b && s.subject === nextSubject && (s.tier ?? "None") === nextTier,
     );
     setPaperId(nextPaper?.id ?? "");
   };
 
   const onSubjectChange = (s: string) => {
     setSubject(s);
+    const nextTiers = Array.from(new Set(
+      BOUNDARY_SETS.filter((p) => p.qualification === qualification && p.examBoard === board && p.subject === s).map((p) => p.tier ?? "None"),
+    ));
+    const nextTier = (nextTiers[0] as any) ?? "None";
+    setTier(nextTier);
     const nextPaper = BOUNDARY_SETS.find(
-      (p) => p.qualification === qualification && p.examBoard === board && p.subject === s,
+      (p) => p.qualification === qualification && p.examBoard === board && p.subject === s && (p.tier ?? "None") === nextTier,
+    );
+    setPaperId(nextPaper?.id ?? "");
+  };
+
+  const onTierChange = (t: "Foundation" | "Higher" | "None") => {
+    setTier(t);
+    const nextPaper = BOUNDARY_SETS.find(
+      (p) => p.qualification === qualification && p.examBoard === board && p.subject === subject && (p.tier ?? "None") === t,
     );
     setPaperId(nextPaper?.id ?? "");
   };
@@ -157,6 +199,30 @@ function GradeBoundariesPage() {
                     </SelectContent>
                   </Select>
                 </div>
+
+                {availableTiers.length > 1 && (
+                  <div>
+                    <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Tier</label>
+                    <div className="flex gap-2">
+                      {availableTiers.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => onTierChange(t as any)}
+                          className={`flex-1 px-3 py-2 text-sm rounded-lg border transition-all ${
+                            tier === t
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "border-border hover:border-primary/50"
+                          }`}
+                        >
+                          {t === "None" ? "Untiered" : t}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+
 
                 <div>
                   <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Paper</label>
