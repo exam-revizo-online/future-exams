@@ -314,7 +314,7 @@ function Dashboard() {
       <SetupPopup incomplete={setupIncomplete} />
       {/* Extra bottom padding so the floating Support/EduOwl bubbles never
           overlap the last cards. */}
-      <main className="pt-28 pb-40 mx-auto max-w-7xl px-4 md:px-6 space-y-10 relative">
+      <main id="main-content" className="pt-28 pb-40 mx-auto max-w-7xl px-4 md:px-6 space-y-10 relative">
 
         {/* ── Welcome header ─────────────────────────────────────── */}
         <header className="flex items-end justify-between gap-6 flex-wrap animate-in fade-in slide-in-from-bottom-2 duration-700">

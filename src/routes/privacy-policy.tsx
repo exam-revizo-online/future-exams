@@ -55,7 +55,7 @@ function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
-      <main className="pt-28 pb-20 mx-auto max-w-3xl px-4 md:px-6">
+      <main id="main-content" className="pt-28 pb-20 mx-auto max-w-3xl px-4 md:px-6">
         <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground">
           <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Privacy
         </div>

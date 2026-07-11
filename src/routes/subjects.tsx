@@ -22,7 +22,7 @@ function SubjectsPage() {
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <Navbar />
-      <main className="pt-20">
+      <main id="main-content" className="pt-20">
         <Subjects />
       </main>
       <Footer />
