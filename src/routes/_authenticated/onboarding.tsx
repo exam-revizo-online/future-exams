@@ -313,7 +313,6 @@ function OnboardingPage() {
               </div>
             </Section>
           )}
-          )}
 
           <div className="flex items-center justify-between pt-2">
             <Button type="button" variant="ghost" disabled={step === 1 || saving} onClick={() => setStep((s) => Math.max(1, s - 1))}>
