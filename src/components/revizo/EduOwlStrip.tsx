@@ -1,10 +1,23 @@
 import { Sparkles, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EduOwl3D } from "./EduOwl3D";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { toast } from "sonner";
 
 export function EduOwlStrip() {
-  const openOwl = () => {
-    // The floating EduOwl bubble listens for this event.
+  const { isLoaded, isSignedIn } = useClerkAuth();
+  const navigate = useNavigate();
+  const location = useRouterState({ select: (s) => s.location });
+
+  const handleClick = () => {
+    if (isLoaded && !isSignedIn) {
+      toast.info("Sign in to ask EduOwl", {
+        description: "Create a free account or sign in to start chatting.",
+      });
+      navigate({ to: "/auth", search: { redirect: location.href } });
+      return;
+    }
     window.dispatchEvent(new CustomEvent("eduowl:open"));
   };
 
@@ -25,7 +38,7 @@ export function EduOwlStrip() {
           </p>
         </div>
         <div className="relative">
-          <Button onClick={openOwl} className="bg-brand-gradient text-primary-foreground border-0">
+          <Button onClick={handleClick} className="bg-brand-gradient text-primary-foreground border-0">
             <Sparkles className="h-4 w-4 mr-1" /> Ask a question <ArrowRight className="h-4 w-4 ml-1" />
           </Button>
         </div>
