@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Send, X, Loader2, Volume2, VolumeX } from "lucide-react";
-import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
-import { sendEduOwlMessage } from "@/lib/eduowl.functions";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { playSendSound, playReceiveSound, playRejectSound, isMuted, setMuted } from "@/lib/sounds";
 import { toast } from "sonner";
+
 
 type Msg = { role: "user" | "assistant"; content: string };
 
