@@ -44,20 +44,22 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
           )
         }
 
-        // Verify the caller has a valid Supabase auth token.
-        // In TanStack, there is no Supabase gateway — we validate the JWT ourselves.
+        // Lock this endpoint to trusted server-to-server callers (service role key).
+        // Previously, any signed-in user could trigger branded transactional emails to
+        // arbitrary recipients using this endpoint. It is only meant for internal use;
+        // app code enqueues emails directly via sender.server.ts.
         const authHeader = request.headers.get('Authorization')
         if (!authHeader?.startsWith('Bearer ')) {
           return Response.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
         const token = authHeader.slice('Bearer '.length).trim()
-        const supabase = createClient(supabaseUrl, supabaseServiceKey)
-        const { data: { user }, error: authError } = await supabase.auth.getUser(token)
-
-        if (authError || !user) {
-          return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        if (token !== supabaseServiceKey) {
+          return Response.json({ error: 'Forbidden' }, { status: 403 })
         }
+
+        const supabase = createClient(supabaseUrl, supabaseServiceKey)
+
 
         // Parse request body
         let templateName: string
