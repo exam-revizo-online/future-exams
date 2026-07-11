@@ -46,8 +46,8 @@ const SHOP: NavItem[] = [
 ];
 const PROGRESS: NavItem[] = [
   { label: "Grade Boundaries", to: "/grade-boundaries", icon: BarChart3, desc: "Latest grade boundaries" },
-  { label: "Revision Tracker", to: "/dashboard", icon: LineChart, desc: "Track your study streaks" },
-  { label: "Exam Progress", to: "/dashboard", icon: Target, desc: "See where you stand" },
+  { label: "Revision Tracker", to: "/revision-tracker", icon: LineChart, desc: "Track your study streaks" },
+  { label: "Exam Progress", to: "/exam-progress", icon: Target, desc: "See where you stand" },
 ];
 
 function HoverDropdown({

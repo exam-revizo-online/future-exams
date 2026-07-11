@@ -16,12 +16,14 @@ import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RevisionTrackerRouteImport } from './routes/revision-tracker'
 import { Route as ReactivateRouteImport } from './routes/reactivate'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
 import { Route as GradeBoundariesRouteImport } from './routes/grade-boundaries'
 import { Route as FlashcardsRouteImport } from './routes/flashcards'
+import { Route as ExamProgressRouteImport } from './routes/exam-progress'
 import { Route as DashboardPreviewRouteImport } from './routes/dashboard-preview'
 import { Route as BundlesRouteImport } from './routes/bundles'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
@@ -79,6 +81,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RevisionTrackerRoute = RevisionTrackerRouteImport.update({
+  id: '/revision-tracker',
+  path: '/revision-tracker',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReactivateRoute = ReactivateRouteImport.update({
   id: '/reactivate',
   path: '/reactivate',
@@ -107,6 +114,11 @@ const GradeBoundariesRoute = GradeBoundariesRouteImport.update({
 const FlashcardsRoute = FlashcardsRouteImport.update({
   id: '/flashcards',
   path: '/flashcards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamProgressRoute = ExamProgressRouteImport.update({
+  id: '/exam-progress',
+  path: '/exam-progress',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardPreviewRoute = DashboardPreviewRouteImport.update({
@@ -224,12 +236,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bundles': typeof BundlesRouteWithChildren
   '/dashboard-preview': typeof DashboardPreviewRoute
+  '/exam-progress': typeof ExamProgressRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
+  '/revision-tracker': typeof RevisionTrackerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
   '/thank-you': typeof ThankYouRoute
@@ -259,12 +273,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bundles': typeof BundlesRouteWithChildren
   '/dashboard-preview': typeof DashboardPreviewRoute
+  '/exam-progress': typeof ExamProgressRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
+  '/revision-tracker': typeof RevisionTrackerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
   '/thank-you': typeof ThankYouRoute
@@ -296,12 +312,14 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/bundles': typeof BundlesRouteWithChildren
   '/dashboard-preview': typeof DashboardPreviewRoute
+  '/exam-progress': typeof ExamProgressRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
+  '/revision-tracker': typeof RevisionTrackerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
   '/thank-you': typeof ThankYouRoute
@@ -333,12 +351,14 @@ export interface FileRouteTypes {
     | '/'
     | '/bundles'
     | '/dashboard-preview'
+    | '/exam-progress'
     | '/flashcards'
     | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
     | '/privacy-policy'
     | '/reactivate'
+    | '/revision-tracker'
     | '/sitemap.xml'
     | '/subjects'
     | '/thank-you'
@@ -368,12 +388,14 @@ export interface FileRouteTypes {
     | '/'
     | '/bundles'
     | '/dashboard-preview'
+    | '/exam-progress'
     | '/flashcards'
     | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
     | '/privacy-policy'
     | '/reactivate'
+    | '/revision-tracker'
     | '/sitemap.xml'
     | '/subjects'
     | '/thank-you'
@@ -404,12 +426,14 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/bundles'
     | '/dashboard-preview'
+    | '/exam-progress'
     | '/flashcards'
     | '/grade-boundaries'
     | '/past-papers'
     | '/predicted'
     | '/privacy-policy'
     | '/reactivate'
+    | '/revision-tracker'
     | '/sitemap.xml'
     | '/subjects'
     | '/thank-you'
@@ -441,12 +465,14 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   BundlesRoute: typeof BundlesRouteWithChildren
   DashboardPreviewRoute: typeof DashboardPreviewRoute
+  ExamProgressRoute: typeof ExamProgressRoute
   FlashcardsRoute: typeof FlashcardsRoute
   GradeBoundariesRoute: typeof GradeBoundariesRoute
   PastPapersRoute: typeof PastPapersRoute
   PredictedRoute: typeof PredictedRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ReactivateRoute: typeof ReactivateRoute
+  RevisionTrackerRoute: typeof RevisionTrackerRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SubjectsRoute: typeof SubjectsRoute
   ThankYouRoute: typeof ThankYouRoute
@@ -519,6 +545,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/revision-tracker': {
+      id: '/revision-tracker'
+      path: '/revision-tracker'
+      fullPath: '/revision-tracker'
+      preLoaderRoute: typeof RevisionTrackerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reactivate': {
       id: '/reactivate'
       path: '/reactivate'
@@ -559,6 +592,13 @@ declare module '@tanstack/react-router' {
       path: '/flashcards'
       fullPath: '/flashcards'
       preLoaderRoute: typeof FlashcardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exam-progress': {
+      id: '/exam-progress'
+      path: '/exam-progress'
+      fullPath: '/exam-progress'
+      preLoaderRoute: typeof ExamProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard-preview': {
@@ -745,12 +785,14 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   BundlesRoute: BundlesRouteWithChildren,
   DashboardPreviewRoute: DashboardPreviewRoute,
+  ExamProgressRoute: ExamProgressRoute,
   FlashcardsRoute: FlashcardsRoute,
   GradeBoundariesRoute: GradeBoundariesRoute,
   PastPapersRoute: PastPapersRoute,
   PredictedRoute: PredictedRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ReactivateRoute: ReactivateRoute,
+  RevisionTrackerRoute: RevisionTrackerRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SubjectsRoute: SubjectsRoute,
   ThankYouRoute: ThankYouRoute,
