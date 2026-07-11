@@ -39,6 +39,7 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
+import { Route as ApiEduowlStreamRouteImport } from './routes/api/eduowl/stream'
 import { Route as AuthenticatedAdminEmailTestsRouteImport } from './routes/_authenticated/admin/email-tests'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -197,6 +198,11 @@ const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   path: '/lovable/email/suppression',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiEduowlStreamRoute = ApiEduowlStreamRouteImport.update({
+  id: '/api/eduowl/stream',
+  path: '/api/eduowl/stream',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminEmailTestsRoute =
   AuthenticatedAdminEmailTestsRouteImport.update({
     id: '/admin/email-tests',
@@ -274,6 +280,7 @@ export interface FileRoutesByFullPath {
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
+  '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -313,6 +320,7 @@ export interface FileRoutesByTo {
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
+  '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -354,6 +362,7 @@ export interface FileRoutesById {
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/_authenticated/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
+  '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -395,6 +404,7 @@ export interface FileRouteTypes {
     | '/sign-in/$'
     | '/sign-up/$'
     | '/admin/email-tests'
+    | '/api/eduowl/stream'
     | '/lovable/email/suppression'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
@@ -434,6 +444,7 @@ export interface FileRouteTypes {
     | '/sign-in/$'
     | '/sign-up/$'
     | '/admin/email-tests'
+    | '/api/eduowl/stream'
     | '/lovable/email/suppression'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
@@ -474,6 +485,7 @@ export interface FileRouteTypes {
     | '/sign-in/$'
     | '/sign-up/$'
     | '/_authenticated/admin/email-tests'
+    | '/api/eduowl/stream'
     | '/lovable/email/suppression'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
@@ -510,6 +522,7 @@ export interface RootRouteChildren {
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
+  ApiEduowlStreamRoute: typeof ApiEduowlStreamRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicCronSendScheduledEmailsRoute: typeof ApiPublicCronSendScheduledEmailsRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -732,6 +745,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailSuppressionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/eduowl/stream': {
+      id: '/api/eduowl/stream'
+      path: '/api/eduowl/stream'
+      fullPath: '/api/eduowl/stream'
+      preLoaderRoute: typeof ApiEduowlStreamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/email-tests': {
       id: '/_authenticated/admin/email-tests'
       path: '/admin/email-tests'
@@ -846,6 +866,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,
+  ApiEduowlStreamRoute: ApiEduowlStreamRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicCronSendScheduledEmailsRoute: ApiPublicCronSendScheduledEmailsRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,

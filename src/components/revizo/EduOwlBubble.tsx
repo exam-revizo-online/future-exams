@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Send, X, Loader2, Volume2, VolumeX } from "lucide-react";
-import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
-import { sendEduOwlMessage } from "@/lib/eduowl.functions";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { playSendSound, playReceiveSound, playRejectSound, isMuted, setMuted } from "@/lib/sounds";
 import { toast } from "sonner";
+
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -68,7 +69,7 @@ export function EduOwlBubble() {
   const [conversationId, setConversationId] = useState<string | null>(persisted?.conversationId ?? null);
   const [hasGreeted, setHasGreeted] = useState(persisted?.hasGreeted ?? false);
   const [unreadCount, setUnreadCount] = useState(0);
-  const send = useServerFn(sendEduOwlMessage);
+  const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastMsgRef = useRef("");
   const openRef = useRef(open);
@@ -146,25 +147,110 @@ export function EduOwlBubble() {
     playSendSound();
 
     setWaiting(true);
-    const delay = 2500 + Math.random() * 1000;
-    await new Promise((r) => setTimeout(r, delay));
     setSending(true);
+    const controller = new AbortController();
+    abortRef.current?.abort();
+    abortRef.current = controller;
+
     try {
-      await ensureClerkSupabaseToken({ action: "eduowl bubble", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      const res = await send({ data: { conversationId, content: t } });
-      setConversationId(res.conversationId);
-      setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
-      playReceiveSound();
-      if (!openRef.current) setUnreadCount((c) => c + 1);
+      const { token } = await ensureClerkSupabaseToken({
+        action: "eduowl bubble",
+        getToken,
+        isLoaded: isLoaded === true,
+        isSignedIn: isSignedIn === true,
+      });
+
+      const res = await fetch("/api/eduowl/stream", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ conversationId, content: t }),
+        signal: controller.signal,
+      });
+
+      if (!res.ok || !res.body) {
+        const errText = (await res.text().catch(() => "")) || "EduOwl couldn't reply just now.";
+        throw new Error(errText);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let assistantStarted = false;
+      let receivedAny = false;
+
+      const appendDelta = (delta: string) => {
+        if (!assistantStarted) {
+          assistantStarted = true;
+          setWaiting(false);
+          setMessages((m) => [...m, { role: "assistant", content: delta }]);
+          playReceiveSound();
+        } else {
+          setMessages((m) => {
+            if (!m.length) return m;
+            const next = m.slice();
+            const last = next[next.length - 1];
+            if (last.role === "assistant") {
+              next[next.length - 1] = { ...last, content: last.content + delta };
+            }
+            return next;
+          });
+        }
+        if (!openRef.current) setUnreadCount((c) => c + 1);
+      };
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let idx: number;
+        while ((idx = buffer.indexOf("\n")) !== -1) {
+          const line = buffer.slice(0, idx).trim();
+          buffer = buffer.slice(idx + 1);
+          if (!line) continue;
+          try {
+            const evt = JSON.parse(line) as
+              | { type: "meta"; conversationId: string }
+              | { type: "delta"; text: string }
+              | { type: "done" }
+              | { type: "error"; message: string };
+            if (evt.type === "meta") {
+              setConversationId(evt.conversationId);
+            } else if (evt.type === "delta") {
+              receivedAny = true;
+              appendDelta(evt.text);
+            } else if (evt.type === "error") {
+              throw new Error(evt.message);
+            }
+          } catch (parseErr) {
+            if (parseErr instanceof Error && parseErr.message) {
+              throw parseErr;
+            }
+          }
+        }
+      }
+
+      if (!receivedAny) {
+        setMessages((m) => [
+          ...m,
+          { role: "assistant", content: "Hoot! Couldn't think of anything. Try again?" },
+        ]);
+        playReceiveSound();
+      }
     } catch (e) {
+      if ((e as { name?: string })?.name === "AbortError") return;
       logProtectedActionError("eduowl bubble", e);
       playRejectSound();
       toast.error(e instanceof Error ? e.message : "EduOwl couldn't reply");
     } finally {
       setWaiting(false);
       setSending(false);
+      if (abortRef.current === controller) abortRef.current = null;
     }
   };
+
 
   return (
     <>
@@ -205,24 +291,32 @@ export function EduOwlBubble() {
           </header>
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap break-words ${
-                  m.role === "user"
-                    ? "ml-auto bg-brand-gradient text-primary-foreground"
-                    : "bg-white/[0.06] text-foreground"
-                }`}
-              >
-                {m.content}
-              </div>
-            ))}
-            {(waiting || sending) && (
+            {messages.map((m, i) => {
+              const isUser = m.role === "user";
+              return (
+                <div
+                  key={i}
+                  className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm break-words ${
+                    isUser
+                      ? "ml-auto bg-brand-gradient text-primary-foreground whitespace-pre-wrap"
+                      : "bg-white/[0.06] text-foreground eduowl-md"
+                  }`}
+                >
+                  {isUser ? (
+                    m.content
+                  ) : (
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                  )}
+                </div>
+              );
+            })}
+            {waiting && (
               <div className="bg-white/[0.06] text-muted-foreground rounded-2xl px-3 py-2 text-sm inline-flex items-center gap-2">
-                <Loader2 className="h-3 w-3 animate-spin" /> EduOwl is typing…
+                <Loader2 className="h-3 w-3 animate-spin" /> EduOwl is thinking…
               </div>
             )}
           </div>
+
 
           <form
             onSubmit={(e) => { e.preventDefault(); submit(input); }}
