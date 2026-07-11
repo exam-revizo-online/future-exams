@@ -78,6 +78,7 @@ function OnboardingPage() {
   const [yearGroup, setYearGroup] = useState("Year 11");
   const [examYear, setExamYear] = useState(new Date().getFullYear() + 1);
   const [subjects, setSubjects] = useState<string[]>([]);
+  const [targetGrades, setTargetGrades] = useState<Record<string, string>>({});
 
   // Survey
   const [reason, setReason] = useState("");
@@ -87,7 +88,7 @@ function OnboardingPage() {
   const [revisionFrequency, setRevisionFrequency] = useState("");
   const [remindersOptIn, setRemindersOptIn] = useState(true);
 
-  const total = 4;
+  const total = 5;
 
   const toggleSubject = (s: string) => {
     setSubjects((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : prev.length >= 15 ? prev : [...prev, s]));
@@ -114,7 +115,8 @@ function OnboardingPage() {
   const canNext = () => {
     if (step === 1) return usernameStatus === "ok";
     if (step === 2) return subjects.length > 0 && qualification && examBoard && yearGroup;
-    if (step === 3) return reason.length > 0 && source.length > 0;
+    if (step === 3) return true; // target grades optional
+    if (step === 4) return reason.length > 0 && source.length > 0;
     return true;
   };
 
@@ -134,10 +136,11 @@ function OnboardingPage() {
         bio: bio.trim() || undefined,
         qualification, examBoard, yearGroup, examYear,
         subjects,
+        targetGrades,
         remindersOptIn,
         survey: { reason, source, biggestProblem: biggestProblem || undefined, primaryUse, revisionFrequency },
       } });
-      toast.success("All set — welcome to Revizo!");
+      toast.success("Your Revizo plan is ready — welcome!");
       navigate({ to: "/dashboard" });
     } catch (err) {
       logProtectedActionError("onboarding finish", err);
