@@ -16,6 +16,7 @@ import {
 } from "@/lib/guest-checkout.functions";
 import { getGuestId } from "@/lib/guest-id";
 import { useAuth } from "@/hooks/use-auth";
+import { ProtectedLink } from "@/components/revizo/ProtectedLink";
 
 export const Route = createFileRoute("/thank-you")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -187,8 +188,8 @@ function ThankYouPage() {
           )}
 
           <div className="mt-8 flex flex-wrap gap-2">
-            <Button asChild className="bg-brand-gradient border-0 glow-blue"><Link to="/dashboard">Open dashboard</Link></Button>
-            <Button asChild variant="outline" className="glass border-border/60"><Link to="/predicted">Browse more predicted papers</Link></Button>
+            <Button asChild className="bg-brand-gradient border-0 glow-blue"><ProtectedLink to="/dashboard">Open dashboard</ProtectedLink></Button>
+            <Button asChild variant="outline" className="glass border-border/60"><ProtectedLink to="/predicted">Browse more predicted papers</ProtectedLink></Button>
           </div>
         </div>
       </main>

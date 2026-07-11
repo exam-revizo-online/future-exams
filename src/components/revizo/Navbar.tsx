@@ -7,6 +7,10 @@ import {
   BarChart3, LineChart, Target, Search,
 } from "lucide-react";
 import { Logo } from "./Logo";
+import { ProtectedLink } from "./ProtectedLink";
+
+const PROTECTED_PATHS = new Set(["/dashboard","/revision-tracker","/exam-progress","/flashcards","/timetable","/predicted","/settings","/onboarding","/study-log"]);
+const NavLink = ({ to, ...rest }: any) => (PROTECTED_PATHS.has(to) ? <ProtectedLink to={to} {...rest} /> : <Link to={to} {...rest} />);
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { ResultsDayCountdown, ResultsDayCompact } from "./ResultsDayCountdown";
 import { Button } from "@/components/ui/button";
@@ -90,7 +94,7 @@ function HoverDropdown({
           {items.map((it) => {
             const Icon = it.icon;
             return (
-              <Link
+              <NavLink
                 key={`${it.label}-${it.to}`}
                 to={it.to}
                 onClick={() => setOpen(false)}
@@ -103,7 +107,7 @@ function HoverDropdown({
                   <span className="block font-medium text-foreground">{it.label}</span>
                   {it.desc && <span className="block text-xs text-muted-foreground">{it.desc}</span>}
                 </span>
-              </Link>
+              </NavLink>
             );
           })}
         </div>

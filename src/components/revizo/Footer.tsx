@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Logo } from "./Logo";
 import { openCookiePreferences } from "./CookieBanner";
+import { ProtectedLink } from "@/components/revizo/ProtectedLink";
 
 export function Footer() {
   return (
@@ -15,12 +16,12 @@ export function Footer() {
         <div>
           <div className="text-sm font-semibold mb-3">Product</div>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/dashboard" className="hover:text-foreground">Dashboard</Link></li>
+            <li><ProtectedLink to="/dashboard" className="hover:text-foreground">Dashboard</ProtectedLink></li>
             <li><Link to="/past-papers" className="hover:text-foreground">Past Papers</Link></li>
-            <li><Link to="/flashcards" className="hover:text-foreground">Flashcards</Link></li>
-            <li><Link to="/revision-tracker" className="hover:text-foreground">Revision Tracker</Link></li>
-            <li><Link to="/exam-progress" className="hover:text-foreground">Exam Progress</Link></li>
-            <li><Link to="/predicted" className="hover:text-foreground">Predicted Papers</Link></li>
+            <li><ProtectedLink to="/flashcards" className="hover:text-foreground">Flashcards</ProtectedLink></li>
+            <li><ProtectedLink to="/revision-tracker" className="hover:text-foreground">Revision Tracker</ProtectedLink></li>
+            <li><ProtectedLink to="/exam-progress" className="hover:text-foreground">Exam Progress</ProtectedLink></li>
+            <li><ProtectedLink to="/predicted" className="hover:text-foreground">Predicted Papers</ProtectedLink></li>
           </ul>
         </div>
         <div>

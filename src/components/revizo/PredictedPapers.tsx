@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Lock, ShieldCheck, Sparkles, ArrowRight } from "lucide-react";
 import { predictedPapers } from "@/lib/exam-data";
 import { Button } from "@/components/ui/button";
+import { ProtectedLink } from "@/components/revizo/ProtectedLink";
 
 export function PredictedPapers() {
   return (
@@ -29,7 +30,7 @@ export function PredictedPapers() {
             <p className="text-sm text-muted-foreground">{p.board}</p>
             <div className="mt-4 text-2xl font-semibold text-gradient">£{(p.pricePence / 100).toFixed(2)}</div>
             <Button asChild size="sm" variant="outline" className="mt-3 w-full glass border-border/60">
-              <Link to="/predicted">View paper</Link>
+              <ProtectedLink to="/predicted">View paper</ProtectedLink>
             </Button>
             <p className="mt-2 text-[10px] text-muted-foreground text-center">Optional · digital download</p>
 
@@ -39,7 +40,7 @@ export function PredictedPapers() {
 
       <div className="mt-6 flex justify-center">
         <Button asChild variant="outline" className="glass border-border/60">
-          <Link to="/predicted">Browse all predicted papers <ArrowRight className="h-4 w-4 ml-2" /></Link>
+          <ProtectedLink to="/predicted">Browse all predicted papers <ArrowRight className="h-4 w-4 ml-2" /></ProtectedLink>
         </Button>
       </div>
 
