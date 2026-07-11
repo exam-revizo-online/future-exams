@@ -224,15 +224,6 @@ function GradeBoundariesPage() {
 
 
 
-                <div>
-                  <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Paper</label>
-                  <Select value={paperId} onValueChange={setPaperId}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {papers.map((p) => <SelectItem key={p.id} value={p.id}>{p.paperLabel}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
 
                 {set && (
                   <div>
