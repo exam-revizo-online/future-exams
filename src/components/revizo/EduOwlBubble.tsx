@@ -291,24 +291,32 @@ export function EduOwlBubble() {
           </header>
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap break-words ${
-                  m.role === "user"
-                    ? "ml-auto bg-brand-gradient text-primary-foreground"
-                    : "bg-white/[0.06] text-foreground"
-                }`}
-              >
-                {m.content}
-              </div>
-            ))}
-            {(waiting || sending) && (
+            {messages.map((m, i) => {
+              const isUser = m.role === "user";
+              return (
+                <div
+                  key={i}
+                  className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm break-words ${
+                    isUser
+                      ? "ml-auto bg-brand-gradient text-primary-foreground whitespace-pre-wrap"
+                      : "bg-white/[0.06] text-foreground eduowl-md"
+                  }`}
+                >
+                  {isUser ? (
+                    m.content
+                  ) : (
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                  )}
+                </div>
+              );
+            })}
+            {waiting && (
               <div className="bg-white/[0.06] text-muted-foreground rounded-2xl px-3 py-2 text-sm inline-flex items-center gap-2">
-                <Loader2 className="h-3 w-3 animate-spin" /> EduOwl is typing…
+                <Loader2 className="h-3 w-3 animate-spin" /> EduOwl is thinking…
               </div>
             )}
           </div>
+
 
           <form
             onSubmit={(e) => { e.preventDefault(); submit(input); }}
