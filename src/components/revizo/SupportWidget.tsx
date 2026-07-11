@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { X, Send, Loader2, Volume2, VolumeX, Star } from "lucide-react";
+import { X, Send, Loader2, Volume2, VolumeX, Star, LifeBuoy } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { sendChat } from "@/lib/chat.functions";
-import { createSupportTicket, submitSupportRating } from "@/lib/support-tickets.functions";
+import { createSupportTicket, submitSupportRating, escalateSupportTicket } from "@/lib/support-tickets.functions";
 import { Logo } from "@/components/revizo/Logo";
 import { playSendSound, playReceiveSound, playRejectSound, isMuted, setMuted } from "@/lib/sounds";
 import { toast } from "sonner";
 
 type Msg = { role: "user" | "assistant" | "system"; content: string };
 type SupportCategory = "account" | "payment" | "technical";
+type EscalationCategory = "account" | "payment" | "technical" | "purchase_access" | "other";
 
 const SOLVED_RE = /\b(thanks|thank you|cheers|sorted|fixed|done|that worked|problem solved|all good|ok thanks|okay thanks)\b/i;
 const INACTIVITY_MS = 5 * 60_000;
@@ -122,6 +123,12 @@ export function SupportWidget() {
   const chat = useServerFn(sendChat);
   const mkTicket = useServerFn(createSupportTicket);
   const rateTicket = useServerFn(submitSupportRating);
+  const escalate = useServerFn(escalateSupportTicket);
+  const [showEscalate, setShowEscalate] = useState(false);
+  const [escalateCategory, setEscalateCategory] = useState<EscalationCategory>("other");
+  const [escalateSummary, setEscalateSummary] = useState("");
+  const [escalating, setEscalating] = useState(false);
+  const [escalated, setEscalated] = useState(false);
 
   useEffect(() => { setMutedState(isMuted()); }, []);
   useEffect(() => {
@@ -339,7 +346,11 @@ export function SupportWidget() {
     await new Promise((r) => setTimeout(r, delay));
     setSending(true);
     try {
-      const { reply } = await chat({ data: { content: trimmed } });
+      // Send the last ~12 turns so the model remembers context and never repeats itself.
+      const historyForModel = [...messages, { role: "user" as const, content: trimmed }]
+        .filter((m): m is { role: "user" | "assistant"; content: string } => m.role === "user" || m.role === "assistant")
+        .slice(-12);
+      const { reply } = await chat({ data: { messages: historyForModel } });
       appendAssistant(reply);
 
       if (SOLVED_RE.test(trimmed)) {
@@ -358,6 +369,53 @@ export function SupportWidget() {
     } finally {
       setWaiting(false);
       setSending(false);
+    }
+  };
+
+  const assistantReplyCount = messages.filter((m) => m.role === "assistant").length;
+  const canEscalate = verified && !closed && !escalated && assistantReplyCount >= 2;
+
+  const submitEscalation = async () => {
+    if (escalating) return;
+    const summary = escalateSummary.trim();
+    if (summary.length < 3) {
+      toast.error("Please describe the issue in a sentence or two.");
+      return;
+    }
+    if (!user) {
+      const email = guestEmail.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setEmailError("Please enter a valid email so the team can reply.");
+        return;
+      }
+    }
+    setEscalating(true);
+    try {
+      const transcript = messages
+        .filter((m): m is { role: "user" | "assistant"; content: string } => m.role === "user" || m.role === "assistant")
+        .slice(-20);
+      const res = await escalate({
+        data: {
+          ticketId: ticketId ?? null,
+          category: escalateCategory,
+          summary,
+          userEmail: user?.email || guestEmail.trim() || null,
+          transcript,
+          pageUrl: typeof window !== "undefined" ? window.location.href : null,
+          userAgent: typeof navigator !== "undefined" ? navigator.userAgent : null,
+        },
+      });
+      if (res.ticketId) setTicketId(res.ticketId);
+      setEscalated(true);
+      setShowEscalate(false);
+      appendAssistant(
+        `Passed to the Revizo team — ticket ${res.ticketId}. They'll email you back at ${user?.email || guestEmail || "the address you provided"} as soon as possible.`,
+      );
+      toast.success("Your issue has been escalated.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not escalate your ticket.");
+    } finally {
+      setEscalating(false);
     }
   };
 
@@ -453,6 +511,83 @@ export function SupportWidget() {
                 <div className="flex justify-start">
                   <div className="glass rounded-2xl px-4 py-2.5 text-sm flex items-center gap-2 text-muted-foreground">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" /> Revizo Support is typing…
+                  </div>
+                </div>
+              )}
+
+              {canEscalate && !showEscalate && (
+                <div className="flex justify-start pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowEscalate(true);
+                      const lastUser = [...messages].reverse().find((m) => m.role === "user");
+                      if (lastUser && !escalateSummary) setEscalateSummary(lastUser.content);
+                      if (currentSupportCategory) {
+                        setEscalateCategory(currentSupportCategory as EscalationCategory);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-white/10 text-xs font-medium text-foreground/90 hover:bg-white/[0.08] hover:border-white/20 transition"
+                  >
+                    <LifeBuoy className="h-3.5 w-3.5" /> Escalate to our team
+                  </button>
+                </div>
+              )}
+
+              {showEscalate && !escalated && (
+                <div className="glass rounded-2xl p-4 space-y-3 border border-white/10">
+                  <div className="text-sm font-semibold">Send this to the Revizo team</div>
+                  <p className="text-xs text-muted-foreground">
+                    We'll email you back at {user?.email || guestEmail || "the address you provided"} with your ticket ID.
+                  </p>
+                  <div>
+                    <label className="text-[11px] uppercase tracking-wide text-muted-foreground">Issue category</label>
+                    <select
+                      value={escalateCategory}
+                      onChange={(e) => setEscalateCategory(e.target.value as EscalationCategory)}
+                      className="mt-1 w-full bg-secondary/40 border border-border/60 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                    >
+                      <option value="account">Account / sign-in</option>
+                      <option value="payment">Payment</option>
+                      <option value="purchase_access">Purchased paper access</option>
+                      <option value="technical">Technical / bug</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  {!user && (
+                    <input
+                      type="email"
+                      value={guestEmail}
+                      onChange={(e) => setGuestEmail(e.target.value)}
+                      placeholder="Your email"
+                      style={{ fontSize: 16 }}
+                      className="w-full bg-secondary/40 border border-border/60 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                    />
+                  )}
+                  <textarea
+                    value={escalateSummary}
+                    onChange={(e) => setEscalateSummary(e.target.value)}
+                    placeholder="Briefly describe what's going wrong…"
+                    rows={3}
+                    className="w-full bg-secondary/40 border border-border/60 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/50"
+                  />
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowEscalate(false)}
+                      className="h-9 px-3 rounded-xl glass border border-white/10 text-sm"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={submitEscalation}
+                      disabled={escalating || escalateSummary.trim().length < 3}
+                      className="h-9 px-4 rounded-xl bg-brand-gradient text-primary-foreground text-sm font-medium disabled:opacity-50 inline-flex items-center gap-2"
+                    >
+                      {escalating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                      Send to team
+                    </button>
                   </div>
                 </div>
               )}
