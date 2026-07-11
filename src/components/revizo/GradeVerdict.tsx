@@ -8,6 +8,7 @@ import { listMyStudySessions, type StudySessionRow } from "@/lib/study-log.funct
 import { computeReadiness } from "@/lib/readiness";
 import { useProfile } from "@/hooks/use-profile";
 import { useNextExam } from "@/hooks/use-next-exam";
+import { ProtectedLink } from "@/components/revizo/ProtectedLink";
 
 /**
  * The Grade Verdict is the dashboard's headline card. It turns raw study
@@ -74,12 +75,12 @@ export function GradeVerdict() {
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button asChild className="bg-brand-gradient text-primary-foreground border-0">
-                <Link to="/revision-tracker">
+                <ProtectedLink to="/revision-tracker">
                   <Sparkles className="h-4 w-4 mr-1" /> Log a study session
-                </Link>
+                </ProtectedLink>
               </Button>
               <Button asChild variant="outline" className="glass border-border/60">
-                <Link to="/onboarding">Complete setup</Link>
+                <ProtectedLink to="/onboarding">Complete setup</ProtectedLink>
               </Button>
             </div>
           </>
@@ -123,12 +124,12 @@ export function GradeVerdict() {
 
             <div className="mt-6 flex flex-wrap gap-2">
               <Button asChild className="bg-brand-gradient text-primary-foreground border-0">
-                <Link to="/revision-tracker">
+                <ProtectedLink to="/revision-tracker">
                   Log next session <ArrowRight className="h-4 w-4 ml-1" />
-                </Link>
+                </ProtectedLink>
               </Button>
               <Button asChild variant="outline" className="glass border-border/60">
-                <Link to="/exam-progress">See full breakdown</Link>
+                <ProtectedLink to="/exam-progress">See full breakdown</ProtectedLink>
               </Button>
             </div>
           </>

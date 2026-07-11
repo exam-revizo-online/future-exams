@@ -2,6 +2,7 @@ import { ArrowRight, PlayCircle, Sparkles, Bookmark } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import { ProtectedLink } from "@/components/revizo/ProtectedLink";
 
 const GUEST_PICKS = [
   { icon: PlayCircle, title: "Try the dashboard preview", desc: "Take a live tour with sample subjects, streaks and Today's Focus.", to: "/dashboard-preview" },
@@ -30,7 +31,7 @@ export function ContinueRevising() {
         </div>
         {user ? (
           <Button asChild size="lg" variant="premium">
-            <Link to="/dashboard">Open dashboard <ArrowRight className="h-4 w-4" /></Link>
+            <ProtectedLink to="/dashboard">Open dashboard <ArrowRight className="h-4 w-4" /></ProtectedLink>
           </Button>
         ) : (
           <Button asChild size="lg" variant="premium">

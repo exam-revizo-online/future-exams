@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { ProtectedLink } from "@/components/revizo/ProtectedLink";
 
 const SESSION_KEY = "revizo:setup-popup-dismissed";
 
@@ -37,7 +38,7 @@ export function SetupPopup({ incomplete }: { incomplete: boolean }) {
         <DialogFooter className="gap-2 sm:gap-2">
           <Button variant="ghost" onClick={skip}>Skip for now</Button>
           <Button asChild className="bg-brand-gradient text-primary-foreground border-0" onClick={skip}>
-            <Link to="/settings">Set up now</Link>
+            <ProtectedLink to="/settings">Set up now</ProtectedLink>
           </Button>
         </DialogFooter>
       </DialogContent>

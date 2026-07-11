@@ -2,6 +2,7 @@ import { CalendarClock, ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ProtectedLink } from "@/components/revizo/ProtectedLink";
 
 const NEXT_WINDOWS = [
   { label: "GCSE / A-Level written exams begin", iso: "2026-05-11T08:30:00Z", tag: "May 2026" },
@@ -45,9 +46,9 @@ export function UpcomingExams() {
           </p>
         </div>
         <Button asChild variant="outline" size="lg">
-          <Link to="/timetable">
+          <ProtectedLink to="/timetable">
             Open exam timetable <ArrowRight className="h-4 w-4" />
-          </Link>
+          </ProtectedLink>
         </Button>
       </div>
 
