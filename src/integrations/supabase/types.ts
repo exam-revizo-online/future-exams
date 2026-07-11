@@ -898,6 +898,57 @@ export type Database = {
         }
         Relationships: []
       }
+      study_sessions: {
+        Row: {
+          confidence: number
+          created_at: string
+          did_past_paper: boolean
+          did_questions: boolean
+          id: string
+          minutes: number
+          past_paper_percent: number | null
+          questions_correct: number
+          questions_total: number
+          remind_later: boolean
+          subject: string
+          topic: string
+          used_flashcards: boolean
+          user_id: string
+        }
+        Insert: {
+          confidence?: number
+          created_at?: string
+          did_past_paper?: boolean
+          did_questions?: boolean
+          id?: string
+          minutes?: number
+          past_paper_percent?: number | null
+          questions_correct?: number
+          questions_total?: number
+          remind_later?: boolean
+          subject: string
+          topic: string
+          used_flashcards?: boolean
+          user_id: string
+        }
+        Update: {
+          confidence?: number
+          created_at?: string
+          did_past_paper?: boolean
+          did_questions?: boolean
+          id?: string
+          minutes?: number
+          past_paper_percent?: number | null
+          questions_correct?: number
+          questions_total?: number
+          remind_later?: boolean
+          subject?: string
+          topic?: string
+          used_flashcards?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       subjects: {
         Row: {
           category: string | null

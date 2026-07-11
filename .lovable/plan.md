@@ -1,59 +1,90 @@
-## Revizo Premium UI/UX Overhaul — Phased Plan
+# Revizo Dashboard & Tracker Upgrade
 
-This is a full-platform redesign spanning ~40+ components and 15+ routes. Shipping it in one turn would produce shallow changes everywhere and regressions. I'll ship it in 5 focused phases so each layer is genuinely premium, not just repainted.
+Keep all branding, colours, glassmorphism, typography, spacing, and animations exactly as-is. This is a functionality + data pass, not a redesign.
 
-**Branding is preserved throughout**: Revizo logo, navy/purple/blue gradient identity, dark theme, EduOwl mascot, existing routes and features stay.
+## 1. Fix the "Loading your Revizo account…" flash
 
----
+**Problem:** `src/routes/_authenticated.tsx` runs `ensureClerkSupabaseToken` → `ensureProfile` → `getMyProfile` on every mount, so navigating back to `/dashboard` re-triggers the full loader every time.
 
-### Phase 1 — Design system foundation (the "handcrafted" layer)
-Everything downstream depends on this, so it goes first.
+**Fix:** Cache the auth-guard "ready" state per Clerk session ID in module scope + `sessionStorage`. On subsequent mounts in the same tab, render `<Outlet />` immediately and re-verify in the background. Only show `PremiumLoader` when:
+- no cached ready flag for the current `user.id`, or
+- `sessionStorage` was cleared (hard refresh / new tab), or
+- background verification throws (session expired → clear cache, re-show loader).
 
-- **Spacing scale**: enforce 8/16/24/32/48/64/96 tokens across `src/styles.css`; add `--space-*` variables and section rhythm utilities (`section-y`, `container-x`).
-- **Type scale**: 7-step scale (display / h1 / h2 / h3 / body-lg / body / caption / label) with locked line-heights and tracking. Add a serif display accent (Instrument Serif) paired with Inter for a recognisable Revizo voice — no font swap, just an additional display face.
-- **Component primitives**: rebuild `Button`, `Card`, `Badge`, `Section` variants with premium hover/press/focus states, ripple + elevation transitions, satisfying easing curves.
-- **Motion library**: shared keyframes for stagger, counter roll, progress fill, scroll reveal, floating highlight; respects `prefers-reduced-motion`.
-- **Backgrounds & depth**: layered aurora + subtle noise + section separators (thin gradient hairlines instead of hard borders). Reduce glass overuse — glass becomes a rare emphasis tool, not the default.
+Move `getMyProfile` status check into TanStack Query with `staleTime: 5 min` so revisits don't refetch.
 
-### Phase 2 — Homepage rebuild
-Reorder to the exact flow requested and rewrite each section against the new system.
+## 2. Guided study-log data model
 
-Hero → Qualification Selection → Upcoming Exams (guest: countdown; auth: live) → Continue Revising (auth) / Feature preview (guest) → Past Papers → Predicted Papers → AI Revision Tools → Progress Features → Testimonials → FAQ → Footer.
+New table `public.study_sessions` (migration + GRANTs + RLS on `user_id = auth.uid()::text`):
 
-- Hero: bigger display type, serif accent word, deeper multi-layer lighting, refined mockup with real UI chrome, staggered entrance.
-- Kill redundant sections (Stats band, ExamBoardCarousel, BuiltForStudents, WeeklyLeague on home) — move to dedicated pages or dashboard where they belong.
-- Every section gets whitespace, a single clear CTA, and a natural handoff to the next.
+```
+id uuid pk, user_id text, subject text, topic text,
+minutes int, confidence int (1-5),
+did_questions bool, questions_total int, questions_correct int,
+did_past_paper bool, past_paper_percent int,
+used_flashcards bool, remind_later bool,
+created_at timestamptz default now()
+```
 
-### Phase 3 — Dashboard as the core product
-Rebuild `_authenticated/dashboard.tsx` around the requested priority stack: Today's Focus → Upcoming Exams → Continue Revising → Streak → Subject Progress → Weak Topics → Study Calendar → Purchased Papers → EduOwl. Bento-grid layout, live counters, progress fills on mount, EduOwl inline greeting card (not just floating bubble).
+Server fns in `src/lib/study-log.functions.ts`:
+- `logStudySession(input)` — insert + call `recordRevisionActivity` internally
+- `listMyStudySessions({ sinceDays? })` — for readiness calc
+- `getTopicMastery()` — aggregate per subject/topic
+- `getReadiness({ subject })` — computed score + breakdown
 
-### Phase 4 — EduOwl as brand character
-- Contextual EduOwl messages: welcome, empty states, streak reminders, milestone celebrations, exam countdown nudges, achievement unlocks.
-- Consistent empty / loading / success / error state components using EduOwl.
-- Keep the floating bubble but make it feel intentional, not tacked on.
+## 3. Revision Tracker rebuild
 
-### Phase 5 — Cross-page polish & QA
-- Apply the new system to: Past Papers, Predicted Papers, Bundles, Flashcards, Timetable, Tutors, Settings, Auth pages, Updates, Privacy.
-- Mobile pass: touch targets, sticky nav behaviour, card density, scroll rhythm.
-- Accessibility pass: contrast on the new tokens, focus rings, ARIA on new primitives.
-- Perf pass: lazy-load below-fold sections, remove unused animations, verify no CLS from new hero.
+Replace the "Log 25/45/60m" bar in `src/routes/revision-tracker.tsx` with a **guided multi-step sheet** (uses existing shadcn Dialog + Button styles, no new design tokens):
 
----
+Step 1 Subject (from user's `profiles.subjects`) → Step 2 Topic (free text with recent suggestions) → Step 3 Minutes slider → Step 4 Confidence 1–5 → Step 5 Questions (toggle + 2 numeric) → Step 6 Past paper (toggle + %) → Step 7 Flashcards toggle + Remind-later toggle → Save.
 
-### Technical notes
-- All work in frontend/presentation code. No schema, no server-function logic changes.
-- Design tokens in `src/styles.css` under `@theme` and `:root` / `.dark` — no new config files (Tailwind v4).
-- Load Instrument Serif via `<link>` in `src/routes/__root.tsx`, register `--font-serif` in `@theme` — never `@import` a remote URL.
-- New primitives extend existing shadcn components via `cva` variants (`variant="premium"`, `size="hero"`) so existing usages don't break.
-- No new dependencies; motion via CSS + existing keyframes.
+Keep the streak stats, heatmap, and rank ladder cards intact — they just read from the new table instead of localStorage (with localStorage fallback for guests).
 
----
+## 4. Readiness engine
 
-### Scope confirmation before I start
+`src/lib/readiness.ts` — pure fn `computeReadiness(sessions, examDateISO?)` → `{ score, grade, confidence, strongTopics, weakTopics, reasons[] }`.
 
-Two calls I need from you:
+Weighted score (0–100):
+- consistency 20% (active days / 14)
+- volume 15% (min(totalMinutes, 600)/600)
+- confidence 20% (avg / 5)
+- accuracy 20% (correct/total questions)
+- past papers 15% (avg %)
+- coverage 10% (unique topics vs subject baseline of 10)
 
-1. **Order** — ship Phase 1 → 5 sequentially over multiple turns (recommended, each phase is 1–2 turns and you review as we go), or do you want me to compress and skip Phase 5 polish?
-2. **Homepage sections I want to remove from `/`** — Stats band, ExamBoardCarousel, BuiltForStudents, WeeklyLeague. They'd move to more relevant pages (WeeklyLeague → dashboard, ExamBoardCarousel → past-papers page, Stats/BuiltForStudents retired). OK to remove from home, or keep any of them?
+Grade mapping: 90→8–9, 75→6–7, 60→5–6, 45→4–5, else 3–4. Reasons array records last change ("Practice accuracy improved from 62% → 78%") by comparing this-week vs last-week aggregates.
 
-Confirm and I'll start Phase 1 immediately.
+## 5. Topic mastery
+
+In `readiness.ts`: `topicStatus(topicSessions)` →
+- 0 sessions → **Not Started**
+- <15 min or confidence≤2 → **Learning**
+- 15–60 min, conf 3 → **Improving**
+- ≥60 min, conf≥4, accuracy≥70% → **Secure**
+- ≥120 min, conf 5, accuracy≥85%, past paper ≥70% → **Mastered**
+
+## 6. Recommendations
+
+`getRecommendations(sessions, subjects, exams)` returns up to 5 strings using rules:
+- weakest subject by score
+- subject not touched in >7 days
+- topic flagged `remind_later` >3 days ago
+- nearest exam <14 days + score<70
+- strongest subject (positive framing)
+
+## 7. Dashboard rewiring
+
+Update `src/routes/_authenticated/dashboard.tsx` Today's Focus / bento cards to render readiness score, estimated grade with delta reason, weekly minutes, streak (already there), strong subjects, weak subjects, recent masteries, and recommended session. Reuse existing card components and tokens — no visual redesign.
+
+## 8. Bundle CTA copy
+
+In dashboard Recommended bundle card: change button label `View Bundle` → `Buy Bundle`, and point `to` at `/bundles/$slug` (which already handles checkout) with `search: { checkout: 1 }` so the bundle page can auto-open Stripe. Keep all classes/animations.
+
+## Files touched
+
+- migration: `study_sessions` table + grants + RLS
+- new: `src/lib/study-log.functions.ts`, `src/lib/readiness.ts`, `src/components/revizo/StudyLogSheet.tsx`
+- edit: `src/routes/_authenticated.tsx` (cached guard), `src/routes/revision-tracker.tsx` (guided log + DB reads), `src/routes/_authenticated/dashboard.tsx` (readiness widgets + button copy), `src/routes/exam-progress.tsx` (use readiness per subject)
+- keep: all styles, tokens, Navbar, Footer, mascot, colours
+
+Approve and I'll ship it in one pass.

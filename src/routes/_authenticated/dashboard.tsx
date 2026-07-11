@@ -220,7 +220,7 @@ function BundleTeaser({
         <Button asChild size="sm" variant={status === "unlocked" ? "outline" : "default"}
           className={status === "unlocked" ? "glass border-border/60" : "bg-brand-gradient border-0"}>
           <Link to="/bundles/$slug" params={{ slug: bundle.slug }}>
-            {status === "unlocked" ? "Open" : "View bundle"}
+            {status === "unlocked" ? "Open" : "Buy bundle"}
           </Link>
         </Button>
       </div>
