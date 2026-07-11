@@ -211,3 +211,115 @@ export const submitSupportRating = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+
+// ---------- Escalation to a human ----------
+
+const escalateSchema = z.object({
+  ticketId: z.string().min(3).max(64).nullable().optional(),
+  category: z.enum(["account", "payment", "technical", "purchase_access", "other"]).default("other"),
+  summary: z.string().trim().min(3).max(2000),
+  userEmail: z.string().email().nullable().optional(),
+  transcript: z
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(4000) }))
+    .max(40)
+    .optional(),
+  pageUrl: z.string().max(1024).nullable().optional(),
+  userAgent: z.string().max(1024).nullable().optional(),
+});
+
+function renderTranscript(t: Array<{ role: "user" | "assistant"; content: string }>) {
+  return t
+    .map((m) => `<p style="margin:6px 0"><strong>${m.role === "user" ? "Student" : "Revizo Support (AI)"}:</strong> ${esc(m.content)}</p>`)
+    .join("");
+}
+
+export const escalateSupportTicket = createServerFn({ method: "POST" })
+  .inputValidator((d) => escalateSchema.parse(d))
+  .handler(async ({ data }) => {
+    const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? "unknown"; } catch { return "unknown"; } })();
+    checkTicketRate(ip);
+
+    const verifiedUserId = await tryGetClerkUserId();
+    const loggedIn = !!verifiedUserId;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    let ticketId = data.ticketId ?? null;
+
+    if (ticketId) {
+      const { error } = await supabaseAdmin
+        .from("support_tickets")
+        .update({ status: "needs_human", message: data.summary })
+        .eq("ticket_id", ticketId);
+      if (error) {
+        console.error("[support-ticket] escalate update failed", error);
+        throw new Error("Could not escalate this ticket.");
+      }
+    } else {
+      const { data: row, error } = await supabaseAdmin
+        .from("support_tickets")
+        .insert({
+          user_id: verifiedUserId,
+          user_email: data.userEmail ?? null,
+          logged_in: loggedIn,
+          message: data.summary,
+          page_url: data.pageUrl ?? null,
+          user_agent: data.userAgent ?? null,
+          quick_check_passed: true,
+          status: "needs_human",
+        })
+        .select("ticket_id")
+        .single();
+      if (error || !row) {
+        console.error("[support-ticket] escalate insert failed", error);
+        throw new Error("Could not escalate this ticket.");
+      }
+      ticketId = row.ticket_id;
+    }
+
+    const lovableKey = process.env.LOVABLE_API_KEY;
+    const resendKey = process.env.RESEND_API_KEY;
+    if (lovableKey && resendKey) {
+      const html = `
+        <div style="font-family: -apple-system, Segoe UI, Roboto, sans-serif; color: #111; max-width: 640px;">
+          <h2 style="margin:0 0 8px">Revizo Support — Escalation</h2>
+          <p style="color:#666;margin:0 0 12px">Ticket: <strong>${esc(ticketId)}</strong> · Category: <strong>${esc(data.category)}</strong></p>
+          <table style="border-collapse:collapse;width:100%;font-size:14px">
+            <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Signed in</strong></td><td style="padding:6px 8px">${loggedIn ? "yes" : "no"}</td></tr>
+            <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>User email</strong></td><td style="padding:6px 8px">${esc(data.userEmail) || "(none)"}</td></tr>
+            <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>User ID</strong></td><td style="padding:6px 8px">${esc(verifiedUserId) || "(none)"}</td></tr>
+            <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Page</strong></td><td style="padding:6px 8px">${esc(data.pageUrl) || "(none)"}</td></tr>
+            <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Browser</strong></td><td style="padding:6px 8px">${esc(data.userAgent) || "(none)"}</td></tr>
+          </table>
+          <h3 style="margin:16px 0 4px">Student summary</h3>
+          <div style="white-space:pre-wrap;background:#f6f6f8;padding:12px 14px;border-radius:8px;font-size:14px">${esc(data.summary)}</div>
+          ${data.transcript && data.transcript.length ? `<h3 style="margin:16px 0 4px">Conversation transcript</h3><div style="background:#fafafc;padding:12px 14px;border-radius:8px;font-size:13px;border:1px solid #eee">${renderTranscript(data.transcript)}</div>` : ""}
+        </div>
+      `;
+      try {
+        const res = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${lovableKey}`,
+            "X-Connection-Api-Key": resendKey,
+          },
+          body: JSON.stringify({
+            from: "Revizo Support <noreply@examrevizo.online>",
+            to: [SUPPORT_EMAIL],
+            reply_to: data.userEmail || undefined,
+            subject: `[${ticketId}] Escalation (${data.category}) — needs human`,
+            html,
+          }),
+        });
+        if (res.ok) {
+          await supabaseAdmin.from("support_tickets").update({ email_sent: true }).eq("ticket_id", ticketId);
+        } else {
+          console.error("[support-ticket] escalate email failed", res.status, await res.text());
+        }
+      } catch (e) {
+        console.error("[support-ticket] escalate email error", e);
+      }
+    }
+
+    return { ticketId, ok: true };
+  });
