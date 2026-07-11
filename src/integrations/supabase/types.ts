@@ -684,6 +684,7 @@ export type Database = {
           reactivated_at: string | null
           reminders_opt_in: boolean
           subjects: string[]
+          target_grades: Json
           theme_preference: string
           updated_at: string
           username: string | null
@@ -711,6 +712,7 @@ export type Database = {
           reactivated_at?: string | null
           reminders_opt_in?: boolean
           subjects?: string[]
+          target_grades?: Json
           theme_preference?: string
           updated_at?: string
           username?: string | null
@@ -738,6 +740,7 @@ export type Database = {
           reactivated_at?: string | null
           reminders_opt_in?: boolean
           subjects?: string[]
+          target_grades?: Json
           theme_preference?: string
           updated_at?: string
           username?: string | null

@@ -1,14 +1,15 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const FAQS = [
-  { q: "Is Revizo free?", a: "Yes. You can browse past papers, use the free dashboard preview, and access core revision tools without paying. Some resources — like AI-predicted papers — are one-off paid unlocks." },
-  { q: "Do I need an account to use past papers?", a: "No. You can browse and open official past papers without an account. Creating a free account lets you save filters, track progress, and unlock the dashboard." },
-  { q: "Are predicted papers official exam board papers?", a: "No. Revizo predicted papers are independently written by Revizo for revision practice. They are not produced, endorsed, or sponsored by any exam board." },
+  { q: "Who built Revizo?", a: "Revizo is an independent revision platform built by UK students. It's a small team, currently in early beta — email kadominique11@gmail.com and a real person will reply." },
+  { q: "Is Revizo free?", a: "Yes. The dashboard, past papers, flashcards, revision tracker, exam progress and EduOwl are all free. Predicted papers are an optional paid extra." },
+  { q: "Is my data safe?", a: "Sign-in is handled by Clerk (passwords are never seen by Revizo). Your study data lives in an encrypted managed database and only you can read it. See /security for details." },
+  { q: "Are predicted papers leaked exam papers?", a: "No — absolutely not. Predicted papers are written by Revizo using the official spec and mark scheme as structural references. They are practice papers, not real exam papers, and they are not endorsed by any exam board." },
+  { q: "Do I need an account to use past papers?", a: "No. You can browse and open official past papers without an account. Creating a free account unlocks the personalised dashboard and progress tracking." },
   { q: "How does EduOwl help?", a: "EduOwl is Revizo's AI study buddy. It explains topics in plain English, quizzes you, and helps you build better exam-style answers." },
   { q: "Which exam boards are supported?", a: "AQA, Edexcel/Pearson, OCR, WJEC, Eduqas, CCEA, SQA and Cambridge International — plus links to their official past paper archives." },
-  { q: "Can I use Revizo for GCSE, A-Level, BTEC and T-Level?", a: "Yes. Revizo covers GCSE, AS-Level, A-Level, BTEC, T-Level, Functional Skills, Cambridge Nationals/Technicals, EPQ, Core Maths, International A-Level, Scottish Highers and IB Diploma." },
-  { q: "Can I track my revision progress?", a: "Yes. The dashboard shows subject progress, streaks, upcoming exams and recommended next steps." },
-  { q: "Are predicted papers refundable?", a: "No. Digital predicted papers are non-refundable once unlocked. You can re-download purchased papers from your dashboard at any time." },
+  { q: "Can I delete my account?", a: "Yes, from Settings. Your account is marked for deletion and permanently removed after 30 days. You can sign back in during that window to reactivate." },
+  { q: "Are predicted papers refundable?", a: "Digital predicted papers are non-refundable once unlocked. You can re-download purchased papers from your dashboard at any time." },
 ];
 
 export function FAQ() {
@@ -31,7 +32,6 @@ export function FAQ() {
       </Accordion>
       <p className="mt-6 text-center text-xs text-muted-foreground max-w-xl mx-auto">
         Revizo is independent and is not affiliated with, endorsed by, or sponsored by any exam board.
-        Predicted papers are Revizo-created resources written for revision practice only.
       </p>
     </section>
   );

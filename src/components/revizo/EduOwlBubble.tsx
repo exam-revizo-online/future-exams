@@ -75,6 +75,14 @@ export function EduOwlBubble() {
   useEffect(() => { openRef.current = open; }, [open]);
 
   useEffect(() => { setMutedState(isMuted()); }, []);
+
+  // Allow other parts of the app (e.g. the homepage EduOwl strip) to open the chat.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handler = () => setOpen(true);
+    window.addEventListener("eduowl:open", handler);
+    return () => window.removeEventListener("eduowl:open", handler);
+  }, []);
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, open, waiting]);

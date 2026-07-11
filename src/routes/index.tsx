@@ -1,27 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Hero } from "@/components/revizo/Hero";
-import { Qualifications } from "@/components/revizo/Qualifications";
-import { UpcomingExams } from "@/components/revizo/UpcomingExams";
-import { ContinueRevising } from "@/components/revizo/ContinueRevising";
+import { HowRevizoHelps } from "@/components/revizo/HowRevizoHelps";
+import { EduOwlStrip } from "@/components/revizo/EduOwlStrip";
 import { FeatureShowcase } from "@/components/revizo/FeatureShowcase";
-import { SocialProof } from "@/components/revizo/SocialProof";
 import { FAQ } from "@/components/revizo/FAQ";
-import { PastPapers } from "@/components/revizo/PastPapers";
 import { PredictedPapers } from "@/components/revizo/PredictedPapers";
 import { Footer } from "@/components/revizo/Footer";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Revizo — Free UK revision hub for GCSE, A-Level, BTEC & T-Level" },
+      { title: "Revizo — Know exactly what to revise next" },
       {
         name: "description",
         content:
-          "Free past papers, topic notes, flashcards, quizzes and a personal revision dashboard for UK students. GCSE, A-Level, BTEC and T-Level — no sign-up needed to start.",
+          "Revizo tracks your topics, predicts your grade, and tells you the single most useful thing to study today. Free for GCSE, A-Level, BTEC and T-Level.",
       },
-      { property: "og:title", content: "Revizo — Free UK revision hub for GCSE, A-Level, BTEC & T-Level" },
-      { property: "og:description", content: "Free past papers, topic notes, flashcards and a personal revision dashboard. Predicted papers are an optional extra." },
+      { property: "og:title", content: "Revizo — Know exactly what to revise next" },
+      { property: "og:description", content: "A calm UK revision tracker that tells you what to revise, when, and how close you are to your target grade." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://examrevizo.online/" },
     ],
@@ -45,18 +42,14 @@ function Index() {
       <main id="main-content">
         <Hero />
         <Hairline />
-        <Qualifications />
+        <HowRevizoHelps />
         <Hairline />
-        <UpcomingExams />
-        <ContinueRevising />
-        <Hairline />
-        <PastPapers />
-        <PredictedPapers />
+        <EduOwlStrip />
         <Hairline />
         <div id="ai-tools"><FeatureShowcase kind="ai-tools" /></div>
-        <FeatureShowcase kind="progress" />
         <Hairline />
-        <SocialProof />
+        <PredictedPapers />
+        <Hairline />
         <FAQ />
       </main>
       <Footer />

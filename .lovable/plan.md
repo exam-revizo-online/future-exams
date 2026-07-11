@@ -1,90 +1,101 @@
-# Revizo Dashboard & Tracker Upgrade
+# Revizo Focus Pass — "Intelligence over feature-count"
 
-Keep all branding, colours, glassmorphism, typography, spacing, and animations exactly as-is. This is a functionality + data pass, not a redesign.
+Scope: the 5 problems + 4 priorities you listed. I'll ship this as one cohesive pass so the site tells a single story: *"Revizo tells you what to revise, when, and how close you are to your target grade."*
 
-## 1. Fix the "Loading your Revizo account…" flash
+---
 
-**Problem:** `src/routes/_authenticated.tsx` runs `ensureClerkSupabaseToken` → `ensureProfile` → `getMyProfile` on every mount, so navigating back to `/dashboard` re-triggers the full loader every time.
+## 1. Homepage — shorter, sharper, less "toolbox"
 
-**Fix:** Cache the auth-guard "ready" state per Clerk session ID in module scope + `sessionStorage`. On subsequent mounts in the same tab, render `<Outlet />` immediately and re-verify in the background. Only show `PremiumLoader` when:
-- no cached ready flag for the current `user.id`, or
-- `sessionStorage` was cleared (hard refresh / new tab), or
-- background verification throws (session expired → clear cache, re-show loader).
+Rewrite `src/routes/index.tsx` to a tighter order and cut noise:
 
-Move `getMyProfile` status check into TanStack Query with `staleTime: 5 min` so revisits don't refetch.
-
-## 2. Guided study-log data model
-
-New table `public.study_sessions` (migration + GRANTs + RLS on `user_id = auth.uid()::text`):
-
-```
-id uuid pk, user_id text, subject text, topic text,
-minutes int, confidence int (1-5),
-did_questions bool, questions_total int, questions_correct int,
-did_past_paper bool, past_paper_percent int,
-used_flashcards bool, remind_later bool,
-created_at timestamptz default now()
+```text
+Hero  (new headline + one CTA)
+ ↓
+Personalised dashboard preview  (live if signed-in, sample if guest)
+ ↓
+How Revizo helps you improve grades  (3 steps: Tell us → Track → Improve)
+ ↓
+EduOwl  (mascot-led "ask anything" strip)
+ ↓
+Free tools  (Past papers · Flashcards · Grade boundaries)
+ ↓
+Premium  (Predicted papers as an *upgrade*, not the pitch)
+ ↓
+FAQ + Footer
 ```
 
-Server fns in `src/lib/study-log.functions.ts`:
-- `logStudySession(input)` — insert + call `recordRevisionActivity` internally
-- `listMyStudySessions({ sinceDays? })` — for readiness calc
-- `getTopicMastery()` — aggregate per subject/topic
-- `getReadiness({ subject })` — computed score + breakdown
+- New `Hero.tsx` copy: **"Know exactly what to revise next."** Sub: *"Revizo tracks your topics, predicts your grade, and tells you the next best thing to study."* Single primary CTA ("Start free").
+- Remove `Qualifications`, `UpcomingExams`, `ContinueRevising`, `SocialProof`, and one of the two `FeatureShowcase` blocks from the guest homepage — they're great inside the dashboard, wrong on a cold landing page.
+- Delete/replace the inflated `Stats` component (1.2M+, 250K+, 100K+). Replace with an honest one-liner strip: *"Built by UK students, in beta — join the early cohort."* No fake numbers.
+- Move `PredictedPapers` **below** free tools and reframe the section header to "Optional premium upgrade".
 
-## 3. Revision Tracker rebuild
+## 2. Dashboard — the killer feature
 
-Replace the "Log 25/45/60m" bar in `src/routes/revision-tracker.tsx` with a **guided multi-step sheet** (uses existing shadcn Dialog + Button styles, no new design tokens):
+Rework `src/routes/_authenticated/dashboard.tsx` around a single hero insight card powered by the existing `computeReadiness()`:
 
-Step 1 Subject (from user's `profiles.subjects`) → Step 2 Topic (free text with recent suggestions) → Step 3 Minutes slider → Step 4 Confidence 1–5 → Step 5 Questions (toggle + 2 numeric) → Step 6 Past paper (toggle + %) → Step 7 Flashcards toggle + Remind-later toggle → Save.
+- **Grade Verdict card** (top, full-width). Reads readiness + user's target grade and renders:
 
-Keep the streak stats, heatmap, and rank ladder cards intact — they just read from the new table instead of localStorage (with localStorage fallback for guests).
+  > *"You're currently on track for **Grade {current}**. To secure **Grade {target}**, focus on **{weakSubject}** — start with **{weakTopic}** and complete **{n}** more past papers."*
 
-## 4. Readiness engine
+  Uses `result.grade`, `weakSubjects[0]`, `weakTopics[0]`, and a small heuristic for "papers to go".
+- Secondary row: **Next best action** (deep-links to log a session on that topic), **Days to next exam**, **Streak**.
+- Demote the bento grid of tools below the fold. Tools stay reachable but stop competing with the verdict.
+- Replace bare "Progress: 68%" style numbers everywhere with the verdict phrasing.
 
-`src/lib/readiness.ts` — pure fn `computeReadiness(sessions, examDateISO?)` → `{ score, grade, confidence, strongTopics, weakTopics, reasons[] }`.
+## 3. Onboarding — instant "your plan"
 
-Weighted score (0–100):
-- consistency 20% (active days / 14)
-- volume 15% (min(totalMinutes, 600)/600)
-- confidence 20% (avg / 5)
-- accuracy 20% (correct/total questions)
-- past papers 15% (avg %)
-- coverage 10% (unique topics vs subject baseline of 10)
+New `src/routes/_authenticated/onboarding.tsx` flow (multi-step, reuses `StudyLogSheet` styling):
 
-Grade mapping: 90→8–9, 75→6–7, 60→5–6, 45→4–5, else 3–4. Reasons array records last change ("Practice accuracy improved from 62% → 78%") by comparing this-week vs last-week aggregates.
+1. Year group
+2. Qualification (GCSE / A-Level / BTEC / T-Level)
+3. Exam board
+4. Subjects (multi-select from `subjects-data`)
+5. **Target grades per subject** (new)
+6. Exam dates (prefilled from `exam-data` where possible, editable)
 
-## 5. Topic mastery
+On finish: write to `profiles` (fields already exist — target grades go into a new `target_grades jsonb` column, migration below) and route to `/dashboard` with a one-time "Your Revizo plan is ready" toast + auto-scroll to the Grade Verdict card.
 
-In `readiness.ts`: `topicStatus(topicSessions)` →
-- 0 sessions → **Not Started**
-- <15 min or confidence≤2 → **Learning**
-- 15–60 min, conf 3 → **Improving**
-- ≥60 min, conf≥4, accuracy≥70% → **Secure**
-- ≥120 min, conf 5, accuracy≥85%, past paper ≥70% → **Mastered**
+Gate: if `profile.onboarding_completed_at` is null, `_authenticated.tsx` redirects to `/onboarding` (already partly wired via `SetupPopup` — replace popup with the real flow).
 
-## 6. Recommendations
+**Migration** (single call, separate turn):
+- `alter table public.profiles add column target_grades jsonb not null default '{}'::jsonb;`
 
-`getRecommendations(sessions, subjects, exams)` returns up to 5 strings using rules:
-- weakest subject by score
-- subject not touched in >7 days
-- topic flagged `remind_later` >3 days ago
-- nearest exam <14 days + score<70
-- strongest subject (positive framing)
+## 4. Premium rebalance
 
-## 7. Dashboard rewiring
+- `Navbar`: keep "Predicted papers" but move it to the end of the tools group and drop any "New" / accent styling.
+- Homepage: predicted section becomes a calm single card ("Optional: exam-style predicted papers — £x") not a full showcase.
+- Dashboard: the "Buy bundle" CTA becomes a small secondary link inside a "Recommended" card, not a hero button.
+- Copy pass: remove "premium", "unlock", "exclusive" language from free-tool descriptions so nothing free *feels* paywalled.
 
-Update `src/routes/_authenticated/dashboard.tsx` Today's Focus / bento cards to render readiness score, estimated grade with delta reason, weekly minutes, streak (already there), strong subjects, weak subjects, recent masteries, and recommended session. Reuse existing card components and tokens — no visual redesign.
+## 5. Trust pass
 
-## 8. Bundle CTA copy
+- New `src/routes/about.tsx`: founder story ("Why Revizo was created"), what it is / isn't, how predicted papers actually work (honest: pattern-based practice, not leaked). Add link from footer + navbar.
+- New `src/routes/security.tsx`: plain-English data & privacy summary (what we store, Clerk auth, encrypted DB, deletion flow). Links to existing `/privacy-policy`.
+- Footer: add About, Security, Contact, Privacy in a single trust column.
+- Replace the `Stats` fake-metrics component wherever it's used with the honest strip from §1.
+- `FAQ`: add three trust Qs — "Who built Revizo?", "Is my data safe?", "Are predicted papers leaked?".
 
-In dashboard Recommended bundle card: change button label `View Bundle` → `Buy Bundle`, and point `to` at `/bundles/$slug` (which already handles checkout) with `search: { checkout: 1 }` so the bundle page can auto-open Stripe. Keep all classes/animations.
+## 6. EduOwl visibility
 
-## Files touched
+- Homepage section: replace one of the removed blocks with an **EduOwl strip** ("Meet EduOwl — your revision buddy") with mascot + one-line + "Try a question" that opens the existing `EduOwlBubble`.
+- Dashboard Grade Verdict card: small owl avatar next to the verdict, so the intelligence has a face.
+- No new pages — reuse existing `EduOwl3D` + `EduOwlBubble`.
 
-- migration: `study_sessions` table + grants + RLS
-- new: `src/lib/study-log.functions.ts`, `src/lib/readiness.ts`, `src/components/revizo/StudyLogSheet.tsx`
-- edit: `src/routes/_authenticated.tsx` (cached guard), `src/routes/revision-tracker.tsx` (guided log + DB reads), `src/routes/_authenticated/dashboard.tsx` (readiness widgets + button copy), `src/routes/exam-progress.tsx` (use readiness per subject)
-- keep: all styles, tokens, Navbar, Footer, mascot, colours
+---
 
-Approve and I'll ship it in one pass.
+## Technical notes (safe to skim)
+
+- Files touched: `Hero.tsx`, `index.tsx`, `dashboard.tsx`, `Navbar.tsx`, `Footer.tsx`, `FAQ.tsx`, `SetupPopup.tsx` (remove), `_authenticated.tsx` (onboarding gate), `PredictedPapers.tsx` (tone), plus new `routes/about.tsx`, `routes/security.tsx`, `routes/_authenticated/onboarding.tsx`, and a new `components/revizo/GradeVerdict.tsx`.
+- Reuses existing engines: `computeReadiness()`, `subjectBreakdowns()`, `use-next-exam`, `streak-ranks` — no new business logic beyond target-grade storage.
+- One DB migration: `profiles.target_grades jsonb`.
+- No pricing or Stripe changes.
+
+---
+
+## Out of scope (call out if you want them next)
+
+- Real-time "topic mastery" quizzing to auto-fill readiness (currently comes from logged sessions).
+- Parent-facing dashboard.
+- Public marketing pages beyond About + Security.
+
+Say **go** and I'll ship §1–§6 in order (migration first so onboarding can save target grades).

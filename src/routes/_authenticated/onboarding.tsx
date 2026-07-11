@@ -78,6 +78,7 @@ function OnboardingPage() {
   const [yearGroup, setYearGroup] = useState("Year 11");
   const [examYear, setExamYear] = useState(new Date().getFullYear() + 1);
   const [subjects, setSubjects] = useState<string[]>([]);
+  const [targetGrades, setTargetGrades] = useState<Record<string, string>>({});
 
   // Survey
   const [reason, setReason] = useState("");
@@ -87,7 +88,7 @@ function OnboardingPage() {
   const [revisionFrequency, setRevisionFrequency] = useState("");
   const [remindersOptIn, setRemindersOptIn] = useState(true);
 
-  const total = 4;
+  const total = 5;
 
   const toggleSubject = (s: string) => {
     setSubjects((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : prev.length >= 15 ? prev : [...prev, s]));
@@ -114,7 +115,8 @@ function OnboardingPage() {
   const canNext = () => {
     if (step === 1) return usernameStatus === "ok";
     if (step === 2) return subjects.length > 0 && qualification && examBoard && yearGroup;
-    if (step === 3) return reason.length > 0 && source.length > 0;
+    if (step === 3) return true; // target grades optional
+    if (step === 4) return reason.length > 0 && source.length > 0;
     return true;
   };
 
@@ -134,10 +136,11 @@ function OnboardingPage() {
         bio: bio.trim() || undefined,
         qualification, examBoard, yearGroup, examYear,
         subjects,
+        targetGrades,
         remindersOptIn,
         survey: { reason, source, biggestProblem: biggestProblem || undefined, primaryUse, revisionFrequency },
       } });
-      toast.success("All set — welcome to Revizo!");
+      toast.success("Your Revizo plan is ready — welcome!");
       navigate({ to: "/dashboard" });
     } catch (err) {
       logProtectedActionError("onboarding finish", err);
@@ -227,7 +230,45 @@ function OnboardingPage() {
           )}
 
           {step === 3 && (
-            <Section step={3} total={total} title="A few quick questions" subtitle="This helps us recommend the right resources for you.">
+            <Section
+              step={3}
+              total={total}
+              title="Set your target grades"
+              subtitle="This is what we'll aim your revision plan at. You can change these any time."
+            >
+              {subjects.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Pick some subjects on the previous step first.</p>
+              ) : (
+                <div className="space-y-3">
+                  {subjects.map((s) => {
+                    const isALevel = qualification.toLowerCase().includes("a-level") || qualification.toLowerCase().includes("a level");
+                    const opts = isALevel ? ["A*", "A", "B", "C", "D", "E"] : ["9", "8", "7", "6", "5", "4", "3"];
+                    const current = targetGrades[s] ?? "";
+                    return (
+                      <div key={s} className="glass rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                        <div className="text-sm font-medium flex-1 min-w-0 truncate">{s}</div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {opts.map((g) => (
+                            <Chip
+                              key={g}
+                              active={current === g}
+                              onClick={() => setTargetGrades((prev) => ({ ...prev, [s]: prev[s] === g ? "" : g }))}
+                            >
+                              {g}
+                            </Chip>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">Skip any — Revizo will still track progress and predict a grade from your sessions.</p>
+            </Section>
+          )}
+
+          {step === 4 && (
+            <Section step={4} total={total} title="A few quick questions" subtitle="This helps us recommend the right resources for you.">
               <div>
                 <div className="text-xs text-muted-foreground mb-2">Why did you choose Revizo?</div>
                 <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={120} className="glass border-border/60" placeholder="I want clearer countdowns and predicted papers…" />
@@ -261,12 +302,13 @@ function OnboardingPage() {
             </Section>
           )}
 
-          {step === 4 && (
-            <Section step={4} total={total} title="You're all set" subtitle="Review your details and finish — you can change anything later in Settings.">
+          {step === 5 && (
+            <Section step={5} total={total} title="Your Revizo plan is ready" subtitle="Review and finish — you can change anything later in Settings.">
               <div className="glass rounded-xl p-4 text-sm space-y-1">
                 <div><span className="text-muted-foreground">Username:</span> @{username}</div>
                 <div><span className="text-muted-foreground">Qualification:</span> {qualification} · {examBoard} · {yearGroup} · {examYear}</div>
                 <div><span className="text-muted-foreground">Subjects:</span> {subjects.join(", ") || "—"}</div>
+                <div><span className="text-muted-foreground">Targets:</span> {Object.entries(targetGrades).filter(([, v]) => v).map(([k, v]) => `${k} → ${v}`).join(", ") || "None set"}</div>
                 <div><span className="text-muted-foreground">Reminders:</span> {remindersOptIn ? "On" : "Off"}</div>
               </div>
             </Section>
