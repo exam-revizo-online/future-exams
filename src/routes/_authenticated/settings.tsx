@@ -20,7 +20,7 @@ import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integration
 import { supabase } from "@/integrations/supabase/client";
 import { qualifications, examBoards } from "@/lib/exam-data";
 import { ALL_SUBJECTS } from "@/lib/channels";
-import { updateProfile, setUsername, deleteMyAccount, getAvatarUploadUrl } from "@/lib/profile.functions";
+import { updateProfile, setUsername, deleteMyAccount, getAvatarUploadUrl, getAvatarReadUrl } from "@/lib/profile.functions";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Settings — Revizo" }] }),
@@ -65,6 +65,8 @@ function SettingsPage() {
   const saveUsername = useServerFn(setUsername);
   const deleteFn = useServerFn(deleteMyAccount);
   const getAvatarUpload = useServerFn(getAvatarUploadUrl);
+  const getAvatarRead = useServerFn(getAvatarReadUrl);
+
 
   // Field state
   const [username, setUsernameInput] = useState("");
@@ -156,9 +158,10 @@ function SettingsPage() {
       const { path, signedUrl } = await getAvatarUpload();
       const up = await fetch(signedUrl, { method: "PUT", body: blob, headers: { "Content-Type": "image/webp" } });
       if (!up.ok) throw new Error("Upload failed");
-      const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
-      const cacheBusted = `${pub.publicUrl}?v=${Date.now()}`;
+      const { url } = await getAvatarRead({ data: { path } });
+      const cacheBusted = `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`;
       await save({ data: { avatarUrl: cacheBusted } });
+
       await refresh();
       toast.success("Profile picture updated.");
     } catch (e) { logProtectedActionError("settings avatar", e); toast.error(e instanceof Error ? e.message : "Upload failed"); }

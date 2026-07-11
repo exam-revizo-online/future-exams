@@ -267,6 +267,23 @@ export const getAvatarUploadUrl = createServerFn({ method: "POST" })
   });
 
 /**
+ * Returns a long-lived signed read URL for the caller's avatar path.
+ * The avatars bucket is private, so signed URLs are required to display images.
+ */
+export const getAvatarReadUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ path: z.string().min(1).max(300) }).parse(input))
+  .handler(async ({ context, data }) => {
+    if (!data.path.startsWith(`${context.userId}/`)) throw new Error("Forbidden");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const tenYears = 60 * 60 * 24 * 365 * 10;
+    const { data: signed, error } = await supabaseAdmin.storage.from("avatars").createSignedUrl(data.path, tenYears);
+    if (error || !signed) throw new Error(error?.message ?? "Failed to sign avatar URL");
+    return { url: signed.signedUrl };
+  });
+
+
+/**
  * Schedules account deactivation. Account is marked pending_deletion and
  * scheduled for permanent deletion in 30 days. Stores leaving reason.
  * The user can sign back in during the 30-day window to reactivate.
