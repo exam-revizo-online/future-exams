@@ -372,6 +372,53 @@ export function SupportWidget() {
     }
   };
 
+  const assistantReplyCount = messages.filter((m) => m.role === "assistant").length;
+  const canEscalate = verified && !closed && !escalated && assistantReplyCount >= 2;
+
+  const submitEscalation = async () => {
+    if (escalating) return;
+    const summary = escalateSummary.trim();
+    if (summary.length < 3) {
+      toast.error("Please describe the issue in a sentence or two.");
+      return;
+    }
+    if (!user) {
+      const email = guestEmail.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setEmailError("Please enter a valid email so the team can reply.");
+        return;
+      }
+    }
+    setEscalating(true);
+    try {
+      const transcript = messages
+        .filter((m): m is { role: "user" | "assistant"; content: string } => m.role === "user" || m.role === "assistant")
+        .slice(-20);
+      const res = await escalate({
+        data: {
+          ticketId: ticketId ?? null,
+          category: escalateCategory,
+          summary,
+          userEmail: user?.email || guestEmail.trim() || null,
+          transcript,
+          pageUrl: typeof window !== "undefined" ? window.location.href : null,
+          userAgent: typeof navigator !== "undefined" ? navigator.userAgent : null,
+        },
+      });
+      if (res.ticketId) setTicketId(res.ticketId);
+      setEscalated(true);
+      setShowEscalate(false);
+      appendAssistant(
+        `Passed to the Revizo team — ticket ${res.ticketId}. They'll email you back at ${user?.email || guestEmail || "the address you provided"} as soon as possible.`,
+      );
+      toast.success("Your issue has been escalated.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not escalate your ticket.");
+    } finally {
+      setEscalating(false);
+    }
+  };
+
   return (
     <>
       <button
