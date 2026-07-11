@@ -13,9 +13,9 @@ import { track } from "@/lib/analytics";
 export const Route = createFileRoute("/dashboard-preview")({
   head: () => ({
     meta: [
-      { title: "Free Dashboard Preview — Revizo" },
-      { name: "description", content: "Try the Revizo dashboard free — no sign-up. Preview papers completed, topics practised, weak areas and grade trajectory with sample data." },
-      { property: "og:title", content: "Free Dashboard Preview — Revizo" },
+      { title: "Free Dashboard Preview, Revizo" },
+      { name: "description", content: "Try the Revizo dashboard free, no sign-up. Preview papers completed, topics practised, weak areas and grade trajectory with sample data." },
+      { property: "og:title", content: "Free Dashboard Preview, Revizo" },
       { property: "og:description", content: "See how Revizo tracks revision progress. Free preview, no sign-up required." },
       { property: "og:url", content: "https://examrevizo.online/dashboard-preview" },
     ],
@@ -30,7 +30,7 @@ const sample = {
   topicsPractised: [
     { name: "Algebraic fractions", count: 14 },
     { name: "Trigonometric identities", count: 9 },
-    { name: "Mechanics – moments", count: 7 },
+    { name: "Mechanics, moments", count: 7 },
     { name: "Organic chemistry", count: 6 },
     { name: "Macroeconomics", count: 5 },
   ],
@@ -42,7 +42,7 @@ const sample = {
   focus: [
     { name: "Proof by induction", reason: "Appeared in 3 of last 5 papers" },
     { name: "Electrolysis calculations", reason: "Weak area · high yield" },
-    { name: "Macbeth – Act 1 imagery", reason: "Predicted theme for 2026" },
+    { name: "Macbeth, Act 1 imagery", reason: "Predicted theme for 2026" },
   ],
   grade: { current: "B", projected: "A", trajectory: [62, 64, 67, 71, 74, 78] },
 };
@@ -184,7 +184,7 @@ function DashboardPreview() {
           {/* CTAs */}
           <section className="mt-8 flex flex-col sm:flex-row gap-3">
             <Button asChild size="lg" className="bg-brand-gradient border-0 text-primary-foreground hover:opacity-90 glow-blue h-12 px-6 w-full sm:w-auto">
-              <Link to="/sign-up">Get the real dashboard — free <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <Link to="/sign-up">Get the real dashboard, free <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-12 px-6 glass border-border/60 w-full sm:w-auto">
               <Link to="/past-papers"><FileText className="mr-2 h-4 w-4" /> Browse past papers</Link>

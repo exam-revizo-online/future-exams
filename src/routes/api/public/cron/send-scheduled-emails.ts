@@ -5,7 +5,7 @@ import { timingSafeEqual } from "crypto";
  * Cron-only endpoint to send scheduled Revizo emails.
  * Protected by the Supabase service role key (server-only secret) provided
  * by pg_cron in the Authorization: Bearer header. The publishable/anon key
- * is NOT accepted here — it is in the public client bundle and would let
+ * is NOT accepted here, it is in the public client bundle and would let
  * anyone trigger email sends and permanent account deletions.
  */
 

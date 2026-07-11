@@ -158,7 +158,7 @@ export function StreakMissions() {
                 <span className="tabular-nums">{current} / {next.days}</span>
               </>
             ) : (
-              <span className="flex items-center gap-1"><Sparkles className="h-3 w-3" /> Max rank reached — Revizo Legend</span>
+              <span className="flex items-center gap-1"><Sparkles className="h-3 w-3" /> Max rank reached, Revizo Legend</span>
             )}
           </div>
           <div className="h-2 rounded-full bg-foreground/10 overflow-hidden">
@@ -177,7 +177,7 @@ export function StreakMissions() {
         </div>
         <p className="text-sm text-muted-foreground leading-relaxed">
           Any meaningful revision counts: open flashcards, try a past paper, attempt a predicted
-          paper, or finish a quiz. Miss a day and your current streak resets — but your longest
+          paper, or finish a quiz. Miss a day and your current streak resets, but your longest
           streak is saved forever.
         </p>
         {next && (

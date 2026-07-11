@@ -1,5 +1,5 @@
 // Curated UK subject catalogue used by the Subjects section and /subjects route.
-// Kept static & display-only — real progress data hydrates from the dashboard.
+// Kept static & display-only, real progress data hydrates from the dashboard.
 
 export type Subject = {
   slug: string;

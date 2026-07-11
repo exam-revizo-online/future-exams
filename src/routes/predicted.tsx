@@ -35,9 +35,9 @@ function getCheckoutEnvironment() {
 export const Route = createFileRoute("/predicted")({
   head: () => ({
     meta: [
-      { title: "Predicted Papers — Revizo" },
-      { name: "description", content: "Custom Revizo predicted papers written in official UK exam board style — GCSE & A-Level, secure checkout." },
-      { property: "og:title", content: "Predicted Papers — Revizo" },
+      { title: "Predicted Papers, Revizo" },
+      { name: "description", content: "Custom Revizo predicted papers written in official UK exam board style, GCSE & A-Level, secure checkout." },
+      { property: "og:title", content: "Predicted Papers, Revizo" },
       { property: "og:description", content: "AI-crafted predicted exam papers in official UK exam board style, with secure guest or member checkout." },
       { property: "og:url", content: "https://examrevizo.online/predicted" },
     ],
@@ -106,7 +106,7 @@ function PredictedPage() {
         const res = await startCheckout({
           data: {
             productKey: selected.id,
-            paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}) — Revizo Predicted Paper`,
+            paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}), Revizo Predicted Paper`,
           },
         });
         if (res?.error) { setCheckoutError(res.error); toast.error(res.error); setLoading(false); return; }
@@ -116,7 +116,7 @@ function PredictedPage() {
         const res = await startGuestCheckout({
           data: {
             productKey: selected.id,
-            paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}) — Revizo Predicted Paper`,
+            paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}), Revizo Predicted Paper`,
             guestId,
             email: email || undefined,
           },
@@ -162,7 +162,7 @@ function PredictedPage() {
               <div className="text-xs text-muted-foreground mt-0.5">
                 {guestLimitReached
                   ? "You've reached the guest purchase limit (3 papers). Create a free account to keep buying and save all your downloads."
-                  : `You can buy up to ${GUEST_PURCHASE_LIMIT} predicted papers without signing up — ${remaining} left on this device.`}
+                  : `You can buy up to ${GUEST_PURCHASE_LIMIT} predicted papers without signing up, ${remaining} left on this device.`}
               </div>
             </div>
             <div className="flex gap-2 shrink-0">
@@ -212,7 +212,7 @@ function PredictedPage() {
           <DialogHeader>
             <DialogTitle>Confirm your purchase</DialogTitle>
             <DialogDescription>
-              {selected && <>{selected.qualification} {selected.subject} ({selected.board}) — £{(selected.pricePence / 100).toFixed(2)}</>}
+              {selected && <>{selected.qualification} {selected.subject} ({selected.board}), £{(selected.pricePence / 100).toFixed(2)}</>}
             </DialogDescription>
           </DialogHeader>
 

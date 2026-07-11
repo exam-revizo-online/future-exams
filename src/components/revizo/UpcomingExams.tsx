@@ -41,7 +41,7 @@ export function UpcomingExams() {
             The next dates <span className="font-serif italic text-gradient">that matter</span>
           </h2>
           <p className="mt-4 text-body-lg text-muted-foreground">
-            Sign in to see your personal exam timetable — days, hours and minutes counted for every paper you sit.
+            Sign in to see your personal exam timetable, days, hours and minutes counted for every paper you sit.
           </p>
         </div>
         <Button asChild variant="outline" size="lg">

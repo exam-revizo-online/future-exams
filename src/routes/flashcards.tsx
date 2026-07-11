@@ -18,9 +18,9 @@ import { Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/flashcards")({
   head: () => ({
     meta: [
-      { title: "AI Flashcard Generator — Revizo" },
+      { title: "AI Flashcard Generator, Revizo" },
       { name: "description", content: "Generate exam-ready flashcards for any GCSE, A-Level, BTEC or T-Level topic with Revizo's AI. Study, save and revise." },
-      { property: "og:title", content: "AI Flashcard Generator — Revizo" },
+      { property: "og:title", content: "AI Flashcard Generator, Revizo" },
       { property: "og:description", content: "Generate exam-ready flashcards for any UK exam topic with Revizo's AI." },
       { property: "og:url", content: "https://examrevizo.online/flashcards" },
     ],
@@ -244,7 +244,7 @@ function FlashcardsPage() {
                     <div className={`flip-card-inner ${flipped ? "is-flipped" : ""} min-h-[260px]`}>
                       <div className="flip-card-face rounded-2xl border border-border bg-gradient-to-br from-card to-card/60 p-8 shadow-md">
                         <div className="absolute top-4 right-4 text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1">
-                          <RotateCw className="w-3 h-3" /> Front — tap to flip
+                          <RotateCw className="w-3 h-3" /> Front, tap to flip
                         </div>
                         <div className="text-center max-w-prose">
                           <p className="text-2xl font-semibold leading-snug"><MathText>{card.front}</MathText></p>
@@ -255,7 +255,7 @@ function FlashcardsPage() {
                       </div>
                       <div className="flip-card-face flip-card-back rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 to-card p-8 shadow-md">
                         <div className="absolute top-4 right-4 text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1">
-                          <RotateCw className="w-3 h-3" /> Back — tap to flip
+                          <RotateCw className="w-3 h-3" /> Back, tap to flip
                         </div>
                         <div className="text-center max-w-prose">
                           <p className="text-lg leading-snug"><MathText>{card.back}</MathText></p>

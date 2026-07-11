@@ -11,7 +11,7 @@ import {
 } from "@/lib/email/preferences.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/email-tests")({
-  head: () => ({ meta: [{ title: "Admin · Email tests — Revizo" }] }),
+  head: () => ({ meta: [{ title: "Admin · Email tests, Revizo" }] }),
   component: EmailTestsAdminPage,
 });
 

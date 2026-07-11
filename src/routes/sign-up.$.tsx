@@ -5,7 +5,7 @@ import { Logo } from "@/components/revizo/Logo";
 export const Route = createFileRoute("/sign-up/$")({
   head: () => ({
     meta: [
-      { title: "Sign up — Revizo" },
+      { title: "Sign up, Revizo" },
       { name: "description", content: "Create your Revizo account to track UK exam countdowns and unlock premium revision tools." },
     ],
   }),

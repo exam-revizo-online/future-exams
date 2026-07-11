@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 import { setMyThemePreference } from "@/lib/theme.functions";
 
-// Revizo is dark-only. The old "light" and "system" options were removed —
+// Revizo is dark-only. The old "light" and "system" options were removed, 
 // a bright white theme doesn't suit the brand. We keep the same public API
 // so downstream code compiles, but every value resolves to "dark".
 export type ThemeChoice = "dark";

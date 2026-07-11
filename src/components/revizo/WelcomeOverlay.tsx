@@ -74,7 +74,7 @@ export function WelcomeOverlay() {
     localStorage.setItem(key, "1");
     setShow(true);
     playWelcomeChime();
-    // Fire-and-forget welcome email — server gates on welcome_sent_at so it
+    // Fire-and-forget welcome email, server gates on welcome_sent_at so it
     // never double-sends and failures are logged, not thrown.
     fireWelcome().catch(() => {});
     const t = setTimeout(() => setShow(false), 3200);

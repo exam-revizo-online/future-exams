@@ -8,7 +8,7 @@ import { UPDATES, LATEST_UPDATE_ID, type UpdateStatus } from "@/lib/updates";
 export const Route = createFileRoute("/updates")({
   head: () => ({
     meta: [
-      { title: "Updates — Revizo" },
+      { title: "Updates, Revizo" },
       { name: "description", content: "See what's new, what's improved and what we're building next for Revizo." },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/updates" }],

@@ -22,7 +22,7 @@ export async function ensurePdfForPurchase(opts: {
   const label = row.paper_label ?? "Revizo Predicted Paper";
   const boardMatch = label.match(/\(([^)]+)\)/);
   const board = boardMatch?.[1]?.split(",")[0].trim() || "AQA";
-  const subjectMatch = label.match(/^(?:GCSE|A-Level|AS-Level)\s+([^()—-]+)/i);
+  const subjectMatch = label.match(/^(?:GCSE|A-Level|AS-Level)\s+([^(), -]+)/i);
   const subject = subjectMatch?.[1].trim() || "Revision";
   const tier = /foundation/i.test(label) ? "Foundation" : "Higher";
 

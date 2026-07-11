@@ -9,10 +9,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/timetable")({
   head: () => ({
     meta: [
-      { title: "Exam Timetable — Revizo" },
+      { title: "Exam Timetable, Revizo" },
       { name: "description", content: "Live UK exam timetable across GCSE, A-Level, BTEC, T-Level and more. Past exams auto-archived." },
-      { property: "og:title", content: "Exam Timetable — Revizo" },
-      { property: "og:description", content: "Live UK exam timetable for GCSE, A-Level, BTEC and T-Level — always up to date." },
+      { property: "og:title", content: "Exam Timetable, Revizo" },
+      { property: "og:description", content: "Live UK exam timetable for GCSE, A-Level, BTEC and T-Level, always up to date." },
       { property: "og:url", content: "https://examrevizo.online/timetable" },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/timetable" }],
@@ -75,7 +75,7 @@ function TimetablePage() {
         <div className="mt-4 glass rounded-3xl overflow-hidden">
           {list.length === 0 ? (
             <div className="p-8 text-center text-sm text-muted-foreground">
-              {tab === "upcoming" ? "No upcoming exams loaded yet." : "No archived exams yet — they'll appear here once their exam date passes."}
+              {tab === "upcoming" ? "No upcoming exams loaded yet." : "No archived exams yet, they'll appear here once their exam date passes."}
             </div>
           ) : (
             <table className="w-full text-sm">

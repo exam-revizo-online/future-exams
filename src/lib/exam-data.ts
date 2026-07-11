@@ -1,4 +1,4 @@
-// Revizo exam data — real curated UK exam content.
+// Revizo exam data, real curated UK exam content.
 // Past papers link to the official exam board archives.
 // Predicted papers are Revizo-created (see predictedPapers below + Stripe products).
 
@@ -19,7 +19,7 @@ export interface Exam {
 }
 
 // Real UK 2026 exam window (representative dates from JCQ/board provisional series).
-// These are starter dates — production data comes from the exam_timetables table.
+// These are starter dates, production data comes from the exam_timetables table.
 export const upcomingExams: Exam[] = [
   { id: "u1", board: "Edexcel", qualification: "GCSE", subject: "Mathematics", paperName: "Paper 1 (Non-Calculator)", paperCode: "1MA1/1H", date: "2026-05-14T09:00:00+01:00", durationMins: 90, source: "qualifications.pearson.com", lastUpdated: "2026-04-01", status: "live" },
   { id: "u2", board: "AQA", qualification: "GCSE", subject: "English Literature", paperName: "Paper 1: Shakespeare & 19th-century novel", paperCode: "8702/1", date: "2026-05-15T09:00:00+01:00", durationMins: 105, source: "aqa.org.uk", lastUpdated: "2026-04-01", status: "live" },
@@ -36,10 +36,10 @@ export const qualifications = [
   { name: "BTEC", desc: "Vocational learning with real-world skills.", color: "from-emerald-500 to-teal-400", icon: "🛠" },
   { name: "T-Level", desc: "Industry-focused qualifications for your future.", color: "from-pink-500 to-rose-400", icon: "⚡" },
   { name: "Functional Skills", desc: "Master the essentials with confidence.", color: "from-amber-500 to-orange-400", icon: "✍️" },
-  { name: "Cambridge Nationals", desc: "OCR Cambridge Nationals — practical, applied learning.", color: "from-fuchsia-500 to-pink-400", icon: "🧪" },
-  { name: "Cambridge Technicals", desc: "OCR Cambridge Technicals — Level 2 & 3.", color: "from-violet-500 to-indigo-400", icon: "🛠" },
-  { name: "EPQ", desc: "Extended Project Qualification — independent research.", color: "from-amber-500 to-orange-400", icon: "📚" },
-  { name: "Core Maths", desc: "Level 3 Core Maths — applied numeracy.", color: "from-sky-500 to-cyan-400", icon: "🔢" },
+  { name: "Cambridge Nationals", desc: "OCR Cambridge Nationals, practical, applied learning.", color: "from-fuchsia-500 to-pink-400", icon: "🧪" },
+  { name: "Cambridge Technicals", desc: "OCR Cambridge Technicals, Level 2 & 3.", color: "from-violet-500 to-indigo-400", icon: "🛠" },
+  { name: "EPQ", desc: "Extended Project Qualification, independent research.", color: "from-amber-500 to-orange-400", icon: "📚" },
+  { name: "Core Maths", desc: "Level 3 Core Maths, applied numeracy.", color: "from-sky-500 to-cyan-400", icon: "🔢" },
   { name: "International A-Level", desc: "CIE & Edexcel International tracks.", color: "from-sky-500 to-cyan-400", icon: "🌐" },
   { name: "Scottish Highers", desc: "Track every paper across SQA.", color: "from-sky-500 to-blue-400", icon: "🏔" },
   { name: "IB Diploma", desc: "International rigour, organised.", color: "from-violet-500 to-purple-400", icon: "🌍" },
@@ -50,7 +50,7 @@ export const examBoards = [
   "AQA", "Edexcel", "OCR", "WJEC", "Eduqas", "CCEA", "SQA", "Cambridge International",
 ];
 
-// Official exam board past paper archive pages — used as 'browse full archive' fallback.
+// Official exam board past paper archive pages, used as 'browse full archive' fallback.
 export const boardPapersUrl: Record<string, string> = {
   "AQA": "https://www.aqa.org.uk/find-past-papers-and-mark-schemes",
   "Edexcel": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html",
@@ -235,7 +235,7 @@ export const pastPapers: PastPaper[] = [
     "https://filestore.aqa.org.uk/sample-papers-and-mark-schemes/2023/june/AQA-13501-MS-JUN23.PDF"),
 ];
 
-// Predicted papers — these IDs match the Stripe products in the payments dashboard.
+// Predicted papers, these IDs match the Stripe products in the payments dashboard.
 export interface PredictedPaper {
   id: string;            // matches DB row id once seeded
   priceId: string;       // Stripe price_id for checkout

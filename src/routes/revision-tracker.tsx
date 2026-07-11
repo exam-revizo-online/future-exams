@@ -17,10 +17,10 @@ import { computeReadiness } from "@/lib/readiness";
 export const Route = createFileRoute("/revision-tracker")({
   head: () => ({
     meta: [
-      { title: "Revision Tracker — Revizo" },
-      { name: "description", content: "Guided study log — capture subject, topic, confidence and past paper scores so Revizo can measure how ready you really are." },
-      { property: "og:title", content: "Revision Tracker — Revizo" },
-      { property: "og:description", content: "Guided revision log — daily streaks, subject mastery, and honest readiness insights." },
+      { title: "Revision Tracker, Revizo" },
+      { name: "description", content: "Guided study log, capture subject, topic, confidence and past paper scores so Revizo can measure how ready you really are." },
+      { property: "og:title", content: "Revision Tracker, Revizo" },
+      { property: "og:description", content: "Guided revision log, daily streaks, subject mastery, and honest readiness insights." },
       { property: "og:url", content: "https://examrevizo.online/revision-tracker" },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/revision-tracker" }],
@@ -134,7 +134,7 @@ function RevisionTrackerPage() {
           <p className="hairline text-sm text-muted-foreground mb-4">Progress</p>
           <h1 className="text-h1 font-serif tracking-[-0.01em]">Revision Tracker</h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Log a guided session — Revizo turns your revision into an honest readiness score.
+            Log a guided session, Revizo turns your revision into an honest readiness score.
           </p>
           {!user && (
             <p className="mt-3 text-sm text-muted-foreground">
@@ -223,7 +223,7 @@ function RevisionTrackerPage() {
             {heatmap.map((d) => (
               <div
                 key={d.iso}
-                title={`${d.iso} — ${d.mins}m`}
+                title={`${d.iso}, ${d.mins}m`}
                 className={`aspect-square rounded-[4px] ${shade(d.mins)}`}
               />
             ))}

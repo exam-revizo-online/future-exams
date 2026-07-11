@@ -32,7 +32,7 @@ export function PaperPreviewModal({ paper, onOpenChange }: Props) {
       <DialogContent className="max-w-3xl w-[calc(100vw-1.5rem)] p-0 glass-strong border-border/60 max-h-[90vh] flex flex-col overflow-hidden">
         {paper && (
           <>
-            {/* Header — embedded, not floating */}
+            {/* Header, embedded, not floating */}
             <DialogHeader className="px-5 pt-5 pb-3 border-b border-border/40 shrink-0">
               <DialogTitle className="text-lg md:text-xl pr-8 leading-tight">
                 {paper.subject}
@@ -43,7 +43,7 @@ export function PaperPreviewModal({ paper, onOpenChange }: Props) {
 
               <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                 <Info label="Paper" value={paper.paper} />
-                <Info label="Code" value={paper.paperNumber ?? "—"} />
+                <Info label="Code" value={paper.paperNumber ?? ", "} />
                 <Info label="Year" value={String(paper.year)} />
                 <Info label="Board" value={paper.board} />
                 {tier && <Info label="Tier" value={tier} />}
@@ -82,11 +82,11 @@ export function PaperPreviewModal({ paper, onOpenChange }: Props) {
 
               <p className="text-[11px] text-muted-foreground">
                 Source: <span className="text-foreground/80">official {paper.board} archive</span>.
-                Revizo links to authentic exam board materials — we do not host or redistribute exam papers.
+                Revizo links to authentic exam board materials, we do not host or redistribute exam papers.
               </p>
             </div>
 
-            {/* Footer — always visible, never overlaps PDF */}
+            {/* Footer, always visible, never overlaps PDF */}
             <div className="px-5 py-3 border-t border-border/40 flex flex-wrap gap-2 shrink-0 bg-background/30 backdrop-blur-sm">
               <Button asChild size="sm" className="bg-brand-gradient border-0">
                 <a href={paper.url} target="_blank" rel="noopener noreferrer">

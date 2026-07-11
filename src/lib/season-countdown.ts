@@ -15,7 +15,7 @@ function makeEvents(year: number): SeasonEvent[] {
       id: "mocks",
       label: "Mock Exam Countdown",
       note: "Mock exam season begins",
-      // 1 March — typical UK mock season kickoff
+      // 1 March, typical UK mock season kickoff
       date: new Date(Date.UTC(year, 2, 1, 9, 0)).toISOString(),
     },
     {
@@ -29,7 +29,7 @@ function makeEvents(year: number): SeasonEvent[] {
       id: "results",
       label: "Results Day Countdown",
       note: "A-Level, T-Level, BTEC & GCSE results",
-      // A-Level results: 3rd Thursday of August — use 14 Aug as anchor
+      // A-Level results: 3rd Thursday of August, use 14 Aug as anchor
       date: new Date(Date.UTC(year, 7, 14, 8, 0)).toISOString(),
     },
     {

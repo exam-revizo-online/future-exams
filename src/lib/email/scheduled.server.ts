@@ -5,7 +5,7 @@
  * Picks a small batch of eligible users per kind, rotates the variant,
  * sends through `sendAppEmail`, and updates `email_preferences` state.
  *
- * Safe by design: errors are caught per user — one bad send never breaks
+ * Safe by design: errors are caught per user, one bad send never breaks
  * the whole batch. Frequency caps are enforced in SQL.
  */
 

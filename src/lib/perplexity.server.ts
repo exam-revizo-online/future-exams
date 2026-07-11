@@ -1,7 +1,7 @@
 /**
  * Perplexity knowledge layer for EduOwl.
  *
- * Perplexity is used ONLY as an external research/knowledge lookup — it never
+ * Perplexity is used ONLY as an external research/knowledge lookup, it never
  * touches Revizo's own intelligence (progress, estimated grades, readiness,
  * streaks, weak topics, revision plans). Those stay on Revizo's data + algos.
  */
@@ -41,7 +41,7 @@ export interface PerplexityKnowledge {
 /**
  * Run a focused knowledge lookup via Perplexity Sonar.
  * Returns a compact, citation-backed summary EduOwl can weave into its reply.
- * Never throws — a failure just returns null so EduOwl falls back to normal
+ * Never throws, a failure just returns null so EduOwl falls back to normal
  * Revizo reasoning.
  */
 export async function perplexityKnowledgeLookup(

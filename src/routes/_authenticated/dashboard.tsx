@@ -95,7 +95,7 @@ function ExamCountdownCard({
 }) {
   const { days, hours, mins, secs } = useCountdown(exam.date);
   if (!hasExam) {
-    // Empty state — do NOT render 00:00:00.
+    // Empty state, do NOT render 00:00:00.
     return (
       <div className="glass rounded-3xl p-6">
         <div className="font-semibold flex items-center gap-2 mb-1">
@@ -109,7 +109,7 @@ function ExamCountdownCard({
         </Button>
         <div className="mt-4 pt-4 border-t border-border/40">
           <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
-            Meanwhile — results day
+            Meanwhile, results day
           </div>
           <ResultsDayCountdown className="!inline-flex" />
         </div>
@@ -137,7 +137,7 @@ function ExamCountdownCard({
       </div>
       <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between gap-2 flex-wrap">
         <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-          Then — results day
+          Then, results day
         </span>
         <ResultsDayCountdown className="!inline-flex" />
       </div>
@@ -234,7 +234,7 @@ function BundleTeaser({
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — Revizo" },
+      { title: "Dashboard, Revizo" },
       { name: "description", content: "Your Revizo control centre: today's focus, exam countdowns, subjects, unlocked papers and revision tools." },
     ],
   }),
@@ -330,7 +330,7 @@ function Dashboard() {
               </span>
             </h1>
             <p className="text-muted-foreground mt-2 text-sm max-w-lg">
-              Your revision control centre — today's focus, countdowns, subjects and tools in one place.
+              Your revision control centre, today's focus, countdowns, subjects and tools in one place.
             </p>
           </div>
           <div className="hidden md:flex items-center gap-2">
@@ -343,7 +343,7 @@ function Dashboard() {
           </div>
         </header>
 
-        {/* ── Grade Verdict — the headline insight ───────────────── */}
+        {/* ── Grade Verdict, the headline insight ───────────────── */}
         <section className="animate-in fade-in slide-in-from-bottom-3 duration-700">
           <GradeVerdict />
         </section>
@@ -510,7 +510,7 @@ function Dashboard() {
               <EduOwlEmpty
                 variant="inline"
                 title="No papers unlocked yet."
-                description="Predicted papers stay in your account forever after purchase — always available for re-download."
+                description="Predicted papers stay in your account forever after purchase, always available for re-download."
                 action={
                   <Button asChild size="sm" className="bg-brand-gradient border-0">
                     <Link to="/predicted">Browse predicted papers</Link>
@@ -533,7 +533,7 @@ function Dashboard() {
                   </div>
                 ))}
                 <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1">
-                  <ShieldCheck className="h-3 w-3" /> Digital download — see refund policy for details.
+                  <ShieldCheck className="h-3 w-3" /> Digital download, see refund policy for details.
                 </p>
               </div>
             )}

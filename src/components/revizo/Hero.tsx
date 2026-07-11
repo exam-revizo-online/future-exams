@@ -29,7 +29,7 @@ export function Hero() {
           </h1>
 
           <p className="mt-6 max-w-xl text-body-lg text-muted-foreground">
-            Revizo tracks your topics, predicts your grade, and tells you the single most useful thing to study today —
+            Revizo tracks your topics, predicts your grade, and tells you the single most useful thing to study today, 
             not a wall of PDFs.
           </p>
 

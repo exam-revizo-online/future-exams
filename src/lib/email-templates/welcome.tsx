@@ -15,11 +15,11 @@ interface Props {
 }
 
 const Email: React.FC<Props> = ({ firstName }) => (
-  <RevizoEmailShell preview="Welcome to Revizo — let's start revising smarter.">
+  <RevizoEmailShell preview="Welcome to Revizo, let's start revising smarter.">
     <RevizoBadge>Welcome</RevizoBadge>
     <RevizoHeading>{firstName ? `Welcome to Revizo, ${firstName}` : "Welcome to Revizo"}</RevizoHeading>
     <RevizoText>
-      You're in. Revizo is built to help UK students revise smarter — with live exam
+      You're in. Revizo is built to help UK students revise smarter, with live exam
       countdowns, past papers, predicted papers, flashcards, and tools that keep your
       revision focused.
     </RevizoText>

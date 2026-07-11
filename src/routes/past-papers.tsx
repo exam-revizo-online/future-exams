@@ -36,9 +36,9 @@ export const Route = createFileRoute("/past-papers")({
   }),
   head: () => ({
     meta: [
-      { title: "Past Papers — Revizo" },
+      { title: "Past Papers, Revizo" },
       { name: "description", content: "Search official UK exam board past papers, mark schemes and examiner reports by qualification, subject, year and board." },
-      { property: "og:title", content: "Past Papers — Revizo" },
+      { property: "og:title", content: "Past Papers, Revizo" },
       { property: "og:description", content: "Free UK GCSE, A-Level, BTEC and T-Level past papers, mark schemes and examiner reports." },
       { property: "og:url", content: "https://examrevizo.online/past-papers" },
     ],
@@ -171,7 +171,7 @@ function PastPapersPage() {
               </div>
               <div>
                 <div className="font-semibold text-sm">Past papers are free for everyone</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Browse and download official papers and mark schemes — no account needed. Sign up to save favourites and unlock predicted papers.</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Browse and download official papers and mark schemes, no account needed. Sign up to save favourites and unlock predicted papers.</div>
               </div>
             </div>
             <div className="flex gap-2 shrink-0">
@@ -182,7 +182,7 @@ function PastPapersPage() {
         )}
 
 
-        {/* Trending — only shown when the user hasn't searched yet */}
+        {/* Trending, only shown when the user hasn't searched yet */}
         {!isSearching && (
           <div className="mt-8">
             <h2 className="font-semibold flex items-center gap-2 mb-3"><TrendingUp className="h-4 w-4 text-warning" /> Popular this week</h2>
@@ -199,7 +199,7 @@ function PastPapersPage() {
           </div>
         )}
 
-        {/* Results — grouped by subject so a subject search surfaces every board together */}
+        {/* Results, grouped by subject so a subject search surfaces every board together */}
         {isSearching && (
           <div className="mt-8">
             <div className="flex items-center justify-between mb-4">

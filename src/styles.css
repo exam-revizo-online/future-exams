@@ -121,7 +121,7 @@
 }
 
 /* ============================================================
-   DARK THEME — premium navy glassmorphism Revizo look
+   DARK THEME, premium navy glassmorphism Revizo look
    ============================================================ */
 .dark {
   --background: oklch(0.13 0.03 265);
@@ -443,7 +443,7 @@
   color: var(--color-muted-foreground);
 }
 
-/* Section rhythm — vertical breathing room that scales with viewport. */
+/* Section rhythm, vertical breathing room that scales with viewport. */
 @utility section-y {
   padding-block: clamp(3.5rem, 8vw, 7rem);
 }
@@ -456,7 +456,7 @@
   max-width: 80rem;
 }
 
-/* Thin gradient hairline separator — replaces harsh borders between sections. */
+/* Thin gradient hairline separator, replaces harsh borders between sections. */
 @utility hairline {
   height: 1px;
   border: 0;
@@ -483,7 +483,7 @@
   }
 }
 
-/* Aurora backdrop — a single, controlled ambient light for hero-class surfaces. */
+/* Aurora backdrop, a single, controlled ambient light for hero-class surfaces. */
 @utility aurora {
   position: absolute;
   inset: 0;
@@ -495,7 +495,7 @@
   mask-image: radial-gradient(ellipse 100% 80% at 50% 30%, black, transparent 90%);
 }
 
-/* Premium button feel — used with .btn-premium on top of shadcn Button. */
+/* Premium button feel, used with .btn-premium on top of shadcn Button. */
 @utility btn-premium {
   position: relative;
   overflow: hidden;

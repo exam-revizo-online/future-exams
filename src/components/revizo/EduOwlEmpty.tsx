@@ -11,13 +11,13 @@ import type { ReactNode } from "react";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 
 type Props = {
-  /** Short heading — a single line the owl "says". */
+  /** Short heading, a single line the owl "says". */
   title: string;
   /** Optional supporting line. Keep it under ~120 chars. */
   description?: string;
   /** Optional CTA (usually a shadcn <Button asChild><Link/></Button>). */
   action?: ReactNode;
-  /** Owl size — defaults to a compact 72px for card use. */
+  /** Owl size, defaults to a compact 72px for card use. */
   owlSize?: number;
   /** Extra classes for the outer container. */
   className?: string;

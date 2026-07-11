@@ -1,7 +1,7 @@
 /**
  * EduOwl 3D-style illustrated mascot.
  * Pure SVG, static in place. The only motion is a calm, occasional
- * eye blink — no floating, no head bob, no wing flap, no parallax.
+ * eye blink, no floating, no head bob, no wing flap, no parallax.
  */
 import { useEffect, useState } from "react";
 

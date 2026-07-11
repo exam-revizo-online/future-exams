@@ -64,7 +64,7 @@ async function sendTicketEmail(opts: {
   const lovableKey = process.env.LOVABLE_API_KEY;
   const resendKey = process.env.RESEND_API_KEY;
   if (!lovableKey || !resendKey) {
-    console.warn("[support-ticket] missing LOVABLE_API_KEY or RESEND_API_KEY — skipping email");
+    console.warn("[support-ticket] missing LOVABLE_API_KEY or RESEND_API_KEY, skipping email");
     return false;
   }
   const isLogin = /login|sign[\s-]?in|password|account/i.test(opts.message);
@@ -123,7 +123,7 @@ export const createSupportTicket = createServerFn({ method: "POST" })
     const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? "unknown"; } catch { return "unknown"; } })();
     checkTicketRate(ip);
 
-    // Derive identity from a verified bearer token only — never trust client-supplied userId.
+    // Derive identity from a verified bearer token only, never trust client-supplied userId.
     const verifiedUserId = await tryGetClerkUserId();
     const loggedIn = !!verifiedUserId;
 
@@ -305,7 +305,7 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
     if (lovableKey && resendKey) {
       const html = `
         <div style="font-family: -apple-system, Segoe UI, Roboto, sans-serif; color: #111; max-width: 640px;">
-          <h2 style="margin:0 0 8px">Revizo Support — Escalation</h2>
+          <h2 style="margin:0 0 8px">Revizo Support, Escalation</h2>
           <p style="color:#666;margin:0 0 12px">Ticket: <strong>${esc(ticketId)}</strong> · Category: <strong>${esc(data.category)}</strong></p>
           <table style="border-collapse:collapse;width:100%;font-size:14px">
             <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Signed in</strong></td><td style="padding:6px 8px">${loggedIn ? "yes" : "no"}</td></tr>
@@ -331,7 +331,7 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
             from: "Revizo Support <noreply@examrevizo.online>",
             to: [SUPPORT_EMAIL],
             reply_to: data.userEmail || undefined,
-            subject: `[${ticketId}] Escalation (${data.category}) — needs human`,
+            subject: `[${ticketId}] Escalation (${data.category}), needs human`,
             html,
           }),
         });

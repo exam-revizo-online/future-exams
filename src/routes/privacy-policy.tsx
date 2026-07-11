@@ -7,17 +7,17 @@ import { ShieldCheck, Cookie, Lock, CreditCard, Mail, Trash2 } from "lucide-reac
 export const Route = createFileRoute("/privacy-policy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Revizo" },
+      { title: "Privacy Policy, Revizo" },
       {
         name: "description",
         content:
-          "How Revizo collects, uses, and protects student data — account info, purchases through Stripe, cookies, and support messages.",
+          "How Revizo collects, uses, and protects student data, account info, purchases through Stripe, cookies, and support messages.",
       },
-      { property: "og:title", content: "Privacy Policy — Revizo" },
+      { property: "og:title", content: "Privacy Policy, Revizo" },
       {
         property: "og:description",
         content:
-          "Plain-English privacy policy for Revizo — the UK student revision platform.",
+          "Plain-English privacy policy for Revizo, the UK student revision platform.",
       },
       { property: "og:url", content: "https://examrevizo.online/privacy-policy" },
     ],
@@ -65,7 +65,7 @@ function PrivacyPolicyPage() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Last updated: {lastUpdated}. Written in plain English for UK
-          students. Revizo is an independent revision platform — we take your
+          students. Revizo is an independent revision platform, we take your
           privacy seriously and only collect what we actually need.
         </p>
 
@@ -77,26 +77,26 @@ function PrivacyPolicyPage() {
             </p>
             <ul className="list-disc pl-5 space-y-1">
               <li>
-                <strong className="text-foreground">Account data</strong> — your
+                <strong className="text-foreground">Account data</strong>, your
                 name, email, and optional profile details (year group, exam
                 board, subjects) so we can personalise your dashboard.
               </li>
               <li>
-                <strong className="text-foreground">Login &amp; authentication data</strong> — session tokens and sign-in
+                <strong className="text-foreground">Login &amp; authentication data</strong>, session tokens and sign-in
                 metadata used to keep you signed in securely.
               </li>
               <li>
-                <strong className="text-foreground">Purchase &amp; payment data</strong> — order records for predicted
+                <strong className="text-foreground">Purchase &amp; payment data</strong>, order records for predicted
                 papers and bundles. All card details are handled directly by
                 Stripe; Revizo never sees or stores your full card number.
               </li>
               <li>
-                <strong className="text-foreground">Cookies &amp; local storage</strong> — essential cookies for login,
+                <strong className="text-foreground">Cookies &amp; local storage</strong>, essential cookies for login,
                 security and checkout, plus optional analytics only if you
                 accept them.
               </li>
               <li>
-                <strong className="text-foreground">Support messages</strong> — anything you send us via the support
+                <strong className="text-foreground">Support messages</strong>, anything you send us via the support
                 widget or contact forms, so we can help you.
               </li>
             </ul>
@@ -109,7 +109,7 @@ function PrivacyPolicyPage() {
               <li>Keep the site secure and prevent misuse.</li>
               <li>
                 Send you revision reminders and exam updates only if you have
-                opted in — you can turn these off any time in Settings.
+                opted in, you can turn these off any time in Settings.
               </li>
               <li>Improve the platform based on aggregated, anonymous usage data.</li>
             </ul>
@@ -132,7 +132,7 @@ function PrivacyPolicyPage() {
           <Section icon={Cookie} title="Cookies">
             <p>
               Revizo uses minimal cookies. Essential cookies are required for
-              login, security, purchases and basic site functionality — these
+              login, security, purchases and basic site functionality, these
               cannot be turned off. Optional cookies are only used for analytics
               to help us improve pages, and you can accept, reject or change
               them any time.
@@ -164,8 +164,8 @@ function PrivacyPolicyPage() {
 
           <Section icon={CreditCard} title="Refunds on digital purchases">
             <p>
-              All digital purchases — including predicted papers, bundles and
-              downloads — are non-refundable once the content has been
+              All digital purchases, including predicted papers, bundles and
+              downloads, are non-refundable once the content has been
               accessed or delivered, except where required by law. We may
               still consider refunds for duplicate payments, verified
               technical delivery failures, or cases where the purchased

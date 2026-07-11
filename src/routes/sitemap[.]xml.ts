@@ -30,7 +30,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           const bundles = (await listBundles()) as Array<{ slug: string }>;
           for (const b of bundles) entries.push({ path: `/bundles/${b.slug}`, changefreq: "weekly", priority: "0.7" });
         } catch {
-          // ignore — keep static entries
+          // ignore, keep static entries
         }
 
         const urls = entries.map((e) =>

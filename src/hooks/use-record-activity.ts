@@ -15,7 +15,7 @@ const SENT_KEY = "revizo:streak:sentToday";
 
 /**
  * Records a meaningful revision action once per day, per kind, for signed-in users.
- * Safe to call from any page mount. Best-effort — never throws.
+ * Safe to call from any page mount. Best-effort, never throws.
  */
 export function useRecordActivity(kind: ActivityKind) {
   const { user } = useAuth();

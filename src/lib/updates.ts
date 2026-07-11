@@ -23,12 +23,12 @@ export const UPDATES: UpdateEntry[] = [
     date: "11 July 2026",
     status: "New",
     summary:
-      "EduOwl now streams replies as they're generated — you can start reading straight away, just like modern AI chats.",
+      "EduOwl now streams replies as they're generated, you can start reading straight away, just like modern AI chats.",
     features: [
       { icon: "⚡", title: "Live word-by-word streaming responses", tag: "New" },
       { icon: "💭", title: "\"EduOwl is thinking…\" indicator before the first words", tag: "Improved" },
       { icon: "📝", title: "Markdown formatting (headings, lists, bold, code) preserved while streaming", tag: "New" },
-      { icon: "🚀", title: "Removed artificial typing delay — replies feel instant", tag: "Improved" },
+      { icon: "🚀", title: "Removed artificial typing delay, replies feel instant", tag: "Improved" },
       { icon: "🔌", title: "Graceful handling of network interruptions (no duplicated text)", tag: "Fixed" },
       { icon: "📜", title: "Smooth auto-scroll as new text arrives", tag: "Improved" },
     ],
@@ -42,8 +42,8 @@ export const UPDATES: UpdateEntry[] = [
       "A tidy-up pass across the site: a calmer EduOwl mascot, a cleaner dashboard, dark-only theme, smarter exam countdowns and a friendlier bundle experience.",
     features: [
       { icon: "🦉", title: "EduOwl now sits still (calm blinking only)", tag: "Improved" },
-      { icon: "🌙", title: "Removed the light theme — Revizo is now dark-only", tag: "Improved" },
-      { icon: "📦", title: "Bundle cards simplified — no more duplicate View Details button", tag: "Improved" },
+      { icon: "🌙", title: "Removed the light theme, Revizo is now dark-only", tag: "Improved" },
+      { icon: "📦", title: "Bundle cards simplified, no more duplicate View Details button", tag: "Improved" },
       { icon: "⏱️", title: "Past exams no longer appear in Upcoming Exams", tag: "Fixed" },
       { icon: "🎉", title: "Dashboard now shows the next Results Day countdown", tag: "New" },
       { icon: "🧭", title: "Start Revising sends signed-in users straight to their dashboard", tag: "Improved" },
@@ -115,7 +115,7 @@ export const UPDATES: UpdateEntry[] = [
   {
     id: "nav-support-2026-06-13",
     title: "Navigation, Support & Settings",
-    date: "13–14 June 2026",
+    date: "13, 14 June 2026",
     status: "Improved",
     summary:
       "Revizo's navigation, support experience, and settings were improved to make the platform easier to use.",

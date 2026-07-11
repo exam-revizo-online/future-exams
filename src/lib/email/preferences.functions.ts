@@ -94,7 +94,7 @@ export const updateMyEmailPreferences = createServerFn({ method: "POST" })
   });
 
 /**
- * Send the welcome email once per user. Safe to call on every sign-in —
+ * Send the welcome email once per user. Safe to call on every sign-in, 
  * `welcome_sent_at` gates the actual send. Welcome is treated as
  * transactional (always sent), but we still honour the master switch so a
  * user who has disabled Revizo app emails before the welcome fires won't
@@ -112,7 +112,7 @@ export const triggerWelcomeEmailIfNew = createServerFn({ method: "POST" })
       .maybeSingle();
     if (pref?.welcome_sent_at) return { ok: true, skipped: true };
     if (pref && pref.app_emails_enabled === false) {
-      // Honour master switch — still record so we don't keep checking.
+      // Honour master switch, still record so we don't keep checking.
       await supabaseAdmin
         .from("email_preferences")
         .upsert(
@@ -199,7 +199,7 @@ export const sendTestEmail = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const userId = context.userId as string;
 
-    // Hard admin gate — only admins may trigger arbitrary test sends.
+    // Hard admin gate, only admins may trigger arbitrary test sends.
     const { data: roleRow } = await supabaseAdmin
       .from("user_roles")
       .select("role")

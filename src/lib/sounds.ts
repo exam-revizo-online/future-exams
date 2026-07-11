@@ -1,4 +1,4 @@
-// Lightweight WebAudio-based chat sound effects. No assets, no autoplay issues —
+// Lightweight WebAudio-based chat sound effects. No assets, no autoplay issues, 
 // only fires after a user gesture (clicking Send / opening the widget).
 
 const MUTE_KEY = "revizo-chat-muted";
