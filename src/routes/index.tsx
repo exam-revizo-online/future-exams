@@ -46,11 +46,12 @@ function Index() {
         <Qualifications />
         <Subjects />
         <FeatureShowcase />
-        <PredictedPapers />
         <PastPapers />
         <WeeklyLeague />
         <SocialProof />
+        <PredictedPapers />
         <FAQ />
+
 
       </main>
       <Footer />
