@@ -20,7 +20,7 @@ import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integration
 import { supabase } from "@/integrations/supabase/client";
 import { qualifications, examBoards } from "@/lib/exam-data";
 import { ALL_SUBJECTS } from "@/lib/channels";
-import { updateProfile, setUsername, deleteMyAccount, getAvatarUploadUrl } from "@/lib/profile.functions";
+import { updateProfile, setUsername, deleteMyAccount, getAvatarUploadUrl, getAvatarReadUrl } from "@/lib/profile.functions";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Settings — Revizo" }] }),
