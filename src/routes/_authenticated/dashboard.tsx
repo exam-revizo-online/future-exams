@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { EduOwl3D } from "@/components/revizo/EduOwl3D";
+import { EduOwlEmpty } from "@/components/revizo/EduOwlEmpty";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
 import { useAuth } from "@/hooks/use-auth";
