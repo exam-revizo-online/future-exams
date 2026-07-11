@@ -63,7 +63,7 @@ function BundlesPage() {
   const [active, setActive] = useState<BundleRow | null>(null);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background aurora text-foreground">
       <Navbar />
       <main id="main-content" className="pt-28 pb-20 mx-auto max-w-7xl px-4 md:px-6">
         <header className="text-center max-w-2xl mx-auto">

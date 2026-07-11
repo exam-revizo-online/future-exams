@@ -48,7 +48,7 @@ function TimetablePage() {
   const list = tab === "upcoming" ? exams : archived;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background aurora text-foreground">
       <Navbar />
       <main className="pt-28 pb-20 mx-auto max-w-5xl px-4 md:px-6">
         <div className="flex items-center gap-3">

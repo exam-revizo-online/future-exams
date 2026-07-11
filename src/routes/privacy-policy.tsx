@@ -53,7 +53,7 @@ function Section({
 function PrivacyPolicyPage() {
   const lastUpdated = "4 July 2026";
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background aurora text-foreground">
       <Navbar />
       <main id="main-content" className="pt-28 pb-20 mx-auto max-w-3xl px-4 md:px-6">
         <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground">
