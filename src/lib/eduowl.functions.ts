@@ -112,10 +112,10 @@ export const sendEduOwlMessage = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userId } = context;
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("EduOwl is not configured. Please contact support.");
+
 
     const { prepareEduOwlTurn, finalizeEduOwlTurn } = await import("@/lib/eduowl-core.server");
     const { conversationId, messages } = await prepareEduOwlTurn({
