@@ -307,48 +307,60 @@ function Dashboard() {
     && (!profile?.subjects || profile.subjects.length === 0);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground relative">
+      <div className="aurora pointer-events-none" aria-hidden />
       <Navbar />
       <SetupPopup incomplete={setupIncomplete} />
       {/* Extra bottom padding so the floating Support/EduOwl bubbles never
           overlap the last cards. */}
-      <main className="pt-28 pb-40 mx-auto max-w-7xl px-4 md:px-6 space-y-8">
+      <main className="pt-28 pb-40 mx-auto max-w-7xl px-4 md:px-6 space-y-10 relative">
 
-        {/* 1. Welcome + quick actions */}
-        <section>
-          <div className="glass rounded-3xl p-6 md:p-8 relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <div className="absolute top-4 right-4 hidden md:block opacity-90">
-              <EduOwl3D size={90} />
+        {/* ── Welcome header ─────────────────────────────────────── */}
+        <header className="flex items-end justify-between gap-6 flex-wrap animate-in fade-in slide-in-from-bottom-2 duration-700">
+          <div className="min-w-0">
+            <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">
+              Welcome back
             </div>
-            <div className="text-sm text-muted-foreground">Welcome back</div>
-            <h1 className="text-2xl md:text-3xl font-semibold mt-1">Hi {name} 👋</h1>
+            <h1 className="text-3xl md:text-5xl font-semibold leading-[1.05] tracking-tight">
+              Hi {name},{" "}
+              <span className="font-serif italic text-gradient font-normal">
+                let's revise.
+              </span>
+            </h1>
             <p className="text-muted-foreground mt-2 text-sm max-w-lg">
-              Your revision control centre. Pick a quick action or jump straight into today's focus.
+              Your revision control centre — today's focus, countdowns, subjects and tools in one place.
             </p>
-            <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              <QuickAction to="/past-papers" icon={Play} label="Start revising" />
-              <QuickAction to="/flashcards" icon={Layers} label="Flashcards" />
-              <QuickAction to="/past-papers" icon={FileText} label="Past papers" />
-              <QuickAction to="/predicted" icon={Sparkles} label="Predicted papers" />
-              <QuickAction to="/dashboard" icon={MessageCircle} label="Ask EduOwl" />
-            </div>
           </div>
-        </section>
+          <div className="hidden md:flex items-center gap-2">
+            <Button asChild variant="outline" size="sm" className="glass border-border/60">
+              <Link to="/timetable"><Calendar className="h-3.5 w-3.5 mr-1.5" /> Timetable</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="glass border-border/60">
+              <Link to="/settings"><Settings className="h-3.5 w-3.5 mr-1.5" /> Settings</Link>
+            </Button>
+          </div>
+        </header>
 
-        {/* 2. Today's Focus + 3. Exam countdown side by side */}
-        <section className="grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 glass rounded-3xl p-6 relative overflow-hidden">
-            <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-gradient-to-br from-primary/25 to-accent/15 blur-3xl" />
+        {/* ── Bento: Today's Focus (hero) + Exam countdown ─────── */}
+        <section className="grid lg:grid-cols-3 gap-4 animate-in fade-in slide-in-from-bottom-3 duration-700">
+          <div className="lg:col-span-2 glass rounded-3xl p-6 md:p-8 relative overflow-hidden card-elevated">
+            <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-gradient-to-br from-primary/30 to-accent/20 blur-3xl" />
+            <div className="absolute top-4 right-4 hidden md:block opacity-80">
+              <EduOwl3D size={78} />
+            </div>
             <div className="relative">
-              <div className="font-semibold flex items-center gap-2 mb-1">
-                <Target className="h-4 w-4 text-primary" /> Today's Focus
+              <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-2 flex items-center gap-1.5">
+                <Target className="h-3.5 w-3.5 text-primary" /> Today's Focus
               </div>
               {focus.subject ? (
                 <>
-                  <div className="text-2xl md:text-3xl font-semibold mt-2">
-                    {focus.subject} <span className="text-muted-foreground text-lg">— {focus.task.label}</span>
+                  <div className="text-2xl md:text-4xl font-semibold leading-tight tracking-tight">
+                    {focus.subject}
+                    <span className="block font-serif italic text-muted-foreground text-lg md:text-2xl mt-1">
+                      {focus.task.label}
+                    </span>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                  <div className="mt-5 flex flex-wrap gap-2 text-xs">
                     <span className="glass-strong rounded-full px-3 py-1 flex items-center gap-1.5">
                       <Timer className="h-3 w-3 text-primary" /> {focus.task.time}
                     </span>
@@ -365,7 +377,7 @@ function Dashboard() {
                     )}
                   </div>
                   <div className="mt-6 flex flex-wrap gap-2">
-                    <Button asChild className="bg-brand-gradient border-0">
+                    <Button asChild size="hero" variant="premium">
                       <Link to={focus.task.href}>
                         <Play className="h-4 w-4 mr-2" /> Start now
                       </Link>
@@ -377,10 +389,13 @@ function Dashboard() {
                 </>
               ) : (
                 <>
+                  <div className="text-2xl md:text-3xl font-semibold leading-tight tracking-tight">
+                    Let's personalise your revision.
+                  </div>
                   <p className="text-sm text-muted-foreground mt-2 max-w-md">
-                    Add your subjects so Revizo can suggest a focused revision task each day.
+                    Add your subjects and Revizo will suggest a focused revision task each day.
                   </p>
-                  <Button asChild className="mt-4 bg-brand-gradient border-0">
+                  <Button asChild size="hero" variant="premium" className="mt-5">
                     <Link to="/settings">Add your subjects</Link>
                   </Button>
                 </>
@@ -390,16 +405,34 @@ function Dashboard() {
           <ExamCountdownCard exam={exam} hasExam={hasExam} />
         </section>
 
-        {/* 4. Your Subjects */}
+        {/* ── Quick actions rail ─────────────────────────────── */}
         <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold flex items-center gap-2">
-              <GraduationCap className="h-4 w-4 text-primary" /> Your subjects
-            </h2>
-            <Link to="/settings" className="text-xs text-primary hover:underline">Edit subjects →</Link>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <QuickAction to="/past-papers" icon={Play} label="Start revising" />
+            <QuickAction to="/flashcards" icon={Layers} label="Flashcards" />
+            <QuickAction to="/past-papers" icon={FileText} label="Past papers" />
+            <QuickAction to="/predicted" icon={Sparkles} label="Predicted papers" />
+            <QuickAction to="/dashboard" icon={MessageCircle} label="Ask EduOwl" />
+          </div>
+        </section>
+
+        <div className="hairline" />
+
+        {/* ── Your subjects ─────────────────────────────────── */}
+        <section>
+          <div className="flex items-end justify-between mb-4 gap-4">
+            <div>
+              <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                Your revision
+              </div>
+              <h2 className="text-xl md:text-2xl font-semibold tracking-tight flex items-center gap-2">
+                <GraduationCap className="h-5 w-5 text-primary" /> Subjects
+              </h2>
+            </div>
+            <Link to="/settings" className="text-xs text-primary hover:underline shrink-0">Edit subjects →</Link>
           </div>
           {userSubjects.length === 0 ? (
-            <div className="glass rounded-2xl p-6 text-center">
+            <div className="glass rounded-2xl p-8 text-center">
               <div className="text-sm text-muted-foreground">
                 No subjects yet — add them so we can personalise your dashboard.
               </div>
@@ -416,12 +449,17 @@ function Dashboard() {
           )}
         </section>
 
-        {/* 5. Revision tools */}
+        {/* ── Revision tools ─────────────────────────────── */}
         <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold flex items-center gap-2">
-              <ListChecks className="h-4 w-4 text-primary" /> Revision tools
-            </h2>
+          <div className="flex items-end justify-between mb-4 gap-4">
+            <div>
+              <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                Everything you need
+              </div>
+              <h2 className="text-xl md:text-2xl font-semibold tracking-tight flex items-center gap-2">
+                <ListChecks className="h-5 w-5 text-primary" /> Revision tools
+              </h2>
+            </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
             <ToolTile to="/flashcards" icon={Layers} label="Flashcards" desc="Spaced-repetition sets for every subject." />
@@ -432,19 +470,24 @@ function Dashboard() {
           </div>
         </section>
 
-        {/* 6. Streaks & progress */}
+        <div className="hairline" />
+
+        {/* ── Streaks & progress ─────────────────────────── */}
         <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" /> Streaks & progress
+          <div className="mb-4">
+            <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+              Momentum
+            </div>
+            <h2 className="text-xl md:text-2xl font-semibold tracking-tight flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary" /> Streaks &amp; progress
             </h2>
           </div>
           <StreakMissions />
         </section>
 
-        {/* 7. Purchased papers */}
+        {/* ── Purchased papers ───────────────────────────── */}
         <section>
-          <div className="glass rounded-3xl p-6">
+          <div className="glass rounded-3xl p-6 card-elevated">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-semibold flex items-center gap-2">
                 <Lock className="h-4 w-4 text-accent" /> My purchased papers
@@ -481,23 +524,27 @@ function Dashboard() {
                   </div>
                 ))}
                 <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1">
-                  <ShieldCheck className="h-3 w-3" /> Digital download — non-refundable.
+                  <ShieldCheck className="h-3 w-3" /> Digital download — see refund policy for details.
                 </p>
               </div>
             )}
           </div>
         </section>
 
-        {/* 8. Bundles section */}
+        {/* ── Bundles ─────────────────────────────────────── */}
         <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold flex items-center gap-2">
-              <Package className="h-4 w-4 text-accent" /> Bundles
-            </h2>
-            <Link to="/bundles" className="text-xs text-primary hover:underline">Browse all bundles →</Link>
+          <div className="flex items-end justify-between mb-4 gap-4">
+            <div>
+              <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
+                Level up
+              </div>
+              <h2 className="text-xl md:text-2xl font-semibold tracking-tight flex items-center gap-2">
+                <Package className="h-5 w-5 text-accent" /> Bundles
+              </h2>
+            </div>
+            <Link to="/bundles" className="text-xs text-primary hover:underline shrink-0">Browse all →</Link>
           </div>
 
-          {/* My purchased bundles */}
           <div className="glass rounded-3xl p-6">
             <div className="text-sm font-medium mb-3">My purchased bundles</div>
             {loadingUnlocks ? (
@@ -517,7 +564,6 @@ function Dashboard() {
             )}
           </div>
 
-          {/* Recommended bundles */}
           {!loadingBundles && recommendedBundles.length > 0 && (
             <div className="mt-4">
               <div className="text-sm font-medium mb-3 text-muted-foreground">Recommended for you</div>
@@ -530,7 +576,7 @@ function Dashboard() {
           )}
         </section>
 
-        {/* Account footer */}
+        {/* ── Account footer ──────────────────────────────── */}
         <section className="glass rounded-3xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center shrink-0">
