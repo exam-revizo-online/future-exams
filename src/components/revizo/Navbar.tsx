@@ -12,6 +12,7 @@ import { ResultsDayCountdown, ResultsDayCompact } from "./ResultsDayCountdown";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { SUBJECTS } from "@/lib/subjects-data";
 import { useClerk } from "@clerk/tanstack-react-start";
 import {
   DropdownMenu,
@@ -111,39 +112,185 @@ function HoverDropdown({
   );
 }
 
+type SearchResult = {
+  key: string;
+  label: string;
+  sub?: string;
+  to: string;
+  search?: Record<string, string>;
+  icon: React.ComponentType<{ className?: string }>;
+  group: "Subjects" | "Pages";
+};
+
+function useInstantResults(query: string): SearchResult[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+
+  const pages: SearchResult[] = [...STUDY, ...PROGRESS, ...SHOP].map((it) => ({
+    key: `page:${it.to}`,
+    label: it.label,
+    sub: it.desc,
+    to: it.to,
+    icon: it.icon,
+    group: "Pages" as const,
+  }));
+
+  const subjects: SearchResult[] = SUBJECTS.map((s) => ({
+    key: `subj:${s.slug}`,
+    label: s.name,
+    sub: `${s.qualifications.join(" • ")} · ${s.boards.slice(0, 3).join(", ")}`,
+    to: "/past-papers",
+    search: { q: s.name },
+    icon: FileText,
+    group: "Subjects" as const,
+  }));
+
+  const match = (r: SearchResult) =>
+    r.label.toLowerCase().includes(q) || (r.sub?.toLowerCase().includes(q) ?? false);
+
+  const subjectHits = subjects.filter(match).slice(0, 6);
+  const pageHits = pages.filter(match).slice(0, 5);
+  return [...subjectHits, ...pageHits];
+}
+
 function HeaderSearch({ className = "", onSearch }: { className?: string; onSearch?: () => void }) {
   const navigate = useNavigate();
   const [value, setValue] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const results = useInstantResults(value);
+  const showDropdown = focused && value.trim().length > 0;
+
+  useEffect(() => { setActiveIdx(0); }, [value]);
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (!containerRef.current?.contains(e.target as Node)) setFocused(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
+
+  const goTo = (r: SearchResult) => {
+    setValue("");
+    setFocused(false);
+    inputRef.current?.blur();
+    onSearch?.();
+    navigate({ to: r.to, search: r.search ?? {} });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (results[activeIdx]) { goTo(results[activeIdx]); return; }
     const q = value.trim();
     if (!q) return;
     navigate({ to: "/past-papers", search: { q } });
     setValue("");
+    setFocused(false);
     inputRef.current?.blur();
     onSearch?.();
   };
 
+  const handleKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!showDropdown || results.length === 0) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setActiveIdx((i) => (i + 1) % results.length); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActiveIdx((i) => (i - 1 + results.length) % results.length); }
+    else if (e.key === "Escape") { setFocused(false); inputRef.current?.blur(); }
+  };
+
+  let lastGroup: string | null = null;
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      className={`group relative flex items-center ${className}`}
-    >
-      <span className="pointer-events-none absolute left-3.5 text-muted-foreground group-focus-within:text-primary transition-colors">
-        <Search className="h-4 w-4" />
-      </span>
-      <input
-        ref={inputRef}
-        type="search"
-        enterKeyHint="search"
-        placeholder="Search past papers…"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        className="h-10 w-full md:w-44 lg:w-56 rounded-full bg-white/[0.04] border border-white/10 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-white/[0.07] focus:border-primary/30 focus:w-56 md:focus:w-64 lg:focus:w-72 transition-all duration-300"
-      />
-    </form>
+    <div ref={containerRef} className={`relative ${className}`}>
+      <form onSubmit={handleSubmit} className="group relative flex items-center" role="search">
+        <span className="pointer-events-none absolute left-3.5 text-muted-foreground group-focus-within:text-primary transition-colors">
+          <Search className="h-4 w-4" />
+        </span>
+        <input
+          ref={inputRef}
+          type="search"
+          enterKeyHint="search"
+          placeholder="Search subjects, papers…"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onKeyDown={handleKey}
+          aria-autocomplete="list"
+          aria-expanded={showDropdown}
+          className="h-10 w-full md:w-44 lg:w-56 rounded-full bg-white/[0.04] border border-white/10 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-white/[0.07] focus:border-primary/30 focus:w-56 md:focus:w-64 lg:focus:w-72 transition-all duration-300"
+        />
+      </form>
+
+      {showDropdown && (
+        <div
+          className="absolute left-0 right-0 md:left-auto md:right-0 mt-2 z-50 md:min-w-[340px]"
+          role="listbox"
+        >
+          <div className="glass-strong rounded-2xl border border-white/15 shadow-[0_20px_60px_-15px_oklch(0.5_0.27_295/0.6)] p-2 backdrop-blur-2xl max-h-[70vh] overflow-y-auto">
+            {results.length === 0 ? (
+              <div className="px-3 py-6 text-center text-sm text-muted-foreground">
+                No matches. Press Enter to search past papers for
+                <span className="text-foreground"> "{value.trim()}"</span>.
+              </div>
+            ) : (
+              results.map((r, idx) => {
+                const Icon = r.icon;
+                const showHeader = r.group !== lastGroup;
+                lastGroup = r.group;
+                const active = idx === activeIdx;
+                return (
+                  <div key={r.key}>
+                    {showHeader && (
+                      <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-muted-foreground/70">
+                        {r.group}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onMouseEnter={() => setActiveIdx(idx)}
+                      onClick={() => goTo(r)}
+                      className={`w-full group flex items-start gap-3 px-3 py-2.5 rounded-xl text-sm text-left transition-colors ${
+                        active ? "bg-white/[0.08]" : "hover:bg-white/[0.06]"
+                      }`}
+                      role="option"
+                      aria-selected={active}
+                    >
+                      <span className="mt-0.5 h-8 w-8 rounded-lg bg-white/[0.06] flex items-center justify-center text-primary shrink-0">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium text-foreground truncate">{r.label}</span>
+                        {r.sub && <span className="block text-xs text-muted-foreground truncate">{r.sub}</span>}
+                      </span>
+                    </button>
+                  </div>
+                );
+              })
+            )}
+            {results.length > 0 && (
+              <div className="mt-1 border-t border-white/10 px-3 py-2 text-[11px] text-muted-foreground flex items-center justify-between">
+                <span>↑↓ navigate · ↵ open</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const q = value.trim();
+                    if (!q) return;
+                    navigate({ to: "/past-papers", search: { q } });
+                    setValue(""); setFocused(false); onSearch?.();
+                  }}
+                  className="text-primary hover:underline"
+                >
+                  See all results
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
