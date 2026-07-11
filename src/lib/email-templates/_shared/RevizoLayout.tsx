@@ -13,7 +13,7 @@ import {
 } from "@react-email/components";
 
 /**
- * Shared Revizo email shell — DARK premium glassmorphism look,
+ * Shared Revizo email shell, DARK premium glassmorphism look,
  * mobile-friendly, max-width 600px. This is the single source of truth
  * for visual styling across every Revizo app email.
  */
@@ -23,7 +23,7 @@ export const REVIZO_DASHBOARD_URL = `${REVIZO_SITE_URL}/dashboard`;
 export const REVIZO_SETTINGS_URL = `${REVIZO_SITE_URL}/dashboard/settings`;
 export const REVIZO_LOGO_URL = `${REVIZO_SITE_URL}/__l5e/assets-v1/074d8c1d-ac58-4923-8b88-aa6cef531b35/revizo-logo.png`;
 
-// Brand palette — dark navy with purple/blue accents
+// Brand palette, dark navy with purple/blue accents
 const BRAND_PRIMARY = "#6366f1";   // indigo
 const BRAND_ACCENT = "#a855f7";    // purple
 const BG_OUTER = "#05070d";        // near-black navy (matches site)
@@ -131,7 +131,7 @@ export const RevizoEmailShell: React.FC<ShellProps> = ({
 
           <Section style={footer}>
             <Text style={{ ...footerText, color: SOFT, fontWeight: 600 }}>
-              Revizo — Helping UK students revise smarter.
+              Revizo, Helping UK students revise smarter.
             </Text>
             <Text style={footerText}>
               <Link href={preferencesUrl} style={footerLink}>

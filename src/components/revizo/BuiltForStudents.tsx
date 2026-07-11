@@ -4,7 +4,7 @@ const TIERS = [
   {
     icon: GraduationCap,
     title: "GCSE",
-    tagline: "Years 9–11",
+    tagline: "Years 9, 11",
     points: [
       "Foundation & Higher past papers",
       "AI flashcards by topic",
@@ -15,7 +15,7 @@ const TIERS = [
   {
     icon: BookOpen,
     title: "A-Level",
-    tagline: "Years 12–13",
+    tagline: "Years 12, 13",
     points: [
       "Paper 1, 2 & 3 practice",
       "Exam-style marking with EduOwl",
@@ -48,7 +48,7 @@ export function BuiltForStudents() {
         </h2>
         <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
           Revizo is designed around the real UK exam calendar and the qualifications
-          students actually sit — not a generic global textbook app.
+          students actually sit, not a generic global textbook app.
         </p>
       </div>
 

@@ -21,18 +21,18 @@ const QUICK_OPTIONS: { id: SupportCategory; label: string; followUp: string }[] 
   {
     id: "account",
     label: "Account / Login",
-    followUp: "Got it — what happens when you try to access your account?",
+    followUp: "Got it, what happens when you try to access your account?",
   },
   {
     id: "payment",
     label: "Payment / Download",
     followUp:
-      "Okay — is this about a failed payment, being charged, Stripe checkout not opening, or a purchased paper not downloading?",
+      "Okay, is this about a failed payment, being charged, Stripe checkout not opening, or a purchased paper not downloading?",
   },
   {
     id: "technical",
     label: "Technical Issue",
-    followUp: "Understood — what page did this happen on, and what device or browser are you using?",
+    followUp: "Understood, what page did this happen on, and what device or browser are you using?",
   },
 ];
 
@@ -173,7 +173,7 @@ export function SupportWidget() {
       {
         role: "assistant",
         content:
-          "Hello, welcome to Revizo Support. Tell me what's going on in your own words — anything to do with the site, your account, payments, downloads, logins, or something not working — and I'll do my best to help.",
+          "Hello, welcome to Revizo Support. Tell me what's going on in your own words, anything to do with the site, your account, payments, downloads, logins, or something not working, and I'll do my best to help.",
       },
       { role: "system", content: hint },
     ]);
@@ -226,7 +226,7 @@ export function SupportWidget() {
       setCaptchaError(null);
       setCaptchaInput("");
     } else {
-      setCaptchaError("That's not quite right — try again.");
+      setCaptchaError("That's not quite right, try again.");
       setCaptcha(makeCaptcha());
       setCaptchaInput("");
       playRejectSound();
@@ -278,7 +278,7 @@ export function SupportWidget() {
           {
             role: "assistant",
             content:
-              "Looks like a few repeat or empty messages came through — just send one clear message describing what's happening and I'll take a look.",
+              "Looks like a few repeat or empty messages came through, just send one clear message describing what's happening and I'll take a look.",
           },
         ]);
         setCooldownUntil(Date.now() + SPAM_COOLDOWN_MS);
@@ -333,7 +333,7 @@ export function SupportWidget() {
           },
         });
         setTicketId(res.ticketId);
-        appendAssistant(`Thanks — Revizo Support has received your message. Your ticket ID is ${res.ticketId}.`);
+        appendAssistant(`Thanks, Revizo Support has received your message. Your ticket ID is ${res.ticketId}.`);
       } catch (e) {
         playRejectSound();
         toast.error(e instanceof Error ? e.message : "Could not create your ticket.");
@@ -409,7 +409,7 @@ export function SupportWidget() {
       setEscalated(true);
       setShowEscalate(false);
       appendAssistant(
-        `Passed to the Revizo team — ticket ${res.ticketId}. They'll email you back at ${user?.email || guestEmail || "the address you provided"} as soon as possible.`,
+        `Passed to the Revizo team, ticket ${res.ticketId}. They'll email you back at ${user?.email || guestEmail || "the address you provided"} as soon as possible.`,
       );
       toast.success("Your issue has been escalated.");
     } catch (e) {

@@ -41,7 +41,7 @@ export const requestAutoRefund = createServerFn({ method: "POST" })
     if (!purchase) return { error: "Purchase not found." };
     if (purchase.user_id !== userId) return { error: "Not your purchase." };
 
-    // 2) Idempotency — already refunded
+    // 2) Idempotency, already refunded
     if (purchase.refund_status === "refunded" && purchase.stripe_refund_id) {
       return { result: "already_refunded", refundId: purchase.stripe_refund_id };
     }
@@ -64,7 +64,7 @@ export const requestAutoRefund = createServerFn({ method: "POST" })
         await supabaseAdmin.from("purchases").update({
           refund_checked_at: new Date().toISOString(),
         }).eq("id", purchase.id);
-        return { result: "denied", reason: "Payment was not completed on Stripe — nothing to refund." };
+        return { result: "denied", reason: "Payment was not completed on Stripe, nothing to refund." };
       }
 
       if (!paymentIntentId) {

@@ -343,7 +343,7 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
       };
     }
 
-    // 4) Mark paid (idempotent — webhook may have raced us)
+    // 4) Mark paid (idempotent, webhook may have raced us)
     const { error: updErr } = await supabaseAdmin
       .from("purchases")
       .update({ status: "paid", stripe_session_id: session.id })

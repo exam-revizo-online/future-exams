@@ -12,9 +12,9 @@ import { Sparkles, Target, TrendingUp } from "lucide-react";
 export const Route = createFileRoute("/grade-boundaries")({
   head: () => ({
     meta: [
-      { title: "Grade Boundaries Estimator — Revizo" },
-      { name: "description", content: "Estimate your GCSE & A-Level grade from your raw mark using recent UK exam board boundaries — AQA, Edexcel, OCR, WJEC, Eduqas & CCEA — Foundation and Higher tiers." },
-      { property: "og:title", content: "Grade Boundaries Estimator — Revizo" },
+      { title: "Grade Boundaries Estimator, Revizo" },
+      { name: "description", content: "Estimate your GCSE & A-Level grade from your raw mark using recent UK exam board boundaries, AQA, Edexcel, OCR, WJEC, Eduqas & CCEA, Foundation and Higher tiers." },
+      { property: "og:title", content: "Grade Boundaries Estimator, Revizo" },
       { property: "og:description", content: "Estimate your UK exam grade from your raw mark using recent grade boundaries." },
       { property: "og:url", content: "https://examrevizo.online/grade-boundaries" },
     ],
@@ -234,7 +234,7 @@ function GradeBoundariesPage() {
                       max={set.totalMarks}
                       value={mark}
                       onChange={(e) => setMark(e.target.value)}
-                      placeholder={`0 – ${set.totalMarks}`}
+                      placeholder={`0, ${set.totalMarks}`}
                       className="text-lg"
                     />
                   </div>
@@ -306,7 +306,7 @@ function GradeBoundariesPage() {
           </div>
 
           <p className="text-center text-xs text-muted-foreground mt-8 max-w-2xl mx-auto">
-            Estimates only. Grade boundaries shift each series — for confirmed results always check your exam board's
+            Estimates only. Grade boundaries shift each series, for confirmed results always check your exam board's
             official boundary document.
           </p>
         </div>

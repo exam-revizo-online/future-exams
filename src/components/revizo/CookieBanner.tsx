@@ -105,7 +105,7 @@ export function CookieBanner() {
               </h3>
               <button
                 onClick={rejectOptional}
-                aria-label="Close — keep essential cookies only"
+                aria-label="Close, keep essential cookies only"
                 className="text-muted-foreground hover:text-foreground -mt-1 -mr-1 p-1 rounded-md hover:bg-white/[0.06]"
               >
                 <X className="h-4 w-4" />

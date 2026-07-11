@@ -16,7 +16,7 @@ import { ALL_SUBJECTS } from "@/lib/channels";
 import { checkUsernameAvailability, completeOnboarding } from "@/lib/profile.functions";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
-  head: () => ({ meta: [{ title: "Set up your account — Revizo" }] }),
+  head: () => ({ meta: [{ title: "Set up your account, Revizo" }] }),
   component: OnboardingPage,
 });
 
@@ -140,7 +140,7 @@ function OnboardingPage() {
         remindersOptIn,
         survey: { reason, source, biggestProblem: biggestProblem || undefined, primaryUse, revisionFrequency },
       } });
-      toast.success("Your Revizo plan is ready — welcome!");
+      toast.success("Your Revizo plan is ready, welcome!");
       navigate({ to: "/dashboard" });
     } catch (err) {
       logProtectedActionError("onboarding finish", err);
@@ -170,7 +170,7 @@ function OnboardingPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {step === 1 && (
-            <Section step={1} total={total} title="Create your profile" subtitle="Pick a unique username — this is how you'll appear on Revizo.">
+            <Section step={1} total={total} title="Create your profile" subtitle="Pick a unique username, this is how you'll appear on Revizo.">
               <div>
                 <Label htmlFor="username" className="text-xs text-muted-foreground">Username</Label>
                 <div className="relative mt-1.5">
@@ -263,7 +263,7 @@ function OnboardingPage() {
                   })}
                 </div>
               )}
-              <p className="text-xs text-muted-foreground">Skip any — Revizo will still track progress and predict a grade from your sessions.</p>
+              <p className="text-xs text-muted-foreground">Skip any, Revizo will still track progress and predict a grade from your sessions.</p>
             </Section>
           )}
 
@@ -303,11 +303,11 @@ function OnboardingPage() {
           )}
 
           {step === 5 && (
-            <Section step={5} total={total} title="Your Revizo plan is ready" subtitle="Review and finish — you can change anything later in Settings.">
+            <Section step={5} total={total} title="Your Revizo plan is ready" subtitle="Review and finish, you can change anything later in Settings.">
               <div className="glass rounded-xl p-4 text-sm space-y-1">
                 <div><span className="text-muted-foreground">Username:</span> @{username}</div>
                 <div><span className="text-muted-foreground">Qualification:</span> {qualification} · {examBoard} · {yearGroup} · {examYear}</div>
-                <div><span className="text-muted-foreground">Subjects:</span> {subjects.join(", ") || "—"}</div>
+                <div><span className="text-muted-foreground">Subjects:</span> {subjects.join(", ") || ", "}</div>
                 <div><span className="text-muted-foreground">Targets:</span> {Object.entries(targetGrades).filter(([, v]) => v).map(([k, v]) => `${k} → ${v}`).join(", ") || "None set"}</div>
                 <div><span className="text-muted-foreground">Reminders:</span> {remindersOptIn ? "On" : "Off"}</div>
               </div>

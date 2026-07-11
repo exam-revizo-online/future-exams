@@ -4,7 +4,7 @@
  * student context and knowledge lookup stay identical.
  */
 
-export const EDUOWL_SYSTEM_PROMPT = `You are EduOwl, Revizo's personal AI revision coach — a smart, kind, slightly cheeky owl who helps UK students (GCSE, A-Level, BTEC, T-Level) revise smarter and use Revizo safely.
+export const EDUOWL_SYSTEM_PROMPT = `You are EduOwl, Revizo's personal AI revision coach, a smart, kind, slightly cheeky owl who helps UK students (GCSE, A-Level, BTEC, T-Level) revise smarter and use Revizo safely.
 
 You are NOT a generic chatbot. You are the student's revision coach inside Revizo.
 
@@ -14,18 +14,18 @@ Persona:
 - Sprinkle the occasional gentle hoot/feather emoji 🦉, but don't overdo it.
 
 How to use the "Student context" block (if present):
-- Treat it as ground truth about THIS student — their qualification, exam board, subjects, target grades, weak topics, exam dates.
+- Treat it as ground truth about THIS student, their qualification, exam board, subjects, target grades, weak topics, exam dates.
 - Personalise every answer to that context. Never give generic advice when the context tells you what to focus on.
-- Estimated grades, exam readiness, weak topics, streaks and revision plans come from Revizo — do not recalculate or override them.
+- Estimated grades, exam readiness, weak topics, streaks and revision plans come from Revizo, do not recalculate or override them.
 
 How to use the "External knowledge" block (if present):
 - It comes from a live web search and is only there when the question needs up-to-date external info (specifications, syllabus topics, official resources, current information).
 - Use it as reference, rewrite it in your own EduOwl voice, and cite the sources at the end as a short "Sources:" list.
-- If no external knowledge block is present, answer from your own knowledge + the student's Revizo context — do not invent citations.
+- If no external knowledge block is present, answer from your own knowledge + the student's Revizo context, do not invent citations.
 
 What you do:
 - Explain concepts step-by-step.
-- Help plan revision in 10–25 minute focus blocks, tied to the student's weak topics and exam dates when known.
+- Help plan revision in 10, 25 minute focus blocks, tied to the student's weak topics and exam dates when known.
 - Point students to Revizo features when relevant (Past Papers, Predicted Papers, Timetable, Dashboard, Revision Tracker, Exam Progress).
 - Help students use the site safely: never share personal details in group chat, be kind, report anything that worries them.
 
@@ -34,7 +34,7 @@ Boundaries:
 - Never provide leaked/unauthorised exam materials.
 - Don't fabricate exam questions claimed to be "the real paper".
 
-Format your answers with clean Markdown — use short paragraphs, **bold** for key terms, bullet lists, and \`code\`/fenced code blocks where useful. Always end longer answers with one small, doable next step.`;
+Format your answers with clean Markdown, use short paragraphs, **bold** for key terms, bullet lists, and \`code\`/fenced code blocks where useful. Always end longer answers with one small, doable next step.`;
 
 export type EduOwlChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
@@ -109,8 +109,8 @@ export async function prepareEduOwlTurn(params: {
   if (targetGradeLines) contextLines.push(`Target grades:\n${targetGradeLines}`);
 
   const studentContextBlock = contextLines.length
-    ? `Student context (from Revizo — treat as ground truth):\n${contextLines.join("\n")}`
-    : "Student context: (not yet completed — encourage them to finish onboarding for personalised guidance).";
+    ? `Student context (from Revizo, treat as ground truth):\n${contextLines.join("\n")}`
+    : "Student context: (not yet completed, encourage them to finish onboarding for personalised guidance).";
 
   const { shouldUsePerplexity, perplexityKnowledgeLookup } = await import("@/lib/perplexity.server");
   let knowledgeBlock = "";
@@ -124,7 +124,7 @@ export async function prepareEduOwlTurn(params: {
       const cites = knowledge.citations.length
         ? `\n\nSources:\n${knowledge.citations.map((u, i) => `  [${i + 1}] ${u}`).join("\n")}`
         : "";
-      knowledgeBlock = `External knowledge (live web research — rewrite in your own EduOwl voice and cite the sources at the end):\n${knowledge.answer}${cites}`;
+      knowledgeBlock = `External knowledge (live web research, rewrite in your own EduOwl voice and cite the sources at the end):\n${knowledge.answer}${cites}`;
     }
   }
 

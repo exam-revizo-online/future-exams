@@ -1,6 +1,6 @@
 // Lightweight analytics shim. Routes events to window.dataLayer (GTM),
 // window.analytics (Segment), or window.plausible if present. No-ops otherwise.
-// Safe to call from SSR — guards on typeof window.
+// Safe to call from SSR, guards on typeof window.
 export type AnalyticsProps = Record<string, string | number | boolean | null | undefined>;
 
 export function track(event: string, props: AnalyticsProps = {}) {

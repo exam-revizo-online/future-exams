@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/tutors")({
   head: () => ({
     meta: [
-      { title: "UK Study YouTube Tutors — Revizo" },
+      { title: "UK Study YouTube Tutors, Revizo" },
       { name: "description", content: "A curated hub of the best UK YouTube tutors for GCSE, A-Level and BTEC revision, by subject and exam board." },
-      { property: "og:title", content: "UK Study YouTube Tutors — Revizo" },
+      { property: "og:title", content: "UK Study YouTube Tutors, Revizo" },
       { property: "og:description", content: "The best UK revision channels, organised by subject and qualification." },
       { property: "og:url", content: "https://examrevizo.online/tutors" },
     ],

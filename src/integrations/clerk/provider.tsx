@@ -9,7 +9,7 @@ export function ClerkAuthProvider({
   children: ReactNode;
 }) {
   if (!publishableKey) {
-    // No key configured yet — render children without Clerk so the app
+    // No key configured yet, render children without Clerk so the app
     // continues to work with the existing Supabase auth flow.
     return <>{children}</>;
   }

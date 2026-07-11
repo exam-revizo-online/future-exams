@@ -13,8 +13,8 @@ import {
  * Premium, minimal user-facing email preferences card.
  *
  * Two switches only:
- *  - Revizo app emails (master) — gates streak/daily/exam reminders + promos.
- *  - Marketing emails — gates predicted-paper + bundle promos.
+ *  - Revizo app emails (master), gates streak/daily/exam reminders + promos.
+ *  - Marketing emails, gates predicted-paper + bundle promos.
  *
  * Transactional emails (purchase confirmation, account deletion, permanently
  * deleted, Clerk auth) ALWAYS send regardless of these toggles.
@@ -133,8 +133,8 @@ export function EmailPreferencesCard() {
         <div className="mt-6 flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] text-muted-foreground leading-relaxed">
           <ShieldCheck className="h-3.5 w-3.5 mt-0.5 text-emerald-400/80 shrink-0" />
           <span>
-            Transactional emails — purchase confirmations, account-deletion
-            notices and security messages — always send and are not affected
+            Transactional emails, purchase confirmations, account-deletion
+            notices and security messages, always send and are not affected
             by these switches.
           </span>
         </div>

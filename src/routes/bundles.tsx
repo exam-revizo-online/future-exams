@@ -28,9 +28,9 @@ const bundlesQuery = queryOptions({
 export const Route = createFileRoute("/bundles")({
   head: () => ({
     meta: [
-      { title: "Revision Bundles — Revizo" },
+      { title: "Revision Bundles, Revizo" },
       { name: "description", content: "Premium GCSE revision bundles: predicted papers, mark schemes, checklists. Instant PDF download after payment." },
-      { property: "og:title", content: "Revision Bundles — Revizo" },
+      { property: "og:title", content: "Revision Bundles, Revizo" },
       { property: "og:description", content: "Premium GCSE revision bundles for Maths, Science, English and a full GCSE exam pack." },
       { property: "og:url", content: "https://examrevizo.online/bundles" },
     ],
@@ -75,7 +75,7 @@ function BundlesPage() {
           </h1>
           <p className="text-muted-foreground mt-4">
             Calm, premium revision packs hand-built by Revizo tutors. Predicted papers, mark schemes
-            and checklists — delivered as instant PDF downloads after payment.
+            and checklists, delivered as instant PDF downloads after payment.
           </p>
           <p className="text-xs text-muted-foreground mt-3 inline-flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5" /> Secure UK checkout · Instant digital access · Non-refundable once accessed or delivered
@@ -90,7 +90,7 @@ function BundlesPage() {
           <h2 className="text-xl font-semibold">Not sure which bundle to pick?</h2>
           <p className="text-sm text-muted-foreground mt-2 max-w-xl mx-auto">
             The <strong className="text-foreground">Full GCSE Exam Pack</strong> includes all three subject bundles plus
-            extra tools and priority access to new papers — our best value option for students taking the core subjects.
+            extra tools and priority access to new papers, our best value option for students taking the core subjects.
           </p>
           <Button asChild className="mt-5 bg-brand-gradient border-0 glow-blue">
             <Link to="/bundles/$slug" params={{ slug: "full-gcse-pack" }}>

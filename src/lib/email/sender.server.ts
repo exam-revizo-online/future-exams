@@ -25,14 +25,14 @@ export interface SendAppEmailInput {
   recipientEmail: string;
   templateData?: Record<string, unknown>;
   idempotencyKey?: string;
-  /** Marks the email as marketing — the shell will render an unsubscribe footer. */
+  /** Marks the email as marketing, the shell will render an unsubscribe footer. */
   marketing?: boolean;
 }
 
 /**
  * Server-only sender that renders a Revizo email template and enqueues it
  * for the queue processor. Safe to call from server functions / server routes.
- * Returns { ok: true } on success, otherwise { ok: false, reason } — never throws.
+ * Returns { ok: true } on success, otherwise { ok: false, reason }, never throws.
  */
 export async function sendAppEmail(input: SendAppEmailInput): Promise<{ ok: boolean; reason?: string }> {
   const { templateName, recipientEmail, templateData = {}, marketing = false } = input;

@@ -29,7 +29,7 @@ const Email: React.FC<Props> = ({ firstName, subject, examBoard, daysUntilExam, 
       : "Coming up";
 
   return (
-    <RevizoEmailShell preview={`${subject ?? "Your next exam"} — ${dayLabel}`}>
+    <RevizoEmailShell preview={`${subject ?? "Your next exam"}, ${dayLabel}`}>
       <RevizoBadge tone="accent">Exam reminder</RevizoBadge>
       <RevizoHeading>
         {firstName ? `${firstName}, your exam is ${dayLabel.toLowerCase()}` : `Your exam is ${dayLabel.toLowerCase()}`}
@@ -55,7 +55,7 @@ export const template = {
     const days = data?.daysUntilExam;
     const subj = data?.subject ?? "Your exam";
     if (typeof days === "number" && days <= 1) return `${subj} is ${days === 1 ? "tomorrow" : "today"}`;
-    return `${subj} — ${days ?? "exam"} day${days === 1 ? "" : "s"} to go`;
+    return `${subj}, ${days ?? "exam"} day${days === 1 ? "" : "s"} to go`;
   },
   displayName: "Exam reminder",
   previewData: { firstName: "Alex", subject: "Maths", examBoard: "AQA", daysUntilExam: 7, examDate: "Wed 14 May" },

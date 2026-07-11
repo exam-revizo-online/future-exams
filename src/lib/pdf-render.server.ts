@@ -1,4 +1,4 @@
-// Server-only — premium Revizo PDF renderer used by predicted papers and bundle items.
+// Server-only, premium Revizo PDF renderer used by predicted papers and bundle items.
 // .server.ts extension guarantees this never bundles into client code.
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 
@@ -31,7 +31,7 @@ const SECTION_META: Record<RevizoSection["kind"], { title: string; accent: [numb
 
 export interface RenderPaperOptions {
   // Cover
-  title: string;             // e.g. "GCSE Mathematics — Predicted Paper 1"
+  title: string;             // e.g. "GCSE Mathematics, Predicted Paper 1"
   subject: string;
   examBoardStyle: string;    // e.g. "AQA-style"
   paperNumber?: string;      // e.g. "Paper 1 (Non-Calculator)"

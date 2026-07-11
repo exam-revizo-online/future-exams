@@ -5,7 +5,7 @@ import { CheckCircle2, Circle, ExternalLink, AlertTriangle, Mail } from "lucide-
 export const Route = createFileRoute("/debug/clerk-emails")({
   head: () => ({
     meta: [
-      { title: "Clerk email troubleshooting — Revizo" },
+      { title: "Clerk email troubleshooting, Revizo" },
       { name: "description", content: "Debug checklist for missing Clerk signup and password-reset emails." },
       { name: "robots", content: "noindex,nofollow" },
     ],
@@ -69,13 +69,13 @@ const SECTIONS: { heading: string; items: Item[] }[] = [
       {
         id: "clk-dkim",
         title: "CNAME clk._domainkey is verified",
-        why: "Without DKIM, Clerk falls back to a fallback sender — which Gmail/Outlook often drop.",
+        why: "Without DKIM, Clerk falls back to a fallback sender, which Gmail/Outlook often drop.",
         how: "Clerk Dashboard → Domains → check status. Re-add CNAME at your DNS provider if missing.",
       },
       {
         id: "clk2-dkim",
         title: "CNAME clk2._domainkey is verified",
-        why: "Second DKIM selector — both are required for Clerk's signing rotation.",
+        why: "Second DKIM selector, both are required for Clerk's signing rotation.",
         how: "Same place as above. Status must be 'Verified'.",
       },
       {
@@ -187,7 +187,7 @@ function ClerkEmailDebugPage() {
           </div>
           <p className="text-muted-foreground">
             Use this checklist when a user reports they didn't get a signup verification or
-            password-reset email. Work top to bottom — most issues are caught in steps 1–3.
+            password-reset email. Work top to bottom, most issues are caught in steps 1, 3.
           </p>
 
           <div className="mt-6 rounded-lg border bg-card p-4">
@@ -222,7 +222,7 @@ function ClerkEmailDebugPage() {
             <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" aria-hidden />
             <p>
               Revizo auth is handled by <strong>Clerk</strong>. Clerk sends these emails directly
-              — Lovable Cloud cannot intercept or resend them. All fixes below live in the Clerk Dashboard.
+, Lovable Cloud cannot intercept or resend them. All fixes below live in the Clerk Dashboard.
             </p>
           </div>
         </header>

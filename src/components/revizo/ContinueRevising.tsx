@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 const GUEST_PICKS = [
   { icon: PlayCircle, title: "Try the dashboard preview", desc: "Take a live tour with sample subjects, streaks and Today's Focus.", to: "/dashboard-preview" },
-  { icon: Bookmark, title: "Pick your qualification", desc: "GCSE, A-Level, BTEC or T-Level — we tailor everything after that.", to: "/#qualifications" },
+  { icon: Bookmark, title: "Pick your qualification", desc: "GCSE, A-Level, BTEC or T-Level, we tailor everything after that.", to: "/#qualifications" },
   { icon: Sparkles, title: "Meet EduOwl", desc: "Ask any topic in plain English. Get exam-ready answers back.", to: "/#ai-tools" },
 ];
 
@@ -24,7 +24,7 @@ export function ContinueRevising() {
           </h2>
           <p className="mt-4 text-body-lg text-muted-foreground">
             {user
-              ? "Your last topic, next flashcard set and the exam you're closest to — one tap away."
+              ? "Your last topic, next flashcard set and the exam you're closest to, one tap away."
               : "No sign-up to browse. Explore Revizo the way a real student would use it, then create an account when you're ready."}
           </p>
         </div>

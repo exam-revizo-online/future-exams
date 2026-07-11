@@ -196,7 +196,7 @@ const SECTION_META: Record<ShowcaseKind, { eyebrow: string; title: string; blurb
   all: {
     eyebrow: "The toolkit",
     title: "One app. Every revision tool you actually need.",
-    blurb: "Built around the real UK exam calendar — from first flashcard to results day.",
+    blurb: "Built around the real UK exam calendar, from first flashcard to results day.",
   },
   "ai-tools": {
     eyebrow: "AI revision tools",

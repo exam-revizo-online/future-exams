@@ -93,9 +93,9 @@ export function GradeVerdict() {
               {target && weakSubject ? (
                 <>To secure <span className="text-foreground font-medium">Grade {target}</span> in <span className="text-foreground font-medium">{weakSubject}</span>, </>
               ) : weakSubject ? (
-                <>To push higher, focus on <span className="text-foreground font-medium">{weakSubject}</span> — </>
+                <>To push higher, focus on <span className="text-foreground font-medium">{weakSubject}</span>, </>
               ) : (
-                <>Keep the momentum going — </>
+                <>Keep the momentum going, </>
               )}
               {weakTopic ? (
                 <>start with <span className="text-foreground font-medium">{weakTopic}</span> and </>

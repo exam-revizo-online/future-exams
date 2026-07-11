@@ -36,7 +36,7 @@ function AuthenticatedLayout() {
   const ensure = useServerFn(ensureProfile);
   const fetchProfile = useServerFn(getMyProfile);
 
-  // Fast path — if we've already verified this user's session in this tab,
+  // Fast path, if we've already verified this user's session in this tab,
   // render immediately and revalidate silently in the background.
   const cachedReady = user?.id && (READY_CACHE.has(user.id) || readSessionReady() === user.id);
   const [ready, setReady] = useState<boolean>(Boolean(cachedReady));
@@ -53,7 +53,7 @@ function AuthenticatedLayout() {
         return;
       }
 
-      // Cached — verify in the background but never block the render.
+      // Cached, verify in the background but never block the render.
       if (READY_CACHE.has(user.id) || readSessionReady() === user.id) {
         READY_CACHE.add(user.id);
         writeSessionReady(user.id);
@@ -74,7 +74,7 @@ function AuthenticatedLayout() {
         return;
       }
 
-      // Cold path — first mount / refresh / new session.
+      // Cold path, first mount / refresh / new session.
       try {
         await ensureClerkSupabaseToken({ action: "auth guard", getToken, isLoaded: true, isSignedIn: true });
       } catch (err) {

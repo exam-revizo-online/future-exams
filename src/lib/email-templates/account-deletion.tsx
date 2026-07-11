@@ -53,6 +53,6 @@ export default AccountDeletionEmail;
 export const template = {
   component: AccountDeletionEmail,
   subject: "Your Revizo account deletion request has been received",
-  displayName: "Account deletion — scheduled",
+  displayName: "Account deletion, scheduled",
   previewData: { firstName: "Alex", scheduledDeletionDate: "in 30 days" },
 } satisfies TemplateEntry;

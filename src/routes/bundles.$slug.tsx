@@ -34,9 +34,9 @@ export const Route = createFileRoute("/bundles/$slug")({
     const priceGbp = b?.price_cents != null ? (b.price_cents / 100).toFixed(2) : undefined;
     return {
       meta: [
-        { title: `${title} — Revizo` },
+        { title: `${title}, Revizo` },
         { name: "description", content: desc },
-        { property: "og:title", content: `${title} — Revizo` },
+        { property: "og:title", content: `${title}, Revizo` },
         { property: "og:description", content: desc },
         { property: "og:type", content: "product" },
         { property: "og:url", content: url },

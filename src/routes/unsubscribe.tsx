@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 export const Route = createFileRoute("/unsubscribe")({
   head: () => ({
     meta: [
-      { title: "Unsubscribe — Revizo" },
+      { title: "Unsubscribe, Revizo" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

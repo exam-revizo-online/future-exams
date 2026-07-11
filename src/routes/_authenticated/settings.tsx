@@ -23,7 +23,7 @@ import { ALL_SUBJECTS } from "@/lib/channels";
 import { updateProfile, setUsername, deleteMyAccount, getAvatarUploadUrl, getAvatarReadUrl } from "@/lib/profile.functions";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Settings — Revizo" }] }),
+  head: () => ({ meta: [{ title: "Settings, Revizo" }] }),
   component: SettingsPage,
 });
 
@@ -124,7 +124,7 @@ function SettingsPage() {
   const handleSaveUsername = () => {
     const clean = username.trim();
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(clean)) {
-      toast.error("Username must be 3–20 chars (letters, numbers, underscore).");
+      toast.error("Username must be 3, 20 chars (letters, numbers, underscore).");
       return;
     }
     void runSave(setUsernameState, () => saveUsername({ data: { username: clean } }));
@@ -168,7 +168,7 @@ function SettingsPage() {
     finally { setUploadingAvatar(false); }
   };
 
-  // Delete flow — 2 steps: leaving reason -> final 30-day warning + typed confirm
+  // Delete flow, 2 steps: leaving reason -> final 30-day warning + typed confirm
   type DeleteStep = "reason" | "confirm";
   type LeaveReason = "no_longer_needed" | "not_using_enough" | "found_alternative" | "technical_issues" | "other";
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -229,7 +229,7 @@ function SettingsPage() {
       <Navbar />
       <main className="pt-28 pb-20 mx-auto max-w-3xl px-4 md:px-6 space-y-4">
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="text-sm text-muted-foreground">Save each section individually — your changes apply right away.</p>
+        <p className="text-sm text-muted-foreground">Save each section individually, your changes apply right away.</p>
 
         {/* Avatar */}
         <div className="glass rounded-3xl p-6 flex items-center gap-4">
@@ -259,7 +259,7 @@ function SettingsPage() {
             <SectionSaveButton state={usernameState} onClick={handleSaveUsername} />
           </div>
           <Input value={username} onChange={(e) => setUsernameInput(e.target.value)} maxLength={20} placeholder="alex_p" className="glass border-border/60" />
-          <p className="text-[11px] text-muted-foreground">3–20 characters. Letters, numbers and underscores only.</p>
+          <p className="text-[11px] text-muted-foreground">3, 20 characters. Letters, numbers and underscores only.</p>
         </div>
 
         {/* Profile */}
@@ -378,7 +378,7 @@ function SettingsPage() {
               <DialogHeader>
                 <DialogTitle>Why are you leaving Revizo?</DialogTitle>
                 <DialogDescription>
-                  Your feedback helps us improve. This is optional — you can pick "Other / I'm not sure" or skip details.
+                  Your feedback helps us improve. This is optional, you can pick "Other / I'm not sure" or skip details.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-2">
@@ -453,7 +453,7 @@ function ThemeSection() {
       <div>
         <h2 className="font-semibold">Appearance</h2>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Revizo is built around a premium dark theme — a bright light mode
+          Revizo is built around a premium dark theme, a bright light mode
           doesn't suit the brand, so we keep the whole app in dark mode.
         </p>
       </div>

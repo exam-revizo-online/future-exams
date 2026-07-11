@@ -17,7 +17,7 @@ export type SubjectBreakdown = {
 
 export type ReadinessResult = {
   score: number;                 // 0-100 overall
-  grade: string;                 // e.g. "6–7"
+  grade: string;                 // e.g. "6, 7"
   confidence: "Low" | "Building" | "High";
   strongSubjects: string[];
   weakSubjects: string[];
@@ -35,11 +35,11 @@ function daysBetween(a: number, b: number) {
 function clamp01(n: number) { return Math.max(0, Math.min(1, n)); }
 
 export function estimatedGrade(score: number): string {
-  if (score >= 90) return "8–9";
-  if (score >= 75) return "6–7";
-  if (score >= 60) return "5–6";
-  if (score >= 45) return "4–5";
-  return "3–4";
+  if (score >= 90) return "8, 9";
+  if (score >= 75) return "6, 7";
+  if (score >= 60) return "5, 6";
+  if (score >= 45) return "4, 5";
+  return "3, 4";
 }
 
 function scoreSubject(sessions: StudySessionRow[]): number {
@@ -159,7 +159,7 @@ export function computeReadiness(
   const strongTopics = topicSummaries.filter((t) => t.status === "Mastered" || t.status === "Secure").slice(0, 5);
   const weakTopics = topicSummaries.filter((t) => t.status === "Learning").slice(0, 5);
 
-  // Delta reasons — this-week vs previous week
+  // Delta reasons, this-week vs previous week
   const now = Date.now();
   const thisWeek = sessions.filter((s) => daysBetween(now, new Date(s.created_at).getTime()) < 7);
   const lastWeek = sessions.filter((s) => {
@@ -183,7 +183,7 @@ export function computeReadiness(
   if (minsNow < minsPrev - 30 && minsPrev > 0) reasons.push(`Revision is down ${minsPrev - minsNow} minutes on last week.`);
 
   const activeDaysNow = new Set(thisWeek.map((s) => s.created_at.slice(0, 10))).size;
-  if (activeDaysNow >= 5) reasons.push(`Consistent revision — ${activeDaysNow} active days this week.`);
+  if (activeDaysNow >= 5) reasons.push(`Consistent revision, ${activeDaysNow} active days this week.`);
 
   const ppNow = thisWeek.filter((s) => s.did_past_paper && s.past_paper_percent != null);
   const ppPrev = lastWeek.filter((s) => s.did_past_paper && s.past_paper_percent != null);
@@ -203,16 +203,16 @@ export function computeReadiness(
 
   // Recommendations
   const recs: string[] = [];
-  if (weakSubjects[0]) recs.push(`Focus on ${weakSubjects[0]} today — it currently needs the most attention.`);
+  if (weakSubjects[0]) recs.push(`Focus on ${weakSubjects[0]} today, it currently needs the most attention.`);
   const staleSubject = all.find((b) => b.lastActiveISO && daysBetween(now, new Date(b.lastActiveISO).getTime()) >= 7);
   if (staleSubject) recs.push(`You haven't revised ${staleSubject.subject} in ${daysBetween(now, new Date(staleSubject.lastActiveISO!).getTime())} days.`);
   const remindTopic = sessions.find((s) => s.remind_later && daysBetween(now, new Date(s.created_at).getTime()) >= 3);
-  if (remindTopic) recs.push(`Revisit ${remindTopic.topic} in ${remindTopic.subject} — you asked to be reminded.`);
+  if (remindTopic) recs.push(`Revisit ${remindTopic.topic} in ${remindTopic.subject}, you asked to be reminded.`);
   if (opts?.examDateISO) {
     const d = daysBetween(new Date(opts.examDateISO).getTime(), now);
-    if (d >= 0 && d <= 14 && overall < 70) recs.push(`Your next exam is in ${d} days — schedule an extra practice session this week.`);
+    if (d >= 0 && d <= 14 && overall < 70) recs.push(`Your next exam is in ${d} days, schedule an extra practice session this week.`);
   }
-  if (strongSubjects[0]) recs.push(`${strongSubjects[0]} is currently your strongest subject — keep it warm with quick reviews.`);
+  if (strongSubjects[0]) recs.push(`${strongSubjects[0]} is currently your strongest subject, keep it warm with quick reviews.`);
 
   return {
     score: overall,

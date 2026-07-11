@@ -7,7 +7,7 @@ import { Sparkles, ArrowRight, HeartHandshake, Target, ShieldCheck } from "lucid
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About Revizo — Built by students, for students" },
+      { title: "About Revizo, Built by students, for students" },
       { name: "description", content: "Revizo is an independent UK revision platform built to tell students exactly what to revise next. Here's who built it and why." },
       { property: "og:title", content: "About Revizo" },
       { property: "og:description", content: "Why Revizo exists, who built it, and how our predicted papers actually work." },
@@ -24,19 +24,19 @@ function AboutPage() {
       <main id="main-content" className="pt-32 pb-24 mx-auto max-w-3xl px-6">
         <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">About Revizo</div>
         <h1 className="mt-3 text-4xl md:text-5xl font-semibold tracking-tight">
-          Revizo tells you what to revise next — <span className="font-serif italic text-gradient">nothing more, nothing less.</span>
+          Revizo tells you what to revise next, <span className="font-serif italic text-gradient">nothing more, nothing less.</span>
         </h1>
 
         <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
           We started Revizo because sitting down to revise is usually harder than the revision itself. Most students don't
-          need another folder of PDFs — they need someone to point at a topic and say "start here".
+          need another folder of PDFs, they need someone to point at a topic and say "start here".
         </p>
 
         <section className="mt-12 space-y-4">
           <h2 className="text-2xl font-semibold flex items-center gap-2"><HeartHandshake className="h-5 w-5 text-primary" /> Why Revizo exists</h2>
           <p className="text-muted-foreground leading-relaxed">
             Big revision platforms are built for scale. Revizo is built for the Year 11 student who opens their laptop at 10pm
-            and doesn't know where to start. Log what you studied, how you felt, and how you scored — and Revizo tells you
+            and doesn't know where to start. Log what you studied, how you felt, and how you scored, and Revizo tells you
             the single most useful thing to do next.
           </p>
         </section>
@@ -53,7 +53,7 @@ function AboutPage() {
         <section className="mt-12 space-y-4">
           <h2 className="text-2xl font-semibold flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-primary" /> Honesty about the numbers</h2>
           <p className="text-muted-foreground leading-relaxed">
-            Revizo is a new platform. We don't publish inflated "millions of users" stats because we don't have them yet — we're
+            Revizo is a new platform. We don't publish inflated "millions of users" stats because we don't have them yet, we're
             in early beta and every student that joins genuinely helps shape it. If you find a bug or want a feature, email us and
             we read every message.
           </p>

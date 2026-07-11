@@ -53,7 +53,7 @@ async function sendAccountDeletionEmail(recipient: string, firstName?: string): 
   }
 }
 
-// Pre-signup check — is this email blocked from re-registering?
+// Pre-signup check, is this email blocked from re-registering?
 export const checkEmailAllowed = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ email: z.string().email().max(255) }).parse(input))
   .handler(async ({ data }) => {
@@ -353,7 +353,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     const firstName = profile?.display_name?.trim().split(/\s+/)[0];
 
     if (email) {
-      // Best-effort — never throws back to the caller.
+      // Best-effort, never throws back to the caller.
       await sendAccountDeletionEmail(email, firstName);
     }
 

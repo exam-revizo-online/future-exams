@@ -85,7 +85,7 @@ Produce exactly these sections in this exact order, each one opened by the delim
 Short candidate instructions (materials needed, answer all questions, show working, time available, total marks). 4-6 short bullet lines using "- " prefix.
 
 === FORMULAE ===
-A short list of formulae or key facts a candidate might need. Plain text only — write formulae as plain text such as: "Area of trapezium = 0.5 * (a + b) * h". 6-12 lines. Skip this section entirely if not relevant for the subject — in that case just write: "Not required for this paper."
+A short list of formulae or key facts a candidate might need. Plain text only, write formulae as plain text such as: "Area of trapezium = 0.5 * (a + b) * h". 6-12 lines. Skip this section entirely if not relevant for the subject, in that case just write: "Not required for this paper."
 
 === QUESTIONS ===
 8 to 12 numbered questions totalling roughly the target marks. Format strictly:
@@ -107,7 +107,7 @@ For each question, give the accepted answer(s) and how marks are awarded (M1 for
 A short paragraph plus 5-8 bullet lines naming the topics most likely to appear this year and why.
 
 === IF WRONG REVISE ===
-For each major topic covered by the paper, one bullet line of the form: "- If you got Q2 wrong, revise: <specific topic> — try Corbett Maths / Save My Exams / BBC Bitesize equivalent."`;
+For each major topic covered by the paper, one bullet line of the form: "- If you got Q2 wrong, revise: <specific topic>, try Corbett Maths / Save My Exams / BBC Bitesize equivalent."`;
 
   const raw = await callAI(SYSTEM_PROMPT_PAPER, userPrompt);
   const parsed = splitSections(raw);
@@ -173,7 +173,7 @@ Produce exactly these sections in this exact order:
 3-4 short bullet lines on how to use the checklist (RAG rating, weekly review, focus weak topics).
 
 === TOPIC CHECKLIST ===
-A complete topic checklist grouped under clear topic headings. Each topic line: "- [ ] <topic name> — <one-line key idea>". Cover the full spec.
+A complete topic checklist grouped under clear topic headings. Each topic line: "- [ ] <topic name>, <one-line key idea>". Cover the full spec.
 
 === MOST LIKELY TOPICS ===
 A short paragraph plus 6-10 bullet lines naming the topics most likely to come up this year.
@@ -225,7 +225,7 @@ Produce exactly these sections:
 3-5 short bullet lines on how to use this resource.
 
 === MAIN ===
-The main content of the resource — comprehensive, structured with clear headings and bullet points where useful, written for a UK GCSE / A-Level student. Use plain ASCII only.
+The main content of the resource, comprehensive, structured with clear headings and bullet points where useful, written for a UK GCSE / A-Level student. Use plain ASCII only.
 
 === GRADE BOOSTER ===
 6-10 bullet lines of how to apply this resource for maximum grade gain.`;

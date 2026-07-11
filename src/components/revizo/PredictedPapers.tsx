@@ -12,7 +12,7 @@ export function PredictedPapers() {
         </div>
         <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Predicted papers, if you want extra practice</h2>
         <p className="mt-2 text-muted-foreground">
-          Everything else on Revizo is free. Predicted papers are an optional extra for students who want more exam-style practice —
+          Everything else on Revizo is free. Predicted papers are an optional extra for students who want more exam-style practice, 
           written to match official board structure, mark allocation and assessment objectives.
         </p>
       </div>
@@ -46,7 +46,7 @@ export function PredictedPapers() {
       <div className="mt-8 glass rounded-2xl p-5 flex items-start gap-3 max-w-3xl">
         <ShieldCheck className="h-5 w-5 text-success shrink-0 mt-0.5" />
         <p className="text-sm text-muted-foreground">
-          Custom Revizo Predicted Paper — not an official exam board paper. Written using the official spec and mark schemes as structural references only.
+          Custom Revizo Predicted Paper, not an official exam board paper. Written using the official spec and mark schemes as structural references only.
         </p>
       </div>
     </section>

@@ -7,7 +7,7 @@ const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const SYSTEM = `You are Revizo's Flashcard Generator for UK students (GCSE, A-Level, BTEC, T-Level).
 Produce concise, exam-accurate flashcards using UK terminology and the relevant exam board syllabus.
 
-OUTPUT FORMAT — RESPOND WITH RAW JSON ONLY, NO MARKDOWN FENCES, NO COMMENTARY:
+OUTPUT FORMAT, RESPOND WITH RAW JSON ONLY, NO MARKDOWN FENCES, NO COMMENTARY:
 {"cards":[{"front":"...","back":"...","hint":"..."}, ...]}
 
 Rules:
@@ -17,10 +17,10 @@ Rules:
 - Never fabricate exam questions claimed to be the real paper.
 - Match the requested difficulty and qualification.
 
-MATH & SCIENCE NOTATION — IMPORTANT:
+MATH & SCIENCE NOTATION, IMPORTANT:
 - Any mathematical expression, equation, formula, fraction, exponent, root, integral, summation, vector, matrix, chemical formula or scientific symbol MUST be written in LaTeX wrapped in single dollar signs for inline, e.g. $\\frac{3}{4}$, $x^2 + y^2 = r^2$, $\\int_0^1 x\\,dx$, $\\sqrt{2}$, $\\pi$, $\\theta$, $\\Delta H$, $H_2O$, $CO_2$, $\\vec{v}$, $\\le$, $\\ge$, $\\ne$, $\\times$, $\\div$, $\\pm$.
 - Use display math $$...$$ only for standalone multi-line equations.
-- NEVER write maths as plain text like "3/4" or "x^2" — always use LaTeX so it renders as proper symbols.
+- NEVER write maths as plain text like "3/4" or "x^2", always use LaTeX so it renders as proper symbols.
 - Currency (£, $, €) stays as plain text, NOT in LaTeX.
 - Keep prose in plain English; only wrap the actual maths/science notation in $...$.`;
 
@@ -59,7 +59,7 @@ Respond with JSON only.`;
       }),
     });
 
-    if (res.status === 429) throw new Error("Rate limit — please try again in a moment.");
+    if (res.status === 429) throw new Error("Rate limit, please try again in a moment.");
     if (res.status === 402) throw new Error("AI credits exhausted. Please top up to keep using the generator.");
     if (!res.ok) {
       const t = await res.text().catch(() => "");

@@ -25,7 +25,7 @@ export const Route = createFileRoute("/thank-you")({
   }),
   head: () => ({
     meta: [
-      { title: "Thank you — Revizo" },
+      { title: "Thank you, Revizo" },
       { name: "description", content: "Your Revizo order is confirmed. Download your predicted papers and revision bundle PDFs instantly." },
       { name: "robots", content: "noindex" },
     ],
@@ -110,7 +110,7 @@ function ThankYouPage() {
               <p className="text-muted-foreground text-sm mt-0.5">
                 {status === "verifying" && "Verifying your payment with Stripe…"}
                 {status === "paid" && "Your predicted paper is unlocked and linked to your Revizo account."}
-                {status === "pending" && "Payment received — still syncing."}
+                {status === "pending" && "Payment received, still syncing."}
                 {status === "missing" && "We couldn't find this order."}
                 {status === "error" && "We hit a snag verifying your payment."}
               </p>
@@ -121,14 +121,14 @@ function ThankYouPage() {
             <div className="mt-6 glass-strong rounded-2xl p-4 flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
               <p className="text-sm text-muted-foreground">
-                {errorMsg ?? "Verification failed."} If you were charged, please open your dashboard or contact support — we'll resolve this for you.
+                {errorMsg ?? "Verification failed."} If you were charged, please open your dashboard or contact support, we'll resolve this for you.
               </p>
             </div>
           )}
 
           {status === "pending" && (
             <p className="mt-6 text-sm text-muted-foreground">
-              Stripe confirmed your payment but our system is still finalising. Refresh in a minute or open your dashboard — your purchase will appear there.
+              Stripe confirmed your payment but our system is still finalising. Refresh in a minute or open your dashboard, your purchase will appear there.
             </p>
           )}
 
@@ -145,7 +145,7 @@ function ThankYouPage() {
                   <Sparkles className="h-5 w-5 text-accent" />
                   <div>
                     <div className="font-semibold">{label}</div>
-                    <div className="text-xs text-muted-foreground">Custom Revizo Predicted Paper — not an official exam board paper.</div>
+                    <div className="text-xs text-muted-foreground">Custom Revizo Predicted Paper, not an official exam board paper.</div>
                   </div>
                 </div>
               )}

@@ -11,13 +11,13 @@ import { Footer } from "@/components/revizo/Footer";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Revizo — Know exactly what to revise next" },
+      { title: "Revizo, Know exactly what to revise next" },
       {
         name: "description",
         content:
           "Revizo tracks your topics, predicts your grade, and tells you the single most useful thing to study today. Free for GCSE, A-Level, BTEC and T-Level.",
       },
-      { property: "og:title", content: "Revizo — Know exactly what to revise next" },
+      { property: "og:title", content: "Revizo, Know exactly what to revise next" },
       { property: "og:description", content: "A calm UK revision tracker that tells you what to revise, when, and how close you are to your target grade." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://examrevizo.online/" },

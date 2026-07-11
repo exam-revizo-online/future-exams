@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarClock } from "lucide-react";
 import { getNextSeasonEvent } from "@/lib/season-countdown";
 
-// 2026 UK results days — fixed to 08:00 Europe/London (BST = UTC+1 in August).
+// 2026 UK results days, fixed to 08:00 Europe/London (BST = UTC+1 in August).
 type ResultsEvent = { id: string; label: string; short: string; iso: string };
 
 const RESULTS_EVENTS: ResultsEvent[] = [
@@ -69,7 +69,7 @@ function useActiveCountdown() {
   return { ...parts, active };
 }
 
-/** Desktop pill — sits inline in the navbar. */
+/** Desktop pill, sits inline in the navbar. */
 export function ResultsDayCountdown({ className = "" }: { className?: string }) {
   const { days, hours, mins, secs, arrived, active } = useActiveCountdown();
 
@@ -98,7 +98,7 @@ export function ResultsDayCountdown({ className = "" }: { className?: string }) 
   );
 }
 
-/** Compact pill — for mobile menu / profile dropdown. */
+/** Compact pill, for mobile menu / profile dropdown. */
 export function ResultsDayCompact({ className = "" }: { className?: string }) {
   const { days, arrived, active } = useActiveCountdown();
   const label = active.kind === "results" ? active.short : "Next";

@@ -61,7 +61,7 @@ const al = (
 });
 
 export const BOUNDARY_SETS: BoundarySet[] = [
-  // ============ GCSE — MATHEMATICS ============
+  // ============ GCSE, MATHEMATICS ============
   gcse("aqa-gcse-maths-h", "AQA", "Mathematics", "Overall (Higher)", 240, [
     { grade: "9", minMark: 198 }, { grade: "8", minMark: 167 }, { grade: "7", minMark: 136 },
     { grade: "6", minMark: 105 }, { grade: "5", minMark: 75 }, { grade: "4", minMark: 47 },
@@ -117,7 +117,7 @@ export const BOUNDARY_SETS: BoundarySet[] = [
     { grade: "2", minMark: 42 }, { grade: "1", minMark: 15 }, { grade: "U", minMark: 0 },
   ], { tier: "Foundation" }),
 
-  // ============ GCSE — ENGLISH LANGUAGE ============
+  // ============ GCSE, ENGLISH LANGUAGE ============
   gcse("aqa-gcse-eng-lang-p1", "AQA", "English Language", "Paper 1", 80, [
     { grade: "9", minMark: 64 }, { grade: "8", minMark: 57 }, { grade: "7", minMark: 50 },
     { grade: "6", minMark: 43 }, { grade: "5", minMark: 36 }, { grade: "4", minMark: 29 },
@@ -149,7 +149,7 @@ export const BOUNDARY_SETS: BoundarySet[] = [
     { grade: "3", minMark: 23 }, { grade: "U", minMark: 0 },
   ]),
 
-  // ============ GCSE — SCIENCES (Higher + Foundation, single-subject Biology as representative) ============
+  // ============ GCSE, SCIENCES (Higher + Foundation, single-subject Biology as representative) ============
   gcse("aqa-gcse-bio-p1-h", "AQA", "Biology", "Paper 1 (Higher)", 100, [
     { grade: "9", minMark: 81 }, { grade: "8", minMark: 70 }, { grade: "7", minMark: 59 },
     { grade: "6", minMark: 48 }, { grade: "5", minMark: 38 }, { grade: "4", minMark: 28 },
@@ -178,18 +178,18 @@ export const BOUNDARY_SETS: BoundarySet[] = [
     { grade: "2", minMark: 23 }, { grade: "1", minMark: 12 }, { grade: "U", minMark: 0 },
   ], { tier: "Foundation" }),
 
-  // ============ GCSE — Combined Science ============
+  // ============ GCSE, Combined Science ============
   gcse("aqa-gcse-science-h", "AQA", "Combined Science: Trilogy", "Overall (Higher)", 420, [
     { grade: "9-9", minMark: 340 } as any, { grade: "8-8", minMark: 290 } as any,
     { grade: "7-7", minMark: 240 } as any, { grade: "6-6", minMark: 191 } as any,
     { grade: "5-5", minMark: 142 } as any, { grade: "4-4", minMark: 94 } as any,
     { grade: "3-3", minMark: 48 } as any, { grade: "U", minMark: 0 },
-  ], { tier: "Higher", notes: "Double award — grades reported as pairs (e.g. 7-7)." }),
+  ], { tier: "Higher", notes: "Double award, grades reported as pairs (e.g. 7-7)." }),
   gcse("aqa-gcse-science-f", "AQA", "Combined Science: Trilogy", "Overall (Foundation)", 420, [
     { grade: "5-5", minMark: 282 } as any, { grade: "4-4", minMark: 218 } as any,
     { grade: "3-3", minMark: 155 } as any, { grade: "2-2", minMark: 93 } as any,
     { grade: "1-1", minMark: 32 } as any, { grade: "U", minMark: 0 },
-  ], { tier: "Foundation", notes: "Double award — grades reported as pairs (e.g. 4-4)." }),
+  ], { tier: "Foundation", notes: "Double award, grades reported as pairs (e.g. 4-4)." }),
 
   // ============ A-LEVEL ============
   al("aqa-al-maths", "AQA", "Mathematics", "Overall", 300, [

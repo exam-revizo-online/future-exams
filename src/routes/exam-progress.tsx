@@ -15,9 +15,9 @@ import { computeReadiness } from "@/lib/readiness";
 export const Route = createFileRoute("/exam-progress")({
   head: () => ({
     meta: [
-      { title: "Exam Progress — Revizo" },
+      { title: "Exam Progress, Revizo" },
       { name: "description", content: "Live countdowns to every upcoming exam and an automatic readiness score based on your revision log." },
-      { property: "og:title", content: "Exam Progress — Revizo" },
+      { property: "og:title", content: "Exam Progress, Revizo" },
       { property: "og:description", content: "Track how ready you are for each exam with live countdowns and an auto-calculated readiness score." },
       { property: "og:url", content: "https://examrevizo.online/exam-progress" },
     ],
@@ -94,7 +94,7 @@ function ExamProgressPage() {
           <p className="hairline text-sm text-muted-foreground mb-4">Progress</p>
           <h1 className="text-h1 font-serif tracking-[-0.01em]">Exam Progress</h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Automatic readiness — calculated from your revision log, not guessed.
+            Automatic readiness, calculated from your revision log, not guessed.
           </p>
           {!user && (
             <p className="mt-3 text-sm text-muted-foreground">
@@ -110,7 +110,7 @@ function ExamProgressPage() {
             </div>
             {nextExam && nextDelta ? (
               <>
-                <p className="mt-2 text-2xl font-semibold">{nextExam.subject} — {nextExam.paperName}</p>
+                <p className="mt-2 text-2xl font-semibold">{nextExam.subject}, {nextExam.paperName}</p>
                 <p className="text-sm text-muted-foreground">{nextExam.board} {nextExam.qualification} · {nextExam.paperCode}</p>
                 <div className="mt-4 flex items-baseline gap-4 tabular-nums">
                   <div><span className="text-3xl font-semibold">{nextDelta.d}</span><span className="text-muted-foreground text-sm"> d</span></div>
@@ -141,7 +141,7 @@ function ExamProgressPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-semibold">Subject readiness</h2>
-              <p className="text-sm text-muted-foreground">Calculated from your logged sessions — no self-rating needed.</p>
+              <p className="text-sm text-muted-foreground">Calculated from your logged sessions, no self-rating needed.</p>
             </div>
             <TrendingUp className="h-5 w-5 text-muted-foreground" />
           </div>
@@ -183,7 +183,7 @@ function ExamProgressPage() {
             <Card className="p-6">
               <h3 className="font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4 text-amber-400" /> Needs more revision</h3>
               <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
-                {readiness.weakSubjects.length === 0 && readiness.weakTopics.length === 0 && <li>Nothing flagged yet — nice work.</li>}
+                {readiness.weakSubjects.length === 0 && readiness.weakTopics.length === 0 && <li>Nothing flagged yet, nice work.</li>}
                 {readiness.weakSubjects.map((s) => <li key={s}>· {s}</li>)}
                 {readiness.weakTopics.map((t) => <li key={t.subject + t.topic}>· {t.subject}: {t.topic}</li>)}
               </ul>
@@ -196,7 +196,7 @@ function ExamProgressPage() {
           <p className="text-sm text-muted-foreground">Every paper counted down to the minute.</p>
           <div className="mt-4 grid gap-3">
             {exams.length === 0 && (
-              <p className="text-sm text-muted-foreground">Nothing scheduled — check back once the next series opens.</p>
+              <p className="text-sm text-muted-foreground">Nothing scheduled, check back once the next series opens.</p>
             )}
             {exams.map((e) => {
               const d = delta(e.target, now);

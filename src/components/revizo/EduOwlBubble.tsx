@@ -25,7 +25,7 @@ function buildGreeting(name?: string | null): Msg {
   return {
     role: "assistant",
     content:
-      `${salutation}${who} 👋 I'm EduOwl — your Revizo study buddy. ` +
+      `${salutation}${who} 👋 I'm EduOwl, your Revizo study buddy. ` +
       `I can help with revision, homework, equations, study plans, timetables, motivation, or subject explanations. ` +
       `What would you like to work on?`,
   };
@@ -104,7 +104,7 @@ export function EduOwlBubble() {
     }
   }, [user?.id, messages, conversationId, hasGreeted]);
 
-  // Greet only once per session, on first open — time-aware and personalised.
+  // Greet only once per session, on first open, time-aware and personalised.
   useEffect(() => {
     if (open && !hasGreeted) {
       const name =
@@ -137,7 +137,7 @@ export function EduOwlBubble() {
     const t = text.trim();
     if (!t || sending || waiting) return;
     if (t === lastMsgRef.current) {
-      toast.error("Looks like a duplicate — please change your message.");
+      toast.error("Looks like a duplicate, please change your message.");
       playRejectSound();
       return;
     }

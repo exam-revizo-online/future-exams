@@ -21,7 +21,7 @@ export function EduOwlStrip() {
             Your <span className="font-serif italic text-gradient">revision buddy</span>, always on.
           </h3>
           <p className="mt-2 text-sm md:text-base text-muted-foreground max-w-xl">
-            Stuck on a topic? Ask EduOwl. Get plain-English explanations, quick quizzes, and exam-style answer help — free.
+            Stuck on a topic? Ask EduOwl. Get plain-English explanations, quick quizzes, and exam-style answer help, free.
           </p>
         </div>
         <div className="relative">

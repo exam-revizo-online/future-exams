@@ -6,9 +6,9 @@ import { ShieldCheck, Lock, Database, Trash2, Mail } from "lucide-react";
 export const Route = createFileRoute("/security")({
   head: () => ({
     meta: [
-      { title: "Security & data — Revizo" },
+      { title: "Security & data, Revizo" },
       { name: "description", content: "Plain-English summary of how Revizo handles your account, your data, and account deletion." },
-      { property: "og:title", content: "Security & data — Revizo" },
+      { property: "og:title", content: "Security & data, Revizo" },
       { property: "og:description", content: "How Revizo handles your account, your data, and account deletion." },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/security" }],
@@ -27,7 +27,7 @@ function SecurityPage() {
         </h1>
         <p className="mt-6 text-lg text-muted-foreground">
           This page is maintained by the Revizo team to answer common questions about how we handle student accounts and data.
-          It describes current, enabled controls — it isn't an independent audit or certification.
+          It describes current, enabled controls, it isn't an independent audit or certification.
         </p>
 
         <section className="mt-10 space-y-4">
