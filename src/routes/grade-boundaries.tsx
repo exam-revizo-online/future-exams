@@ -200,6 +200,30 @@ function GradeBoundariesPage() {
                   </Select>
                 </div>
 
+                {availableTiers.length > 1 && (
+                  <div>
+                    <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Tier</label>
+                    <div className="flex gap-2">
+                      {availableTiers.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => onTierChange(t as any)}
+                          className={`flex-1 px-3 py-2 text-sm rounded-lg border transition-all ${
+                            tier === t
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "border-border hover:border-primary/50"
+                          }`}
+                        >
+                          {t === "None" ? "Untiered" : t}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+
+
                 <div>
                   <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Paper</label>
                   <Select value={paperId} onValueChange={setPaperId}>
