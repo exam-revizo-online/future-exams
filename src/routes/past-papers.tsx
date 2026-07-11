@@ -75,16 +75,41 @@ function PastPapersPage() {
   const [type, setType] = useState<string>(pickValid(search.type, PAPER_TYPES));
   const [preview, setPreview] = useState<PastPaper | null>(null);
 
-  const filtered = useMemo(() => pastPapers.filter((p) =>
-    (board === "All" || p.board === board || (board === "Pearson" && p.board === "Edexcel")) &&
-    (qual === "All" || p.qualification === qual) &&
-    (year === "All" || String(p.year) === year) &&
-    (type === "All" ||
-      (type === "Question Paper") ||
-      (type === "Mark Scheme" && p.markSchemeUrl) ||
-      (type === "Examiner Report" && p.examinerReportUrl)) &&
-    (q === "" || p.subject.toLowerCase().includes(q.toLowerCase()) || p.paperNumber?.toLowerCase().includes(q.toLowerCase()))
-  ), [q, board, qual, year, type]);
+  const hasQuery = q.trim().length > 0;
+  const hasFilter = board !== "All" || qual !== "All" || year !== "All" || type !== "All";
+  const isSearching = hasQuery || hasFilter;
+
+  const filtered = useMemo(() => {
+    if (!isSearching) return [];
+    const query = q.trim().toLowerCase();
+    return pastPapers.filter((p) => {
+      const matchesBoard = board === "All" || p.board === board || (board === "Pearson" && p.board === "Edexcel");
+      const matchesQual = qual === "All" || p.qualification === qual;
+      const matchesYear = year === "All" || String(p.year) === year;
+      const matchesType =
+        type === "All" ||
+        type === "Question Paper" ||
+        (type === "Mark Scheme" && p.markSchemeUrl) ||
+        (type === "Examiner Report" && p.examinerReportUrl);
+      const matchesQuery =
+        query === "" ||
+        p.subject.toLowerCase().includes(query) ||
+        p.paperNumber?.toLowerCase().includes(query) ||
+        p.paper.toLowerCase().includes(query);
+      return matchesBoard && matchesQual && matchesYear && matchesType && matchesQuery;
+    });
+  }, [q, board, qual, year, type, isSearching]);
+
+  // Group filtered results by subject so a subject search shows every board together
+  const grouped = useMemo(() => {
+    const map = new Map<string, PastPaper[]>();
+    for (const p of filtered) {
+      const key = `${p.subject} · ${p.qualification}`;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(p);
+    }
+    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [filtered]);
 
   const trending = useMemo(() => [...pastPapers].sort((a, b) => b.downloads - a.downloads).slice(0, 6), []);
 
