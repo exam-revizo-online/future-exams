@@ -18,10 +18,26 @@ export type UpdateEntry = {
 // Newest first
 export const UPDATES: UpdateEntry[] = [
   {
+    id: "eduowl-streaming-2026-07-11",
+    title: "EduOwl Real-Time Streaming",
+    date: "11 July 2026",
+    status: "New",
+    summary:
+      "EduOwl now streams replies as they're generated — you can start reading straight away, just like modern AI chats.",
+    features: [
+      { icon: "⚡", title: "Live word-by-word streaming responses", tag: "New" },
+      { icon: "💭", title: "\"EduOwl is thinking…\" indicator before the first words", tag: "Improved" },
+      { icon: "📝", title: "Markdown formatting (headings, lists, bold, code) preserved while streaming", tag: "New" },
+      { icon: "🚀", title: "Removed artificial typing delay — replies feel instant", tag: "Improved" },
+      { icon: "🔌", title: "Graceful handling of network interruptions (no duplicated text)", tag: "Fixed" },
+      { icon: "📜", title: "Smooth auto-scroll as new text arrives", tag: "Improved" },
+    ],
+  },
+  {
     id: "polish-2026-07-05",
     title: "Dashboard, Bundles & Mascot Polish",
     date: "5 July 2026",
-    status: "New",
+    status: "Improved",
     summary:
       "A tidy-up pass across the site: a calmer EduOwl mascot, a cleaner dashboard, dark-only theme, smarter exam countdowns and a friendlier bundle experience.",
     features: [
@@ -35,6 +51,7 @@ export const UPDATES: UpdateEntry[] = [
       { icon: "📱", title: "Mobile spacing tightened across the dashboard", tag: "Improved" },
     ],
   },
+
   {
     id: "coming-next",
     title: "Coming Next",
