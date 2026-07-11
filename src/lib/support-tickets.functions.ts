@@ -246,10 +246,33 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
     let ticketId = data.ticketId ?? null;
 
     if (ticketId) {
+      // Ownership check: only the authenticated owner of the ticket may update it.
+      // Ticket IDs are sequential (REV-NNNNNN) and trivially enumerable, so without
+      // this check any visitor could overwrite anyone else's ticket by guessing IDs.
+      if (!verifiedUserId) {
+        throw new Error("You must be signed in to update an existing support ticket.");
+      }
+      const { data: existing, error: readErr } = await supabaseAdmin
+        .from("support_tickets")
+        .select("user_id")
+        .eq("ticket_id", ticketId)
+        .maybeSingle();
+      if (readErr) {
+        console.error("[support-ticket] escalate read failed", readErr);
+        throw new Error("Could not escalate this ticket.");
+      }
+      if (!existing) {
+        throw new Error("Ticket not found.");
+      }
+      if (!existing.user_id || existing.user_id !== verifiedUserId) {
+        throw new Error("You can only escalate your own support tickets.");
+      }
+
       const { error } = await supabaseAdmin
         .from("support_tickets")
         .update({ status: "needs_human", message: data.summary })
-        .eq("ticket_id", ticketId);
+        .eq("ticket_id", ticketId)
+        .eq("user_id", verifiedUserId);
       if (error) {
         console.error("[support-ticket] escalate update failed", error);
         throw new Error("Could not escalate this ticket.");
@@ -275,6 +298,7 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
       }
       ticketId = row.ticket_id;
     }
+
 
     const lovableKey = process.env.LOVABLE_API_KEY;
     const resendKey = process.env.RESEND_API_KEY;
