@@ -591,6 +591,8 @@ export function SupportWidget() {
                   </div>
                 </div>
               )}
+
+              {showRating && (
                 <div className="glass rounded-2xl p-4 space-y-3 border border-white/10">
                   <div className="text-sm font-medium">Before you go, how was your Revizo Support experience?</div>
                   <div className="flex items-center gap-1">
