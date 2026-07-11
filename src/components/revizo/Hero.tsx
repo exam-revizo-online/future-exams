@@ -27,7 +27,7 @@ export function Hero() {
             <br />
             Learn every topic.
             <br />
-            <span text-gradient="true" className="text-gradient">Walk in exam-ready.</span>
+            <span className="text-gradient">Walk in exam-ready.</span>
           </h1>
 
           <div className="mt-4">
