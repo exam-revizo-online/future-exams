@@ -13,7 +13,7 @@ export const Route = createFileRoute("/grade-boundaries")({
   head: () => ({
     meta: [
       { title: "Grade Boundaries Estimator — Revizo" },
-      { name: "description", content: "Estimate your GCSE & A-Level grade from your raw mark using recent UK exam board boundaries (AQA, Edexcel, OCR)." },
+      { name: "description", content: "Estimate your GCSE & A-Level grade from your raw mark using recent UK exam board boundaries — AQA, Edexcel, OCR, WJEC, Eduqas & CCEA — Foundation and Higher tiers." },
       { property: "og:title", content: "Grade Boundaries Estimator — Revizo" },
       { property: "og:description", content: "Estimate your UK exam grade from your raw mark using recent grade boundaries." },
       { property: "og:url", content: "https://examrevizo.online/grade-boundaries" },
