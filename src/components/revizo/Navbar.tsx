@@ -111,7 +111,7 @@ function HoverDropdown({
   );
 }
 
-function HeaderSearch({ className = "" }: { className?: string }) {
+function HeaderSearch({ className = "", onSearch }: { className?: string; onSearch?: () => void }) {
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -123,6 +123,7 @@ function HeaderSearch({ className = "" }: { className?: string }) {
     navigate({ to: "/past-papers", search: { q } });
     setValue("");
     inputRef.current?.blur();
+    onSearch?.();
   };
 
   return (
