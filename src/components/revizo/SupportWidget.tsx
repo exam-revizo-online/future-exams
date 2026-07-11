@@ -123,6 +123,12 @@ export function SupportWidget() {
   const chat = useServerFn(sendChat);
   const mkTicket = useServerFn(createSupportTicket);
   const rateTicket = useServerFn(submitSupportRating);
+  const escalate = useServerFn(escalateSupportTicket);
+  const [showEscalate, setShowEscalate] = useState(false);
+  const [escalateCategory, setEscalateCategory] = useState<EscalationCategory>("other");
+  const [escalateSummary, setEscalateSummary] = useState("");
+  const [escalating, setEscalating] = useState(false);
+  const [escalated, setEscalated] = useState(false);
 
   useEffect(() => { setMutedState(isMuted()); }, []);
   useEffect(() => {
