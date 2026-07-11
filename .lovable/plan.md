@@ -1,68 +1,59 @@
-# Revizo Premium Platform Upgrade
+## Revizo Premium UI/UX Overhaul — Phased Plan
 
-This is a large multi-phase upgrade. Rather than attempt everything in one turn (which would produce shallow, half-working changes across 40+ files), I'll break it into approved phases. Each phase ships working, verified UI/logic before moving on.
+This is a full-platform redesign spanning ~40+ components and 15+ routes. Shipping it in one turn would produce shallow changes everywhere and regressions. I'll ship it in 5 focused phases so each layer is genuinely premium, not just repainted.
 
-## Scope reality check
-
-Your request spans ~15 major surfaces (homepage, subjects, dashboard, EduOwl, flashcards, quizzes, past papers, predicted papers, grade boundaries, planner, gamification, onboarding, pricing, theme/a11y, trust). A lot of the foundations already exist in the codebase (SupportWidget, EduOwlBubble, streak ranks, ThemeProvider, refunds, support tickets, past papers, predicted papers, updates page, FAQ, WeeklyLeague, HeroMockup, TypewriterHelper). The right move is **polish + fill gaps**, not rebuild.
-
-I'll do this in 4 phases. You approve, I ship phase 1, we review, then phase 2, etc.
+**Branding is preserved throughout**: Revizo logo, navy/purple/blue gradient identity, dark theme, EduOwl mascot, existing routes and features stay.
 
 ---
 
-## Phase 1 — Homepage & subject system polish (visual, no schema)
+### Phase 1 — Design system foundation (the "handcrafted" layer)
+Everything downstream depends on this, so it goes first.
 
-Goal: homepage feels premium end-to-end; subject cards exist as a real section.
+- **Spacing scale**: enforce 8/16/24/32/48/64/96 tokens across `src/styles.css`; add `--space-*` variables and section rhythm utilities (`section-y`, `container-x`).
+- **Type scale**: 7-step scale (display / h1 / h2 / h3 / body-lg / body / caption / label) with locked line-heights and tracking. Add a serif display accent (Instrument Serif) paired with Inter for a recognisable Revizo voice — no font swap, just an additional display face.
+- **Component primitives**: rebuild `Button`, `Card`, `Badge`, `Section` variants with premium hover/press/focus states, ripple + elevation transitions, satisfying easing curves.
+- **Motion library**: shared keyframes for stagger, counter roll, progress fill, scroll reveal, floating highlight; respects `prefers-reduced-motion`.
+- **Backgrounds & depth**: layered aurora + subtle noise + section separators (thin gradient hairlines instead of hard borders). Reduce glass overuse — glass becomes a rare emphasis tool, not the default.
 
-- **Hero**: tighten copy, wire CTAs to your exact wording — "Start Revising" / "View Past Papers" / "Explore Predicted Papers". Add exam countdown chip using existing `use-next-exam` hook. Owl mascot art already exists — surface it in hero mockup stack.
-- **Feature grid**: rebuild `FeatureShowcase` to show the 8 cards you listed (Past Papers, Predicted, AI Flashcards, Timetables, Grade Boundaries, Dashboard, EduOwl, Progress Tracker) with icon + short blurb + link. Glow-on-hover, glass surface.
-- **Built for UK students** section: 3-column band (GCSE / BTEC / A-Level) with what each includes.
-- **Exam board carousel**: audit existing `ExamBoardCarousel` — fix any stretched logos, ensure AQA/Edexcel/OCR/WJEC/Eduqas/Pearson BTEC all present, aligned, greyscale-to-color on hover.
-- **New `/subjects` route + Subjects section on homepage**: 12 subject cards (Maths, English Lang, English Lit, Bio, Chem, Phys, Combined Sci, CompSci, Business, Geo, History, BTEC IT). Each card links to `/past-papers?subject=X` and shows: exam boards available, quick links (Past papers / Predicted / Flashcards / Quizzes / Tutors). Progress % only if logged in AND real data exists; otherwise omit.
-- **Footer disclaimer**: append the full exam-board non-affiliation line you specified.
+### Phase 2 — Homepage rebuild
+Reorder to the exact flow requested and rewrite each section against the new system.
 
-## Phase 2 — Dashboard as a real control centre (uses real data only)
+Hero → Qualification Selection → Upcoming Exams (guest: countdown; auth: live) → Continue Revising (auth) / Feature preview (guest) → Past Papers → Predicted Papers → AI Revision Tools → Progress Features → Testimonials → FAQ → Footer.
 
-- Rebuild `/dashboard` widgets: Selected subjects, Exam countdowns (from `exam_timetables`), Revision streak (existing), Weekly goal, Flashcards completed, Quiz accuracy, Purchased predicted papers (from `purchases`), Recent activity, Weak topics, Recommended next task.
-- Per-subject progress bars driven by real activity records only.
-- "Continue where you left off" card — reads last activity.
-- "You vs You" weekly delta card.
-- Daily revision checklist (persisted per user per day).
-- **Empty states everywhere** — if no data, show a friendly prompt to start, never fake numbers.
-- Minor schema: add `daily_checklist` table + `weekly_goals` table (migration with GRANTs + RLS).
+- Hero: bigger display type, serif accent word, deeper multi-layer lighting, refined mockup with real UI chrome, staggered entrance.
+- Kill redundant sections (Stats band, ExamBoardCarousel, BuiltForStudents, WeeklyLeague on home) — move to dedicated pages or dashboard where they belong.
+- Every section gets whitespace, a single clear CTA, and a natural handoff to the next.
 
-## Phase 3 — EduOwl + Flashcards + Quizzes
+### Phase 3 — Dashboard as the core product
+Rebuild `_authenticated/dashboard.tsx` around the requested priority stack: Today's Focus → Upcoming Exams → Continue Revising → Streak → Subject Progress → Weak Topics → Study Calendar → Purchased Papers → EduOwl. Bento-grid layout, live counters, progress fills on mount, EduOwl inline greeting card (not just floating bubble).
 
-- **EduOwl**: rotate greetings (array, pick by hash of date+user), quick-action buttons (Explain / Make flashcards / Quiz me / Mark my answer / Build revision plan / Help with past papers) that pre-fill the prompt, unread badge when closed, existing send/receive sounds retained, typing indicator already present.
-- **Flashcards**: generator by subject/board/topic, flip animation, Easy/Medium/Hard rating after each card, simple SM-2-lite spaced repetition (interval doubling on Easy, reset on Hard), timer mode, per-set completion tracking. Extend existing `flashcards` tables where present; migration if needed.
-- **Quizzes** (new surface): Quick / Timed / Exam Practice / Weak Topic / Daily Challenge. Question schema: `quiz_questions` table (subject, board, topic, difficulty, question, options[], correct_index, explanation). Instant feedback, correct/wrong animation, score + accuracy stored per attempt, XP awarded.
+### Phase 4 — EduOwl as brand character
+- Contextual EduOwl messages: welcome, empty states, streak reminders, milestone celebrations, exam countdown nudges, achievement unlocks.
+- Consistent empty / loading / success / error state components using EduOwl.
+- Keep the floating bubble but make it feel intentional, not tacked on.
 
-## Phase 4 — Predicted papers store, grade boundaries, planner, onboarding polish, pricing, a11y
-
-- **Predicted store**: expand card metadata (what's included, difficulty, est. completion time, preview). Bundles page already exists — surface Subject / Board / Full GCSE bundles more prominently. Keep existing paid-unlock + refund enforcement.
-- **Grade boundaries**: improve existing page with tier selector, visual progress-to-next-grade bar, clear "estimate only" disclaimer.
-- **Revision planner** (new `/planner` route): exam date + subjects + weak topics + days + session length → generates weekly plan. Pomodoro timer. Persist plan + completion.
-- **Onboarding**: post-verification profile setup (username, avatar, qualification, year, subjects, boards, target grades). Skip allowed; nudge later. Already partially exists — polish.
-- **Pricing/FAQ**: extend FAQ with refunds / downloads / access / boards / account issues sections.
-- **Theme + a11y**: Light/Dark/System already exists — tune light mode to softer tone, add narrator mode (uses `speechSynthesis`), audit contrast + focus rings, verify keyboard nav on new surfaces.
+### Phase 5 — Cross-page polish & QA
+- Apply the new system to: Past Papers, Predicted Papers, Bundles, Flashcards, Timetable, Tutors, Settings, Auth pages, Updates, Privacy.
+- Mobile pass: touch targets, sticky nav behaviour, card density, scroll rhythm.
+- Accessibility pass: contrast on the new tokens, focus rings, ARIA on new primitives.
+- Perf pass: lazy-load below-fold sections, remove unused animations, verify no CLS from new hero.
 
 ---
 
-## Technical notes
-
-- All new tables in `public` get GRANT + RLS + policies scoped to `auth.uid()::text = user_id` (Clerk id pattern used elsewhere in this project).
-- No fake data anywhere. Empty states are first-class.
-- Free routes stay free: `/past-papers`, `/dashboard-preview`, `/subjects`, `/grade-boundaries` — no auth wall.
-- Paid content stays gated: predicted papers only unlock via existing Stripe webhook path.
-- All new server logic uses `createServerFn` + `requireSupabaseAuth`, with `supabaseAdmin` imported inside handlers only (matches existing pattern).
-- No new deps expected beyond what's already installed.
+### Technical notes
+- All work in frontend/presentation code. No schema, no server-function logic changes.
+- Design tokens in `src/styles.css` under `@theme` and `:root` / `.dark` — no new config files (Tailwind v4).
+- Load Instrument Serif via `<link>` in `src/routes/__root.tsx`, register `--font-serif` in `@theme` — never `@import` a remote URL.
+- New primitives extend existing shadcn components via `cva` variants (`variant="premium"`, `size="hero"`) so existing usages don't break.
+- No new dependencies; motion via CSS + existing keyframes.
 
 ---
 
-## Deliverable per phase
+### Scope confirmation before I start
 
-Working, verified UI. I'll run a Playwright screenshot pass at the end of each phase against localhost so you can see it before we move to the next.
+Two calls I need from you:
 
----
+1. **Order** — ship Phase 1 → 5 sequentially over multiple turns (recommended, each phase is 1–2 turns and you review as we go), or do you want me to compress and skip Phase 5 polish?
+2. **Homepage sections I want to remove from `/`** — Stats band, ExamBoardCarousel, BuiltForStudents, WeeklyLeague. They'd move to more relevant pages (WeeklyLeague → dashboard, ExamBoardCarousel → past-papers page, Stats/BuiltForStudents retired). OK to remove from home, or keep any of them?
 
-**Reply "go phase 1"** to start with the homepage + subjects. Or tell me to reorder (e.g. "do dashboard first"), or to compress into fewer/bigger phases.
+Confirm and I'll start Phase 1 immediately.
