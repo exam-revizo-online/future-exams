@@ -8,13 +8,15 @@ export function PredictedPapers() {
     <section id="premium" className="relative mx-auto max-w-7xl px-6 py-20">
       <div className="max-w-2xl">
         <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground mb-3">
-          <Sparkles className="h-3.5 w-3.5 text-accent" /> Premium
+          <Sparkles className="h-3.5 w-3.5 text-accent" /> Optional add-on
         </div>
-        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Revizo Predicted Papers</h2>
+        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Predicted papers, if you want extra practice</h2>
         <p className="mt-2 text-muted-foreground">
-          Custom Revizo papers written to match official board structure, mark allocation and assessment objectives.
+          Everything else on Revizo is free. Predicted papers are an optional extra for students who want more exam-style practice —
+          written to match official board structure, mark allocation and assessment objectives.
         </p>
       </div>
+
 
       <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-4">
         {predictedPapers.slice(0, 4).map((p) => (
