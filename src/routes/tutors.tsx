@@ -46,9 +46,10 @@ function TutorsPage() {
   const featured = useMemo(() => tutors.slice(0, 3), []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground relative overflow-hidden">
+      <div aria-hidden className="aurora" />
       <Navbar />
-      <main className="pt-28 pb-20 mx-auto max-w-7xl px-4 md:px-6">
+      <main id="main-content" className="relative pt-28 pb-20 mx-auto max-w-7xl px-4 md:px-6">
         <div className="flex items-center gap-3">
           <div className="h-12 w-12 rounded-2xl bg-destructive/15 text-destructive flex items-center justify-center"><Youtube className="h-6 w-6" /></div>
           <div>

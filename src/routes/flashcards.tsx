@@ -229,8 +229,8 @@ function FlashcardsPage() {
                   <div className="flex items-center justify-between mb-4">
                     <p className="text-xs text-muted-foreground">Card {index + 1} of {cards.length}</p>
                     <div className="flex gap-2">
-                      <Button variant="ghost" size="sm" onClick={shuffle}><Shuffle className="w-4 h-4" /></Button>
-                      <Button variant="ghost" size="sm" onClick={onSave}><Save className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="sm" onClick={shuffle} aria-label="Shuffle cards"><Shuffle className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="sm" onClick={onSave} aria-label="Save deck"><Save className="w-4 h-4" /></Button>
                     </div>
                   </div>
 
