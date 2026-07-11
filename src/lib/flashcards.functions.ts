@@ -72,14 +72,25 @@ Respond with JSON only.`;
 
     // Strip code fences just in case
     const cleaned = raw.replace(/```json|```/g, "").trim();
+
+    // The model often returns LaTeX like $\frac{3}{4}$ inside JSON strings.
+    // Bare backslashes (\f, \s, \p, \l, ...) are invalid JSON escapes and
+    // make JSON.parse throw "Bad escaped character". Escape any backslash
+    // that isn't already a valid JSON escape (\" \\ \/ \b \f \n \r \t \uXXXX).
+    const sanitizeLatexBackslashes = (s: string) =>
+      s.replace(/\\(?!["\\/bfnrtu])/g, "\\\\");
+
+    const tryParse = (s: string) => {
+      try { return JSON.parse(s); } catch { return JSON.parse(sanitizeLatexBackslashes(s)); }
+    };
+
     let parsed: any;
     try {
-      parsed = JSON.parse(cleaned);
+      parsed = tryParse(cleaned);
     } catch {
-      // Try to extract first {...} block
       const m = cleaned.match(/\{[\s\S]*\}/);
       if (!m) throw new Error("Could not parse AI output.");
-      parsed = JSON.parse(m[0]);
+      parsed = tryParse(m[0]);
     }
 
     const cards = (parsed?.cards ?? []) as GeneratedCard[];
