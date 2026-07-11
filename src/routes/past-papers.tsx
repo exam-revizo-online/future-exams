@@ -182,62 +182,86 @@ function PastPapersPage() {
         )}
 
 
-        {/* Trending */}
-        <div className="mt-8">
-          <h2 className="font-semibold flex items-center gap-2 mb-3"><TrendingUp className="h-4 w-4 text-warning" /> Trending this week</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {trending.map((p) => (
-              <button key={p.id} onClick={() => setPreview(p)} className="glass rounded-2xl p-4 hover:-translate-y-0.5 transition-transform text-left">
-                <div className="text-xs text-muted-foreground">{p.board} · {p.qualification} · {p.year}</div>
-                <div className="font-semibold mt-1">{p.subject}</div>
-                <div className="text-xs text-muted-foreground">{p.paper} · {p.downloads.toLocaleString()} downloads</div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Results */}
-        <div className="mt-10">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> Results ({filtered.length})</h2>
-          </div>
-          {filtered.length === 0 ? (
-            <div className="glass rounded-2xl p-8 text-center text-sm text-muted-foreground">
-              Past papers for this qualification, subject, and exam board are coming soon. In the meantime, use the official board archives below.
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filtered.map((p) => (
-                <div key={p.id} className="glass rounded-2xl p-5">
-                  <div className="flex items-start justify-between">
-                    <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center text-primary"><FileText className="h-5 w-5" /></div>
-                    <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary/60 text-muted-foreground">Official · {p.year}</span>
-                  </div>
-                  <h3 className="mt-3 font-semibold">{p.subject}</h3>
-                  <p className="text-sm text-muted-foreground">{p.qualification} · {p.board} · {p.paper}</p>
-                  {p.paperNumber && <p className="text-[11px] text-muted-foreground mt-0.5">Code: {p.paperNumber}</p>}
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    <Button onClick={() => setPreview(p)} size="sm" variant="outline" className="glass border-border/60">
-                      <Eye className="h-3.5 w-3.5 mr-1.5" /> View details
-                    </Button>
-                    <Button asChild size="sm" className="bg-brand-gradient border-0">
-                      <a href={p.url} target="_blank" rel="noopener noreferrer">
-                        <Download className="h-3.5 w-3.5 mr-1.5" /> Open
-                      </a>
-                    </Button>
-                    {p.markSchemeUrl && (
-                      <Button asChild size="sm" variant="ghost" className="col-span-2 justify-start text-xs">
-                        <a href={p.markSchemeUrl} target="_blank" rel="noopener noreferrer">
-                          <ScrollText className="h-3.5 w-3.5 mr-1.5" /> Mark scheme
-                        </a>
-                      </Button>
-                    )}
-                  </div>
-                </div>
+        {/* Trending — only shown when the user hasn't searched yet */}
+        {!isSearching && (
+          <div className="mt-8">
+            <h2 className="font-semibold flex items-center gap-2 mb-3"><TrendingUp className="h-4 w-4 text-warning" /> Popular this week</h2>
+            <p className="text-xs text-muted-foreground mb-3">Start typing a subject above to see every board's papers for that subject.</p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {trending.map((p) => (
+                <button key={p.id} onClick={() => setQ(p.subject)} className="glass rounded-2xl p-4 hover:-translate-y-0.5 transition-transform text-left">
+                  <div className="text-xs text-muted-foreground">{p.board} · {p.qualification} · {p.year}</div>
+                  <div className="font-semibold mt-1">{p.subject}</div>
+                  <div className="text-xs text-muted-foreground">{p.paper}</div>
+                </button>
               ))}
             </div>
-          )}
-        </div>
+          </div>
+        )}
+
+        {/* Results — grouped by subject so a subject search surfaces every board together */}
+        {isSearching && (
+          <div className="mt-8">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-semibold flex items-center gap-2">
+                <Clock className="h-4 w-4 text-primary" /> {filtered.length} {filtered.length === 1 ? "result" : "results"}
+                {hasQuery && <span className="text-muted-foreground font-normal">for "{q}"</span>}
+              </h2>
+              <button
+                onClick={() => { setQ(""); setBoard("All"); setQual("All"); setYear("All"); setType("All"); }}
+                className="text-xs text-muted-foreground hover:text-foreground"
+              >
+                Reset
+              </button>
+            </div>
+
+            {filtered.length === 0 ? (
+              <div className="glass rounded-2xl p-8 text-center text-sm text-muted-foreground">
+                No papers match your search yet. Try a different subject or use the official board archives below.
+              </div>
+            ) : (
+              <div className="space-y-8">
+                {grouped.map(([heading, papers]) => (
+                  <div key={heading}>
+                    <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                      {heading} <span className="text-muted-foreground/60 normal-case font-normal">· {papers.length} {papers.length === 1 ? "paper" : "papers"}</span>
+                    </h3>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {papers.map((p) => (
+                        <div key={p.id} className="glass rounded-2xl p-5">
+                          <div className="flex items-start justify-between">
+                            <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center text-primary"><FileText className="h-5 w-5" /></div>
+                            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary/60 text-muted-foreground">{p.board} · {p.year}</span>
+                          </div>
+                          <h4 className="mt-3 font-semibold">{p.paper}</h4>
+                          <p className="text-sm text-muted-foreground">{p.qualification} · {p.subject}</p>
+                          {p.paperNumber && <p className="text-[11px] text-muted-foreground mt-0.5">Code: {p.paperNumber}</p>}
+                          <div className="mt-4 grid grid-cols-2 gap-2">
+                            <Button onClick={() => setPreview(p)} size="sm" variant="outline" className="glass border-border/60">
+                              <Eye className="h-3.5 w-3.5 mr-1.5" /> View details
+                            </Button>
+                            <Button asChild size="sm" className="bg-brand-gradient border-0">
+                              <a href={p.url} target="_blank" rel="noopener noreferrer">
+                                <Download className="h-3.5 w-3.5 mr-1.5" /> Open
+                              </a>
+                            </Button>
+                            {p.markSchemeUrl && (
+                              <Button asChild size="sm" variant="ghost" className="col-span-2 justify-start text-xs">
+                                <a href={p.markSchemeUrl} target="_blank" rel="noopener noreferrer">
+                                  <ScrollText className="h-3.5 w-3.5 mr-1.5" /> Mark scheme
+                                </a>
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Board archive fallback */}
         <div className="mt-12">
