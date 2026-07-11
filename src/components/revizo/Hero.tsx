@@ -1,4 +1,4 @@
-import { ArrowRight, FileText, Sparkles, Wand2 } from "lucide-react";
+import { ArrowRight, FileText, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -10,67 +10,72 @@ export function Hero() {
   const { user } = useAuth();
 
   return (
-    <section className="relative overflow-hidden pt-24 pb-16 sm:pt-32 sm:pb-20 md:pt-40 md:pb-28">
-      <div className="absolute inset-0 grid-bg pointer-events-none" />
-      <div className="absolute -top-32 -right-32 h-[320px] w-[320px] sm:h-[480px] sm:w-[480px] rounded-full bg-[radial-gradient(circle,oklch(0.55_0.27_295/0.35),transparent_60%)] blur-3xl" />
-      <div className="absolute top-40 -left-32 h-[280px] w-[280px] sm:h-[420px] sm:w-[420px] rounded-full bg-[radial-gradient(circle,oklch(0.6_0.22_255/0.3),transparent_60%)] blur-3xl" />
+    <section className="relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28 md:pt-44 md:pb-32">
+      <div className="aurora" />
+      <div className="absolute inset-0 grid-bg pointer-events-none opacity-40" />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center">
-        <div className="lg:col-span-7 animate-fade-up">
-          <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
-            Free revision hub for UK students · GCSE · A-Level · BTEC · T-Level
+      <div className="relative container-x grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div className="lg:col-span-7 animate-stagger-in">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/40 backdrop-blur-md px-3 py-1 text-xs text-muted-foreground">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+            </span>
+            Free revision hub · GCSE · A-Level · BTEC · T-Level
           </div>
 
-          <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.05]">
+          <h1 className="mt-6 text-display font-semibold">
             Revise smarter.
             <br />
-            Learn every topic.
+            <span className="font-serif italic text-gradient">Learn every topic.</span>
             <br />
-            <span className="text-gradient">Walk in exam-ready.</span>
+            Walk in exam-ready.
           </h1>
 
-          <div className="mt-4">
+          <div className="mt-5">
             <TypewriterHelper />
           </div>
 
-          <p className="mt-4 max-w-xl text-base sm:text-lg text-muted-foreground">
-            Free past papers, topic-by-topic notes, flashcards, quizzes and a personal revision dashboard —
-            built around your subjects, exam board and exam year. No paywall to start.
+          <p className="mt-6 max-w-xl text-body-lg text-muted-foreground">
+            Free past papers, topic-by-topic notes, flashcards, quizzes and a personal revision dashboard
+            — built around your subjects, exam board and exam year.
           </p>
 
-          <div className="mt-7 flex flex-col sm:flex-row flex-wrap gap-3">
-            <Button asChild size="lg" className="bg-brand-gradient border-0 text-primary-foreground hover:opacity-90 glow-blue h-12 px-6 w-full sm:w-auto">
+          <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-3">
+            <Button
+              asChild
+              variant="premium"
+              size="hero"
+              className="w-full sm:w-auto"
+            >
               <Link
                 to={user ? "/dashboard" : "/sign-up"}
                 onClick={() => track("hero_cta_click", { cta: "Start Revising" })}
               >
-                <Sparkles className="mr-2 h-4 w-4" /> Start Revising Free <ArrowRight className="ml-2 h-4 w-4" />
+                <Sparkles className="mr-1 h-4 w-4" />
+                {user ? "Open your dashboard" : "Start revising free"}
+                <ArrowRight className="ml-1 h-4 w-4" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 px-6 glass border-border/60 w-full sm:w-auto">
+            <Button asChild variant="outline" size="hero" className="w-full sm:w-auto">
               <Link to="/past-papers" onClick={() => track("hero_cta_click", { cta: "Browse Past Papers" })}>
-                <FileText className="mr-2 h-4 w-4" /> Browse Past Papers
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="ghost" className="h-12 px-6 w-full sm:w-auto text-muted-foreground">
-              <Link to="/predicted" onClick={() => track("hero_cta_click", { cta: "See Predicted Papers" })}>
-                <Wand2 className="mr-2 h-4 w-4" /> See predicted papers
+                <FileText className="mr-1 h-4 w-4" /> Browse past papers
               </Link>
             </Button>
           </div>
 
-
           {!user && (
-            <p className="mt-3 text-xs text-muted-foreground">
-              Everything you need to revise is free — predicted papers are an optional extra.
+            <p className="mt-5 text-caption">
+              No sign-up to browse · Predicted papers are an optional extra
             </p>
           )}
-
         </div>
 
-        <div className="lg:col-span-5 animate-fade-up [animation-delay:120ms]">
-          <HeroMockup />
+        <div className="lg:col-span-5 animate-stagger-in [animation-delay:180ms]">
+          <div className="relative">
+            <div className="absolute -inset-8 rounded-[2.5rem] bg-brand-gradient opacity-20 blur-3xl -z-10" />
+            <HeroMockup />
+          </div>
         </div>
       </div>
     </section>

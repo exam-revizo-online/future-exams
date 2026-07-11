@@ -180,33 +180,77 @@ const ROWS: Row[] = [
   { eyebrow: "DASHBOARD", title: "Your revision, at a glance.", desc: "Progress by subject, upcoming exams, streaks, recommended tutors and every predicted paper you've unlocked.", icon: LayoutDashboard, visual: <DashboardPreview />, cta: { label: "Open dashboard", to: "/dashboard" } },
 ];
 
-export function FeatureShowcase() {
+type ShowcaseKind = "all" | "ai-tools" | "progress";
+
+const AI_TOOL_TITLES = new Set([
+  "Meet EduOwl, your revision assistant.",
+  "Practise real exam-style questions.",
+  "Flashcards that actually stick.",
+]);
+const PROGRESS_TITLES = new Set([
+  "Show up daily. Watch it stack up.",
+  "Your revision, at a glance.",
+]);
+
+const SECTION_META: Record<ShowcaseKind, { eyebrow: string; title: string; blurb: string }> = {
+  all: {
+    eyebrow: "The toolkit",
+    title: "One app. Every revision tool you actually need.",
+    blurb: "Built around the real UK exam calendar — from first flashcard to results day.",
+  },
+  "ai-tools": {
+    eyebrow: "AI revision tools",
+    title: "Study help that meets you where you are.",
+    blurb: "Explain a topic, generate exam-style questions, drill flashcards until they stick. Free to use.",
+  },
+  progress: {
+    eyebrow: "Progress features",
+    title: "See the effort. Feel the momentum.",
+    blurb: "Streaks, ranks and a dashboard built to keep you coming back to the work that matters.",
+  },
+};
+
+export function FeatureShowcase({ kind = "all" }: { kind?: ShowcaseKind } = {}) {
+  const rows =
+    kind === "ai-tools"
+      ? ROWS.filter((r) => AI_TOOL_TITLES.has(r.title))
+      : kind === "progress"
+      ? ROWS.filter((r) => PROGRESS_TITLES.has(r.title))
+      : ROWS;
+  const meta = SECTION_META[kind];
+
   return (
-    <section className="relative mx-auto max-w-6xl px-4 sm:px-6 py-16 md:py-24 space-y-16 md:space-y-24">
-      <div className="text-center max-w-2xl mx-auto">
-        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">One app. Every revision tool you actually need.</h2>
-        <p className="mt-3 text-muted-foreground">Built around the real UK exam calendar — from first flashcard to results day.</p>
+    <section className="relative container-x section-y space-y-16 md:space-y-24">
+      <div className="max-w-2xl">
+        <div className="text-label">{meta.eyebrow}</div>
+        <h2 className="mt-3 text-h1 font-semibold">
+          {meta.title.split(" ").slice(0, -2).join(" ")}{" "}
+          <span className="font-serif italic text-gradient">
+            {meta.title.split(" ").slice(-2).join(" ")}
+          </span>
+        </h2>
+        <p className="mt-4 text-body-lg text-muted-foreground max-w-xl">{meta.blurb}</p>
       </div>
 
-      {ROWS.map((row, i) => {
+      {rows.map((row, i) => {
         const Icon = row.icon;
         const reverse = i % 2 === 1;
         return (
-          <div key={row.title} className={`grid lg:grid-cols-2 gap-8 lg:gap-12 items-center ${reverse ? "lg:[&>div:first-child]:order-2" : ""}`}>
+          <div key={row.title} className={`grid lg:grid-cols-2 gap-8 lg:gap-16 items-center ${reverse ? "lg:[&>div:first-child]:order-2" : ""}`}>
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-[11px] tracking-widest text-muted-foreground uppercase">
+              <div className="inline-flex items-center gap-2 rounded-full border border-border/50 px-3 py-1 text-[11px] tracking-widest text-muted-foreground uppercase">
                 <Icon className="h-3.5 w-3.5 text-primary" /> {row.eyebrow}
               </div>
-              <h3 className="mt-4 text-2xl md:text-3xl font-semibold tracking-tight">{row.title}</h3>
-              <p className="mt-3 text-muted-foreground max-w-lg">{row.desc}</p>
+              <h3 className="mt-4 text-h2 font-semibold">{row.title}</h3>
+              <p className="mt-3 text-body-lg text-muted-foreground max-w-lg">{row.desc}</p>
               {row.cta && (
-                <Link to={row.cta.to} className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                <Link to={row.cta.to} className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary story-link">
                   {row.cta.label} →
                 </Link>
               )}
             </div>
             <div className="relative">
-              <div className="absolute -inset-4 rounded-3xl bg-brand-gradient opacity-15 blur-2xl -z-10" />
+              <div className="absolute -inset-6 rounded-[2rem] bg-brand-gradient opacity-10 blur-3xl -z-10" />
               {row.visual}
             </div>
           </div>
@@ -215,3 +259,4 @@ export function FeatureShowcase() {
     </section>
   );
 }
+

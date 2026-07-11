@@ -1,18 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Hero } from "@/components/revizo/Hero";
-import { Stats } from "@/components/revizo/Stats";
 import { Qualifications } from "@/components/revizo/Qualifications";
-import { Subjects } from "@/components/revizo/Subjects";
-import { BuiltForStudents } from "@/components/revizo/BuiltForStudents";
-
+import { UpcomingExams } from "@/components/revizo/UpcomingExams";
+import { ContinueRevising } from "@/components/revizo/ContinueRevising";
 import { FeatureShowcase } from "@/components/revizo/FeatureShowcase";
 import { SocialProof } from "@/components/revizo/SocialProof";
-import { WeeklyLeague } from "@/components/revizo/WeeklyLeague";
 import { FAQ } from "@/components/revizo/FAQ";
 import { PastPapers } from "@/components/revizo/PastPapers";
 import { PredictedPapers } from "@/components/revizo/PredictedPapers";
-import { ExamBoardCarousel } from "@/components/revizo/ExamBoardCarousel";
 import { Footer } from "@/components/revizo/Footer";
 
 export const Route = createFileRoute("/")({
@@ -28,12 +24,19 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Free past papers, topic notes, flashcards and a personal revision dashboard. Predicted papers are an optional extra." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://examrevizo.online/" },
-
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/" }],
   }),
   component: Index,
 });
+
+function Hairline() {
+  return (
+    <div className="container-x">
+      <hr className="hairline" />
+    </div>
+  );
+}
 
 function Index() {
   return (
@@ -41,19 +44,20 @@ function Index() {
       <Navbar />
       <main>
         <Hero />
-        <ExamBoardCarousel />
-        <Stats />
-        <BuiltForStudents />
+        <Hairline />
         <Qualifications />
-        <Subjects />
-        <FeatureShowcase />
+        <Hairline />
+        <UpcomingExams />
+        <ContinueRevising />
+        <Hairline />
         <PastPapers />
-        <WeeklyLeague />
-        <SocialProof />
         <PredictedPapers />
+        <Hairline />
+        <div id="ai-tools"><FeatureShowcase kind="ai-tools" /></div>
+        <FeatureShowcase kind="progress" />
+        <Hairline />
+        <SocialProof />
         <FAQ />
-
-
       </main>
       <Footer />
     </div>
