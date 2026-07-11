@@ -99,7 +99,7 @@ export function EduOwlBubble() {
   useEffect(() => {
     if (open && !hasGreeted) {
       const name =
-        (user?.user_metadata?.first_name as string | undefined) ||
+        (user?.user_metadata?.display_name as string | undefined)?.split(" ")[0] ||
         user?.email?.split("@")[0] ||
         null;
       setMessages([buildGreeting(name)]);
