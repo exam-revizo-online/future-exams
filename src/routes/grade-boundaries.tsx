@@ -222,9 +222,6 @@ function GradeBoundariesPage() {
                   </div>
                 )}
 
-
-
-
                 {set && (
                   <div>
                     <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">
