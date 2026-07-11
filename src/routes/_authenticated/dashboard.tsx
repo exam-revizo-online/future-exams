@@ -555,11 +555,16 @@ function Dashboard() {
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…
               </div>
             ) : unlocks.length === 0 ? (
-              <div className="glass-strong rounded-2xl p-6 text-center">
-                <div className="text-sm text-muted-foreground">
-                  You haven't purchased any bundles yet.
-                </div>
-              </div>
+              <EduOwlEmpty
+                variant="inline"
+                title="No bundles yet."
+                description="Bundles group predicted papers, mark schemes and revision extras at a lower price than buying them individually."
+                action={
+                  <Button asChild size="sm" variant="outline" className="glass border-border/60">
+                    <Link to="/bundles">Browse bundles</Link>
+                  </Button>
+                }
+              />
             ) : (
               <div className="space-y-3">
                 {unlocks.map((u) => <BundleUnlockCard key={u.purchaseId} unlock={u} />)}
