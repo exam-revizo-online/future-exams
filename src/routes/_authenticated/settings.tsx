@@ -217,9 +217,21 @@ function SettingsPage() {
       } });
       try { await clerk.signOut(); } catch (e) { console.warn("clerk signOut after delete", e); }
       try { await supabase.auth.signOut(); } catch (e) { console.warn("supabase signOut after delete", e); }
-      toast.success("Your account has been deactivated. Check your email for next steps.");
+      try { sessionStorage.removeItem("revizo:auth-guard:ready"); } catch { /* ignore */ }
+      toast.success("Your Revizo account has been deactivated.");
       window.location.replace("/");
-    } catch (e) { logProtectedActionError("settings delete account", e); toast.error(e instanceof Error ? e.message : "Could not delete"); setDeleting(false); }
+    } catch (e) {
+      logProtectedActionError("settings delete account", e);
+      const message = e instanceof Error ? e.message : "";
+      // Never surface raw database errors, UUIDs, or SQL codes to the user.
+      const looksInternal = /uuid|supabase|postgres|sql|constraint|policy|jwt|pgrst|\b[0-9a-f]{8}-[0-9a-f]{4}/i.test(message);
+      toast.error(
+        !message || looksInternal
+          ? "Something went wrong while deactivating your account. Please try again."
+          : message,
+      );
+      setDeleting(false);
+    }
   };
 
   const avatarUrl = profile?.avatar_url;
