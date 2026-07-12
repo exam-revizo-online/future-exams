@@ -338,10 +338,13 @@ export function SupportWidget() {
           },
         });
         setTicketId(res.ticketId);
-        appendAssistant(`Thanks, Revizo Support has received your message. Your ticket ID is ${res.ticketId}.`);
+        appendAssistant(
+          `Your support request has been received successfully (ticket ${res.ticketId}). As Revizo is currently managed by one person, responses typically take between 1, 5 hours. Thank you for your patience, we'll get back to you as soon as possible.`,
+        );
       } catch (e) {
         playRejectSound();
-        toast.error(e instanceof Error ? e.message : "Could not create your ticket.");
+        console.error("[SupportWidget] ticket create failed", e);
+        toast.error("We couldn't submit your support request. Please try again in a few moments.");
         return;
       }
     }
@@ -401,7 +404,8 @@ export function SupportWidget() {
         .slice(-20);
       const res = await escalate({
         data: {
-          ticketId: ticketId ?? null,
+          // Only pass ticketId for signed-in users; anonymous escalations create a fresh ticket server-side.
+          ticketId: user ? ticketId : null,
           category: escalateCategory,
           summary,
           userEmail: user?.email || guestEmail.trim() || null,
@@ -414,11 +418,12 @@ export function SupportWidget() {
       setEscalated(true);
       setShowEscalate(false);
       appendAssistant(
-        `Passed to the Revizo team at ${REVIZO_TEAM_EMAIL}, ticket ${res.ticketId}. They'll review it and reply as soon as possible.`,
+        `Your request has been passed to the Revizo team (ticket ${res.ticketId}). As Revizo is currently managed by one person, responses typically take between 1, 5 hours. We'll reply to ${user?.email || guestEmail.trim() || "your email"} as soon as possible.`,
       );
       toast.success("Your issue has been escalated.");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not escalate your ticket.");
+      console.error("[SupportWidget] escalate failed", e);
+      toast.error("We couldn't escalate your ticket. Please try again in a few moments.");
     } finally {
       setEscalating(false);
     }
