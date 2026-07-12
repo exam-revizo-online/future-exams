@@ -40,6 +40,7 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as ApiEduowlStreamRouteImport } from './routes/api/eduowl/stream'
+import { Route as AuthenticatedAdminSupportTicketsRouteImport } from './routes/_authenticated/admin/support-tickets'
 import { Route as AuthenticatedAdminEmailTestsRouteImport } from './routes/_authenticated/admin/email-tests'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -203,6 +204,12 @@ const ApiEduowlStreamRoute = ApiEduowlStreamRouteImport.update({
   path: '/api/eduowl/stream',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminSupportTicketsRoute =
+  AuthenticatedAdminSupportTicketsRouteImport.update({
+    id: '/admin/support-tickets',
+    path: '/admin/support-tickets',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminEmailTestsRoute =
   AuthenticatedAdminEmailTestsRouteImport.update({
     id: '/admin/email-tests',
@@ -280,6 +287,7 @@ export interface FileRoutesByFullPath {
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
+  '/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
@@ -320,6 +328,7 @@ export interface FileRoutesByTo {
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
+  '/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
@@ -362,6 +371,7 @@ export interface FileRoutesById {
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/_authenticated/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
+  '/_authenticated/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
@@ -404,6 +414,7 @@ export interface FileRouteTypes {
     | '/sign-in/$'
     | '/sign-up/$'
     | '/admin/email-tests'
+    | '/admin/support-tickets'
     | '/api/eduowl/stream'
     | '/lovable/email/suppression'
     | '/api/public/cron/send-scheduled-emails'
@@ -444,6 +455,7 @@ export interface FileRouteTypes {
     | '/sign-in/$'
     | '/sign-up/$'
     | '/admin/email-tests'
+    | '/admin/support-tickets'
     | '/api/eduowl/stream'
     | '/lovable/email/suppression'
     | '/api/public/cron/send-scheduled-emails'
@@ -485,6 +497,7 @@ export interface FileRouteTypes {
     | '/sign-in/$'
     | '/sign-up/$'
     | '/_authenticated/admin/email-tests'
+    | '/_authenticated/admin/support-tickets'
     | '/api/eduowl/stream'
     | '/lovable/email/suppression'
     | '/api/public/cron/send-scheduled-emails'
@@ -752,6 +765,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEduowlStreamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/support-tickets': {
+      id: '/_authenticated/admin/support-tickets'
+      path: '/admin/support-tickets'
+      fullPath: '/admin/support-tickets'
+      preLoaderRoute: typeof AuthenticatedAdminSupportTicketsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/email-tests': {
       id: '/_authenticated/admin/email-tests'
       path: '/admin/email-tests'
@@ -816,6 +836,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedAdminEmailTestsRoute: typeof AuthenticatedAdminEmailTestsRoute
+  AuthenticatedAdminSupportTicketsRoute: typeof AuthenticatedAdminSupportTicketsRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -823,6 +844,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedAdminEmailTestsRoute: AuthenticatedAdminEmailTestsRoute,
+  AuthenticatedAdminSupportTicketsRoute: AuthenticatedAdminSupportTicketsRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
