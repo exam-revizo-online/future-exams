@@ -346,15 +346,19 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
         updated_at: requestedAt,
       })
       .eq("id", context.userId);
-    if (schedErr) throw new Error(schedErr.message);
+    if (schedErr) {
+      console.error("[deleteMyAccount] update failed", schedErr);
+      throw new Error("Something went wrong while deactivating your account. Please try again.");
+    }
 
-    const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(context.userId);
-    const email = userRes?.user?.email ?? null;
-    const firstName = profile?.display_name?.trim().split(/\s+/)[0];
-
-    if (email) {
-      // Best-effort, never throws back to the caller.
-      await sendAccountDeletionEmail(email, firstName);
+    try {
+      const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+      const email = userRes?.user?.email ?? null;
+      const firstName = profile?.display_name?.trim().split(/\s+/)[0];
+      if (email) await sendAccountDeletionEmail(email, firstName);
+    } catch (e) {
+      // Never let email delivery block the deactivation from completing.
+      console.error("[deleteMyAccount] confirmation email failed", e);
     }
 
     return { ok: true, scheduledAt };
@@ -373,8 +377,13 @@ export const reactivateMyAccount = createServerFn({ method: "POST" })
       .select("account_status, deletion_scheduled_at")
       .eq("id", context.userId)
       .maybeSingle();
-    if (readErr) throw new Error(readErr.message);
-    if (!profile) throw new Error("Profile not found.");
+    if (readErr) {
+      console.error("[reactivateMyAccount] read failed", readErr);
+      throw new Error("Something went wrong while reactivating your account. Please try again.");
+    }
+    if (!profile) {
+      throw new Error("We couldn't find your Revizo account. Please sign in again.");
+    }
 
     if (profile.account_status === "active") {
       return { ok: true, alreadyActive: true };
@@ -400,7 +409,10 @@ export const reactivateMyAccount = createServerFn({ method: "POST" })
         updated_at: now,
       })
       .eq("id", context.userId);
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("[reactivateMyAccount] update failed", error);
+      throw new Error("Something went wrong while reactivating your account. Please try again.");
+    }
     return { ok: true };
   });
 

@@ -144,25 +144,36 @@ export const createSupportTicket = createServerFn({ method: "POST" })
       .single();
     if (error || !row) {
       console.error("[support-ticket] insert failed", error);
-      throw new Error("Could not create your support ticket. Please try again.");
+      throw new Error("We couldn't submit your support request. Please try again in a few moments.");
     }
-    const sent = await sendTicketEmail({
-      ticketId: row.ticket_id,
-      message: data.message,
-      userEmail: data.userEmail,
-      userId: verifiedUserId,
-      loggedIn,
-      pageUrl: data.pageUrl,
-      userAgent: data.userAgent,
-      quickCheckPassed: data.quickCheckPassed ?? true,
-    });
+    // Best-effort email; NEVER let email delivery block the ticket being saved.
+    const emailConfigured = !!process.env.LOVABLE_API_KEY && !!process.env.RESEND_API_KEY;
+    let sent = false;
+    if (emailConfigured) {
+      try {
+        sent = await sendTicketEmail({
+          ticketId: row.ticket_id,
+          message: data.message,
+          userEmail: data.userEmail,
+          userId: verifiedUserId,
+          loggedIn,
+          pageUrl: data.pageUrl,
+          userAgent: data.userAgent,
+          quickCheckPassed: data.quickCheckPassed ?? true,
+        });
+      } catch (e) {
+        console.error("[support-ticket] email dispatch threw", e);
+      }
+    } else {
+      console.warn("[support-ticket] email not configured, ticket saved without notification", row.ticket_id);
+    }
     if (sent) {
       await supabaseAdmin
         .from("support_tickets")
         .update({ email_sent: true })
         .eq("ticket_id", row.ticket_id);
     }
-    return { ticketId: row.ticket_id, emailSent: sent };
+    return { ticketId: row.ticket_id, emailSent: sent, emailConfigured };
   });
 
 const ratingSchema = z.object({
@@ -245,13 +256,11 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
 
     let ticketId = data.ticketId ?? null;
 
-    if (ticketId) {
-      // Ownership check: only the authenticated owner of the ticket may update it.
-      // Ticket IDs are sequential (REV-NNNNNN) and trivially enumerable, so without
-      // this check any visitor could overwrite anyone else's ticket by guessing IDs.
-      if (!verifiedUserId) {
-        throw new Error("You must be signed in to update an existing support ticket.");
-      }
+    // For signed-in callers with an existing ticketId, update it in place after
+    // verifying ownership. For anonymous callers (or when no ticketId is passed),
+    // always create a NEW escalation ticket: ticket IDs are enumerable, so we
+    // must never let an unauthenticated caller overwrite an existing row.
+    if (ticketId && verifiedUserId) {
       const { data: existing, error: readErr } = await supabaseAdmin
         .from("support_tickets")
         .select("user_id")
@@ -259,25 +268,28 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
         .maybeSingle();
       if (readErr) {
         console.error("[support-ticket] escalate read failed", readErr);
-        throw new Error("Could not escalate this ticket.");
+        throw new Error("We couldn't escalate your ticket. Please try again in a few moments.");
       }
-      if (!existing) {
-        throw new Error("Ticket not found.");
-      }
-      if (!existing.user_id || existing.user_id !== verifiedUserId) {
-        throw new Error("You can only escalate your own support tickets.");
-      }
-
-      const { error } = await supabaseAdmin
-        .from("support_tickets")
-        .update({ status: "needs_human", message: data.summary })
-        .eq("ticket_id", ticketId)
-        .eq("user_id", verifiedUserId);
-      if (error) {
-        console.error("[support-ticket] escalate update failed", error);
-        throw new Error("Could not escalate this ticket.");
+      if (!existing || !existing.user_id || existing.user_id !== verifiedUserId) {
+        // Fall back to creating a new ticket rather than leaking existence info.
+        ticketId = null;
+      } else {
+        const { error } = await supabaseAdmin
+          .from("support_tickets")
+          .update({ status: "needs_human", message: data.summary })
+          .eq("ticket_id", ticketId)
+          .eq("user_id", verifiedUserId);
+        if (error) {
+          console.error("[support-ticket] escalate update failed", error);
+          throw new Error("We couldn't escalate your ticket. Please try again in a few moments.");
+        }
       }
     } else {
+      // Anonymous escalation must create a fresh ticket, ignore any client-supplied ticketId.
+      ticketId = null;
+    }
+
+    if (!ticketId) {
       const { data: row, error } = await supabaseAdmin
         .from("support_tickets")
         .insert({
@@ -294,7 +306,7 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
         .single();
       if (error || !row) {
         console.error("[support-ticket] escalate insert failed", error);
-        throw new Error("Could not escalate this ticket.");
+        throw new Error("We couldn't escalate your ticket. Please try again in a few moments.");
       }
       ticketId = row.ticket_id;
     }
