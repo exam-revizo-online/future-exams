@@ -144,25 +144,36 @@ export const createSupportTicket = createServerFn({ method: "POST" })
       .single();
     if (error || !row) {
       console.error("[support-ticket] insert failed", error);
-      throw new Error("Could not create your support ticket. Please try again.");
+      throw new Error("We couldn't submit your support request. Please try again in a few moments.");
     }
-    const sent = await sendTicketEmail({
-      ticketId: row.ticket_id,
-      message: data.message,
-      userEmail: data.userEmail,
-      userId: verifiedUserId,
-      loggedIn,
-      pageUrl: data.pageUrl,
-      userAgent: data.userAgent,
-      quickCheckPassed: data.quickCheckPassed ?? true,
-    });
+    // Best-effort email; NEVER let email delivery block the ticket being saved.
+    const emailConfigured = !!process.env.LOVABLE_API_KEY && !!process.env.RESEND_API_KEY;
+    let sent = false;
+    if (emailConfigured) {
+      try {
+        sent = await sendTicketEmail({
+          ticketId: row.ticket_id,
+          message: data.message,
+          userEmail: data.userEmail,
+          userId: verifiedUserId,
+          loggedIn,
+          pageUrl: data.pageUrl,
+          userAgent: data.userAgent,
+          quickCheckPassed: data.quickCheckPassed ?? true,
+        });
+      } catch (e) {
+        console.error("[support-ticket] email dispatch threw", e);
+      }
+    } else {
+      console.warn("[support-ticket] email not configured, ticket saved without notification", row.ticket_id);
+    }
     if (sent) {
       await supabaseAdmin
         .from("support_tickets")
         .update({ email_sent: true })
         .eq("ticket_id", row.ticket_id);
     }
-    return { ticketId: row.ticket_id, emailSent: sent };
+    return { ticketId: row.ticket_id, emailSent: sent, emailConfigured };
   });
 
 const ratingSchema = z.object({
