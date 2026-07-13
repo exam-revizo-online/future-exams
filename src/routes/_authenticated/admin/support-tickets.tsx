@@ -192,7 +192,7 @@ function SupportTicketsAdminPage() {
                   )}
 
                   <div className="flex flex-wrap gap-2 pt-1">
-                    {(["pending_admin_response", "in_progress", "closed"] as const).map((s) => (
+                    {(["awaiting_admin_response", "in_progress", "closed"] as const).map((s) => (
                       <Button
                         key={s}
                         size="sm"
