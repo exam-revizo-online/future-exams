@@ -31,8 +31,11 @@ type Ticket = {
 
 const STATUS_OPTIONS = [
   { value: "all", label: "All" },
+  { value: "escalating", label: "Escalating…" },
+  { value: "awaiting_admin_response", label: "Awaiting admin response" },
+  { value: "escalation_failed", label: "Escalation failed" },
   { value: "pending_admin_response", label: "Open" },
-  { value: "needs_human", label: "Needs human" },
+  { value: "needs_human", label: "Needs human (legacy)" },
   { value: "in_progress", label: "In progress" },
   { value: "closed", label: "Closed / resolved" },
 ] as const;
@@ -40,7 +43,10 @@ const STATUS_OPTIONS = [
 function statusPill(status: string) {
   const map: Record<string, string> = {
     pending_admin_response: "bg-blue-500/15 text-blue-300 border-blue-500/30",
+    awaiting_admin_response: "bg-amber-500/15 text-amber-300 border-amber-500/30",
     needs_human: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+    escalating: "bg-yellow-500/15 text-yellow-300 border-yellow-500/30 animate-pulse",
+    escalation_failed: "bg-red-500/15 text-red-300 border-red-500/30",
     in_progress: "bg-purple-500/15 text-purple-300 border-purple-500/30",
     closed: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
   };
@@ -85,7 +91,7 @@ function SupportTicketsAdminPage() {
   const changeStatus = async (ticketId: string, next: string) => {
     setSavingId(ticketId);
     try {
-      await update({ data: { ticketId, status: next as "pending_admin_response" | "needs_human" | "in_progress" | "closed" } });
+      await update({ data: { ticketId, status: next as "pending_admin_response" | "awaiting_admin_response" | "needs_human" | "escalating" | "escalation_failed" | "in_progress" | "closed" } });
       setTickets((rows) => rows.map((t) => (t.ticket_id === ticketId ? { ...t, status: next } : t)));
       toast.success("Ticket updated.");
     } catch {
@@ -186,7 +192,7 @@ function SupportTicketsAdminPage() {
                   )}
 
                   <div className="flex flex-wrap gap-2 pt-1">
-                    {(["pending_admin_response", "in_progress", "closed"] as const).map((s) => (
+                    {(["awaiting_admin_response", "in_progress", "closed"] as const).map((s) => (
                       <Button
                         key={s}
                         size="sm"
