@@ -106,11 +106,13 @@ export function EduOwlBubble() {
     abortRef.current?.abort();
     abortRef.current = null;
     setConversationId(null);
-    setHasGreeted(false);
     lastMsgRef.current = "";
     setInput("");
     setSending(false);
     setWaiting(false);
+    // For expired: keep the expiry notice visible and skip the auto-greeting.
+    // For manual: clear everything so the greeting fires again on next open.
+    setHasGreeted(reason === "expired");
     setMessages(reason === "expired" ? [EXPIRED_MSG] : []);
     lastActivityRef.current = Date.now();
   };
