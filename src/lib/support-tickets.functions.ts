@@ -31,11 +31,6 @@ function checkTicketRate(ip: string) {
   r.count += 1;
 }
 
-function esc(s: string | null | undefined): string {
-  if (!s) return "";
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
-}
-
 // Try to verify a Clerk bearer token from the incoming request. Returns null if no/invalid token.
 async function tryGetClerkUserId(): Promise<string | null> {
   try {
@@ -51,70 +46,46 @@ async function tryGetClerkUserId(): Promise<string | null> {
   }
 }
 
-async function sendTicketEmail(opts: {
-  ticketId: string;
-  message: string;
-  userEmail?: string | null;
-  userId?: string | null;
-  loggedIn: boolean;
-  pageUrl?: string | null;
-  userAgent?: string | null;
-  quickCheckPassed: boolean;
-}): Promise<boolean> {
-  const lovableKey = process.env.LOVABLE_API_KEY;
-  const resendKey = process.env.RESEND_API_KEY;
-  if (!lovableKey || !resendKey) {
-    console.warn("[support-ticket] missing LOVABLE_API_KEY or RESEND_API_KEY, skipping email");
-    return false;
-  }
-  const isLogin = /login|sign[\s-]?in|password|account/i.test(opts.message);
-  const subject = isLogin
-    ? `[${opts.ticketId}] Revizo Login Support Request`
-    : `[${opts.ticketId}] New Revizo Support Message`;
-  const html = `
-    <div style="font-family: -apple-system, Segoe UI, Roboto, sans-serif; color: #111; max-width: 600px;">
-      <h2 style="margin:0 0 8px">New Revizo Support Ticket</h2>
-      <p style="color:#666;margin:0 0 16px">Ticket ID: <strong>${esc(opts.ticketId)}</strong></p>
-      <table style="border-collapse:collapse;width:100%;font-size:14px">
-        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Status</strong></td><td style="padding:6px 8px">pending_admin_response</td></tr>
-        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Signed in</strong></td><td style="padding:6px 8px">${opts.loggedIn ? "yes" : "no"}</td></tr>
-        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>User email</strong></td><td style="padding:6px 8px">${esc(opts.userEmail) || "(none)"}</td></tr>
-        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>User ID</strong></td><td style="padding:6px 8px">${esc(opts.userId) || "(none)"}</td></tr>
-        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Page URL</strong></td><td style="padding:6px 8px">${esc(opts.pageUrl) || "(none)"}</td></tr>
-        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Browser</strong></td><td style="padding:6px 8px">${esc(opts.userAgent) || "(none)"}</td></tr>
-        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Quick check</strong></td><td style="padding:6px 8px">${opts.quickCheckPassed ? "passed" : "skipped"}</td></tr>
-        <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Time</strong></td><td style="padding:6px 8px">${new Date().toISOString()}</td></tr>
-      </table>
-      <h3 style="margin:18px 0 6px">Message</h3>
-      <div style="white-space:pre-wrap;background:#f6f6f8;padding:12px 14px;border-radius:8px;font-size:14px">${esc(opts.message)}</div>
-    </div>
-  `;
-  try {
-    const res = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${lovableKey}`,
-        "X-Connection-Api-Key": resendKey,
-      },
-      body: JSON.stringify({
-        from: "Revizo Support <noreply@examrevizo.online>",
-        to: [SUPPORT_EMAIL],
-        reply_to: opts.userEmail || undefined,
-        subject,
-        html,
-      }),
-    });
-    if (!res.ok) {
-      const text = await res.text();
-      console.error("[support-ticket] resend failed", res.status, text);
-      return false;
+/**
+ * Send an admin notification via the Lovable email queue (verified sender
+ * domain: notify.examrevizo.online). Uses at most `attempts` retries with
+ * exponential backoff on unexpected exceptions. Returns true when the email
+ * was successfully enqueued for delivery.
+ */
+async function sendSupportNotification(
+  data: {
+    ticketId: string;
+    kind: "new" | "escalation";
+    category?: string;
+    loggedIn: boolean;
+    userEmail?: string | null;
+    userId?: string | null;
+    pageUrl?: string | null;
+    userAgent?: string | null;
+    message: string;
+    transcript?: Array<{ role: "user" | "assistant"; content: string }>;
+  },
+  attempts = 3,
+): Promise<{ ok: boolean; reason?: string }> {
+  const { sendAppEmail } = await import("@/lib/email/sender.server");
+  let lastReason: string | undefined;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await sendAppEmail({
+        templateName: "support_notification",
+        recipientEmail: SUPPORT_EMAIL, // template.to overrides but keep for logs
+        templateData: data as unknown as Record<string, unknown>,
+        idempotencyKey: `${data.kind}-${data.ticketId}`,
+      });
+      if (res.ok) return { ok: true };
+      lastReason = res.reason;
+    } catch (e) {
+      lastReason = e instanceof Error ? e.message : String(e);
+      console.error("[support-ticket] notification attempt failed", { attempt: i + 1, err: lastReason });
     }
-    return true;
-  } catch (e) {
-    console.error("[support-ticket] email error", e);
-    return false;
+    if (i < attempts - 1) await new Promise((r) => setTimeout(r, 300 * Math.pow(2, i)));
   }
+  return { ok: false, reason: lastReason ?? "send_failed" };
 }
 
 export const createSupportTicket = createServerFn({ method: "POST" })
@@ -123,7 +94,6 @@ export const createSupportTicket = createServerFn({ method: "POST" })
     const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? "unknown"; } catch { return "unknown"; } })();
     checkTicketRate(ip);
 
-    // Derive identity from a verified bearer token only, never trust client-supplied userId.
     const verifiedUserId = await tryGetClerkUserId();
     const loggedIn = !!verifiedUserId;
 
@@ -146,34 +116,27 @@ export const createSupportTicket = createServerFn({ method: "POST" })
       console.error("[support-ticket] insert failed", error);
       throw new Error("We couldn't submit your support request. Please try again in a few moments.");
     }
-    // Best-effort email; NEVER let email delivery block the ticket being saved.
-    const emailConfigured = !!process.env.LOVABLE_API_KEY && !!process.env.RESEND_API_KEY;
-    let sent = false;
-    if (emailConfigured) {
-      try {
-        sent = await sendTicketEmail({
-          ticketId: row.ticket_id,
-          message: data.message,
-          userEmail: data.userEmail,
-          userId: verifiedUserId,
-          loggedIn,
-          pageUrl: data.pageUrl,
-          userAgent: data.userAgent,
-          quickCheckPassed: data.quickCheckPassed ?? true,
-        });
-      } catch (e) {
-        console.error("[support-ticket] email dispatch threw", e);
-      }
-    } else {
-      console.warn("[support-ticket] email not configured, ticket saved without notification", row.ticket_id);
-    }
-    if (sent) {
+
+    // Best-effort admin notification via Lovable email queue.
+    const notify = await sendSupportNotification({
+      ticketId: row.ticket_id,
+      kind: "new",
+      loggedIn,
+      userEmail: data.userEmail,
+      userId: verifiedUserId,
+      pageUrl: data.pageUrl,
+      userAgent: data.userAgent,
+      message: data.message,
+    });
+    if (notify.ok) {
       await supabaseAdmin
         .from("support_tickets")
         .update({ email_sent: true })
         .eq("ticket_id", row.ticket_id);
+    } else {
+      console.warn("[support-ticket] notification not queued", row.ticket_id, notify.reason);
     }
-    return { ticketId: row.ticket_id, emailSent: sent, emailConfigured };
+    return { ticketId: row.ticket_id, emailSent: notify.ok };
   });
 
 const ratingSchema = z.object({
@@ -189,7 +152,6 @@ export const submitSupportRating = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // Ownership check: only the ticket owner can rate/close their ticket.
     const { data: ticket, error: readErr } = await supabaseAdmin
       .from("support_tickets")
       .select("user_id, status")
@@ -199,9 +161,7 @@ export const submitSupportRating = createServerFn({ method: "POST" })
       console.error("[support-ticket] rating read failed", readErr);
       throw new Error("Could not save your rating.");
     }
-    if (!ticket) {
-      throw new Error("Ticket not found.");
-    }
+    if (!ticket) throw new Error("Ticket not found.");
     if (!ticket.user_id || ticket.user_id !== context.userId) {
       throw new Error("You can only rate your own support tickets.");
     }
@@ -238,12 +198,6 @@ const escalateSchema = z.object({
   userAgent: z.string().max(1024).nullable().optional(),
 });
 
-function renderTranscript(t: Array<{ role: "user" | "assistant"; content: string }>) {
-  return t
-    .map((m) => `<p style="margin:6px 0"><strong>${m.role === "user" ? "Student" : "Revizo Support (AI)"}:</strong> ${esc(m.content)}</p>`)
-    .join("");
-}
-
 export const escalateSupportTicket = createServerFn({ method: "POST" })
   .inputValidator((d) => escalateSchema.parse(d))
   .handler(async ({ data }) => {
@@ -256,36 +210,24 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
 
     let ticketId = data.ticketId ?? null;
 
-    // For signed-in callers with an existing ticketId, update it in place after
-    // verifying ownership. For anonymous callers (or when no ticketId is passed),
-    // always create a NEW escalation ticket: ticket IDs are enumerable, so we
-    // must never let an unauthenticated caller overwrite an existing row.
+    // Signed-in caller with a matching ticket: update in place. Otherwise
+    // create a fresh escalation ticket so we never leak existence of a row.
     if (ticketId && verifiedUserId) {
-      const { data: existing, error: readErr } = await supabaseAdmin
+      const { data: existing } = await supabaseAdmin
         .from("support_tickets")
         .select("user_id")
         .eq("ticket_id", ticketId)
         .maybeSingle();
-      if (readErr) {
-        console.error("[support-ticket] escalate read failed", readErr);
-        throw new Error("We couldn't escalate your ticket. Please try again in a few moments.");
-      }
-      if (!existing || !existing.user_id || existing.user_id !== verifiedUserId) {
-        // Fall back to creating a new ticket rather than leaking existence info.
+      if (!existing || existing.user_id !== verifiedUserId) {
         ticketId = null;
       } else {
-        const { error } = await supabaseAdmin
+        await supabaseAdmin
           .from("support_tickets")
-          .update({ status: "needs_human", message: data.summary })
+          .update({ status: "escalating", message: data.summary })
           .eq("ticket_id", ticketId)
           .eq("user_id", verifiedUserId);
-        if (error) {
-          console.error("[support-ticket] escalate update failed", error);
-          throw new Error("We couldn't escalate your ticket. Please try again in a few moments.");
-        }
       }
     } else {
-      // Anonymous escalation must create a fresh ticket, ignore any client-supplied ticketId.
       ticketId = null;
     }
 
@@ -300,7 +242,7 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
           page_url: data.pageUrl ?? null,
           user_agent: data.userAgent ?? null,
           quick_check_passed: true,
-          status: "needs_human",
+          status: "escalating",
         })
         .select("ticket_id")
         .single();
@@ -311,51 +253,52 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
       ticketId = row.ticket_id;
     }
 
+    // Send the escalation email with retries. Transition status to the
+    // appropriate terminal state so nothing can remain stuck in "escalating".
+    const notify = await sendSupportNotification({
+      ticketId,
+      kind: "escalation",
+      category: data.category,
+      loggedIn,
+      userEmail: data.userEmail,
+      userId: verifiedUserId,
+      pageUrl: data.pageUrl,
+      userAgent: data.userAgent,
+      message: data.summary,
+      transcript: data.transcript,
+    });
 
-    const lovableKey = process.env.LOVABLE_API_KEY;
-    const resendKey = process.env.RESEND_API_KEY;
-    if (lovableKey && resendKey) {
-      const html = `
-        <div style="font-family: -apple-system, Segoe UI, Roboto, sans-serif; color: #111; max-width: 640px;">
-          <h2 style="margin:0 0 8px">Revizo Support, Escalation</h2>
-          <p style="color:#666;margin:0 0 12px">Ticket: <strong>${esc(ticketId)}</strong> · Category: <strong>${esc(data.category)}</strong></p>
-          <table style="border-collapse:collapse;width:100%;font-size:14px">
-            <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Signed in</strong></td><td style="padding:6px 8px">${loggedIn ? "yes" : "no"}</td></tr>
-            <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>User email</strong></td><td style="padding:6px 8px">${esc(data.userEmail) || "(none)"}</td></tr>
-            <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>User ID</strong></td><td style="padding:6px 8px">${esc(verifiedUserId) || "(none)"}</td></tr>
-            <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Page</strong></td><td style="padding:6px 8px">${esc(data.pageUrl) || "(none)"}</td></tr>
-            <tr><td style="padding:6px 8px;background:#f6f6f8"><strong>Browser</strong></td><td style="padding:6px 8px">${esc(data.userAgent) || "(none)"}</td></tr>
-          </table>
-          <h3 style="margin:16px 0 4px">Student summary</h3>
-          <div style="white-space:pre-wrap;background:#f6f6f8;padding:12px 14px;border-radius:8px;font-size:14px">${esc(data.summary)}</div>
-          ${data.transcript && data.transcript.length ? `<h3 style="margin:16px 0 4px">Conversation transcript</h3><div style="background:#fafafc;padding:12px 14px;border-radius:8px;font-size:13px;border:1px solid #eee">${renderTranscript(data.transcript)}</div>` : ""}
-        </div>
-      `;
-      try {
-        const res = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${lovableKey}`,
-            "X-Connection-Api-Key": resendKey,
-          },
-          body: JSON.stringify({
-            from: "Revizo Support <noreply@examrevizo.online>",
-            to: [SUPPORT_EMAIL],
-            reply_to: data.userEmail || undefined,
-            subject: `[${ticketId}] Escalation (${data.category}), needs human`,
-            html,
-          }),
-        });
-        if (res.ok) {
-          await supabaseAdmin.from("support_tickets").update({ email_sent: true }).eq("ticket_id", ticketId);
-        } else {
-          console.error("[support-ticket] escalate email failed", res.status, await res.text());
-        }
-      } catch (e) {
-        console.error("[support-ticket] escalate email error", e);
-      }
+    if (notify.ok) {
+      await supabaseAdmin
+        .from("support_tickets")
+        .update({ status: "awaiting_admin_response", email_sent: true })
+        .eq("ticket_id", ticketId);
+    } else {
+      // Log the failure and move to a terminal failed state, admins can retry.
+      console.error("[support-ticket] escalation email failed", ticketId, notify.reason);
+      await supabaseAdmin
+        .from("support_tickets")
+        .update({ status: "escalation_failed", email_sent: false })
+        .eq("ticket_id", ticketId);
     }
 
-    return { ticketId, ok: true };
+    return { ticketId, ok: true, emailSent: notify.ok };
   });
+
+// ---------- Server-side cleanup ----------
+
+/**
+ * Auto-transition any ticket stuck in "escalating" for more than 5 minutes:
+ * either the request crashed or the email queue lost the message. Safe to
+ * call frequently, it's a bounded UPDATE.
+ */
+export async function sweepStuckEscalatingTickets() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const cutoff = new Date(Date.now() - 5 * 60_000).toISOString();
+  const { error } = await supabaseAdmin
+    .from("support_tickets")
+    .update({ status: "escalation_failed" })
+    .eq("status", "escalating")
+    .lt("updated_at", cutoff);
+  if (error) console.error("[support-ticket] sweep failed", error);
+}
