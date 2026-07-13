@@ -84,6 +84,8 @@ export function EduOwlBubble() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastMsgRef = useRef("");
   const openRef = useRef(open);
+  const lastActivityRef = useRef<number>(persisted?.lastActivityAt ?? Date.now());
+  const expiryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => { openRef.current = open; }, [open]);
 
   useEffect(() => { setMutedState(isMuted()); }, []);
@@ -99,7 +101,21 @@ export function EduOwlBubble() {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, open, waiting]);
 
-  // Persist EduOwl chat state per user/guest
+  // Reset the conversation to a fresh session (10-min inactivity or manual).
+  const resetSession = (reason: "expired" | "manual" = "manual") => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setConversationId(null);
+    setHasGreeted(false);
+    lastMsgRef.current = "";
+    setInput("");
+    setSending(false);
+    setWaiting(false);
+    setMessages(reason === "expired" ? [EXPIRED_MSG] : []);
+    lastActivityRef.current = Date.now();
+  };
+
+  // Persist EduOwl chat state per user/guest, including last-activity timestamp.
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -108,12 +124,37 @@ export function EduOwlBubble() {
         messages,
         conversationId,
         hasGreeted,
+        lastActivityAt: lastActivityRef.current,
       };
       window.localStorage.setItem(storageKey(user?.id), JSON.stringify(snapshot));
     } catch {
       // ignore quota errors
     }
   }, [user?.id, messages, conversationId, hasGreeted]);
+
+  // Bump activity when a new message arrives, and (re)arm inactivity timer.
+  useEffect(() => {
+    if (messages.length === 0) return;
+    const last = messages[messages.length - 1];
+    if (last === EXPIRED_MSG) return;
+    lastActivityRef.current = Date.now();
+    if (expiryTimerRef.current) clearTimeout(expiryTimerRef.current);
+    expiryTimerRef.current = setTimeout(() => {
+      resetSession("expired");
+    }, INACTIVITY_MS);
+    return () => {
+      if (expiryTimerRef.current) clearTimeout(expiryTimerRef.current);
+    };
+  }, [messages]);
+
+  // On (re)open, if the persisted session already expired while idle, reset.
+  useEffect(() => {
+    if (!open) return;
+    if (Date.now() - lastActivityRef.current > INACTIVITY_MS && messages.length > 0) {
+      resetSession("expired");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   // Greet only once per session, on first open, time-aware and personalised.
   useEffect(() => {
