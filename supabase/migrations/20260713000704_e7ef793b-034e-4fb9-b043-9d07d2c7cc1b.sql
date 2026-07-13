@@ -1,0 +1,2 @@
+UPDATE public.support_tickets SET status = 'escalation_failed' WHERE status = 'needs_human' AND email_sent = false;
+CREATE INDEX IF NOT EXISTS support_tickets_status_updated_at_idx ON public.support_tickets (status, updated_at);
