@@ -91,7 +91,7 @@ function SupportTicketsAdminPage() {
   const changeStatus = async (ticketId: string, next: string) => {
     setSavingId(ticketId);
     try {
-      await update({ data: { ticketId, status: next as "pending_admin_response" | "needs_human" | "in_progress" | "closed" } });
+      await update({ data: { ticketId, status: next as "pending_admin_response" | "awaiting_admin_response" | "needs_human" | "escalating" | "escalation_failed" | "in_progress" | "closed" } });
       setTickets((rows) => rows.map((t) => (t.ticket_id === ticketId ? { ...t, status: next } : t)));
       toast.success("Ticket updated.");
     } catch {
