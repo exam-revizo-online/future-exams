@@ -31,12 +31,19 @@ function buildGreeting(name?: string | null): Msg {
   };
 }
 
-const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 2;
+const INACTIVITY_MS = 10 * 60_000; // 10 minutes
+const EXPIRED_MSG: Msg = {
+  role: "assistant",
+  content:
+    "This chat session has expired due to inactivity. Start a new conversation below.",
+};
 type PersistedEduOwlState = {
   v: number;
   messages: Msg[];
   conversationId: string | null;
   hasGreeted: boolean;
+  lastActivityAt: number;
 };
 
 function storageKey(userId: string | null | undefined) {
@@ -50,6 +57,10 @@ function loadPersisted(userId: string | null | undefined): PersistedEduOwlState 
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PersistedEduOwlState;
     if (parsed.v !== STORAGE_VERSION) return null;
+    // Discard any conversation older than the inactivity window.
+    if (!parsed.lastActivityAt || Date.now() - parsed.lastActivityAt > INACTIVITY_MS) {
+      return null;
+    }
     return parsed;
   } catch {
     return null;
