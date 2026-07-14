@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { X, Send, Loader2, Volume2, VolumeX, Star, LifeBuoy } from "lucide-react";
+import { X, Send, Loader2, Volume2, VolumeX, Star, LifeBuoy, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { sendChat } from "@/lib/chat.functions";
-import { createSupportTicket, submitSupportRating, escalateSupportTicket } from "@/lib/support-tickets.functions";
+import { submitSupportRating, escalateSupportTicket, getSupportTicketStatus } from "@/lib/support-tickets.functions";
 import { Logo } from "@/components/revizo/Logo";
 import { playSendSound, playReceiveSound, playRejectSound, isMuted, setMuted } from "@/lib/sounds";
 import { toast } from "sonner";
