@@ -141,7 +141,7 @@ export const listPapers = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("past_papers")
-      .select("id, subject, exam_board, qualification, year, paper_number, tier, created_at")
+      .select("id, subject, exam_board, qualification, year, paper_number, paper_name, paper_type, created_at")
       .order("created_at", { ascending: false })
       .limit(200);
     if (error) throw new Error(error.message);
@@ -214,7 +214,7 @@ export const listOrders = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("purchases")
-      .select("id, user_id, status, amount_pence, currency, bundle_id, predicted_paper_id, stripe_session_id, created_at")
+      .select("id, user_id, status, amount_pence, bundle_id, predicted_paper_id, stripe_session_id, refund_status, created_at")
       .order("created_at", { ascending: false })
       .limit(data.limit);
     if (error) throw new Error(error.message);

@@ -8,7 +8,7 @@ import { listPapers, deletePaper } from "@/lib/admin/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/papers")({ component: PapersPage });
 
-type Paper = { id: string; subject: string | null; exam_board: string | null; qualification: string | null; year: number | null; paper_number: string | null; tier: string | null; created_at: string };
+type Paper = { id: string; subject: string | null; exam_board: string | null; qualification: string | null; year: number | null; paper_number: string | null; paper_name: string | null; paper_type: string | null; created_at: string };
 
 function PapersPage() {
   const fetchPapers = useServerFn(listPapers);
@@ -49,7 +49,7 @@ function PapersPage() {
                   <td className="p-3">{p.exam_board || "—"}</td>
                   <td className="p-3">{p.qualification || "—"}</td>
                   <td className="p-3">{p.year ?? "—"}</td>
-                  <td className="p-3">{p.paper_number || "—"} {p.tier ? `· ${p.tier}` : ""}</td>
+                  <td className="p-3">{p.paper_number || p.paper_name || "—"} {p.paper_type ? `· ${p.paper_type}` : ""}</td>
                   <td className="p-3 text-right">
                     <Button size="sm" variant="ghost" className="text-destructive" onClick={() => handleDelete(p.id)}>
                       <Trash2 className="h-3.5 w-3.5 mr-1" /> Delete
