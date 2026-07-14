@@ -140,6 +140,39 @@ export function SupportWidget() {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, open, waiting]);
 
+  // Poll the ticket status while it's open with a live ticket. When the
+  // admin marks it resolved/closed we show a confirmation and open feedback.
+  useEffect(() => {
+    if (!ticketId || !escalated) return;
+    if (closed) return;
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const res = await pollStatus({
+          data: {
+            ticketId,
+            userEmail: user?.email || guestEmail.trim() || null,
+          },
+        });
+        if (cancelled || !res.found) return;
+        if ((res.status === "closed" || res.status === "resolved") && !closed) {
+          setClosed(true);
+          setClosureReason("solved");
+          appendAssistant(
+            "Your support request has been resolved. If you still need help, please start a new support request.",
+          );
+          if (!res.hasRating) setShowRating(true);
+        }
+      } catch {
+        // silent, we'll try again on next tick
+      }
+    };
+    void check();
+    const id = setInterval(check, 20_000);
+    return () => { cancelled = true; clearInterval(id); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ticketId, escalated, closed, user?.email, guestEmail]);
+
   // Persist chat state per user/guest
   useEffect(() => {
     if (typeof window === "undefined") return;
