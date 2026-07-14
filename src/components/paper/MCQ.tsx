@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { loadPaperProgress, savePaperProgress } from "@/lib/paper-progress";
 
 export function MCQ({
@@ -10,7 +10,7 @@ export function MCQ({
   paperId: string;
   questionId: string;
   legend?: string;
-  options: { label: string; value: string }[];
+  options: { label: ReactNode; value: string }[];
 }) {
   const [value, setValue] = useState<string>("");
 
