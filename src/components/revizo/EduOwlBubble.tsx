@@ -328,11 +328,11 @@ export function EduOwlBubble() {
     <>
       <button
         onClick={openWidget}
-        className={`fixed z-40 inline-flex items-center gap-2 h-12 pl-1.5 pr-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform ${isSignedIn ? "bottom-24 right-6" : "bottom-5 right-5"}`}
+        className="fixed bottom-[5.25rem] right-6 z-40 flex items-center justify-center gap-2 h-12 w-36 px-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform"
         aria-label="Open EduOwl"
       >
-        <span className="relative inline-flex">
-          <EduOwl3D size={36} interactive={false} speaking={speech.speakingId !== null} amplitude={speech.amplitude} emotion={waiting ? "thinking" : "idle"} />
+        <span className="relative h-9 w-9 rounded-full bg-white/[0.06] flex items-center justify-center">
+          <EduOwl3D size={28} interactive={false} speaking={speech.speakingId !== null} amplitude={speech.amplitude} emotion={waiting ? "thinking" : "idle"} />
           {unreadCount > 0 && (
             <span
               className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center border-2 border-background shadow"
@@ -347,7 +347,7 @@ export function EduOwlBubble() {
 
 
       {open && (
-        <div className={`fixed z-40 glass-strong border border-border/60 flex flex-col overflow-hidden inset-x-3 bottom-24 top-20 rounded-2xl sm:inset-x-auto sm:top-auto sm:w-[min(380px,calc(100vw-2rem))] sm:h-[min(560px,calc(100vh-12rem))] sm:max-h-[calc(100vh-12rem)] ${isSignedIn ? "sm:right-6" : "sm:right-5"}`}>
+        <div className="fixed z-40 glass-strong border border-border/60 flex flex-col overflow-hidden inset-x-3 bottom-[9rem] top-20 rounded-2xl sm:inset-x-auto sm:top-auto sm:w-[min(380px,calc(100vw-2rem))] sm:h-[min(560px,calc(100vh-12rem))] sm:max-h-[calc(100vh-12rem)] sm:right-6">
           <header className="px-4 py-3 border-b border-border/60 flex items-center gap-2">
             <EduOwl3D size={32} interactive={false} speaking={speech.speakingId !== null} amplitude={speech.amplitude} emotion={waiting ? "thinking" : speech.speakingId ? "encouraging" : "idle"} />
             <div className="flex-1 min-w-0">
