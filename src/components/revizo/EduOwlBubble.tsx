@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Send, X, Loader2, Volume2, VolumeX } from "lucide-react";
+import { Send, X, Loader2, Volume2, VolumeX, Square } from "lucide-react";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { EduOwl3D } from "@/components/revizo/EduOwl3D";
+import { EduOwl3D, type OwlEmotion } from "@/components/revizo/EduOwl3D";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { playSendSound, playReceiveSound, playRejectSound, isMuted, setMuted } from "@/lib/sounds";
+import { useSpeech } from "@/hooks/useSpeech";
 import { toast } from "sonner";
+
+const VOICE_MUTED_KEY = "revizo.eduowl.voiceMuted";
+
 
 
 type Msg = { role: "user" | "assistant"; content: string };
