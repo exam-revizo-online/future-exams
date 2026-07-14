@@ -3,7 +3,7 @@ import { Send, X, Loader2, Volume2, VolumeX, Square } from "lucide-react";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { EduOwl3D, type OwlEmotion } from "@/components/revizo/EduOwl3D";
+import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { playSendSound, playReceiveSound, playRejectSound, isMuted, setMuted } from "@/lib/sounds";
