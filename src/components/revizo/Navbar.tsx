@@ -408,6 +408,11 @@ export function Navbar() {
                       <SettingsIcon className="h-4 w-4" /> Settings
                     </Link>
                   </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="rounded-lg px-2 py-2 focus:bg-white/[0.06] cursor-pointer">
+                    <Link to="/support" className="flex items-center gap-2">
+                      <LifeBuoy className="h-4 w-4" /> Support
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator className="bg-white/10" />
                   <DropdownMenuItem
                     onClick={() => setShowSignOut(true)}
