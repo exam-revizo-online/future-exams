@@ -67,15 +67,15 @@ async function sendSupportNotification(
   },
   attempts = 3,
 ): Promise<{ ok: boolean; reason?: string }> {
-  const { sendAppEmail } = await import("@/lib/email/sender.server");
+  const { sendResendEmail } = await import("@/lib/email/resend.server");
   let lastReason: string | undefined;
   for (let i = 0; i < attempts; i++) {
     try {
-      const res = await sendAppEmail({
+      const res = await sendResendEmail({
         templateName: "support_notification",
-        recipientEmail: SUPPORT_EMAIL, // template.to overrides but keep for logs
+        recipientEmail: SUPPORT_EMAIL,
         templateData: data as unknown as Record<string, unknown>,
-        idempotencyKey: `${data.kind}-${data.ticketId}`,
+        replyTo: data.userEmail ?? undefined,
       });
       if (res.ok) return { ok: true };
       lastReason = res.reason;
