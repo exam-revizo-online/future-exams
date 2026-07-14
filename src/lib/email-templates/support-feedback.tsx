@@ -28,7 +28,7 @@ const Email: React.FC<SupportFeedbackData> = ({
 }) => {
   const stars = "★".repeat(rating) + "☆".repeat(Math.max(0, 5 - rating));
   return (
-    <RevizoEmailShell preview={`Support feedback · ${ticketId} · ${rating}/5`}>
+    <RevizoEmailShell preview={`Support feedback · ${ticketId} · ${rating}/5`} showPreferences={false}>
       <RevizoBadge tone="primary">Support feedback</RevizoBadge>
       <RevizoHeading>New feedback on ticket {ticketId}</RevizoHeading>
       <RevizoInfoBox label="Student" value={userName || userEmail || "(anonymous)"} />
@@ -61,7 +61,7 @@ export const template = {
   component: Email,
   subject: (d: Record<string, unknown>) => {
     const data = d as Partial<SupportFeedbackData>;
-    return `[${data.ticketId ?? "REV"}] Support feedback · ${data.rating ?? "?"}/5`;
+    return `Revizo Support: feedback for ${data.ticketId ?? "REV"}, ${data.rating ?? "?"}/5`;
   },
   displayName: "Support feedback (admin)",
   to: "kadominique11@gmail.com",

@@ -3,7 +3,7 @@ import { render } from "@react-email/components";
 import { TEMPLATES } from "@/lib/email-templates/registry";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
-const FROM_ADDRESS = "Revizo <noreply@examrevizo.online>";
+const FROM_ADDRESS = "Revizo Support <noreply@examrevizo.online>";
 const SUPPORT_INBOX = "kadominique11@gmail.com";
 
 export interface SendResendInput {
@@ -14,6 +14,8 @@ export interface SendResendInput {
   replyTo?: string;
   /** Optional subject override; otherwise the template's subject is used. */
   subject?: string;
+  /** Extra provider fields such as safe operational headers. */
+  headers?: Record<string, string>;
 }
 
 /**
@@ -24,7 +26,7 @@ export interface SendResendInput {
 export async function sendResendEmail(
   input: SendResendInput,
 ): Promise<{ ok: boolean; reason?: string; id?: string }> {
-  const { templateName, recipientEmail, templateData = {}, replyTo, subject } = input;
+  const { templateName, recipientEmail, templateData = {}, replyTo, subject, headers } = input;
   const entry = TEMPLATES[templateName];
   if (!entry) return { ok: false, reason: "unknown_template" };
   const to = entry.to ?? recipientEmail;
@@ -56,6 +58,12 @@ export async function sendResendEmail(
       subject: finalSubject,
       html,
       text,
+      headers: {
+        "Auto-Submitted": "auto-generated",
+        "X-Auto-Response-Suppress": "All",
+        "X-Entity-Ref-ID": `${templateName}-${String(finalSubject).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80)}`,
+        ...(headers ?? {}),
+      },
     };
     if (replyTo) body.reply_to = replyTo;
 

@@ -40,7 +40,7 @@ const Email: React.FC<SupportNotificationData> = (props) => {
       ? `Escalation, needs a human reply`
       : `New Revizo support ticket`;
   return (
-    <RevizoEmailShell preview={`${heading} · ${ticketId}`}>
+    <RevizoEmailShell preview={`${heading} · ${ticketId}`} showPreferences={false}>
       <RevizoBadge tone={kind === "escalation" ? "danger" : "primary"}>
         {kind === "escalation" ? "Escalation" : "New ticket"}
       </RevizoBadge>
@@ -110,10 +110,10 @@ export const template = {
   component: Email,
   subject: (d: Record<string, unknown>) => {
     const data = d as Partial<SupportNotificationData>;
-    const prefix = `[${data.ticketId ?? "REV"}]`;
+    const prefix = `Revizo Support: ${data.ticketId ?? "REV"}`;
     return data.kind === "escalation"
-      ? `${prefix} Escalation${data.category ? ` (${data.category})` : ""}, needs human reply`
-      : `${prefix} New Revizo support ticket`;
+      ? `${prefix}, human reply needed${data.category ? `, ${data.category}` : ""}`
+      : `${prefix}, new support ticket`;
   },
   displayName: "Support notification (admin)",
   to: "kadominique11@gmail.com",
