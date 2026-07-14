@@ -189,7 +189,7 @@ export function EduOwlBubble() {
     }
   }, [open, hasGreeted, user]);
 
-  if (!user) return null;
+  // if (!user) return null;
 
   const handleMute = () => {
     const next = !muted;
