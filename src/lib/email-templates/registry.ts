@@ -9,6 +9,8 @@ import { template as accountDeletionTemplate } from './account-deletion'
 import { template as accountPermanentlyDeletedTemplate } from './account-permanently-deleted'
 import { PurchaseConfirmationEmail } from './purchase-confirmation'
 import { template as supportNotificationTemplate } from './support-notification'
+import { template as supportTicketConfirmationTemplate } from './support-ticket-confirmation'
+import { template as supportFeedbackTemplate } from './support-feedback'
 
 export interface TemplateEntry {
   component: ComponentType<any>
