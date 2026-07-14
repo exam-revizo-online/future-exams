@@ -349,13 +349,18 @@ export function EduOwlBubble() {
       {open && (
         <div className={`fixed z-40 glass-strong border border-border/60 flex flex-col overflow-hidden inset-x-3 bottom-24 top-20 rounded-2xl sm:inset-x-auto sm:top-auto sm:w-[min(380px,calc(100vw-2rem))] sm:h-[min(560px,calc(100vh-12rem))] sm:max-h-[calc(100vh-12rem)] ${isSignedIn ? "sm:right-6" : "sm:right-5"}`}>
           <header className="px-4 py-3 border-b border-border/60 flex items-center gap-2">
-            <EduOwl3D size={32} interactive={false} />
+            <EduOwl3D size={32} interactive={false} speaking={speech.speakingId !== null} amplitude={speech.amplitude} emotion={waiting ? "thinking" : speech.speakingId ? "encouraging" : "idle"} />
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold text-foreground">EduOwl</div>
-              <div className="text-[11px] text-muted-foreground">Your Revizo study buddy</div>
+              <div className="text-[11px] text-muted-foreground">
+                {speech.speakingId ? "Speaking…" : waiting ? "Thinking…" : "Your Revizo study buddy"}
+              </div>
             </div>
-            <button onClick={handleMute} className="text-muted-foreground hover:text-foreground p-1" aria-label={muted ? "Unmute" : "Mute"} title={muted ? "Unmute" : "Mute"}>
-              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            <button onClick={toggleVoiceMute} className="text-muted-foreground hover:text-foreground p-1" aria-label={voiceMuted ? "Enable voice" : "Disable voice"} title={voiceMuted ? "Enable voice" : "Disable voice"}>
+              {voiceMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            </button>
+            <button onClick={handleMute} className="text-muted-foreground hover:text-foreground p-1 text-xs" aria-label={muted ? "Unmute chat sounds" : "Mute chat sounds"} title={muted ? "Unmute chat sounds" : "Mute chat sounds"}>
+              {muted ? "🔕" : "🔔"}
             </button>
             <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground p-1" aria-label="Close">
               <X className="h-4 w-4" />
