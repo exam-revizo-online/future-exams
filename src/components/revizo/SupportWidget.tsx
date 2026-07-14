@@ -437,7 +437,7 @@ export function SupportWidget() {
     <>
       <button
         onClick={openWidget}
-        className={`fixed bottom-6 z-40 inline-flex items-center gap-2 h-12 pl-2 pr-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform ${isSignedIn ? "left-6" : "right-6"}`}
+        className={`fixed bottom-6 z-40 inline-flex items-center gap-2 h-12 pl-2 pr-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform right-6`}
         aria-label="Open Revizo Support"
       >
         <span className="relative h-9 w-9 rounded-full bg-white/[0.06] flex items-center justify-center">
@@ -456,11 +456,11 @@ export function SupportWidget() {
 
       {open && (
         <div
-          className={`fixed inset-0 z-50 flex items-end md:items-center p-0 md:p-4 bg-background/40 backdrop-blur-sm ${isSignedIn ? "md:justify-start" : "md:justify-end"}`}
+          className="fixed inset-0 z-50 flex items-end md:items-center p-0 md:p-4 bg-background/40 backdrop-blur-sm md:justify-end"
           onClick={closeWidget}
         >
           <div
-            className={`glass-strong rounded-t-3xl md:rounded-3xl w-full md:w-[440px] md:max-h-[80vh] h-[88vh] md:h-[640px] flex flex-col animate-fade-up overflow-hidden ${isSignedIn ? "md:ml-6" : "md:mr-6"}`}
+            className="glass-strong rounded-t-3xl md:rounded-3xl w-full md:w-[440px] md:max-h-[80vh] h-[88vh] md:h-[640px] flex flex-col animate-fade-up overflow-hidden md:mr-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-5 border-b border-border/60">
