@@ -332,7 +332,7 @@ export function EduOwlBubble() {
         aria-label="Open EduOwl"
       >
         <span className="relative inline-flex">
-          <EduOwl3D size={36} interactive={false} />
+          <EduOwl3D size={36} interactive={false} speaking={speech.speakingId !== null} amplitude={speech.amplitude} emotion={waiting ? "thinking" : "idle"} />
           {unreadCount > 0 && (
             <span
               className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center border-2 border-background shadow"
