@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { X, Send, Loader2, Volume2, VolumeX, Star, LifeBuoy } from "lucide-react";
+import { X, Send, Loader2, Volume2, VolumeX, Star, LifeBuoy, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { sendChat } from "@/lib/chat.functions";
-import { createSupportTicket, submitSupportRating, escalateSupportTicket } from "@/lib/support-tickets.functions";
+import { submitSupportRating, escalateSupportTicket, getSupportTicketStatus } from "@/lib/support-tickets.functions";
 import { Logo } from "@/components/revizo/Logo";
 import { playSendSound, playReceiveSound, playRejectSound, isMuted, setMuted } from "@/lib/sounds";
 import { toast } from "sonner";
@@ -126,9 +126,9 @@ export function SupportWidget() {
   const inactivityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const chat = useServerFn(sendChat);
-  const mkTicket = useServerFn(createSupportTicket);
   const rateTicket = useServerFn(submitSupportRating);
   const escalate = useServerFn(escalateSupportTicket);
+  const pollStatus = useServerFn(getSupportTicketStatus);
   const [showEscalate, setShowEscalate] = useState(false);
   const [escalateCategory, setEscalateCategory] = useState<EscalationCategory>("other");
   const [escalateSummary, setEscalateSummary] = useState("");
@@ -139,6 +139,39 @@ export function SupportWidget() {
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, open, waiting]);
+
+  // Poll the ticket status while it's open with a live ticket. When the
+  // admin marks it resolved/closed we show a confirmation and open feedback.
+  useEffect(() => {
+    if (!ticketId || !escalated) return;
+    if (closed) return;
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const res = await pollStatus({
+          data: {
+            ticketId,
+            userEmail: user?.email || guestEmail.trim() || null,
+          },
+        });
+        if (cancelled || !res.found) return;
+        if ((res.status === "closed" || res.status === "resolved") && !closed) {
+          setClosed(true);
+          setClosureReason("solved");
+          appendAssistant(
+            "Your support request has been resolved. If you still need help, please start a new support request.",
+          );
+          if (!res.hasRating) setShowRating(true);
+        }
+      } catch {
+        // silent, we'll try again on next tick
+      }
+    };
+    void check();
+    const id = setInterval(check, 20_000);
+    return () => { cancelled = true; clearInterval(id); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ticketId, escalated, closed, user?.email, guestEmail]);
 
   // Persist chat state per user/guest
   useEffect(() => {
@@ -241,7 +274,15 @@ export function SupportWidget() {
   const submitRating = async () => {
     if (!ticketId || rating < 1) return;
     try {
-      await rateTicket({ data: { ticketId, rating, feedback: feedback.trim() || null, closureReason: closureReason ?? undefined } });
+      await rateTicket({
+        data: {
+          ticketId,
+          rating,
+          feedback: feedback.trim() || null,
+          userEmail: user?.email || guestEmail.trim() || null,
+          userName: user?.user_metadata?.display_name || null,
+        },
+      });
       toast.success("Thanks for your feedback.");
       setShowRating(false);
       setTimeout(() => setOpen(false), 800);
@@ -321,34 +362,6 @@ export function SupportWidget() {
     setInput("");
     playSendSound();
 
-    if (firstRealMessage) {
-      try {
-        const pageUrl = typeof window !== "undefined" ? window.location.href : null;
-        const userAgent = typeof navigator !== "undefined" ? navigator.userAgent : null;
-        const messageWithCategory = currentSupportCategory
-          ? `[${currentSupportCategory.toUpperCase()}] ${trimmed}`
-          : trimmed;
-        const res = await mkTicket({
-          data: {
-            message: messageWithCategory,
-            userEmail: user?.email || guestEmail.trim() || null,
-            pageUrl,
-            userAgent,
-            quickCheckPassed: true,
-          },
-        });
-        setTicketId(res.ticketId);
-        appendAssistant(
-          `Your support request has been received successfully (ticket ${res.ticketId}). As Revizo is currently managed by one person, responses typically take between 1, 5 hours. Thank you for your patience, we'll get back to you as soon as possible.`,
-        );
-      } catch (e) {
-        playRejectSound();
-        console.error("[SupportWidget] ticket create failed", e);
-        toast.error("We couldn't submit your support request. Please try again in a few moments.");
-        return;
-      }
-    }
-
     setWaiting(true);
     const delay = 2500 + Math.random() * 1000;
     await new Promise((r) => setTimeout(r, delay));
@@ -360,17 +373,8 @@ export function SupportWidget() {
         .slice(-12);
       const { reply } = await chat({ data: { messages: historyForModel } });
       appendAssistant(reply);
-
-      if (SOLVED_RE.test(trimmed)) {
-        setTimeout(() => {
-          appendAssistant(
-            "Glad I could help. I'll close this support chat now, but you can reopen Revizo Support anytime if you need more help.",
-          );
-          setClosureReason("solved");
-          setClosed(true);
-          if (ticketId) setShowRating(true);
-        }, 800);
-      }
+      // Note: tickets are only created when the user escalates to a human,
+      // and feedback is only requested after the admin marks the ticket resolved.
     } catch (e) {
       playRejectSound();
       toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again in a moment.");
@@ -598,6 +602,21 @@ export function SupportWidget() {
                       {escalating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       Send to team
                     </button>
+                  </div>
+                </div>
+              )}
+
+              {escalated && ticketId && !closed && !showRating && (
+                <div className="glass rounded-2xl p-4 border border-emerald-500/30 bg-emerald-500/[0.06] flex items-start gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <div className="text-sm font-semibold text-emerald-100">Thank you, your support request has been received</div>
+                    <div className="text-xs text-emerald-100/80">
+                      Ticket number: <span className="font-mono">{ticketId}</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      Our support team will review it shortly and reply to your email.
+                    </div>
                   </div>
                 </div>
               )}

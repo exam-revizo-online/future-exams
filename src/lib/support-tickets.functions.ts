@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
+
 import { verifyClerkSessionToken } from "@/integrations/clerk/server-auth.server";
 
 const SUPPORT_EMAIL = process.env.REVIZO_SUPPORT_EMAIL ?? "kadominique11@gmail.com";
@@ -143,27 +143,45 @@ const ratingSchema = z.object({
   ticketId: z.string().min(3).max(64),
   rating: z.number().int().min(1).max(5),
   feedback: z.string().max(2000).optional().nullable(),
-  closureReason: z.enum(["solved", "inactive"]).optional(),
+  userEmail: z.string().email().optional().nullable(),
+  userName: z.string().max(120).optional().nullable(),
 });
 
 export const submitSupportRating = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((d) => ratingSchema.parse(d))
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
+    const verifiedUserId = await tryGetClerkUserId();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: ticket, error: readErr } = await supabaseAdmin
       .from("support_tickets")
-      .select("user_id, status")
+      .select("user_id, user_email, status, rating")
       .eq("ticket_id", data.ticketId)
       .maybeSingle();
     if (readErr) {
       console.error("[support-ticket] rating read failed", readErr);
-      throw new Error("Could not save your rating.");
+      throw new Error("Could not save your feedback right now, please try again.");
     }
-    if (!ticket) throw new Error("Ticket not found.");
-    if (!ticket.user_id || ticket.user_id !== context.userId) {
-      throw new Error("You can only rate your own support tickets.");
+    if (!ticket) throw new Error("We couldn't find that support ticket.");
+
+    // Ownership check: signed-in user matches, or anon guest email matches.
+    const ownedBySignedIn = verifiedUserId && ticket.user_id === verifiedUserId;
+    const providedEmail = data.userEmail?.trim().toLowerCase();
+    const ownedByGuestEmail =
+      !ticket.user_id &&
+      providedEmail &&
+      ticket.user_email &&
+      ticket.user_email.toLowerCase() === providedEmail;
+    if (!ownedBySignedIn && !ownedByGuestEmail) {
+      throw new Error("We couldn't verify this feedback belongs to your ticket.");
+    }
+
+    // Feedback is only accepted after the admin has resolved/closed the ticket.
+    if (ticket.status !== "closed" && ticket.status !== "resolved") {
+      throw new Error("This ticket isn't resolved yet, feedback will open once it's closed.");
+    }
+    if (ticket.rating != null) {
+      throw new Error("You've already submitted feedback for this ticket.");
     }
 
     const { error } = await supabaseAdmin
@@ -171,15 +189,34 @@ export const submitSupportRating = createServerFn({ method: "POST" })
       .update({
         rating: data.rating,
         feedback: data.feedback ?? null,
-        closure_reason: data.closureReason ?? null,
-        status: "closed",
+        closure_reason: "resolved",
       })
-      .eq("ticket_id", data.ticketId)
-      .eq("user_id", context.userId);
+      .eq("ticket_id", data.ticketId);
     if (error) {
       console.error("[support-ticket] rating update failed", error);
-      throw new Error("Could not save your rating.");
+      throw new Error("Could not save your feedback right now, please try again.");
     }
+
+    // Best-effort feedback email to admin.
+    try {
+      const { sendAppEmail } = await import("@/lib/email/sender.server");
+      await sendAppEmail({
+        templateName: "support_feedback",
+        recipientEmail: SUPPORT_EMAIL,
+        idempotencyKey: `feedback-${data.ticketId}`,
+        templateData: {
+          ticketId: data.ticketId,
+          userEmail: ticket.user_email ?? data.userEmail ?? null,
+          userName: data.userName ?? null,
+          rating: data.rating,
+          feedback: data.feedback ?? null,
+          submittedAt: new Date().toISOString(),
+        },
+      });
+    } catch (e) {
+      console.warn("[support-ticket] feedback email failed", data.ticketId, e);
+    }
+
     return { ok: true };
   });
 
@@ -274,7 +311,6 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
         .update({ status: "awaiting_admin_response", email_sent: true })
         .eq("ticket_id", ticketId);
     } else {
-      // Log the failure and move to a terminal failed state, admins can retry.
       console.error("[support-ticket] escalation email failed", ticketId, notify.reason);
       await supabaseAdmin
         .from("support_tickets")
@@ -282,7 +318,63 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
         .eq("ticket_id", ticketId);
     }
 
+    // Best-effort confirmation email to the student. Never blocks the flow.
+    const studentEmail = data.userEmail?.trim();
+    if (studentEmail) {
+      try {
+        const { sendAppEmail } = await import("@/lib/email/sender.server");
+        await sendAppEmail({
+          templateName: "support_ticket_confirmation",
+          recipientEmail: studentEmail,
+          idempotencyKey: `confirm-${ticketId}`,
+          templateData: {
+            ticketId,
+            summary: data.summary,
+            category: data.category,
+          },
+        });
+      } catch (e) {
+        console.warn("[support-ticket] student confirmation failed", ticketId, e);
+      }
+    }
+
     return { ticketId, ok: true, emailSent: notify.ok };
+  });
+
+// ---------- Poll ticket status (public, anon-safe) ----------
+
+const statusSchema = z.object({
+  ticketId: z.string().min(3).max(64),
+  userEmail: z.string().email().nullable().optional(),
+});
+
+export const getSupportTicketStatus = createServerFn({ method: "POST" })
+  .inputValidator((d) => statusSchema.parse(d))
+  .handler(async ({ data }) => {
+    const verifiedUserId = await tryGetClerkUserId();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row } = await supabaseAdmin
+      .from("support_tickets")
+      .select("ticket_id, user_id, user_email, status, rating")
+      .eq("ticket_id", data.ticketId)
+      .maybeSingle();
+    if (!row) return { found: false as const };
+
+    // Only reveal status if the caller can legitimately claim the ticket.
+    const ownedBySignedIn = verifiedUserId && row.user_id === verifiedUserId;
+    const ownedByGuestEmail =
+      !row.user_id &&
+      data.userEmail &&
+      row.user_email &&
+      row.user_email.toLowerCase() === data.userEmail.toLowerCase();
+    if (!ownedBySignedIn && !ownedByGuestEmail) return { found: false as const };
+
+    return {
+      found: true as const,
+      ticketId: row.ticket_id,
+      status: row.status,
+      hasRating: row.rating != null,
+    };
   });
 
 // ---------- Server-side cleanup ----------
