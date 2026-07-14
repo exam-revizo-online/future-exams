@@ -274,7 +274,6 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
         .update({ status: "awaiting_admin_response", email_sent: true })
         .eq("ticket_id", ticketId);
     } else {
-      // Log the failure and move to a terminal failed state, admins can retry.
       console.error("[support-ticket] escalation email failed", ticketId, notify.reason);
       await supabaseAdmin
         .from("support_tickets")
@@ -282,7 +281,63 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
         .eq("ticket_id", ticketId);
     }
 
+    // Best-effort confirmation email to the student. Never blocks the flow.
+    const studentEmail = data.userEmail?.trim();
+    if (studentEmail) {
+      try {
+        const { sendAppEmail } = await import("@/lib/email/sender.server");
+        await sendAppEmail({
+          templateName: "support_ticket_confirmation",
+          recipientEmail: studentEmail,
+          idempotencyKey: `confirm-${ticketId}`,
+          templateData: {
+            ticketId,
+            summary: data.summary,
+            category: data.category,
+          },
+        });
+      } catch (e) {
+        console.warn("[support-ticket] student confirmation failed", ticketId, e);
+      }
+    }
+
     return { ticketId, ok: true, emailSent: notify.ok };
+  });
+
+// ---------- Poll ticket status (public, anon-safe) ----------
+
+const statusSchema = z.object({
+  ticketId: z.string().min(3).max(64),
+  userEmail: z.string().email().nullable().optional(),
+});
+
+export const getSupportTicketStatus = createServerFn({ method: "POST" })
+  .inputValidator((d) => statusSchema.parse(d))
+  .handler(async ({ data }) => {
+    const verifiedUserId = await tryGetClerkUserId();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row } = await supabaseAdmin
+      .from("support_tickets")
+      .select("ticket_id, user_id, user_email, status, rating")
+      .eq("ticket_id", data.ticketId)
+      .maybeSingle();
+    if (!row) return { found: false as const };
+
+    // Only reveal status if the caller can legitimately claim the ticket.
+    const ownedBySignedIn = verifiedUserId && row.user_id === verifiedUserId;
+    const ownedByGuestEmail =
+      !row.user_id &&
+      data.userEmail &&
+      row.user_email &&
+      row.user_email.toLowerCase() === data.userEmail.toLowerCase();
+    if (!ownedBySignedIn && !ownedByGuestEmail) return { found: false as const };
+
+    return {
+      found: true as const,
+      ticketId: row.ticket_id,
+      status: row.status,
+      hasRating: row.rating != null,
+    };
   });
 
 // ---------- Server-side cleanup ----------
