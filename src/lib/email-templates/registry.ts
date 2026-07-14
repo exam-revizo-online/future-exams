@@ -31,6 +31,8 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   account_deletion: accountDeletionTemplate,
   account_permanently_deleted: accountPermanentlyDeletedTemplate,
   support_notification: supportNotificationTemplate,
+  support_ticket_confirmation: supportTicketConfirmationTemplate,
+  support_feedback: supportFeedbackTemplate,
   purchase_confirmation: {
     component: PurchaseConfirmationEmail,
     subject: 'Your Revizo purchase is ready',
