@@ -310,7 +310,7 @@ export function EduOwlBubble() {
     <>
       <button
         onClick={openWidget}
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 h-12 pl-1.5 pr-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform"
+        className={`fixed z-40 inline-flex items-center gap-2 h-12 pl-1.5 pr-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform ${isSignedIn ? "bottom-24 right-5" : "bottom-5 right-5"}`}
         aria-label="Open EduOwl"
       >
         <span className="relative inline-flex">
