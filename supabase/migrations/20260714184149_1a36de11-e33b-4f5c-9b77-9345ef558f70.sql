@@ -1,0 +1,2 @@
+CREATE POLICY "Users can view their own chat bans" ON public.chat_bans FOR SELECT TO authenticated USING (auth.uid() = user_id);
+CREATE POLICY "Users can view their own chat warnings" ON public.chat_warnings FOR SELECT TO authenticated USING (auth.uid() = user_id);
