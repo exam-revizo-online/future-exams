@@ -14,6 +14,7 @@ import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TutorsRouteImport } from './routes/tutors'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SecurityRouteImport } from './routes/security'
@@ -73,6 +74,11 @@ const TimetableRoute = TimetableRouteImport.update({
 const ThankYouRoute = ThankYouRouteImport.update({
   id: '/thank-you',
   path: '/thank-you',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubjectsRoute = SubjectsRouteImport.update({
@@ -273,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
+  '/support': typeof SupportRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -314,6 +321,7 @@ export interface FileRoutesByTo {
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
+  '/support': typeof SupportRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -357,6 +365,7 @@ export interface FileRoutesById {
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subjects': typeof SubjectsRoute
+  '/support': typeof SupportRoute
   '/thank-you': typeof ThankYouRoute
   '/timetable': typeof TimetableRoute
   '/tutors': typeof TutorsRoute
@@ -400,6 +409,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/sitemap.xml'
     | '/subjects'
+    | '/support'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -441,6 +451,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/sitemap.xml'
     | '/subjects'
+    | '/support'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -483,6 +494,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/sitemap.xml'
     | '/subjects'
+    | '/support'
     | '/thank-you'
     | '/timetable'
     | '/tutors'
@@ -526,6 +538,7 @@ export interface RootRouteChildren {
   SecurityRoute: typeof SecurityRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SubjectsRoute: typeof SubjectsRoute
+  SupportRoute: typeof SupportRoute
   ThankYouRoute: typeof ThankYouRoute
   TimetableRoute: typeof TimetableRoute
   TutorsRoute: typeof TutorsRoute
@@ -581,6 +594,13 @@ declare module '@tanstack/react-router' {
       path: '/thank-you'
       fullPath: '/thank-you'
       preLoaderRoute: typeof ThankYouRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/subjects': {
@@ -879,6 +899,7 @@ const rootRouteChildren: RootRouteChildren = {
   SecurityRoute: SecurityRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SubjectsRoute: SubjectsRoute,
+  SupportRoute: SupportRoute,
   ThankYouRoute: ThankYouRoute,
   TimetableRoute: TimetableRoute,
   TutorsRoute: TutorsRoute,

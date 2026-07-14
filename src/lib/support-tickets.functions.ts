@@ -67,15 +67,15 @@ async function sendSupportNotification(
   },
   attempts = 3,
 ): Promise<{ ok: boolean; reason?: string }> {
-  const { sendAppEmail } = await import("@/lib/email/sender.server");
+  const { sendResendEmail } = await import("@/lib/email/resend.server");
   let lastReason: string | undefined;
   for (let i = 0; i < attempts; i++) {
     try {
-      const res = await sendAppEmail({
+      const res = await sendResendEmail({
         templateName: "support_notification",
-        recipientEmail: SUPPORT_EMAIL, // template.to overrides but keep for logs
+        recipientEmail: SUPPORT_EMAIL,
         templateData: data as unknown as Record<string, unknown>,
-        idempotencyKey: `${data.kind}-${data.ticketId}`,
+        replyTo: data.userEmail ?? undefined,
       });
       if (res.ok) return { ok: true };
       lastReason = res.reason;
@@ -197,13 +197,13 @@ export const submitSupportRating = createServerFn({ method: "POST" })
       throw new Error("Could not save your feedback right now, please try again.");
     }
 
-    // Best-effort feedback email to admin.
+    // Best-effort feedback email to admin via Resend.
     try {
-      const { sendAppEmail } = await import("@/lib/email/sender.server");
-      await sendAppEmail({
+      const { sendResendEmail } = await import("@/lib/email/resend.server");
+      await sendResendEmail({
         templateName: "support_feedback",
         recipientEmail: SUPPORT_EMAIL,
-        idempotencyKey: `feedback-${data.ticketId}`,
+        replyTo: ticket.user_email ?? data.userEmail ?? undefined,
         templateData: {
           ticketId: data.ticketId,
           userEmail: ticket.user_email ?? data.userEmail ?? null,
@@ -322,11 +322,11 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
     const studentEmail = data.userEmail?.trim();
     if (studentEmail) {
       try {
-        const { sendAppEmail } = await import("@/lib/email/sender.server");
-        await sendAppEmail({
+        const { sendResendEmail } = await import("@/lib/email/resend.server");
+        await sendResendEmail({
           templateName: "support_ticket_confirmation",
           recipientEmail: studentEmail,
-          idempotencyKey: `confirm-${ticketId}`,
+          replyTo: SUPPORT_EMAIL,
           templateData: {
             ticketId,
             summary: data.summary,

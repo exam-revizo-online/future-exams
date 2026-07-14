@@ -29,6 +29,7 @@ export function Footer() {
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><Link to="/about" className="hover:text-foreground transition-colors">About</Link></li>
             <li><Link to="/updates" className="hover:text-foreground transition-colors">Updates</Link></li>
+            <li><Link to="/support" className="hover:text-foreground transition-colors">Support</Link></li>
             <li><a href="mailto:kadominique11@gmail.com" className="hover:text-foreground transition-colors">Contact</a></li>
             <li><Link to="/sign-in" className="hover:text-foreground transition-colors">Sign in</Link></li>
             <li><Link to="/sign-up" className="hover:text-foreground transition-colors">Create account</Link></li>
