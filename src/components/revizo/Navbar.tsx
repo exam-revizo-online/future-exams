@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Menu, X, LogOut, ChevronDown, User as UserIcon, Settings as SettingsIcon,
   FileText, BookOpen, Calendar, GraduationCap, Layers, Package,
-  BarChart3, LineChart, Target, Search,
+  BarChart3, LineChart, Target, Search, LifeBuoy,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { ProtectedLink } from "./ProtectedLink";
