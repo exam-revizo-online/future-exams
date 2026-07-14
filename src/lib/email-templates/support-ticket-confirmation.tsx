@@ -23,7 +23,7 @@ const Email: React.FC<SupportTicketConfirmationData> = ({
   userName,
 }) => {
   return (
-    <RevizoEmailShell preview={`We've received your Revizo support request · ${ticketId}`}>
+    <RevizoEmailShell preview={`We've received your Revizo support request · ${ticketId}`} showPreferences={false}>
       <RevizoBadge tone="primary">Support request received</RevizoBadge>
       <RevizoHeading>Thanks{userName ? `, ${userName}` : ""}, your support request has been received</RevizoHeading>
       <RevizoText>
@@ -50,7 +50,7 @@ export const template = {
   component: Email,
   subject: (d: Record<string, unknown>) => {
     const data = d as Partial<SupportTicketConfirmationData>;
-    return `[${data.ticketId ?? "REV"}] We've received your Revizo support request`;
+    return `Revizo Support: request received, ${data.ticketId ?? "REV"}`;
   },
   displayName: "Support ticket confirmation (student)",
   previewData: {

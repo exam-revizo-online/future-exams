@@ -99,6 +99,7 @@ interface ShellProps {
   preview: string;
   children: React.ReactNode;
   marketing?: boolean;
+  showPreferences?: boolean;
   unsubscribeUrl?: string;
   preferencesUrl?: string;
 }
@@ -107,6 +108,7 @@ export const RevizoEmailShell: React.FC<ShellProps> = ({
   preview,
   children,
   marketing = false,
+  showPreferences = true,
   unsubscribeUrl = "{{unsubscribe_url}}",
   preferencesUrl = REVIZO_SETTINGS_URL,
 }) => (
@@ -133,19 +135,21 @@ export const RevizoEmailShell: React.FC<ShellProps> = ({
             <Text style={{ ...footerText, color: SOFT, fontWeight: 600 }}>
               Revizo, Helping UK students revise smarter.
             </Text>
-            <Text style={footerText}>
-              <Link href={preferencesUrl} style={footerLink}>
-                Manage email preferences
-              </Link>
-              {marketing ? (
-                <>
-                  {" · "}
+            {showPreferences || marketing ? (
+              <Text style={footerText}>
+                {showPreferences ? (
+                  <Link href={preferencesUrl} style={footerLink}>
+                    Manage email preferences
+                  </Link>
+                ) : null}
+                {showPreferences && marketing ? " · " : null}
+                {marketing ? (
                   <Link href={unsubscribeUrl} style={footerLink}>
                     Unsubscribe
                   </Link>
-                </>
-              ) : null}
-            </Text>
+                ) : null}
+              </Text>
+            ) : null}
             <Text style={footerText}>
               © {new Date().getFullYear()} Revizo. All rights reserved.
             </Text>

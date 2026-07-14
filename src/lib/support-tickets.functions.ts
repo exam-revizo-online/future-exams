@@ -76,6 +76,7 @@ async function sendSupportNotification(
         recipientEmail: SUPPORT_EMAIL,
         templateData: data as unknown as Record<string, unknown>,
         replyTo: data.userEmail ?? undefined,
+        headers: { "X-Revizo-Mail-Type": "support-admin-notification" },
       });
       if (res.ok) return { ok: true };
       lastReason = res.reason;
@@ -204,6 +205,7 @@ export const submitSupportRating = createServerFn({ method: "POST" })
         templateName: "support_feedback",
         recipientEmail: SUPPORT_EMAIL,
         replyTo: ticket.user_email ?? data.userEmail ?? undefined,
+        headers: { "X-Revizo-Mail-Type": "support-feedback" },
         templateData: {
           ticketId: data.ticketId,
           userEmail: ticket.user_email ?? data.userEmail ?? null,
@@ -327,6 +329,7 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
           templateName: "support_ticket_confirmation",
           recipientEmail: studentEmail,
           replyTo: SUPPORT_EMAIL,
+          headers: { "X-Revizo-Mail-Type": "support-confirmation" },
           templateData: {
             ticketId,
             summary: data.summary,
