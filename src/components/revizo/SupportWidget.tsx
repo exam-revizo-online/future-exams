@@ -274,7 +274,15 @@ export function SupportWidget() {
   const submitRating = async () => {
     if (!ticketId || rating < 1) return;
     try {
-      await rateTicket({ data: { ticketId, rating, feedback: feedback.trim() || null, closureReason: closureReason ?? undefined } });
+      await rateTicket({
+        data: {
+          ticketId,
+          rating,
+          feedback: feedback.trim() || null,
+          userEmail: user?.email || guestEmail.trim() || null,
+          userName: user?.user_metadata?.display_name || null,
+        },
+      });
       toast.success("Thanks for your feedback.");
       setShowRating(false);
       setTimeout(() => setOpen(false), 800);
