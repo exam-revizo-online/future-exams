@@ -143,27 +143,45 @@ const ratingSchema = z.object({
   ticketId: z.string().min(3).max(64),
   rating: z.number().int().min(1).max(5),
   feedback: z.string().max(2000).optional().nullable(),
-  closureReason: z.enum(["solved", "inactive"]).optional(),
+  userEmail: z.string().email().optional().nullable(),
+  userName: z.string().max(120).optional().nullable(),
 });
 
 export const submitSupportRating = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((d) => ratingSchema.parse(d))
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
+    const verifiedUserId = await tryGetClerkUserId();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: ticket, error: readErr } = await supabaseAdmin
       .from("support_tickets")
-      .select("user_id, status")
+      .select("user_id, user_email, status, rating")
       .eq("ticket_id", data.ticketId)
       .maybeSingle();
     if (readErr) {
       console.error("[support-ticket] rating read failed", readErr);
-      throw new Error("Could not save your rating.");
+      throw new Error("Could not save your feedback right now, please try again.");
     }
-    if (!ticket) throw new Error("Ticket not found.");
-    if (!ticket.user_id || ticket.user_id !== context.userId) {
-      throw new Error("You can only rate your own support tickets.");
+    if (!ticket) throw new Error("We couldn't find that support ticket.");
+
+    // Ownership check: signed-in user matches, or anon guest email matches.
+    const ownedBySignedIn = verifiedUserId && ticket.user_id === verifiedUserId;
+    const providedEmail = data.userEmail?.trim().toLowerCase();
+    const ownedByGuestEmail =
+      !ticket.user_id &&
+      providedEmail &&
+      ticket.user_email &&
+      ticket.user_email.toLowerCase() === providedEmail;
+    if (!ownedBySignedIn && !ownedByGuestEmail) {
+      throw new Error("We couldn't verify this feedback belongs to your ticket.");
+    }
+
+    // Feedback is only accepted after the admin has resolved/closed the ticket.
+    if (ticket.status !== "closed" && ticket.status !== "resolved") {
+      throw new Error("This ticket isn't resolved yet, feedback will open once it's closed.");
+    }
+    if (ticket.rating != null) {
+      throw new Error("You've already submitted feedback for this ticket.");
     }
 
     const { error } = await supabaseAdmin
@@ -171,15 +189,34 @@ export const submitSupportRating = createServerFn({ method: "POST" })
       .update({
         rating: data.rating,
         feedback: data.feedback ?? null,
-        closure_reason: data.closureReason ?? null,
-        status: "closed",
+        closure_reason: "resolved",
       })
-      .eq("ticket_id", data.ticketId)
-      .eq("user_id", context.userId);
+      .eq("ticket_id", data.ticketId);
     if (error) {
       console.error("[support-ticket] rating update failed", error);
-      throw new Error("Could not save your rating.");
+      throw new Error("Could not save your feedback right now, please try again.");
     }
+
+    // Best-effort feedback email to admin.
+    try {
+      const { sendAppEmail } = await import("@/lib/email/sender.server");
+      await sendAppEmail({
+        templateName: "support_feedback",
+        recipientEmail: SUPPORT_EMAIL,
+        idempotencyKey: `feedback-${data.ticketId}`,
+        templateData: {
+          ticketId: data.ticketId,
+          userEmail: ticket.user_email ?? data.userEmail ?? null,
+          userName: data.userName ?? null,
+          rating: data.rating,
+          feedback: data.feedback ?? null,
+          submittedAt: new Date().toISOString(),
+        },
+      });
+    } catch (e) {
+      console.warn("[support-ticket] feedback email failed", data.ticketId, e);
+    }
+
     return { ok: true };
   });
 
