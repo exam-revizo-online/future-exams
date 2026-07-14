@@ -126,9 +126,9 @@ export function SupportWidget() {
   const inactivityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const chat = useServerFn(sendChat);
-  const mkTicket = useServerFn(createSupportTicket);
   const rateTicket = useServerFn(submitSupportRating);
   const escalate = useServerFn(escalateSupportTicket);
+  const pollStatus = useServerFn(getSupportTicketStatus);
   const [showEscalate, setShowEscalate] = useState(false);
   const [escalateCategory, setEscalateCategory] = useState<EscalationCategory>("other");
   const [escalateSummary, setEscalateSummary] = useState("");
