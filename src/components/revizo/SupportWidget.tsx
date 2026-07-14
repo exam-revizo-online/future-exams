@@ -321,34 +321,6 @@ export function SupportWidget() {
     setInput("");
     playSendSound();
 
-    if (firstRealMessage) {
-      try {
-        const pageUrl = typeof window !== "undefined" ? window.location.href : null;
-        const userAgent = typeof navigator !== "undefined" ? navigator.userAgent : null;
-        const messageWithCategory = currentSupportCategory
-          ? `[${currentSupportCategory.toUpperCase()}] ${trimmed}`
-          : trimmed;
-        const res = await mkTicket({
-          data: {
-            message: messageWithCategory,
-            userEmail: user?.email || guestEmail.trim() || null,
-            pageUrl,
-            userAgent,
-            quickCheckPassed: true,
-          },
-        });
-        setTicketId(res.ticketId);
-        appendAssistant(
-          `Your support request has been received successfully (ticket ${res.ticketId}). As Revizo is currently managed by one person, responses typically take between 1, 5 hours. Thank you for your patience, we'll get back to you as soon as possible.`,
-        );
-      } catch (e) {
-        playRejectSound();
-        console.error("[SupportWidget] ticket create failed", e);
-        toast.error("We couldn't submit your support request. Please try again in a few moments.");
-        return;
-      }
-    }
-
     setWaiting(true);
     const delay = 2500 + Math.random() * 1000;
     await new Promise((r) => setTimeout(r, delay));
@@ -360,17 +332,8 @@ export function SupportWidget() {
         .slice(-12);
       const { reply } = await chat({ data: { messages: historyForModel } });
       appendAssistant(reply);
-
-      if (SOLVED_RE.test(trimmed)) {
-        setTimeout(() => {
-          appendAssistant(
-            "Glad I could help. I'll close this support chat now, but you can reopen Revizo Support anytime if you need more help.",
-          );
-          setClosureReason("solved");
-          setClosed(true);
-          if (ticketId) setShowRating(true);
-        }, 800);
-      }
+      // Note: tickets are only created when the user escalates to a human,
+      // and feedback is only requested after the admin marks the ticket resolved.
     } catch (e) {
       playRejectSound();
       toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again in a moment.");
