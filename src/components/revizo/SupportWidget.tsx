@@ -437,11 +437,11 @@ export function SupportWidget() {
     <>
       <button
         onClick={openWidget}
-        className="fixed bottom-6 right-6 z-40 flex items-center justify-center gap-2 h-12 w-36 px-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform"
+        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 h-12 pl-2 pr-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform"
         aria-label="Open Revizo Support"
       >
-        <span className="relative h-9 w-9 rounded-full bg-white/[0.06] flex items-center justify-center">
-          <Logo size={22} />
+        <span className="relative flex items-center justify-center">
+          <Logo size={28} />
           {unreadCount > 0 && (
             <span
               className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center border-2 border-background shadow"
@@ -453,6 +453,7 @@ export function SupportWidget() {
         </span>
         <span className="text-sm font-semibold text-foreground">Support</span>
       </button>
+
 
       {open && (
         <div
