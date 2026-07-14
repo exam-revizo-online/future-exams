@@ -84,6 +84,20 @@ export function EduOwlBubble() {
   const [conversationId, setConversationId] = useState<string | null>(persisted?.conversationId ?? null);
   const [hasGreeted, setHasGreeted] = useState(persisted?.hasGreeted ?? false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [voiceMuted, setVoiceMutedState] = useState(false);
+  const speech = useSpeech();
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setVoiceMutedState(window.localStorage.getItem(VOICE_MUTED_KEY) === "1");
+  }, []);
+  const toggleVoiceMute = () => {
+    setVoiceMutedState((v) => {
+      const nv = !v;
+      try { window.localStorage.setItem(VOICE_MUTED_KEY, nv ? "1" : "0"); } catch { /* ignore */ }
+      if (nv) speech.stop();
+      return nv;
+    });
+  };
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastMsgRef = useRef("");
