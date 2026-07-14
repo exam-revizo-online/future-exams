@@ -6,7 +6,7 @@ import {
   FileText, BookOpen, Calendar, GraduationCap, Layers, Package,
   BarChart3, LineChart, Target, Search, LifeBuoy, ShieldCheck,
 } from "lucide-react";
-import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 
 function AdminMenuEntry() {
