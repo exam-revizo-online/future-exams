@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Send, X, Loader2, Volume2, VolumeX } from "lucide-react";
+import { Send, X, Loader2, Volume2, VolumeX, Square } from "lucide-react";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -7,7 +7,11 @@ import { EduOwl3D } from "@/components/revizo/EduOwl3D";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { playSendSound, playReceiveSound, playRejectSound, isMuted, setMuted } from "@/lib/sounds";
+import { useSpeech } from "@/hooks/useSpeech";
 import { toast } from "sonner";
+
+const VOICE_MUTED_KEY = "revizo.eduowl.voiceMuted";
+
 
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -80,6 +84,20 @@ export function EduOwlBubble() {
   const [conversationId, setConversationId] = useState<string | null>(persisted?.conversationId ?? null);
   const [hasGreeted, setHasGreeted] = useState(persisted?.hasGreeted ?? false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [voiceMuted, setVoiceMutedState] = useState(false);
+  const speech = useSpeech();
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setVoiceMutedState(window.localStorage.getItem(VOICE_MUTED_KEY) === "1");
+  }, []);
+  const toggleVoiceMute = () => {
+    setVoiceMutedState((v) => {
+      const nv = !v;
+      try { window.localStorage.setItem(VOICE_MUTED_KEY, nv ? "1" : "0"); } catch { /* ignore */ }
+      if (nv) speech.stop();
+      return nv;
+    });
+  };
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastMsgRef = useRef("");
@@ -314,7 +332,7 @@ export function EduOwlBubble() {
         aria-label="Open EduOwl"
       >
         <span className="relative inline-flex">
-          <EduOwl3D size={36} interactive={false} />
+          <EduOwl3D size={36} interactive={false} speaking={speech.speakingId !== null} amplitude={speech.amplitude} emotion={waiting ? "thinking" : "idle"} />
           {unreadCount > 0 && (
             <span
               className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center border-2 border-background shadow"
@@ -331,13 +349,18 @@ export function EduOwlBubble() {
       {open && (
         <div className={`fixed z-40 glass-strong border border-border/60 flex flex-col overflow-hidden inset-x-3 bottom-24 top-20 rounded-2xl sm:inset-x-auto sm:top-auto sm:w-[min(380px,calc(100vw-2rem))] sm:h-[min(560px,calc(100vh-12rem))] sm:max-h-[calc(100vh-12rem)] ${isSignedIn ? "sm:right-6" : "sm:right-5"}`}>
           <header className="px-4 py-3 border-b border-border/60 flex items-center gap-2">
-            <EduOwl3D size={32} interactive={false} />
+            <EduOwl3D size={32} interactive={false} speaking={speech.speakingId !== null} amplitude={speech.amplitude} emotion={waiting ? "thinking" : speech.speakingId ? "encouraging" : "idle"} />
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold text-foreground">EduOwl</div>
-              <div className="text-[11px] text-muted-foreground">Your Revizo study buddy</div>
+              <div className="text-[11px] text-muted-foreground">
+                {speech.speakingId ? "Speaking…" : waiting ? "Thinking…" : "Your Revizo study buddy"}
+              </div>
             </div>
-            <button onClick={handleMute} className="text-muted-foreground hover:text-foreground p-1" aria-label={muted ? "Unmute" : "Mute"} title={muted ? "Unmute" : "Mute"}>
-              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            <button onClick={toggleVoiceMute} className="text-muted-foreground hover:text-foreground p-1" aria-label={voiceMuted ? "Enable voice" : "Disable voice"} title={voiceMuted ? "Enable voice" : "Disable voice"}>
+              {voiceMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            </button>
+            <button onClick={handleMute} className="text-muted-foreground hover:text-foreground p-1 text-xs" aria-label={muted ? "Unmute chat sounds" : "Mute chat sounds"} title={muted ? "Unmute chat sounds" : "Mute chat sounds"}>
+              {muted ? "🔕" : "🔔"}
             </button>
             <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground p-1" aria-label="Close">
               <X className="h-4 w-4" />
@@ -347,19 +370,41 @@ export function EduOwlBubble() {
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
             {messages.map((m, i) => {
               const isUser = m.role === "user";
+              const msgId = `msg-${i}`;
+              const isSpeaking = speech.speakingId === msgId;
+              const isLoading = speech.loadingId === msgId;
+              const hadError = speech.errorId === msgId;
               return (
-                <div
-                  key={i}
-                  className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm break-words ${
-                    isUser
-                      ? "ml-auto bg-brand-gradient text-primary-foreground whitespace-pre-wrap"
-                      : "bg-white/[0.06] text-foreground eduowl-md"
-                  }`}
-                >
-                  {isUser ? (
-                    m.content
-                  ) : (
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                <div key={i} className={isUser ? "flex flex-col items-end" : "flex flex-col items-start"}>
+                  <div
+                    className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm break-words ${
+                      isUser
+                        ? "bg-brand-gradient text-primary-foreground whitespace-pre-wrap"
+                        : "bg-white/[0.06] text-foreground eduowl-md"
+                    }`}
+                  >
+                    {isUser ? (
+                      m.content
+                    ) : (
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                    )}
+                  </div>
+                  {!isUser && !voiceMuted && m.content.trim().length > 0 && (
+                    <button
+                      onClick={() => (isSpeaking ? speech.stop() : speech.speak(m.content, msgId))}
+                      className="mt-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                      aria-label={isSpeaking ? "Stop speech" : "Listen"}
+                    >
+                      {isLoading ? (
+                        <><Loader2 className="h-3 w-3 animate-spin" /> Loading…</>
+                      ) : isSpeaking ? (
+                        <><Square className="h-3 w-3 fill-current" /> Stop</>
+                      ) : hadError ? (
+                        <><Volume2 className="h-3 w-3" /> Retry</>
+                      ) : (
+                        <><Volume2 className="h-3 w-3" /> Listen</>
+                      )}
+                    </button>
                   )}
                 </div>
               );
