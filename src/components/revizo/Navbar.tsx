@@ -4,8 +4,25 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Menu, X, LogOut, ChevronDown, User as UserIcon, Settings as SettingsIcon,
   FileText, BookOpen, Calendar, GraduationCap, Layers, Package,
-  BarChart3, LineChart, Target, Search, LifeBuoy,
+  BarChart3, LineChart, Target, Search, LifeBuoy, ShieldCheck,
 } from "lucide-react";
+import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { useAdminStatus } from "@/hooks/useAdminStatus";
+
+function AdminMenuEntry() {
+  const { isAdmin } = useAdminStatus();
+  if (!isAdmin) return null;
+  return (
+    <>
+      <DropdownMenuSeparator className="bg-white/10" />
+      <DropdownMenuItem asChild className="rounded-lg px-2 py-2 focus:bg-white/[0.06] cursor-pointer">
+        <Link to="/admin" className="flex items-center gap-2 text-emerald-300">
+          <ShieldCheck className="h-4 w-4" /> Admin dashboard
+        </Link>
+      </DropdownMenuItem>
+    </>
+  );
+}
 import { Logo } from "./Logo";
 import { ProtectedLink } from "./ProtectedLink";
 
