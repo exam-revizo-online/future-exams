@@ -606,6 +606,21 @@ export function SupportWidget() {
                 </div>
               )}
 
+              {escalated && ticketId && !closed && !showRating && (
+                <div className="glass rounded-2xl p-4 border border-emerald-500/30 bg-emerald-500/[0.06] flex items-start gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <div className="text-sm font-semibold text-emerald-100">Thank you, your support request has been received</div>
+                    <div className="text-xs text-emerald-100/80">
+                      Ticket number: <span className="font-mono">{ticketId}</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      Our support team will review it shortly and reply to your email.
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {showRating && (
                 <div className="glass rounded-2xl p-4 space-y-3 border border-white/10">
                   <div className="text-sm font-medium">Before you go, how was your Revizo Support experience?</div>
