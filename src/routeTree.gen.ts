@@ -23,6 +23,7 @@ import { Route as ReactivateRouteImport } from './routes/reactivate'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
+import { Route as PaperDemoRouteImport } from './routes/paper-demo'
 import { Route as GradeBoundariesRouteImport } from './routes/grade-boundaries'
 import { Route as FlashcardsRouteImport } from './routes/flashcards'
 import { Route as ExamProgressRouteImport } from './routes/exam-progress'
@@ -120,6 +121,11 @@ const PredictedRoute = PredictedRouteImport.update({
 const PastPapersRoute = PastPapersRouteImport.update({
   id: '/past-papers',
   path: '/past-papers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaperDemoRoute = PaperDemoRouteImport.update({
+  id: '/paper-demo',
+  path: '/paper-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GradeBoundariesRoute = GradeBoundariesRouteImport.update({
@@ -277,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/exam-progress': typeof ExamProgressRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
+  '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -320,6 +327,7 @@ export interface FileRoutesByTo {
   '/exam-progress': typeof ExamProgressRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
+  '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -365,6 +373,7 @@ export interface FileRoutesById {
   '/exam-progress': typeof ExamProgressRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
+  '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -410,6 +419,7 @@ export interface FileRouteTypes {
     | '/exam-progress'
     | '/flashcards'
     | '/grade-boundaries'
+    | '/paper-demo'
     | '/past-papers'
     | '/predicted'
     | '/privacy-policy'
@@ -453,6 +463,7 @@ export interface FileRouteTypes {
     | '/exam-progress'
     | '/flashcards'
     | '/grade-boundaries'
+    | '/paper-demo'
     | '/past-papers'
     | '/predicted'
     | '/privacy-policy'
@@ -497,6 +508,7 @@ export interface FileRouteTypes {
     | '/exam-progress'
     | '/flashcards'
     | '/grade-boundaries'
+    | '/paper-demo'
     | '/past-papers'
     | '/predicted'
     | '/privacy-policy'
@@ -542,6 +554,7 @@ export interface RootRouteChildren {
   ExamProgressRoute: typeof ExamProgressRoute
   FlashcardsRoute: typeof FlashcardsRoute
   GradeBoundariesRoute: typeof GradeBoundariesRoute
+  PaperDemoRoute: typeof PaperDemoRoute
   PastPapersRoute: typeof PastPapersRoute
   PredictedRoute: typeof PredictedRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
@@ -670,6 +683,13 @@ declare module '@tanstack/react-router' {
       path: '/past-papers'
       fullPath: '/past-papers'
       preLoaderRoute: typeof PastPapersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paper-demo': {
+      id: '/paper-demo'
+      path: '/paper-demo'
+      fullPath: '/paper-demo'
+      preLoaderRoute: typeof PaperDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/grade-boundaries': {
@@ -911,6 +931,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExamProgressRoute: ExamProgressRoute,
   FlashcardsRoute: FlashcardsRoute,
   GradeBoundariesRoute: GradeBoundariesRoute,
+  PaperDemoRoute: PaperDemoRoute,
   PastPapersRoute: PastPapersRoute,
   PredictedRoute: PredictedRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
