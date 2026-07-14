@@ -22,7 +22,7 @@ export const getPredictedPaperDownloadUrl = createServerFn({ method: "POST" })
         throw new Error("Not your purchase");
       }
     }
-    const path = await ensurePdfForPurchase({ purchaseId: data.purchaseId, folder: row.user_id });
+    const path = await ensurePdfForPurchase({ purchaseId: data.purchaseId, folder: row.user_id ?? (context.userId as string) });
     const url = await createSignedDownloadUrl(path);
     return { url, expiresIn: 300 };
   });
