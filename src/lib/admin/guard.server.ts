@@ -54,7 +54,7 @@ export async function logAdminAction(entry: AdminAuditEntry): Promise<void> {
       action: entry.action,
       target_type: entry.targetType ?? null,
       target_id: entry.targetId ?? null,
-      meta: entry.meta ?? {},
+      meta: (entry.meta ?? {}) as never,
     });
   } catch (e) {
     // Auditing must never break the mutation, but we do want visibility.

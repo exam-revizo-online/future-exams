@@ -169,22 +169,22 @@ export const listBundlesAdmin = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("bundles")
-      .select("id, slug, title, price_pence, active, created_at")
-      .order("created_at", { ascending: false });
+      .select("id, slug, title, price_pence, badge, sort_order, created_at")
+      .order("sort_order", { ascending: true });
     if (error) throw new Error(error.message);
     return { bundles: data ?? [] };
   });
 
-export const setBundleActive = createServerFn({ method: "POST" })
+export const updateBundlePrice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid(), active: z.boolean() }).parse(d))
+  .inputValidator((d) => z.object({ id: z.string().uuid(), pricePence: z.number().int().min(0).max(1_000_000) }).parse(d))
   .handler(async ({ data, context }) => {
     const { assertAdmin, logAdminAction } = await import("@/lib/admin/guard.server");
     const actorId = await assertAdmin(context.userId as string);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("bundles").update({ active: data.active }).eq("id", data.id);
+    const { error } = await supabaseAdmin.from("bundles").update({ price_pence: data.pricePence }).eq("id", data.id);
     if (error) throw new Error(error.message);
-    await logAdminAction({ actorId, action: "bundle.set_active", targetType: "bundle", targetId: data.id, meta: { active: data.active } });
+    await logAdminAction({ actorId, action: "bundle.update_price", targetType: "bundle", targetId: data.id, meta: { pricePence: data.pricePence } });
     return { ok: true };
   });
 
