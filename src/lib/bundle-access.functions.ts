@@ -76,7 +76,13 @@ export const getBundleItemDownloadUrl = createServerFn({ method: "POST" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!purchase) throw new Error("Purchase not found");
-    if (purchase.user_id !== context.userId) throw new Error("Not your purchase");
+    if (purchase.user_id !== context.userId) {
+      // Admin complimentary access: admins can open any bundle purchase for testing.
+      const { hasAdminEntitlement } = await import("@/lib/admin/guard.server");
+      if (!(await hasAdminEntitlement(context.userId as string))) {
+        throw new Error("Not your purchase");
+      }
+    }
     if (purchase.status !== "paid") throw new Error("Payment not yet confirmed");
     if (!purchase.bundle_id) throw new Error("Not a bundle purchase");
 

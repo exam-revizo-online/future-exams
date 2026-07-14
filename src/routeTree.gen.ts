@@ -40,11 +40,21 @@ import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as ApiEduowlTtsRouteImport } from './routes/api/eduowl/tts'
 import { Route as ApiEduowlStreamRouteImport } from './routes/api/eduowl/stream'
+import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAdminSupportTicketsRouteImport } from './routes/_authenticated/admin/support-tickets'
+import { Route as AuthenticatedAdminPredictedRouteImport } from './routes/_authenticated/admin/predicted'
+import { Route as AuthenticatedAdminPapersRouteImport } from './routes/_authenticated/admin/papers'
+import { Route as AuthenticatedAdminOrdersRouteImport } from './routes/_authenticated/admin/orders'
 import { Route as AuthenticatedAdminEmailTestsRouteImport } from './routes/_authenticated/admin/email-tests'
+import { Route as AuthenticatedAdminBundlesRouteImport } from './routes/_authenticated/admin/bundles'
+import { Route as AuthenticatedAdminAuditLogRouteImport } from './routes/_authenticated/admin/audit-log'
+import { Route as AuthenticatedAdminAnnouncementsRouteImport } from './routes/_authenticated/admin/announcements'
+import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -207,6 +217,16 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
 const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   id: '/lovable/email/suppression',
   path: '/lovable/email/suppression',
@@ -222,17 +242,64 @@ const ApiEduowlStreamRoute = ApiEduowlStreamRouteImport.update({
   path: '/api/eduowl/stream',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
 const AuthenticatedAdminSupportTicketsRoute =
   AuthenticatedAdminSupportTicketsRouteImport.update({
-    id: '/admin/support-tickets',
-    path: '/admin/support-tickets',
-    getParentRoute: () => AuthenticatedRoute,
+    id: '/support-tickets',
+    path: '/support-tickets',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminPredictedRoute =
+  AuthenticatedAdminPredictedRouteImport.update({
+    id: '/predicted',
+    path: '/predicted',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminPapersRoute =
+  AuthenticatedAdminPapersRouteImport.update({
+    id: '/papers',
+    path: '/papers',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminOrdersRoute =
+  AuthenticatedAdminOrdersRouteImport.update({
+    id: '/orders',
+    path: '/orders',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminEmailTestsRoute =
   AuthenticatedAdminEmailTestsRouteImport.update({
-    id: '/admin/email-tests',
-    path: '/admin/email-tests',
-    getParentRoute: () => AuthenticatedRoute,
+    id: '/email-tests',
+    path: '/email-tests',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminBundlesRoute =
+  AuthenticatedAdminBundlesRouteImport.update({
+    id: '/bundles',
+    path: '/bundles',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAuditLogRoute =
+  AuthenticatedAdminAuditLogRouteImport.update({
+    id: '/audit-log',
+    path: '/audit-log',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAnnouncementsRoute =
+  AuthenticatedAdminAnnouncementsRouteImport.update({
+    id: '/announcements',
+    path: '/announcements',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAnalyticsRoute =
+  AuthenticatedAdminAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const LovableEmailTransactionalSendRoute =
   LovableEmailTransactionalSendRouteImport.update({
@@ -298,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/updates': typeof UpdatesRoute
+  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -306,11 +374,20 @@ export interface FileRoutesByFullPath {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
+  '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
+  '/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
+  '/admin/orders': typeof AuthenticatedAdminOrdersRoute
+  '/admin/papers': typeof AuthenticatedAdminPapersRoute
+  '/admin/predicted': typeof AuthenticatedAdminPredictedRoute
   '/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
+  '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -350,11 +427,20 @@ export interface FileRoutesByTo {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
+  '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
+  '/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
+  '/admin/orders': typeof AuthenticatedAdminOrdersRoute
+  '/admin/papers': typeof AuthenticatedAdminPapersRoute
+  '/admin/predicted': typeof AuthenticatedAdminPredictedRoute
   '/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
+  '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -388,6 +474,7 @@ export interface FileRoutesById {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/updates': typeof UpdatesRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -396,11 +483,20 @@ export interface FileRoutesById {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/_authenticated/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
+  '/_authenticated/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
+  '/_authenticated/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/_authenticated/admin/email-tests': typeof AuthenticatedAdminEmailTestsRoute
+  '/_authenticated/admin/orders': typeof AuthenticatedAdminOrdersRoute
+  '/_authenticated/admin/papers': typeof AuthenticatedAdminPapersRoute
+  '/_authenticated/admin/predicted': typeof AuthenticatedAdminPredictedRoute
   '/_authenticated/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
+  '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -434,6 +530,7 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/updates'
+    | '/admin'
     | '/dashboard'
     | '/onboarding'
     | '/settings'
@@ -442,11 +539,20 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/admin/analytics'
+    | '/admin/announcements'
+    | '/admin/audit-log'
+    | '/admin/bundles'
     | '/admin/email-tests'
+    | '/admin/orders'
+    | '/admin/papers'
+    | '/admin/predicted'
     | '/admin/support-tickets'
+    | '/admin/users'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
     | '/lovable/email/suppression'
+    | '/admin/'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -486,11 +592,20 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/admin/analytics'
+    | '/admin/announcements'
+    | '/admin/audit-log'
+    | '/admin/bundles'
     | '/admin/email-tests'
+    | '/admin/orders'
+    | '/admin/papers'
+    | '/admin/predicted'
     | '/admin/support-tickets'
+    | '/admin/users'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
     | '/lovable/email/suppression'
+    | '/admin'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -523,6 +638,7 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/updates'
+    | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
@@ -531,11 +647,20 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/_authenticated/admin/analytics'
+    | '/_authenticated/admin/announcements'
+    | '/_authenticated/admin/audit-log'
+    | '/_authenticated/admin/bundles'
     | '/_authenticated/admin/email-tests'
+    | '/_authenticated/admin/orders'
+    | '/_authenticated/admin/papers'
+    | '/_authenticated/admin/predicted'
     | '/_authenticated/admin/support-tickets'
+    | '/_authenticated/admin/users'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
     | '/lovable/email/suppression'
+    | '/_authenticated/admin/'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -804,6 +929,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/lovable/email/suppression': {
       id: '/lovable/email/suppression'
       path: '/lovable/email/suppression'
@@ -825,19 +964,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEduowlStreamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/users': {
+      id: '/_authenticated/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/support-tickets': {
       id: '/_authenticated/admin/support-tickets'
-      path: '/admin/support-tickets'
+      path: '/support-tickets'
       fullPath: '/admin/support-tickets'
       preLoaderRoute: typeof AuthenticatedAdminSupportTicketsRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/predicted': {
+      id: '/_authenticated/admin/predicted'
+      path: '/predicted'
+      fullPath: '/admin/predicted'
+      preLoaderRoute: typeof AuthenticatedAdminPredictedRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/papers': {
+      id: '/_authenticated/admin/papers'
+      path: '/papers'
+      fullPath: '/admin/papers'
+      preLoaderRoute: typeof AuthenticatedAdminPapersRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/orders': {
+      id: '/_authenticated/admin/orders'
+      path: '/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AuthenticatedAdminOrdersRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/email-tests': {
       id: '/_authenticated/admin/email-tests'
-      path: '/admin/email-tests'
+      path: '/email-tests'
       fullPath: '/admin/email-tests'
       preLoaderRoute: typeof AuthenticatedAdminEmailTestsRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/bundles': {
+      id: '/_authenticated/admin/bundles'
+      path: '/bundles'
+      fullPath: '/admin/bundles'
+      preLoaderRoute: typeof AuthenticatedAdminBundlesRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/audit-log': {
+      id: '/_authenticated/admin/audit-log'
+      path: '/audit-log'
+      fullPath: '/admin/audit-log'
+      preLoaderRoute: typeof AuthenticatedAdminAuditLogRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/announcements': {
+      id: '/_authenticated/admin/announcements'
+      path: '/announcements'
+      fullPath: '/admin/announcements'
+      preLoaderRoute: typeof AuthenticatedAdminAnnouncementsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/analytics': {
+      id: '/_authenticated/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AuthenticatedAdminAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/lovable/email/transactional/send': {
       id: '/lovable/email/transactional/send'
@@ -891,20 +1086,53 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminAnalyticsRoute: typeof AuthenticatedAdminAnalyticsRoute
+  AuthenticatedAdminAnnouncementsRoute: typeof AuthenticatedAdminAnnouncementsRoute
+  AuthenticatedAdminAuditLogRoute: typeof AuthenticatedAdminAuditLogRoute
+  AuthenticatedAdminBundlesRoute: typeof AuthenticatedAdminBundlesRoute
+  AuthenticatedAdminEmailTestsRoute: typeof AuthenticatedAdminEmailTestsRoute
+  AuthenticatedAdminOrdersRoute: typeof AuthenticatedAdminOrdersRoute
+  AuthenticatedAdminPapersRoute: typeof AuthenticatedAdminPapersRoute
+  AuthenticatedAdminPredictedRoute: typeof AuthenticatedAdminPredictedRoute
+  AuthenticatedAdminSupportTicketsRoute: typeof AuthenticatedAdminSupportTicketsRoute
+  AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+}
+
+const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
+  {
+    AuthenticatedAdminAnalyticsRoute: AuthenticatedAdminAnalyticsRoute,
+    AuthenticatedAdminAnnouncementsRoute: AuthenticatedAdminAnnouncementsRoute,
+    AuthenticatedAdminAuditLogRoute: AuthenticatedAdminAuditLogRoute,
+    AuthenticatedAdminBundlesRoute: AuthenticatedAdminBundlesRoute,
+    AuthenticatedAdminEmailTestsRoute: AuthenticatedAdminEmailTestsRoute,
+    AuthenticatedAdminOrdersRoute: AuthenticatedAdminOrdersRoute,
+    AuthenticatedAdminPapersRoute: AuthenticatedAdminPapersRoute,
+    AuthenticatedAdminPredictedRoute: AuthenticatedAdminPredictedRoute,
+    AuthenticatedAdminSupportTicketsRoute:
+      AuthenticatedAdminSupportTicketsRoute,
+    AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
+    AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  }
+
+const AuthenticatedAdminRouteRouteWithChildren =
+  AuthenticatedAdminRouteRoute._addFileChildren(
+    AuthenticatedAdminRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteChildren {
+  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
-  AuthenticatedAdminEmailTestsRoute: typeof AuthenticatedAdminEmailTestsRoute
-  AuthenticatedAdminSupportTicketsRoute: typeof AuthenticatedAdminSupportTicketsRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
-  AuthenticatedAdminEmailTestsRoute: AuthenticatedAdminEmailTestsRoute,
-  AuthenticatedAdminSupportTicketsRoute: AuthenticatedAdminSupportTicketsRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
