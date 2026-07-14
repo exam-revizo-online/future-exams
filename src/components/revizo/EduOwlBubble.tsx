@@ -370,19 +370,41 @@ export function EduOwlBubble() {
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
             {messages.map((m, i) => {
               const isUser = m.role === "user";
+              const msgId = `msg-${i}`;
+              const isSpeaking = speech.speakingId === msgId;
+              const isLoading = speech.loadingId === msgId;
+              const hadError = speech.errorId === msgId;
               return (
-                <div
-                  key={i}
-                  className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm break-words ${
-                    isUser
-                      ? "ml-auto bg-brand-gradient text-primary-foreground whitespace-pre-wrap"
-                      : "bg-white/[0.06] text-foreground eduowl-md"
-                  }`}
-                >
-                  {isUser ? (
-                    m.content
-                  ) : (
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                <div key={i} className={isUser ? "flex flex-col items-end" : "flex flex-col items-start"}>
+                  <div
+                    className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm break-words ${
+                      isUser
+                        ? "bg-brand-gradient text-primary-foreground whitespace-pre-wrap"
+                        : "bg-white/[0.06] text-foreground eduowl-md"
+                    }`}
+                  >
+                    {isUser ? (
+                      m.content
+                    ) : (
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                    )}
+                  </div>
+                  {!isUser && !voiceMuted && m.content.trim().length > 0 && (
+                    <button
+                      onClick={() => (isSpeaking ? speech.stop() : speech.speak(m.content, msgId))}
+                      className="mt-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                      aria-label={isSpeaking ? "Stop speech" : "Listen"}
+                    >
+                      {isLoading ? (
+                        <><Loader2 className="h-3 w-3 animate-spin" /> Loading…</>
+                      ) : isSpeaking ? (
+                        <><Square className="h-3 w-3 fill-current" /> Stop</>
+                      ) : hadError ? (
+                        <><Volume2 className="h-3 w-3" /> Retry</>
+                      ) : (
+                        <><Volume2 className="h-3 w-3" /> Listen</>
+                      )}
+                    </button>
                   )}
                 </div>
               );
