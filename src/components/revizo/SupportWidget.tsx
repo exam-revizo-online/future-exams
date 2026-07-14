@@ -437,7 +437,7 @@ export function SupportWidget() {
     <>
       <button
         onClick={openWidget}
-        className={`fixed bottom-6 z-40 inline-flex items-center gap-2 h-12 pl-2 pr-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform right-6`}
+        className="fixed bottom-6 right-6 z-40 flex items-center justify-center gap-2 h-12 w-36 px-4 rounded-full glass-strong border border-white/15 shadow-[0_8px_30px_oklch(0.6_0.27_295/0.35)] hover:scale-[1.03] transition-transform"
         aria-label="Open Revizo Support"
       >
         <span className="relative h-9 w-9 rounded-full bg-white/[0.06] flex items-center justify-center">
