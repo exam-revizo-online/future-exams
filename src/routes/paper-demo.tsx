@@ -81,10 +81,10 @@ function PaperDemo() {
           questionId="q-1"
           legend="Choose one option"
           options={[
-            { label: <span>{"x² + 9"}</span> as unknown as string, value: "a" },
-            { label: "x² + 6x + 9" as unknown as string, value: "b" },
-            { label: "x² + 3x + 9" as unknown as string, value: "c" },
-            { label: "x² + 6x + 3" as unknown as string, value: "d" },
+            { label: <MathBlock inline tex="x^2 + 9" />, value: "a" },
+            { label: <MathBlock inline tex="x^2 + 6x + 9" />, value: "b" },
+            { label: <MathBlock inline tex="x^2 + 3x + 9" />, value: "c" },
+            { label: <MathBlock inline tex="x^2 + 6x + 3" />, value: "d" },
           ]}
         />
       </QuestionCard>
