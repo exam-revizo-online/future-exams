@@ -197,13 +197,13 @@ export const submitSupportRating = createServerFn({ method: "POST" })
       throw new Error("Could not save your feedback right now, please try again.");
     }
 
-    // Best-effort feedback email to admin.
+    // Best-effort feedback email to admin via Resend.
     try {
-      const { sendAppEmail } = await import("@/lib/email/sender.server");
-      await sendAppEmail({
+      const { sendResendEmail } = await import("@/lib/email/resend.server");
+      await sendResendEmail({
         templateName: "support_feedback",
         recipientEmail: SUPPORT_EMAIL,
-        idempotencyKey: `feedback-${data.ticketId}`,
+        replyTo: ticket.user_email ?? data.userEmail ?? undefined,
         templateData: {
           ticketId: data.ticketId,
           userEmail: ticket.user_email ?? data.userEmail ?? null,
