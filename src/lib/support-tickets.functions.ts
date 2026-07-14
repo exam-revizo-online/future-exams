@@ -322,11 +322,11 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
     const studentEmail = data.userEmail?.trim();
     if (studentEmail) {
       try {
-        const { sendAppEmail } = await import("@/lib/email/sender.server");
-        await sendAppEmail({
+        const { sendResendEmail } = await import("@/lib/email/resend.server");
+        await sendResendEmail({
           templateName: "support_ticket_confirmation",
           recipientEmail: studentEmail,
-          idempotencyKey: `confirm-${ticketId}`,
+          replyTo: SUPPORT_EMAIL,
           templateData: {
             ticketId,
             summary: data.summary,
