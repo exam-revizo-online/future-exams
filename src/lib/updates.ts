@@ -18,6 +18,38 @@ export type UpdateEntry = {
 // Newest first
 export const UPDATES: UpdateEntry[] = [
   {
+    id: "widget-consistency-2026-07-14",
+    title: "Floating Widget Consistency",
+    date: "14 July 2026",
+    status: "Improved",
+    summary:
+      "EduOwl and Revizo Support now look like a single, grouped set of actions. Both buttons share the same size, padding, radius, and glassmorphism styling, and they sit neatly on the same vertical axis.",
+    features: [
+      { icon: "📐", title: "Identical width, height, padding, and border radius for both buttons", tag: "Improved" },
+      { icon: "🪟", title: "Matching glassmorphism shadow, gradient, and hover animation", tag: "Improved" },
+      { icon: "📏", title: "Tighter 12px vertical gap so they feel grouped, not scattered", tag: "Improved" },
+      { icon: "🎯", title: "Aligned on the same right edge across desktop and mobile", tag: "Improved" },
+      { icon: "🦉", title: "EduOwl chat panel clears the stacked buttons on every screen", tag: "Fixed" },
+    ],
+  },
+  {
+    id: "eduowl-voice-2026-07-13",
+    title: "EduOwl Voice & Expressive Animation",
+    date: "13 July 2026",
+    status: "New",
+    summary:
+      "EduOwl can now speak replies aloud with a warm British tutor voice, and the mascot comes to life with lip-synced beak movement, blinking, breathing, and emotion-driven expressions.",
+    features: [
+      { icon: "🔊", title: "ElevenLabs Text-to-Speech through a secure backend proxy", tag: "New" },
+      { icon: "🎙️", title: "Warm, calm British tutor voice with adjustable speed", tag: "New" },
+      { icon: "🔘", title: "Listen button on every EduOwl reply with stop and retry", tag: "New" },
+      { icon: "🗣️", title: "Beak movement synced to real audio amplitude", tag: "New" },
+      { icon: "😊", title: "Emotion states: happy, thinking, encouraging, curious, celebrating", tag: "New" },
+      { icon: "💾", title: "LRU cache for repeated phrases to reduce API usage", tag: "Improved" },
+      { icon: "♿", title: "Respects reduced-motion preference and has separate voice/animation toggles", tag: "Improved" },
+    ],
+  },
+  {
     id: "eduowl-streaming-2026-07-11",
     title: "EduOwl Real-Time Streaming",
     date: "11 July 2026",
