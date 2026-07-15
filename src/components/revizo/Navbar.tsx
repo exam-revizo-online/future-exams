@@ -356,17 +356,20 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full bg-background/95 supports-[backdrop-filter]:bg-background/80 backdrop-blur-md border-b transition-colors duration-300 ${
-        scrolled ? "border-border/70 shadow-[0_1px_0_0_var(--color-border)]" : "border-transparent"
+      className={`sticky top-0 z-50 w-full bg-background/95 supports-[backdrop-filter]:bg-background/80 backdrop-blur-md border-b transition-[border-color,box-shadow,background-color] duration-300 motion-reduce:transition-none ${
+        scrolled
+          ? "border-border/70 shadow-[0_1px_0_0_var(--color-border),0_10px_30px_-18px_oklch(0.65_0.22_255/0.35),0_0_40px_-12px_oklch(0.6_0.2_220/0.25)]"
+          : "border-transparent shadow-[0_0_28px_-14px_oklch(0.65_0.22_255/0.18)]"
       }`}
     >
       <nav
-        className="mx-auto flex w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8"
-        style={{ height: 64 }}
+        className="mx-auto flex w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8 transition-[height] duration-300 motion-reduce:transition-none"
+        style={{ height: scrolled ? 56 : 64 }}
       >
         <Link to="/" className="flex items-center gap-2 shrink-0 mr-2">
           <Logo size={28} withWordmark />
         </Link>
+
 
         {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-1 ml-2">
