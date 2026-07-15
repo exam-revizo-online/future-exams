@@ -473,11 +473,12 @@ export function Navbar() {
 
       {/* Mobile menu */}
       <div
-        className={`md:hidden fixed inset-x-4 top-24 origin-top transition-all duration-300 ${
-          open ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-95 pointer-events-none"
+        className={`md:hidden absolute inset-x-0 top-full origin-top transition-all duration-200 ${
+          open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-1 pointer-events-none"
         }`}
       >
-        <div className="glass-strong rounded-2xl p-3 max-h-[calc(100vh-7rem)] overflow-y-auto border border-white/15 shadow-[0_20px_60px_-15px_oklch(0.5_0.27_295/0.6)]">
+        <div className="bg-background border-b border-border p-3 max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-sm">
+
           <div className="px-3 py-3">
             <HeaderSearch className="md:hidden" onSearch={() => setOpen(false)} />
           </div>
