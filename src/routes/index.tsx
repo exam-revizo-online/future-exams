@@ -37,7 +37,7 @@ function Hairline() {
 
 function Index() {
   return (
-    <div className="min-h-dvh bg-background text-foreground overflow-x-hidden">
+    <div className="min-h-dvh bg-background text-foreground overflow-x-clip">
       <Navbar />
       <main id="main-content">
         <Hero />
