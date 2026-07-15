@@ -355,9 +355,13 @@ export function Navbar() {
   const initials = user?.user_metadata?.display_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U";
 
   return (
-    <header className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+    <header
+      className={`sticky top-0 z-50 w-full bg-background/95 supports-[backdrop-filter]:bg-background/80 backdrop-blur-md border-b transition-colors duration-300 ${
+        scrolled ? "border-border/70 shadow-[0_1px_0_0_var(--color-border)]" : "border-transparent"
+      }`}
+    >
       <nav
-        className={`flex w-full max-w-7xl items-center gap-2 rounded-2xl pl-4 pr-2 transition-all duration-500 ${scrolled ? "glass-strong" : "glass"}`}
+        className="mx-auto flex w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8"
         style={{ height: 64 }}
       >
         <Link to="/" className="flex items-center gap-2 shrink-0 mr-2">
@@ -373,10 +377,10 @@ export function Navbar() {
           {user && (
             <Link
               to="/dashboard"
-              className={`px-3.5 py-2 rounded-full text-sm whitespace-nowrap transition-all duration-200 ${
+              className={`relative px-3.5 py-2 text-sm whitespace-nowrap transition-colors duration-200 ${
                 isDashboardActive
-                  ? "text-foreground bg-white/[0.06] shadow-[inset_0_0_0_1px_oklch(1_0_0_/_0.08)]"
-                  : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
+                  ? "text-foreground after:absolute after:left-3 after:right-3 after:-bottom-[13px] after:h-[2px] after:rounded-full after:bg-brand-gradient"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Dashboard
@@ -394,7 +398,7 @@ export function Navbar() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
-                    className="inline-flex items-center gap-2 h-10 pl-1 pr-3 rounded-full glass border border-white/10 hover:bg-white/[0.06] transition-colors"
+                    className="inline-flex items-center gap-2 h-10 pl-1 pr-3 rounded-full border border-border hover:bg-muted transition-colors"
                     aria-label="Profile menu"
                   >
                     <span className="h-8 w-8 rounded-full bg-brand-gradient text-primary-foreground text-xs font-semibold inline-flex items-center justify-center">
@@ -449,7 +453,7 @@ export function Navbar() {
               <Button
                 asChild
                 size="sm"
-                className="hidden md:inline-flex bg-brand-gradient text-primary-foreground border-0 hover:opacity-90 rounded-full px-4 glow-blue"
+                className="hidden md:inline-flex bg-brand-gradient text-primary-foreground border-0 hover:opacity-90 rounded-full px-4"
               >
                 <Link to="/sign-up">Get Started</Link>
               </Button>
@@ -458,7 +462,7 @@ export function Navbar() {
 
           <button
             onClick={() => setOpen((v) => !v)}
-            className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border/60 bg-white/[0.03] hover:bg-white/[0.06] transition-colors"
+            className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border hover:bg-muted transition-colors"
             aria-label="Toggle menu"
             aria-expanded={open}
           >
@@ -469,11 +473,12 @@ export function Navbar() {
 
       {/* Mobile menu */}
       <div
-        className={`md:hidden fixed inset-x-4 top-24 origin-top transition-all duration-300 ${
-          open ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-95 pointer-events-none"
+        className={`md:hidden absolute inset-x-0 top-full origin-top transition-all duration-200 ${
+          open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-1 pointer-events-none"
         }`}
       >
-        <div className="glass-strong rounded-2xl p-3 max-h-[calc(100vh-7rem)] overflow-y-auto border border-white/15 shadow-[0_20px_60px_-15px_oklch(0.5_0.27_295/0.6)]">
+        <div className="bg-background border-b border-border p-3 max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-sm">
+
           <div className="px-3 py-3">
             <HeaderSearch className="md:hidden" onSearch={() => setOpen(false)} />
           </div>
