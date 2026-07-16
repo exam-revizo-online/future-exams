@@ -140,12 +140,16 @@ export const triggerWelcomeEmailIfNew = createServerFn({ method: "POST" })
       .eq("id", userId)
       .maybeSingle();
 
-    const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(userId);
-    const email = authUser?.user?.email;
+    let identity: { email: string | null; displayName: string | null } = { email: null, displayName: null };
+    try { identity = await getClerkUserIdentity(userId); } catch (e) {
+      console.warn("[triggerWelcomeEmailIfNew] Clerk lookup failed", (e as Error).message);
+    }
+    const email = identity.email;
     if (!email) {
       console.warn("[triggerWelcomeEmailIfNew] no email for user", userId);
       return { ok: false };
     }
+
 
     const firstName = profile?.display_name?.trim().split(/\s+/)[0];
     const res = await sendAppEmail({
