@@ -61,11 +61,13 @@ function firstName(displayName: string | null | undefined): string | undefined {
 }
 
 async function emailForUser(userId: string): Promise<string | null> {
-  // We don't store user emails in profiles, so fetch from auth.users via service role.
-  // Clerk projects sync the email into auth.users metadata when using the Clerk-Supabase bridge.
-  const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
-  if (error || !data?.user?.email) return null;
-  return data.user.email;
+  try {
+    const identity = await getClerkUserIdentity(userId);
+    return identity.email ?? null;
+  } catch (e) {
+    console.warn("[emailForUser] Clerk lookup failed", userId, (e as Error).message);
+    return null;
+  }
 }
 
 interface Candidate {
