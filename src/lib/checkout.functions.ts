@@ -317,7 +317,11 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
     }
 
     if (!purchase) return { error: "Purchase not found for this checkout session." };
-    if (purchase.user_id !== userId) return { error: "Not your purchase" };
+    if (purchase.user_id !== userId) {
+      const { hasAdminEntitlement } = await import("@/lib/admin/guard.server");
+      if (!(await hasAdminEntitlement(userId))) return { error: "Not your purchase" };
+    }
+
 
     // Defence-in-depth: if both ids are present, they must match
     if (metaPurchaseId && metaPurchaseId !== purchase.id) {

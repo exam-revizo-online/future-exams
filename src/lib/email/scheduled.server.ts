@@ -11,6 +11,7 @@
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { sendAppEmail } from "./sender.server";
+import { getClerkUserIdentity } from "@/integrations/clerk/server-auth.server";
 import { STREAK_VARIANT_COUNT } from "@/lib/email-templates/streak-reminder";
 import { DAILY_VARIANT_COUNT } from "@/lib/email-templates/daily-revision";
 import { PREDICTED_VARIANT_COUNT } from "@/lib/email-templates/predicted-paper-promo";
@@ -60,11 +61,13 @@ function firstName(displayName: string | null | undefined): string | undefined {
 }
 
 async function emailForUser(userId: string): Promise<string | null> {
-  // We don't store user emails in profiles, so fetch from auth.users via service role.
-  // Clerk projects sync the email into auth.users metadata when using the Clerk-Supabase bridge.
-  const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
-  if (error || !data?.user?.email) return null;
-  return data.user.email;
+  try {
+    const identity = await getClerkUserIdentity(userId);
+    return identity.email ?? null;
+  } catch (e) {
+    console.warn("[emailForUser] Clerk lookup failed", userId, (e as Error).message);
+    return null;
+  }
 }
 
 interface Candidate {
@@ -293,8 +296,7 @@ export async function processPermanentDeletions(): Promise<{ deleted: number; er
         .maybeSingle();
       if (pref?.permanent_deletion_email_sent_at) continue;
 
-      const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(userId);
-      const email = authUser?.user?.email ?? null;
+      const email = await emailForUser(userId);
       const firstName = (row as { display_name: string | null }).display_name
         ?.trim()
         .split(/\s+/)[0];

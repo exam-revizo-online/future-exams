@@ -1,57 +1,24 @@
-import * as React from "react";
-import { render } from "@react-email/components";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createHash } from "crypto";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 import { getClerkUserIdentity } from "@/integrations/clerk/server-auth.server";
-import { AccountDeletionEmail } from "@/lib/email-templates/account-deletion";
-
-const SITE_NAME = "Revizo";
-const ROOT_DOMAIN = "examrevizo.online";
-const SENDER_DOMAIN = "notify.examrevizo.online";
-const FROM_ADDRESS = `${SITE_NAME} <noreply@${ROOT_DOMAIN}>`;
+import { sendAppEmail } from "@/lib/email/sender.server";
 
 function hashEmail(email: string): string {
   return createHash("sha256").update(email.toLowerCase().trim()).digest("hex");
 }
 
 async function sendAccountDeletionEmail(recipient: string, firstName?: string): Promise<void> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  try {
-    const element = React.createElement(AccountDeletionEmail, {
-      firstName,
-      scheduledDeletionDate: "in 30 days",
-    });
-    const html = await render(element);
-    const text = await render(element, { plainText: true });
-    const messageId = crypto.randomUUID();
-    await supabaseAdmin.from("email_send_log").insert({
-      message_id: messageId,
-      template_name: "account_deletion",
-      recipient_email: recipient,
-      status: "pending",
-    });
-    const { error } = await supabaseAdmin.rpc("enqueue_email", {
-      queue_name: "transactional_emails",
-      payload: {
-        message_id: messageId,
-        to: recipient,
-        from: FROM_ADDRESS,
-        sender_domain: SENDER_DOMAIN,
-        subject: "Your Revizo account deletion request has been received",
-        html,
-        text,
-        purpose: "transactional",
-        label: "account_deletion",
-        queued_at: new Date().toISOString(),
-      },
-    });
-    if (error) console.error("[account_deletion] enqueue_error", error.message);
-  } catch (e) {
-    console.error("[account_deletion] render_error", (e as Error).message);
-  }
+  const res = await sendAppEmail({
+    templateName: "account_deletion",
+    recipientEmail: recipient,
+    templateData: { firstName, scheduledDeletionDate: "in 30 days" },
+    idempotencyKey: `account-deletion-${recipient}-${new Date().toISOString().slice(0, 10)}`,
+  });
+  if (!res.ok) console.error("[account_deletion] send failed:", res.reason);
 }
+
 
 // Pre-signup check, is this email blocked from re-registering?
 export const checkEmailAllowed = createServerFn({ method: "POST" })
@@ -352,9 +319,9 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     }
 
     try {
-      const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(context.userId);
-      const email = userRes?.user?.email ?? null;
-      const firstName = profile?.display_name?.trim().split(/\s+/)[0];
+      const identity = await getClerkUserIdentity(context.userId as string);
+      const email = identity.email;
+      const firstName = (profile?.display_name ?? identity.displayName ?? "").trim().split(/\s+/)[0] || undefined;
       if (email) await sendAccountDeletionEmail(email, firstName);
     } catch (e) {
       // Never let email delivery block the deactivation from completing.
