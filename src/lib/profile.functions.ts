@@ -352,9 +352,9 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     }
 
     try {
-      const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(context.userId);
-      const email = userRes?.user?.email ?? null;
-      const firstName = profile?.display_name?.trim().split(/\s+/)[0];
+      const identity = await getClerkUserIdentity(context.userId as string);
+      const email = identity.email;
+      const firstName = (profile?.display_name ?? identity.displayName ?? "").trim().split(/\s+/)[0] || undefined;
       if (email) await sendAccountDeletionEmail(email, firstName);
     } catch (e) {
       // Never let email delivery block the deactivation from completing.
