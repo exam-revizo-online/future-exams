@@ -11,6 +11,7 @@
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { sendAppEmail } from "./sender.server";
+import { getClerkUserIdentity } from "@/integrations/clerk/server-auth.server";
 import { STREAK_VARIANT_COUNT } from "@/lib/email-templates/streak-reminder";
 import { DAILY_VARIANT_COUNT } from "@/lib/email-templates/daily-revision";
 import { PREDICTED_VARIANT_COUNT } from "@/lib/email-templates/predicted-paper-promo";
