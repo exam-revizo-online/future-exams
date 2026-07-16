@@ -215,16 +215,21 @@ export const sendTestEmail = createServerFn({ method: "POST" })
       throw new Error("Forbidden: admin role required");
     }
 
-    const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(userId);
-    const email = authUser?.user?.email;
-    if (!email) throw new Error("Could not find your email address");
+    let identity: { email: string | null; displayName: string | null } = { email: null, displayName: null };
+    try {
+      identity = await getClerkUserIdentity(userId);
+    } catch (e) {
+      throw new Error(`Could not look up your Clerk account: ${(e as Error).message}`);
+    }
+    const email = identity.email;
+    if (!email) throw new Error("Could not find your email address on Clerk");
 
     const { data: profile } = await supabaseAdmin
       .from("profiles")
       .select("display_name, subjects")
       .eq("id", userId)
       .maybeSingle();
-    const firstName = profile?.display_name?.trim().split(/\s+/)[0];
+    const firstName = (profile?.display_name ?? identity.displayName ?? "").trim().split(/\s+/)[0] || undefined;
     const subject = profile?.subjects?.[0];
 
     const entry = TEMPLATES[data.templateName];
