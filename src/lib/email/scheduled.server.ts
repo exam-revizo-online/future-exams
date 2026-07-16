@@ -296,8 +296,7 @@ export async function processPermanentDeletions(): Promise<{ deleted: number; er
         .maybeSingle();
       if (pref?.permanent_deletion_email_sent_at) continue;
 
-      const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(userId);
-      const email = authUser?.user?.email ?? null;
+      const email = await emailForUser(userId);
       const firstName = (row as { display_name: string | null }).display_name
         ?.trim()
         .split(/\s+/)[0];
