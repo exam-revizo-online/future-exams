@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 import { sendAppEmail } from "./sender.server";
 import { TEMPLATES } from "@/lib/email-templates/registry";
+import { getClerkUserIdentity } from "@/integrations/clerk/server-auth.server";
 
 const PrefsSchema = z.object({
   app_emails_enabled: z.boolean().optional(),
