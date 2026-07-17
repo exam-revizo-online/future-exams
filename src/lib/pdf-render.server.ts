@@ -169,38 +169,137 @@ function paintCover(ctx: PaintCtx, opts: RenderPaperOptions) {
 function paintSectionHeader(ctx: PaintCtx, kind: RevizoSection["kind"], titleOverride?: string) {
   const meta = SECTION_META[kind];
   const title = titleOverride || meta.title;
-  ensureSpace(ctx, 60);
+  // Every major section starts on its own page for a professional exam-paper feel.
+  newPage(ctx);
   const accent = rgb(...meta.accent);
-  // Header bar
-  ctx.page.drawRectangle({ x: MARGIN, y: ctx.y - 26, width: MAX_W, height: 26, color: rgb(0.96, 0.97, 1) });
-  ctx.page.drawRectangle({ x: MARGIN, y: ctx.y - 26, width: 4, height: 26, color: accent });
-  ctx.page.drawText(sanitize(title), { x: MARGIN + 14, y: ctx.y - 18, size: 12, font: ctx.bold, color: rgb(0.10, 0.10, 0.20) });
-  ctx.y -= 36;
+  ctx.page.drawRectangle({ x: MARGIN, y: ctx.y - 30, width: MAX_W, height: 30, color: rgb(0.96, 0.97, 1) });
+  ctx.page.drawRectangle({ x: MARGIN, y: ctx.y - 30, width: 4, height: 30, color: accent });
+  ctx.page.drawText(sanitize(title), { x: MARGIN + 14, y: ctx.y - 20, size: 13, font: ctx.bold, color: rgb(0.10, 0.10, 0.20) });
+  ctx.y -= 46;
+}
+
+function drawWorkspace(ctx: PaintCtx, height: number) {
+  const h = Math.max(28, Math.min(400, height));
+  if (ctx.y - h < MARGIN + 50) newPage(ctx);
+  const top = ctx.y;
+  // Ruled lines every 22pt
+  for (let y = top - 22; y >= top - h; y -= 22) {
+    ctx.page.drawLine({
+      start: { x: MARGIN, y }, end: { x: PAGE_W - MARGIN, y },
+      thickness: 0.4, color: rgb(0.82, 0.83, 0.90),
+    });
+  }
+  ctx.y -= h + PARA_GAP;
+}
+
+function drawFigurePlaceholder(ctx: PaintCtx, desc: string) {
+  const boxH = 120;
+  if (ctx.y - boxH < MARGIN + 50) newPage(ctx);
+  const top = ctx.y;
+  ctx.page.drawRectangle({
+    x: MARGIN, y: top - boxH, width: MAX_W, height: boxH,
+    borderColor: rgb(0.55, 0.60, 0.75), borderWidth: 0.8,
+    color: rgb(0.98, 0.98, 1),
+  });
+  ctx.page.drawText("Figure", { x: MARGIN + 12, y: top - 18, size: 9, font: ctx.bold, color: rgb(0.35, 0.40, 0.55) });
+  const capLines = wrap(desc, ctx.font, 9, MAX_W - 24);
+  let cy = top - 36;
+  for (const line of capLines.slice(0, 6)) {
+    ctx.page.drawText(line, { x: MARGIN + 12, y: cy, size: 9, font: ctx.font, color: rgb(0.35, 0.40, 0.55) });
+    cy -= 12;
+  }
+  ctx.y -= boxH + PARA_GAP;
+}
+
+function drawTable(ctx: PaintCtx, rows: string[][]) {
+  if (!rows.length) return;
+  const cols = Math.max(...rows.map(r => r.length));
+  const colW = MAX_W / cols;
+  const rowH = 22;
+  for (let i = 0; i < rows.length; i++) {
+    if (ctx.y - rowH < MARGIN + 50) newPage(ctx);
+    const top = ctx.y;
+    const isHead = i === 0;
+    if (isHead) {
+      ctx.page.drawRectangle({ x: MARGIN, y: top - rowH, width: MAX_W, height: rowH, color: rgb(0.94, 0.96, 1) });
+    }
+    for (let c = 0; c < cols; c++) {
+      const x = MARGIN + c * colW;
+      ctx.page.drawRectangle({
+        x, y: top - rowH, width: colW, height: rowH,
+        borderColor: rgb(0.75, 0.78, 0.88), borderWidth: 0.5,
+      });
+      const cell = sanitize(rows[i][c] ?? "").slice(0, 80);
+      ctx.page.drawText(cell, {
+        x: x + 6, y: top - 15, size: 9.5,
+        font: isHead ? ctx.bold : ctx.font, color: rgb(0.12, 0.14, 0.22),
+      });
+    }
+    ctx.y -= rowH;
+  }
+  ctx.y -= PARA_GAP;
 }
 
 function paintBody(ctx: PaintCtx, body: string) {
-  const lines = wrap(body, ctx.font, FONT_SIZE, MAX_W);
-  for (const line of lines) {
-    if (ctx.y < MARGIN + 50) newPage(ctx);
-    const stripped = line.trim();
-    const isHeading =
-      /^Question\s+\d+\b/i.test(stripped) ||
-      /^Section\s+[A-Z]\b/i.test(stripped) ||
-      /^Part\s+\d+/i.test(stripped);
-    const isSub = /^[a-z]\)\s/i.test(stripped) || /^\([a-z]\)/i.test(stripped);
-    const isBullet = /^[-•]\s/.test(stripped);
+  const rawLines = body.split(/\r?\n/);
+  let i = 0;
+  while (i < rawLines.length) {
+    const raw = rawLines[i];
+    const trimmed = raw.trim();
 
-    ctx.page.drawText(line, {
-      x: MARGIN + (isSub ? 14 : 0),
-      y: ctx.y,
-      size: isHeading ? 12 : FONT_SIZE,
-      font: isHeading ? ctx.bold : ctx.font,
-      color: rgb(0.10, 0.10, 0.18),
-    });
-    ctx.y -= isHeading ? LINE_H + 4 : LINE_H;
+    // Explicit page break
+    if (/^\[NEWPAGE\]$/i.test(trimmed)) { newPage(ctx); i++; continue; }
+
+    // Figure placeholder
+    const figMatch = trimmed.match(/^\[FIGURE:\s*(.+?)\]$/i);
+    if (figMatch) { drawFigurePlaceholder(ctx, figMatch[1]); i++; continue; }
+
+    // Workspace ruled area
+    const wsMatch = trimmed.match(/^\[WORKSPACE(?:\s+h=(\d+))?\]$/i);
+    if (wsMatch) { drawWorkspace(ctx, wsMatch[1] ? parseInt(wsMatch[1], 10) : 80); i++; continue; }
+
+    // Table block
+    if (/^\[TABLE\]$/i.test(trimmed)) {
+      const rows: string[][] = [];
+      i++;
+      while (i < rawLines.length && !/^\[\/TABLE\]$/i.test(rawLines[i].trim())) {
+        const cells = rawLines[i].split("|").map(c => c.trim());
+        if (cells.some(c => c.length > 0)) rows.push(cells);
+        i++;
+      }
+      drawTable(ctx, rows);
+      i++;
+      continue;
+    }
+
+    // Blank line, small paragraph gap
+    if (!trimmed) { ctx.y -= PARA_GAP; i++; continue; }
+
+    const isHeading =
+      /^Question\s+\d+\b/i.test(trimmed) ||
+      /^Section\s+[A-Z]\b/i.test(trimmed) ||
+      /^Part\s+\d+/i.test(trimmed);
+    const isSub = /^[a-z]\)\s/i.test(trimmed) || /^\([a-z]\)/i.test(trimmed);
+    const isBullet = /^[-•]\s/.test(trimmed);
+
+    if (isHeading) ctx.y -= 4; // extra top space before a new question
+
+    const wrapped = wrap(raw, isHeading ? ctx.bold : ctx.font, isHeading ? 12 : FONT_SIZE, MAX_W - (isSub ? 20 : 0));
+    for (const line of wrapped) {
+      if (ctx.y < MARGIN + 50) newPage(ctx);
+      ctx.page.drawText(line, {
+        x: MARGIN + (isSub ? 20 : 0),
+        y: ctx.y,
+        size: isHeading ? 12 : FONT_SIZE,
+        font: isHeading ? ctx.bold : ctx.font,
+        color: rgb(0.10, 0.10, 0.18),
+      });
+      ctx.y -= isHeading ? LINE_H + 3 : LINE_H;
+    }
     if (isBullet) ctx.y -= 1;
+    i++;
   }
-  ctx.y -= 6;
+  ctx.y -= PARA_GAP;
 }
 
 export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Uint8Array> {
