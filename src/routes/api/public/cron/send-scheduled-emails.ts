@@ -28,16 +28,20 @@ export const Route = createFileRoute("/api/public/cron/send-scheduled-emails")({
         if (!expected || !provided || !safeEqual(provided, expected)) {
           return new Response("Unauthorized", { status: 401 });
         }
+        const startedAt = Date.now();
         try {
           const { runScheduledEmails, processPermanentDeletions } = await import("@/lib/email/scheduled.server");
           const [stats, deletions] = await Promise.all([
             runScheduledEmails(),
             processPermanentDeletions(),
           ]);
-          return Response.json({ ok: true, stats, deletions });
+          const durationMs = Date.now() - startedAt;
+          console.log("[cron] runScheduledEmails ok", { durationMs, stats, deletions });
+          return Response.json({ ok: true, durationMs, stats, deletions });
         } catch (e) {
-          console.error("[cron] runScheduledEmails crashed", e);
-          return Response.json({ ok: false, error: "internal" }, { status: 500 });
+          const msg = e instanceof Error ? e.message : String(e);
+          console.error("[cron] runScheduledEmails crashed", { durationMs: Date.now() - startedAt, msg });
+          return Response.json({ ok: false, error: "internal", message: msg }, { status: 500 });
         }
       },
     },
