@@ -317,9 +317,7 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
   };
   paintCover(ctx, opts);
 
-  // New page for sections
-  newPage(ctx);
-
+  // Each section now starts on its own page (via paintSectionHeader).
   for (const section of opts.sections) {
     const title = section.kind === "free_text" ? section.title : undefined;
     paintSectionHeader(ctx, section.kind, title);
