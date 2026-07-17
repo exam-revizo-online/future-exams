@@ -45,8 +45,9 @@ const PAGE_W = 595;
 const PAGE_H = 842;
 const MARGIN = 56;
 const MAX_W = PAGE_W - MARGIN * 2;
-const LINE_H = 13.5;
+const LINE_H = 14.5;
 const FONT_SIZE = 10.5;
+const PARA_GAP = 6;
 
 function sanitize(s: string) {
   return s
