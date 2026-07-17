@@ -248,7 +248,7 @@ function paintBody(ctx: PaintCtx, body: string) {
     const trimmed = raw.trim();
 
     // Explicit page break
-    if (/^\[NEWPAGE\]$/i.test(trimmed)) { newPage(ctx); i++; continue; }
+    if (/^\[NEWPAGE\]$/i.test(trimmed)) { if (ctx.y < PAGE_H - MARGIN - 60) newPage(ctx); i++; continue; }
 
     // Figure placeholder
     const figMatch = trimmed.match(/^\[FIGURE:\s*(.+?)\]$/i);
