@@ -54,7 +54,23 @@ const SYSTEM_PROMPT_PAPER = `You are a senior UK exam paper author and Revizo le
 You write premium predicted exam papers in the official UK exam board style (AQA, Edexcel, OCR, WJEC/Eduqas) WITHOUT copying any real past paper or copyrighted material.
 Match official spec, mark allocation, assessment objectives and difficulty. Use only plain ASCII characters.
 Be precise with marks: every sub-part ends with [X marks].
-Output ONLY the sections requested, each opened by a delimiter on its own line like:
+
+FORMAT RULES (very important, the renderer parses these markers literally):
+- No markdown (# ** __), no emojis, no preamble, no closing notes.
+- Each major section starts with a delimiter line, e.g. "=== QUESTIONS ===".
+- Inside QUESTIONS, use blank lines generously to separate questions and sub-parts. Never run them together as a paragraph.
+- Layout equations, chemical formulae and calculations on their OWN lines, not inside prose.
+- Where a diagram, apparatus setup, graph, molecular structure, circuit, map, or labelled figure would appear on a real paper, include a placeholder on its own line:
+    [FIGURE: short description of what the diagram should show, including any labels]
+- Where an information table would be shown, output it as:
+    [TABLE]
+    Header 1 | Header 2 | Header 3
+    Cell     | Cell     | Cell
+    [/TABLE]
+- After each written-answer sub-part, include working / answer space with:
+    [WORKSPACE h=60]   (60 to 220 pixels; longer for extended response)
+- Use [NEWPAGE] on its own line where a question is very long or needs its own page.
+- Delimiter lines to use, in this exact order and spelling:
 === INSTRUCTIONS ===
 === FORMULAE ===
 === QUESTIONS ===
@@ -62,8 +78,7 @@ Output ONLY the sections requested, each opened by a delimiter on its own line l
 === COMMON MISTAKES ===
 === GRADE BOOSTER ===
 === MOST LIKELY TOPICS ===
-=== IF WRONG REVISE ===
-No markdown formatting like # or **. No emojis. No preamble before the first delimiter. No closing notes after the last section.`;
+=== IF WRONG REVISE ===`;
 
 export async function generatePaperSections(opts: {
   paperLabel: string;
@@ -79,34 +94,57 @@ export async function generatePaperSections(opts: {
 Subject: ${opts.subject}. Style: ${opts.examBoardStyle}-style.${opts.tier ? ` Tier: ${opts.tier}.` : ""}${opts.totalMarks ? ` Target total: ${opts.totalMarks} marks.` : ""}${opts.timeAllowed ? ` Time: ${opts.timeAllowed}.` : ""}
 Context: ${opts.notes ?? "Standard higher-tier exam."}
 
-Produce exactly these sections in this exact order, each one opened by the delimiter shown:
+Produce exactly these sections in this exact order, each opened by the delimiter shown. Every section must feel like a real GCSE / A-Level exam board page: generous spacing, clean hierarchy, structured layouts, appropriate diagrams and working space.
 
 === INSTRUCTIONS ===
-Short candidate instructions (materials needed, answer all questions, show working, time available, total marks). 4-6 short bullet lines using "- " prefix.
+4-6 short bullet lines using "- " prefix (materials needed, answer all questions, show working, time available, total marks, calculator policy where relevant).
 
 === FORMULAE ===
-A short list of formulae or key facts a candidate might need. Plain text only, write formulae as plain text such as: "Area of trapezium = 0.5 * (a + b) * h". 6-12 lines. Skip this section entirely if not relevant for the subject, in that case just write: "Not required for this paper."
+6-12 lines of formulae or key facts, each on its own line. Layout each equation cleanly (e.g. "Area of trapezium = 0.5 * (a + b) * h"). For chemistry / physics, use plain text symbols like "H2O", "CO2", "F = m * a". If the subject genuinely needs no formulae page, write exactly: "Not required for this paper."
 
 === QUESTIONS ===
-8 to 12 numbered questions totalling roughly the target marks. Format strictly:
+8 to 12 numbered questions totalling roughly the target marks. Strict format:
+
 Question 1.
 a) Sub-part text [X marks]
+[WORKSPACE h=80]
 b) Sub-part text [Y marks]
-Use a) b) c) sub-parts and end every part with [X marks]. Vary difficulty (short answer, structured, extended response). Where relevant include data, tables, simple text-described diagrams or context.
+[WORKSPACE h=120]
+
+Rules:
+- ALWAYS separate questions with a blank line.
+- ALWAYS separate sub-parts (a, b, c) with a blank line.
+- Include a [FIGURE: ...] placeholder wherever a diagram, graph, table, apparatus, molecular structure, circuit, map, or labelled illustration would appear on a real paper. If the question asks the student to LABEL, COMPLETE or INTERPRET a diagram, include the [FIGURE: ...] marker.
+- Include a [TABLE] block for any data table.
+- Include a [WORKSPACE h=NN] after every part that needs written working (h roughly proportional to marks: 40 for 1-2 marks, 80 for 3-4 marks, 140 for 5-6 marks, 200+ for extended response).
+- Use [NEWPAGE] between long questions or before a question that has a full-page diagram, so nothing feels cramped.
+- Vary difficulty: short answer, structured, extended response.
 
 === MARK SCHEME ===
-For each question, give the accepted answer(s) and how marks are awarded (M1 for method, A1 for accuracy, etc.). Use the same numbering as the questions.
+Start on a fresh page (put [NEWPAGE] as the first line). For each question, use structured layout, not paragraphs:
+
+Question 1
+a) Accepted answer   [X marks]
+   - M1 for <method>
+   - A1 for <accuracy>
+   - Alternative: <alt method> accepted.
+
+Use bullet lines and short table rows where they help (e.g. accepted values, marking points). Keep numbering aligned with the questions.
 
 === COMMON MISTAKES ===
-6-10 bullet lines (each starting "- ") naming specific exam-style mistakes students make on this topic and how to avoid them.
+[NEWPAGE]
+6-10 bullet lines (each starting "- ") naming specific exam-style mistakes students make on this topic and how to avoid them. Group under short bold-ish headings when relevant (write them as "TOPIC:" then bullets underneath).
 
 === GRADE BOOSTER ===
-6-10 bullet lines of concise grade-9 / A* technique tips specific to this subject and paper style.
+[NEWPAGE]
+6-10 bullet lines of concise grade-9 / A* technique tips specific to this subject and paper style. One idea per line.
 
 === MOST LIKELY TOPICS ===
+[NEWPAGE]
 A short paragraph plus 5-8 bullet lines naming the topics most likely to appear this year and why.
 
 === IF WRONG REVISE ===
+[NEWPAGE]
 For each major topic covered by the paper, one bullet line of the form: "- If you got Q2 wrong, revise: <specific topic>, try Corbett Maths / Save My Exams / BBC Bitesize equivalent."`;
 
   const raw = await callAI(SYSTEM_PROMPT_PAPER, userPrompt);
