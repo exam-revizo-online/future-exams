@@ -118,11 +118,11 @@ function ensureSpace(ctx: PaintCtx, needed: number) {
   if (ctx.y - needed < MARGIN + 44) newPage(ctx);
 }
 
-function paintSectionHeader(ctx: PaintCtx, kind: RevizoSection["kind"], titleOverride?: string) {
+function paintSectionHeader(ctx: PaintCtx, kind: RevizoSection["kind"], titleOverride?: string, startNewPage = true) {
   const meta = SECTION_META[kind];
   const title = titleOverride || meta.title;
   // Every major section starts on its own page for a professional exam-paper feel.
-  newPage(ctx);
+  if (startNewPage) newPage(ctx);
   const accent = rgb(...meta.accent);
   ctx.page.drawText("REVIZO PRACTICE PAPER", { x: MARGIN, y: ctx.y, size: 8, font: ctx.bold, color: rgb(0.46, 0.48, 0.56) });
   ctx.y -= 20;
@@ -130,6 +130,22 @@ function paintSectionHeader(ctx: PaintCtx, kind: RevizoSection["kind"], titleOve
   ctx.page.drawRectangle({ x: MARGIN, y: ctx.y - 40, width: 5, height: 40, color: accent });
   ctx.page.drawText(sanitize(title), { x: MARGIN + 18, y: ctx.y - 25, size: 15, font: ctx.bold, color: rgb(0.08, 0.10, 0.18) });
   ctx.y -= 66;
+}
+
+function paintInlineInfoBlock(ctx: PaintCtx, kind: RevizoSection["kind"], body: string) {
+  const meta = SECTION_META[kind];
+  ensureSpace(ctx, 86);
+  const accent = rgb(...meta.accent);
+  const top = ctx.y;
+  ctx.page.drawRectangle({
+    x: MARGIN, y: top - 30, width: MAX_W, height: 30,
+    color: rgb(0.985, 0.99, 1), borderColor: rgb(0.86, 0.88, 0.94), borderWidth: 0.4,
+  });
+  ctx.page.drawRectangle({ x: MARGIN, y: top - 30, width: 4, height: 30, color: accent });
+  ctx.page.drawText(meta.title, { x: MARGIN + 14, y: top - 20, size: 11, font: ctx.bold, color: rgb(0.12, 0.14, 0.22) });
+  ctx.y -= 44;
+  paintBody(ctx, body);
+  ctx.y -= 8;
 }
 
 function drawWorkspace(ctx: PaintCtx, height: number) {
@@ -320,9 +336,16 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
     title: opts.title,
   };
 
-  // Question paper + supporting sections. Each section starts on its own page.
+  // Question paper + supporting sections. Instructions and formulae are folded
+  // into the first Question Paper page so the paper begins immediately on page 2.
   const coverPages = new Set<PDFPage>([coverPage]);
+  const leadInSections: RevizoSection[] = [];
   for (const section of opts.sections) {
+    if (section.kind === "instructions" || section.kind === "formulae") {
+      leadInSections.push(section);
+      continue;
+    }
+
     // Insert a matching cover before the mark scheme so it feels like a
     // companion booklet rather than a continuation of the question paper.
     if (section.kind === "markscheme") {
@@ -334,7 +357,18 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
     }
     const title = section.kind === "free_text" ? section.title : undefined;
     paintSectionHeader(ctx, section.kind, title);
+    if (section.kind === "questions") {
+      for (const leadIn of leadInSections) {
+        paintInlineInfoBlock(ctx, leadIn.kind, leadIn.body);
+      }
+      leadInSections.length = 0;
+    }
     paintBody(ctx, section.body);
+  }
+
+  for (const leadIn of leadInSections) {
+    paintSectionHeader(ctx, leadIn.kind);
+    paintBody(ctx, leadIn.body);
   }
 
   // Footer on every content page (skip both cover pages when present).
