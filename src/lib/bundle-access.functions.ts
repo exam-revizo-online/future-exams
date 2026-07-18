@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 
 const BUCKET = "predicted-papers";
+const PDF_TEMPLATE_VERSION = "official-covers-v2";
 
 export type BundleUnlock = {
   purchaseId: string;
@@ -96,12 +97,12 @@ export const getBundleItemDownloadUrl = createServerFn({ method: "POST" })
     if (iErr) throw new Error(iErr.message);
     if (!item) throw new Error("Item not found in this bundle");
 
-    // 3. Storage path: bundles/{purchaseId}/{itemSlug}.pdf
-    const storagePath = `bundles/${data.purchaseId}/${data.itemSlug}.pdf`;
+    // 3. Storage path includes the template version so old compressed PDFs are not reused.
+    const storagePath = `bundles/${PDF_TEMPLATE_VERSION}/${data.purchaseId}/${data.itemSlug}.pdf`;
     const fileName = `${item.title.replace(/[^A-Za-z0-9 _-]/g, "").trim() || "revizo"}.pdf`;
 
     // 4. Existing file? sign and return
-    const { data: existing } = await supabaseAdmin.storage.from(BUCKET).list(`bundles/${data.purchaseId}`);
+    const { data: existing } = await supabaseAdmin.storage.from(BUCKET).list(`bundles/${PDF_TEMPLATE_VERSION}/${data.purchaseId}`);
     const found = existing?.find((f) => f.name === `${data.itemSlug}.pdf`);
 
     if (!found) {
