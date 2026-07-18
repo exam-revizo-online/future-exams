@@ -46,11 +46,11 @@ export interface RenderPaperOptions {
 // A4 dimensions in PDF points (1pt = 1/72"). 595 x 842 = 210 x 297 mm.
 const PAGE_W = 595;
 const PAGE_H = 842;
-const MARGIN = 64;                       // ~22.6mm, generous exam-booklet margin
+const MARGIN = 70;                       // ~24.7mm, proper print margin
 const MAX_W = PAGE_W - MARGIN * 2;
-const LINE_H = 16;                       // more breathing room between lines
+const LINE_H = 18;                       // generous exam-booklet line height
 const FONT_SIZE = 11;                    // body copy
-const PARA_GAP = 10;                     // gap between paragraphs
+const PARA_GAP = 14;                     // gap between paragraphs
 
 
 function sanitize(s: string) {
@@ -109,65 +109,13 @@ function newPage(ctx: PaintCtx) {
   ctx.y = PAGE_H - MARGIN;
 }
 
-function ensureSpace(ctx: PaintCtx, needed: number) {
-  if (ctx.y - needed < MARGIN + 30) newPage(ctx);
+function estimateWrappedHeight(text: string, font: PDFFont, size: number, width = MAX_W) {
+  const lines = wrap(text, font, size, width).filter((line) => line.trim().length > 0);
+  return Math.max(LINE_H, lines.length * LINE_H) + PARA_GAP;
 }
 
-function paintCover(ctx: PaintCtx, opts: RenderPaperOptions) {
-  const p = ctx.page;
-  // Top brand strip
-  p.drawRectangle({ x: 0, y: PAGE_H - 90, width: PAGE_W, height: 90, color: rgb(0.13, 0.40, 0.95) });
-  p.drawRectangle({ x: 0, y: PAGE_H - 96, width: PAGE_W, height: 6, color: rgb(0.65, 0.27, 0.85) });
-  p.drawText("REVIZO", { x: MARGIN, y: PAGE_H - 50, size: 28, font: ctx.bold, color: rgb(1, 1, 1) });
-  p.drawText("Premium Predicted Paper", { x: MARGIN, y: PAGE_H - 72, size: 11, font: ctx.font, color: rgb(0.93, 0.95, 1) });
-
-  // Card
-  const cardTop = PAGE_H - 140;
-  const cardH = 280;
-  p.drawRectangle({ x: MARGIN, y: cardTop - cardH, width: MAX_W, height: cardH,
-    color: rgb(0.98, 0.98, 1), borderColor: rgb(0.85, 0.87, 0.95), borderWidth: 0.6 });
-
-  let y = cardTop - 32;
-  p.drawText(sanitize(opts.subject.toUpperCase()), { x: MARGIN + 24, y, size: 10, font: ctx.bold, color: rgb(0.45, 0.45, 0.55) });
-  y -= 24;
-  // Title wrap
-  const titleLines = wrap(opts.title, ctx.bold, 22, MAX_W - 48);
-  for (const line of titleLines.slice(0, 3)) {
-    p.drawText(line, { x: MARGIN + 24, y, size: 22, font: ctx.bold, color: rgb(0.08, 0.10, 0.20) });
-    y -= 26;
-  }
-  y -= 6;
-  p.drawText(sanitize(`${opts.examBoardStyle}  ·  Written by Revizo`), { x: MARGIN + 24, y, size: 11, font: ctx.font, color: rgb(0.40, 0.40, 0.50) });
-
-  // Meta rows
-  y -= 26;
-  const meta: Array<[string, string]> = [];
-  if (opts.paperNumber) meta.push(["Paper", opts.paperNumber]);
-  if (opts.tier) meta.push(["Tier", opts.tier]);
-  if (opts.timeAllowed) meta.push(["Time allowed", opts.timeAllowed]);
-  if (opts.totalMarks != null) meta.push(["Total marks", String(opts.totalMarks)]);
-
-  for (const [label, value] of meta) {
-    p.drawText(sanitize(label.toUpperCase()), { x: MARGIN + 24, y, size: 8, font: ctx.bold, color: rgb(0.55, 0.55, 0.65) });
-    p.drawText(sanitize(value), { x: MARGIN + 130, y, size: 11, font: ctx.font, color: rgb(0.10, 0.10, 0.18) });
-    y -= 18;
-  }
-
-  // Disclaimer band near the bottom of the cover
-  const bandY = 110;
-  p.drawRectangle({ x: MARGIN, y: bandY, width: MAX_W, height: 70,
-    color: rgb(1, 0.98, 0.93), borderColor: rgb(0.95, 0.85, 0.65), borderWidth: 0.6 });
-  const disclaimerLines = wrap(
-    `Revizo predicted papers are independent revision resources written in the style of ${opts.examBoardStyle.replace(/-style$/i, "")}. They are not produced or endorsed by any exam board. Real questions, mark schemes and grade boundaries are set by official boards.`,
-    ctx.font, 9, MAX_W - 28,
-  );
-  let dy = bandY + 56;
-  p.drawText("Important", { x: MARGIN + 14, y: dy, size: 9, font: ctx.bold, color: rgb(0.65, 0.45, 0.05) });
-  dy -= 13;
-  for (const line of disclaimerLines.slice(0, 4)) {
-    p.drawText(line, { x: MARGIN + 14, y: dy, size: 9, font: ctx.font, color: rgb(0.45, 0.35, 0.10) });
-    dy -= 11;
-  }
+function ensureSpace(ctx: PaintCtx, needed: number) {
+  if (ctx.y - needed < MARGIN + 44) newPage(ctx);
 }
 
 function paintSectionHeader(ctx: PaintCtx, kind: RevizoSection["kind"], titleOverride?: string) {
@@ -176,34 +124,40 @@ function paintSectionHeader(ctx: PaintCtx, kind: RevizoSection["kind"], titleOve
   // Every major section starts on its own page for a professional exam-paper feel.
   newPage(ctx);
   const accent = rgb(...meta.accent);
-  ctx.page.drawRectangle({ x: MARGIN, y: ctx.y - 30, width: MAX_W, height: 30, color: rgb(0.96, 0.97, 1) });
-  ctx.page.drawRectangle({ x: MARGIN, y: ctx.y - 30, width: 4, height: 30, color: accent });
-  ctx.page.drawText(sanitize(title), { x: MARGIN + 14, y: ctx.y - 20, size: 13, font: ctx.bold, color: rgb(0.10, 0.10, 0.20) });
-  ctx.y -= 46;
+  ctx.page.drawText("REVIZO PRACTICE PAPER", { x: MARGIN, y: ctx.y, size: 8, font: ctx.bold, color: rgb(0.46, 0.48, 0.56) });
+  ctx.y -= 20;
+  ctx.page.drawRectangle({ x: MARGIN, y: ctx.y - 40, width: MAX_W, height: 40, color: rgb(0.965, 0.975, 1) });
+  ctx.page.drawRectangle({ x: MARGIN, y: ctx.y - 40, width: 5, height: 40, color: accent });
+  ctx.page.drawText(sanitize(title), { x: MARGIN + 18, y: ctx.y - 25, size: 15, font: ctx.bold, color: rgb(0.08, 0.10, 0.18) });
+  ctx.y -= 66;
 }
 
 function drawWorkspace(ctx: PaintCtx, height: number) {
-  const h = Math.max(28, Math.min(400, height));
-  if (ctx.y - h < MARGIN + 50) newPage(ctx);
+  const h = Math.max(88, Math.min(460, height));
+  ensureSpace(ctx, h + 28);
   const top = ctx.y;
+  ctx.page.drawRectangle({
+    x: MARGIN, y: top - h, width: MAX_W, height: h,
+    borderColor: rgb(0.80, 0.82, 0.88), borderWidth: 0.5,
+  });
   // Ruled lines every 22pt
-  for (let y = top - 22; y >= top - h; y -= 22) {
+  for (let y = top - 24; y >= top - h + 12; y -= 24) {
     ctx.page.drawLine({
-      start: { x: MARGIN, y }, end: { x: PAGE_W - MARGIN, y },
-      thickness: 0.4, color: rgb(0.82, 0.83, 0.90),
+      start: { x: MARGIN + 10, y }, end: { x: PAGE_W - MARGIN - 10, y },
+      thickness: 0.35, color: rgb(0.84, 0.85, 0.90),
     });
   }
-  ctx.y -= h + PARA_GAP;
+  ctx.y -= h + PARA_GAP + 8;
 }
 
 function drawFigurePlaceholder(ctx: PaintCtx, desc: string) {
-  const boxH = 120;
-  if (ctx.y - boxH < MARGIN + 50) newPage(ctx);
+  const boxH = /graph|map|circuit|apparatus|diagram|structure|molecule/i.test(desc) ? 190 : 150;
+  ensureSpace(ctx, boxH + 34);
   const top = ctx.y;
   ctx.page.drawRectangle({
     x: MARGIN, y: top - boxH, width: MAX_W, height: boxH,
     borderColor: rgb(0.55, 0.60, 0.75), borderWidth: 0.8,
-    color: rgb(0.98, 0.98, 1),
+    color: rgb(0.99, 0.995, 1),
   });
   ctx.page.drawText("Figure", { x: MARGIN + 12, y: top - 18, size: 9, font: ctx.bold, color: rgb(0.35, 0.40, 0.55) });
   const capLines = wrap(desc, ctx.font, 9, MAX_W - 24);
@@ -212,16 +166,16 @@ function drawFigurePlaceholder(ctx: PaintCtx, desc: string) {
     ctx.page.drawText(line, { x: MARGIN + 12, y: cy, size: 9, font: ctx.font, color: rgb(0.35, 0.40, 0.55) });
     cy -= 12;
   }
-  ctx.y -= boxH + PARA_GAP;
+  ctx.y -= boxH + PARA_GAP + 8;
 }
 
 function drawTable(ctx: PaintCtx, rows: string[][]) {
   if (!rows.length) return;
   const cols = Math.max(...rows.map(r => r.length));
   const colW = MAX_W / cols;
-  const rowH = 22;
+  const rowH = 30;
   for (let i = 0; i < rows.length; i++) {
-    if (ctx.y - rowH < MARGIN + 50) newPage(ctx);
+    ensureSpace(ctx, rowH + 12);
     const top = ctx.y;
     const isHead = i === 0;
     if (isHead) {
@@ -235,7 +189,7 @@ function drawTable(ctx: PaintCtx, rows: string[][]) {
       });
       const cell = sanitize(rows[i][c] ?? "").slice(0, 80);
       ctx.page.drawText(cell, {
-        x: x + 6, y: top - 15, size: 9.5,
+        x: x + 7, y: top - 19, size: 9.5,
         font: isHead ? ctx.bold : ctx.font, color: rgb(0.12, 0.14, 0.22),
       });
     }
@@ -288,13 +242,14 @@ function paintBody(ctx: PaintCtx, body: string) {
 
     if (isHeading) {
       // Keep the question heading with the first few lines that follow it.
-      if (ctx.y < MARGIN + 180) newPage(ctx);
-      ctx.y -= 6; // extra top space before a new question
+      ensureSpace(ctx, 220);
+      ctx.y -= 10; // extra top space before a new question
     }
 
     const wrapped = wrap(raw, isHeading ? ctx.bold : ctx.font, isHeading ? 12.5 : FONT_SIZE, MAX_W - (isSub ? 22 : 0));
+    if (!isHeading) ensureSpace(ctx, estimateWrappedHeight(raw, ctx.font, FONT_SIZE, MAX_W - (isSub ? 22 : 0)));
     for (const line of wrapped) {
-      if (ctx.y < MARGIN + 60) newPage(ctx);
+      ensureSpace(ctx, LINE_H + 8);
       ctx.page.drawText(line, {
         x: MARGIN + (isSub ? 22 : 0),
         y: ctx.y,
@@ -302,9 +257,11 @@ function paintBody(ctx: PaintCtx, body: string) {
         font: isHeading ? ctx.bold : ctx.font,
         color: rgb(0.10, 0.10, 0.18),
       });
-      ctx.y -= isHeading ? LINE_H + 4 : LINE_H;
+      ctx.y -= isHeading ? LINE_H + 6 : LINE_H;
     }
-    if (isBullet) ctx.y -= 2;
+    if (isHeading) ctx.y -= 10;
+    else if (isSub) ctx.y -= 6;
+    else if (isBullet) ctx.y -= 4;
     i++;
   }
 
@@ -312,8 +269,7 @@ function paintBody(ctx: PaintCtx, body: string) {
 }
 
 /**
- * Embed the official Revizo subject cover as a full-bleed A4 page. Falls back
- * to the generative cover when no subject match exists.
+ * Embed the official Revizo subject cover as a full-bleed A4 page.
  */
 async function paintOfficialCover(
   pdf: PDFDocument,
@@ -350,13 +306,11 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
 
-  // Page 1: official Revizo subject cover (falls back to generative cover).
-  const official = await paintOfficialCover(pdf, opts.subject, undefined, bold);
-  let coverPage: PDFPage;
-  if (official) {
-    coverPage = official;
-  } else {
-    coverPage = pdf.addPage([PAGE_W, PAGE_H]);
+  // Page 1: the official uploaded Revizo subject cover. No generated fallback.
+  const coverLookup = `${opts.subject} ${opts.title}`;
+  const coverPage = await paintOfficialCover(pdf, coverLookup, undefined, bold);
+  if (!coverPage) {
+    throw new Error(`No official Revizo front cover found for subject: ${opts.subject}`);
   }
   const ctx: PaintCtx = {
     pdf, font, bold,
@@ -365,15 +319,18 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
     y: PAGE_H - MARGIN,
     title: opts.title,
   };
-  if (!official) paintCover(ctx, opts);
 
   // Question paper + supporting sections. Each section starts on its own page.
+  const coverPages = new Set<PDFPage>([coverPage]);
   for (const section of opts.sections) {
     // Insert a matching cover before the mark scheme so it feels like a
     // companion booklet rather than a continuation of the question paper.
     if (section.kind === "markscheme") {
-      const msCover = await paintOfficialCover(pdf, opts.subject, "MARK SCHEME", bold);
-      if (msCover) ctx.pages.push(msCover);
+      const msCover = await paintOfficialCover(pdf, coverLookup, "MARK SCHEME", bold);
+      if (msCover) {
+        ctx.pages.push(msCover);
+        coverPages.add(msCover);
+      }
     }
     const title = section.kind === "free_text" ? section.title : undefined;
     paintSectionHeader(ctx, section.kind, title);
@@ -381,10 +338,12 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
   }
 
   // Footer on every content page (skip both cover pages when present).
-  const coverPages = new Set<PDFPage>([coverPage]);
-  for (let i = 0; i < ctx.pages.length; i++) {
-    if (coverPages.has(ctx.pages[i])) continue;
-    drawFooter(ctx.pages[i], font, i, ctx.pages.length - coverPages.size, opts.title);
+  let contentPageNum = 1;
+  const totalContentPages = ctx.pages.length - coverPages.size;
+  for (const page of ctx.pages) {
+    if (coverPages.has(page)) continue;
+    drawFooter(page, font, contentPageNum, totalContentPages, opts.title);
+    contentPageNum++;
   }
 
   return pdf.save();
