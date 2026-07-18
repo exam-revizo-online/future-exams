@@ -1,6 +1,8 @@
 // Server-only, premium Revizo PDF renderer used by predicted papers and bundle items.
 // .server.ts extension guarantees this never bundles into client code.
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { getCoverBytes } from "@/assets/paper-covers";
+
 
 export type RevizoSection =
   | { kind: "instructions"; body: string }
