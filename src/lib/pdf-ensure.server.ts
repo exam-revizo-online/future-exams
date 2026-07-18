@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const BUCKET = "predicted-papers";
+const PDF_TEMPLATE_VERSION = "official-covers-v2";
 
 export async function ensurePdfForPurchase(opts: {
   purchaseId: string;
@@ -17,7 +18,7 @@ export async function ensurePdfForPurchase(opts: {
   if (error) throw new Error(error.message);
   if (!row) throw new Error("Purchase not found");
   if (row.status !== "paid") throw new Error("Payment not yet confirmed");
-  if (row.pdf_path) return row.pdf_path;
+  if (row.pdf_path?.includes(`/${PDF_TEMPLATE_VERSION}/`)) return row.pdf_path;
 
   const label = row.paper_label ?? "Revizo Predicted Paper";
   const boardMatch = label.match(/\(([^)]+)\)/);
@@ -42,7 +43,7 @@ export async function ensurePdfForPurchase(opts: {
     sections,
   });
 
-  const path = `${opts.folder}/${opts.purchaseId}.pdf`;
+  const path = `${opts.folder}/${PDF_TEMPLATE_VERSION}/${opts.purchaseId}.pdf`;
   const { error: upErr } = await supabaseAdmin.storage
     .from(BUCKET)
     .upload(path, pdf, { contentType: "application/pdf", upsert: true });
