@@ -286,23 +286,28 @@ function paintBody(ctx: PaintCtx, body: string) {
     const isSub = /^[a-z]\)\s/i.test(trimmed) || /^\([a-z]\)/i.test(trimmed);
     const isBullet = /^[-•]\s/.test(trimmed);
 
-    if (isHeading) ctx.y -= 4; // extra top space before a new question
+    if (isHeading) {
+      // Keep the question heading with the first few lines that follow it.
+      if (ctx.y < MARGIN + 180) newPage(ctx);
+      ctx.y -= 6; // extra top space before a new question
+    }
 
-    const wrapped = wrap(raw, isHeading ? ctx.bold : ctx.font, isHeading ? 12 : FONT_SIZE, MAX_W - (isSub ? 20 : 0));
+    const wrapped = wrap(raw, isHeading ? ctx.bold : ctx.font, isHeading ? 12.5 : FONT_SIZE, MAX_W - (isSub ? 22 : 0));
     for (const line of wrapped) {
-      if (ctx.y < MARGIN + 50) newPage(ctx);
+      if (ctx.y < MARGIN + 60) newPage(ctx);
       ctx.page.drawText(line, {
-        x: MARGIN + (isSub ? 20 : 0),
+        x: MARGIN + (isSub ? 22 : 0),
         y: ctx.y,
-        size: isHeading ? 12 : FONT_SIZE,
+        size: isHeading ? 12.5 : FONT_SIZE,
         font: isHeading ? ctx.bold : ctx.font,
         color: rgb(0.10, 0.10, 0.18),
       });
-      ctx.y -= isHeading ? LINE_H + 3 : LINE_H;
+      ctx.y -= isHeading ? LINE_H + 4 : LINE_H;
     }
-    if (isBullet) ctx.y -= 1;
+    if (isBullet) ctx.y -= 2;
     i++;
   }
+
   ctx.y -= PARA_GAP;
 }
 
