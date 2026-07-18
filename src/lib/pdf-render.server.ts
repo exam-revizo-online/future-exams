@@ -306,32 +306,82 @@ function paintBody(ctx: PaintCtx, body: string) {
   ctx.y -= PARA_GAP;
 }
 
+/**
+ * Embed the official Revizo subject cover as a full-bleed A4 page. Falls back
+ * to the generative cover when no subject match exists.
+ */
+async function paintOfficialCover(
+  pdf: PDFDocument,
+  subject: string,
+  bandLabel?: string,   // e.g. "MARK SCHEME" - overlay band at the bottom
+  boldFont?: PDFFont,
+): Promise<PDFPage | null> {
+  const bytes = getCoverBytes(subject);
+  if (!bytes) return null;
+  const img = await pdf.embedJpg(bytes);
+  const page = pdf.addPage([PAGE_W, PAGE_H]);
+  // Cover artwork is 3:4-ish portrait; scale to fit the A4 page, preserving aspect.
+  const scale = Math.max(PAGE_W / img.width, PAGE_H / img.height);
+  const w = img.width * scale;
+  const h = img.height * scale;
+  page.drawImage(img, { x: (PAGE_W - w) / 2, y: (PAGE_H - h) / 2, width: w, height: h });
+  if (bandLabel && boldFont) {
+    // Subtle branded band overlay (used for mark scheme cover)
+    const bandH = 54;
+    const bandY = 96;
+    page.drawRectangle({ x: 0, y: bandY, width: PAGE_W, height: bandH, color: rgb(0, 0, 0), opacity: 0.72 });
+    const size = 22;
+    const tw = boldFont.widthOfTextAtSize(bandLabel, size);
+    page.drawText(bandLabel, {
+      x: (PAGE_W - tw) / 2, y: bandY + (bandH - size) / 2 + 4,
+      size, font: boldFont, color: rgb(1, 1, 1),
+    });
+  }
+  return page;
+}
+
 export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
 
-  const cover = pdf.addPage([PAGE_W, PAGE_H]);
+  // Page 1: official Revizo subject cover (falls back to generative cover).
+  const official = await paintOfficialCover(pdf, opts.subject, undefined, bold);
+  let coverPage: PDFPage;
+  if (official) {
+    coverPage = official;
+  } else {
+    coverPage = pdf.addPage([PAGE_W, PAGE_H]);
+  }
   const ctx: PaintCtx = {
     pdf, font, bold,
-    page: cover,
-    pages: [cover],
+    page: coverPage,
+    pages: [coverPage],
     y: PAGE_H - MARGIN,
     title: opts.title,
   };
-  paintCover(ctx, opts);
+  if (!official) paintCover(ctx, opts);
 
-  // Each section now starts on its own page (via paintSectionHeader).
+  // Question paper + supporting sections. Each section starts on its own page.
   for (const section of opts.sections) {
+    // Insert a matching cover before the mark scheme so it feels like a
+    // companion booklet rather than a continuation of the question paper.
+    if (section.kind === "markscheme") {
+      const msCover = await paintOfficialCover(pdf, opts.subject, "MARK SCHEME", bold);
+      if (msCover) ctx.pages.push(msCover);
+    }
     const title = section.kind === "free_text" ? section.title : undefined;
     paintSectionHeader(ctx, section.kind, title);
     paintBody(ctx, section.body);
   }
 
-  // Footer on every page (skip cover)
-  for (let i = 1; i < ctx.pages.length; i++) {
-    drawFooter(ctx.pages[i], font, i, ctx.pages.length - 1, opts.title);
+  // Footer on every content page (skip both cover pages when present).
+  const coverPages = new Set<PDFPage>([coverPage]);
+  for (let i = 0; i < ctx.pages.length; i++) {
+    if (coverPages.has(ctx.pages[i])) continue;
+    drawFooter(ctx.pages[i], font, i, ctx.pages.length - coverPages.size, opts.title);
   }
 
   return pdf.save();
 }
+
