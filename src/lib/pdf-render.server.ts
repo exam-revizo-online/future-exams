@@ -41,13 +41,15 @@ export interface RenderPaperOptions {
   sections: RevizoSection[];
 }
 
+// A4 dimensions in PDF points (1pt = 1/72"). 595 x 842 = 210 x 297 mm.
 const PAGE_W = 595;
 const PAGE_H = 842;
-const MARGIN = 56;
+const MARGIN = 64;                       // ~22.6mm, generous exam-booklet margin
 const MAX_W = PAGE_W - MARGIN * 2;
-const LINE_H = 14.5;
-const FONT_SIZE = 10.5;
-const PARA_GAP = 6;
+const LINE_H = 16;                       // more breathing room between lines
+const FONT_SIZE = 11;                    // body copy
+const PARA_GAP = 10;                     // gap between paragraphs
+
 
 function sanitize(s: string) {
   return s
