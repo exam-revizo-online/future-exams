@@ -147,7 +147,7 @@ function BundleDetailPage() {
               <h1 className="text-3xl md:text-4xl font-semibold mt-3 tracking-tight">{bundle.title}</h1>
               <p className="text-muted-foreground mt-3">{bundle.long_description}</p>
               <p className="text-sm text-muted-foreground mt-3">
-                Premium Revizo predicted papers designed to match the style, timing and topic coverage of your exam board,
+                Premium Revizo practice papers designed to match the style, timing and topic coverage of your exam board,
                 with mark schemes, model answers and revision extras included. Includes diagrams, data questions, graphs
                 and exam-style visual prompts where appropriate.
               </p>
@@ -180,7 +180,7 @@ function BundleDetailPage() {
                   <FileText className="h-8 w-8 text-muted-foreground" />
                 </div>
                 <p className="text-xs text-muted-foreground mt-4 max-w-sm mx-auto">
-                  Sample pages from this bundle's predicted papers and mark schemes will appear here.
+                  Sample pages from this bundle's practice papers and mark schemes will appear here.
                   Full PDFs are unlocked instantly after payment.
                 </p>
               </div>

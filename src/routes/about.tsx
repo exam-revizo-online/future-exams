@@ -10,7 +10,7 @@ export const Route = createFileRoute("/about")({
       { title: "About Revizo, Built by students, for students" },
       { name: "description", content: "Revizo is an independent UK revision platform built to tell students exactly what to revise next. Here's who built it and why." },
       { property: "og:title", content: "About Revizo" },
-      { property: "og:description", content: "Why Revizo exists, who built it, and how our predicted papers actually work." },
+      { property: "og:description", content: "Why Revizo exists, who built it, and how our practice papers actually work." },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/about" }],
   }),
@@ -46,7 +46,7 @@ function AboutPage() {
           <ul className="space-y-2 text-muted-foreground leading-relaxed list-disc pl-5">
             <li><span className="text-foreground">Is:</span> a free study tracker with past papers, flashcards, an AI helper (EduOwl), and grade predictions from your own logged sessions.</li>
             <li><span className="text-foreground">Isn't:</span> an exam board, a leaked paper site, or a replacement for your teachers.</li>
-            <li><span className="text-foreground">Predicted papers:</span> optional paid practice papers written by us using the official spec and mark schemes as structural references. Not real exam papers.</li>
+            <li><span className="text-foreground">Practice papers:</span> optional paid practice papers written by us using the official spec and mark schemes as structural references. Not real exam papers.</li>
           </ul>
         </section>
 

@@ -180,7 +180,7 @@ export async function runScheduledEmails(): Promise<CronStats> {
     stats.errors++;
   }
 
-  // --- Predicted paper promos (marketing) ---
+  // --- Practice paper promos (marketing) ---
   try {
     const cands = await loadCandidates((q) =>
       q

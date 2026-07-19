@@ -13,7 +13,7 @@ function PredictedPage() {
   useEffect(() => { fetchPredicted().then((r) => setRows(r.predicted as Array<Record<string, unknown>>)).catch(() => {}).finally(() => setLoading(false)); }, [fetchPredicted]);
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Predicted papers</h1>
+      <h1 className="text-xl font-semibold">Practice papers</h1>
       {loading ? <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div> : (
         <div className="rounded-xl border border-white/10 bg-card/30 overflow-hidden">
           <table className="w-full text-sm">
@@ -28,12 +28,12 @@ function PredictedPage() {
                   <td className="p-3">{String(r.year ?? "—")}</td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={3} className="p-6 text-center text-sm text-muted-foreground">No predicted papers yet.</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={3} className="p-6 text-center text-sm text-muted-foreground">No practice papers yet.</td></tr>}
             </tbody>
           </table>
         </div>
       )}
-      <p className="text-xs text-muted-foreground">As an admin you get complimentary download access to every predicted paper via the standard purchase view.</p>
+      <p className="text-xs text-muted-foreground">As an admin you get complimentary download access to every practice paper via the standard purchase view.</p>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 // Revizo exam data, real curated UK exam content.
 // Past papers link to the official exam board archives.
-// Predicted papers are Revizo-created (see predictedPapers below + Stripe products).
+// Practice papers are Revizo-created (see predictedPapers below + Stripe products).
 
 export type ExamStatus = "live" | "awaiting" | "demo" | "admin";
 
@@ -74,7 +74,7 @@ export const features = [
   { title: "Pomodoro Timer", desc: "Focus sessions with calm, distraction-free design.", icon: "🍅" },
   { title: "Progress Analytics", desc: "See streaks, hours and subject momentum.", icon: "📈" },
   { title: "Past Papers", desc: "Direct links to official AQA, Edexcel, OCR, WJEC, Eduqas, CCEA & SQA archives.", icon: "📄" },
-  { title: "Predicted Papers", desc: "Custom Revizo papers written in official board style.", icon: "🔮" },
+  { title: "Practice Papers", desc: "Custom Revizo papers written in official board style.", icon: "🔮" },
 ];
 
 export type PaperType = "Question Paper" | "Mark Scheme" | "Examiner Report";
@@ -235,7 +235,7 @@ export const pastPapers: PastPaper[] = [
     "https://filestore.aqa.org.uk/sample-papers-and-mark-schemes/2023/june/AQA-13501-MS-JUN23.PDF"),
 ];
 
-// Predicted papers, these IDs match the Stripe products in the payments dashboard.
+// Practice papers, these IDs match the Stripe products in the payments dashboard.
 export interface PredictedPaper {
   id: string;            // matches DB row id once seeded
   priceId: string;       // Stripe price_id for checkout

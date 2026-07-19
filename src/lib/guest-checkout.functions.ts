@@ -48,7 +48,7 @@ export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST"
       .eq("status", "paid");
     if ((count ?? 0) >= GUEST_PURCHASE_LIMIT) {
       return {
-        error: `You've reached the guest purchase limit (${GUEST_PURCHASE_LIMIT} predicted papers). Create a free account to keep buying and save all your downloads.`,
+        error: `You've reached the guest purchase limit (${GUEST_PURCHASE_LIMIT} practice papers). Create a free account to keep buying and save all your downloads.`,
         limitReached: true as const,
       };
     }

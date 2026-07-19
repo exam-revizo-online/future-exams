@@ -42,7 +42,7 @@ function SecurityPage() {
           <ul className="space-y-2 text-muted-foreground list-disc pl-5 leading-relaxed">
             <li>Your profile: display name, username, exam board, subjects, year group, target grades.</li>
             <li>Your study sessions: subject, topic, minutes, confidence, past paper results (when you enter them).</li>
-            <li>Purchases and download tokens for any predicted papers you buy.</li>
+            <li>Purchases and download tokens for any practice papers you buy.</li>
           </ul>
           <p className="text-muted-foreground leading-relaxed">
             Data is stored in an encrypted managed Postgres database. Only your own account can read your study data.

@@ -21,7 +21,7 @@ const TEST_TEMPLATES = [
   { key: "streak_reminder", label: "Streak reminder" },
   { key: "daily_revision", label: "Daily revision" },
   { key: "exam_reminder", label: "Exam reminder" },
-  { key: "predicted_paper_promo", label: "Predicted paper promo" },
+  { key: "predicted_paper_promo", label: "Practice paper promo" },
   { key: "bundle_promo", label: "Bundle promo" },
   { key: "account_deletion", label: "Account deletion" },
   { key: "account_permanently_deleted", label: "Account permanently deleted" },

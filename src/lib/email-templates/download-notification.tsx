@@ -24,7 +24,7 @@ export const DownloadNotificationEmail = ({
 }: DownloadNotificationProps) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Your Revizo predicted paper download is ready</Preview>
+    <Preview>Your Revizo practice paper download is ready</Preview>
     <Body style={main}>
       <Container style={container}>
         <Section style={header}>
@@ -34,7 +34,7 @@ export const DownloadNotificationEmail = ({
         <Section style={card}>
           <Heading style={h1}>Download ready</Heading>
           <Text style={text}>
-            A secure download link has been generated for your predicted paper.
+            A secure download link has been generated for your practice paper.
           </Text>
 
           <Section style={paperBox}>

@@ -171,7 +171,7 @@ function PastPapersPage() {
               </div>
               <div>
                 <div className="font-semibold text-sm">Past papers are free for everyone</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Browse and download official papers and mark schemes, no account needed. Sign up to save favourites and unlock predicted papers.</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Browse and download official papers and mark schemes, no account needed. Sign up to save favourites and unlock practice papers.</div>
               </div>
             </div>
             <div className="flex gap-2 shrink-0">

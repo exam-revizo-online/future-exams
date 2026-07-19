@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
 });
 
 const YEAR_GROUPS = ["Year 9", "Year 10", "Year 11", "Year 12", "Year 13", "University", "Other"];
-const PRIMARY_USE = ["Past papers", "Predicted papers", "Countdowns", "Revision help"];
+const PRIMARY_USE = ["Past papers", "Practice papers", "Countdowns", "Revision help"];
 const FREQUENCY = ["Every day", "A few times a week", "Once a week", "Closer to exams"];
 const REASONS = ["Recommendation from a friend", "Social media", "Search engine", "School / college", "Other"];
 
@@ -271,7 +271,7 @@ function OnboardingPage() {
             <Section step={4} total={total} title="A few quick questions" subtitle="This helps us recommend the right resources for you.">
               <div>
                 <div className="text-xs text-muted-foreground mb-2">Why did you choose Revizo?</div>
-                <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={120} className="glass border-border/60" placeholder="I want clearer countdowns and predicted papers…" />
+                <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={120} className="glass border-border/60" placeholder="I want clearer countdowns and practice papers…" />
               </div>
               <div>
                 <div className="text-xs text-muted-foreground mb-2">Where did you find Revizo?</div>

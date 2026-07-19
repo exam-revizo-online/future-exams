@@ -42,7 +42,7 @@ const sample = {
   focus: [
     { name: "Proof by induction", reason: "Appeared in 3 of last 5 papers" },
     { name: "Electrolysis calculations", reason: "Weak area · high yield" },
-    { name: "Macbeth, Act 1 imagery", reason: "Predicted theme for 2026" },
+    { name: "Macbeth, Act 1 imagery", reason: "Likely theme for 2026" },
   ],
   grade: { current: "B", projected: "A", trajectory: [62, 64, 67, 71, 74, 78] },
 };

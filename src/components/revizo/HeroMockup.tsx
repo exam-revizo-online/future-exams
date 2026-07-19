@@ -30,7 +30,7 @@ export function HeroMockup() {
         </div>
       </div>
 
-      {/* Predicted paper card - middle right */}
+      {/* Practice paper card - middle right */}
       <div className="absolute top-[36%] right-0 w-[52%] glass rounded-2xl p-4 rotate-[2deg] glow-soft">
         <div className="flex items-center gap-1.5 text-[10px] text-warning">
           <Sparkles className="h-3 w-3" /> PREDICTED 2026

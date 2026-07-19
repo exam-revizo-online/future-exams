@@ -13,7 +13,7 @@ export function Subjects() {
           Every core UK subject, one clean hub
         </h2>
         <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
-          Tap a subject to jump straight into past papers, predicted papers, flashcards,
+          Tap a subject to jump straight into past papers, practice papers, flashcards,
           quizzes and recommended tutors, filtered by your exam board.
         </p>
       </div>
@@ -47,7 +47,7 @@ export function Subjects() {
               </div>
               <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
                 <span className="inline-flex items-center gap-1 rounded-lg glass-strong px-2 py-1"><FileText className="h-3 w-3" /> Past</span>
-                <span className="inline-flex items-center gap-1 rounded-lg glass-strong px-2 py-1"><Sparkles className="h-3 w-3" /> Predicted</span>
+                <span className="inline-flex items-center gap-1 rounded-lg glass-strong px-2 py-1"><Sparkles className="h-3 w-3" /> Practice</span>
                 <span className="inline-flex items-center gap-1 rounded-lg glass-strong px-2 py-1"><Layers className="h-3 w-3" /> Flashcards</span>
                 <span className="inline-flex items-center gap-1 rounded-lg glass-strong px-2 py-1"><ClipboardList className="h-3 w-3" /> Quizzes</span>
                 <span className="inline-flex items-center gap-1 rounded-lg glass-strong px-2 py-1"><Youtube className="h-3 w-3" /> Tutors</span>

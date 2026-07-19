@@ -54,7 +54,7 @@ const DEFAULT_TASKS = [
   { label: "10-minute flashcard sprint", href: "/flashcards", time: "10 min" },
   { label: "Non-calculator practice", href: "/past-papers", time: "20 min" },
   { label: "Timed exam question", href: "/past-papers", time: "15 min" },
-  { label: "Predicted paper walkthrough", href: "/predicted", time: "30 min" },
+  { label: "Practice paper walkthrough", href: "/predicted", time: "30 min" },
 ];
 
 function pickTodayFocus(subjects: string[]) {
@@ -418,7 +418,7 @@ function Dashboard() {
             <QuickAction to="/past-papers" icon={Play} label="Start revising" />
             <QuickAction to="/flashcards" icon={Layers} label="Flashcards" />
             <QuickAction to="/past-papers" icon={FileText} label="Past papers" />
-            <QuickAction to="/predicted" icon={Sparkles} label="Predicted papers" />
+            <QuickAction to="/predicted" icon={Sparkles} label="Practice papers" />
             <QuickAction to="/dashboard" icon={MessageCircle} label="Ask EduOwl" />
           </div>
         </section>
@@ -500,7 +500,7 @@ function Dashboard() {
               <h2 className="font-semibold flex items-center gap-2">
                 <Lock className="h-4 w-4 text-accent" /> My purchased papers
               </h2>
-              <Link to="/predicted" className="text-xs text-primary hover:underline">Browse predicted papers →</Link>
+              <Link to="/predicted" className="text-xs text-primary hover:underline">Browse practice papers →</Link>
             </div>
             {loadingPurchases ? (
               <div className="text-sm text-muted-foreground flex items-center gap-2">
@@ -510,10 +510,10 @@ function Dashboard() {
               <EduOwlEmpty
                 variant="inline"
                 title="No papers unlocked yet."
-                description="Predicted papers stay in your account forever after purchase, always available for re-download."
+                description="Practice papers stay in your account forever after purchase, always available for re-download."
                 action={
                   <Button asChild size="sm" className="bg-brand-gradient border-0">
-                    <Link to="/predicted">Browse predicted papers</Link>
+                    <Link to="/predicted">Browse practice papers</Link>
                   </Button>
                 }
               />
@@ -522,7 +522,7 @@ function Dashboard() {
                 {paperPurchases.map((pur) => (
                   <div key={pur.id} className="glass-strong rounded-xl p-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-sm font-medium truncate">{pur.paper_label ?? "Predicted Paper"}</div>
+                      <div className="text-sm font-medium truncate">{pur.paper_label ?? "Practice Paper"}</div>
                       <div className="text-xs text-muted-foreground truncate">{pur.notes ?? ""}</div>
                       <div className="text-[10px] text-muted-foreground mt-0.5">
                         {new Date(pur.created_at).toLocaleDateString("en-GB")} · £{(pur.amount_pence / 100).toFixed(2)} ·
@@ -564,7 +564,7 @@ function Dashboard() {
               <EduOwlEmpty
                 variant="inline"
                 title="No bundles yet."
-                description="Bundles group predicted papers, mark schemes and revision extras at a lower price than buying them individually."
+                description="Bundles group practice papers, mark schemes and revision extras at a lower price than buying them individually."
                 action={
                   <Button asChild size="sm" variant="outline" className="glass border-border/60">
                     <Link to="/bundles">Browse bundles</Link>
@@ -648,7 +648,7 @@ function DownloadButton({ purchaseId }: { purchaseId: string }) {
 
 function kindLabel(kind: string) {
   switch (kind) {
-    case "paper": return "Predicted Paper";
+    case "paper": return "Practice Paper";
     case "mark_scheme": return "Mark Scheme";
     case "checklist": return "Checklist";
     case "model_answers": return "Model Answers";

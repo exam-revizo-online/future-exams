@@ -20,7 +20,7 @@ const Email: React.FC<Props> = ({ firstName }) => (
     <RevizoHeading>{firstName ? `Welcome to Revizo, ${firstName}` : "Welcome to Revizo"}</RevizoHeading>
     <RevizoText>
       You're in. Revizo is built to help UK students revise smarter, with live exam
-      countdowns, past papers, predicted papers, flashcards, and tools that keep your
+      countdowns, past papers, practice papers, flashcards, and tools that keep your
       revision focused.
     </RevizoText>
     <RevizoText>

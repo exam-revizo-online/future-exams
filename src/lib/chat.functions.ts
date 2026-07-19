@@ -40,7 +40,7 @@ const SUPPORT_EMAIL = process.env.REVIZO_SUPPORT_EMAIL ?? "kadominique11@gmail.c
 const KNOWLEDGE_BASE = `# Revizo product knowledge (ground truth)
 
 ## Accessing purchased papers
-- Purchased predicted papers and bundles appear in the student's dashboard under "My Purchases". Direct URL: /dashboard (My Purchases card) or /thank-you (immediately after checkout).
+- Purchased practice papers and bundles appear in the student's dashboard under "My Purchases". Direct URL: /dashboard (My Purchases card) or /thank-you (immediately after checkout).
 - Downloads are tokenised, the student clicks the paper in "My Purchases" and it opens/downloads in-browser. No email attachment is sent for the paper itself, only a receipt.
 - If a purchase shows in Stripe but not on Revizo, it usually means the webhook is still processing. Ask the user to refresh in ~60 seconds and check "My Purchases" again.
 - If the student paid as a guest (no account), the confirmation email contains their download link. They should search their inbox and spam for "Revizo" or the sender "noreply@examrevizo.online".
@@ -65,7 +65,7 @@ const KNOWLEDGE_BASE = `# Revizo product knowledge (ground truth)
 - /past-papers, free past-paper search across exam boards.
 - /grade-boundaries, grade estimator across AQA, Edexcel, OCR, WJEC, Eduqas, CCEA (Foundation/Higher).
 - /flashcards, flashcard tool.
-- /predicted, predicted papers catalogue.
+- /predicted, practice papers catalogue.
 - EduOwl (bottom-right bubble) is the study/subject tutor, send students there for topic explanations, equations, worked examples, revision planning tips.`;
 
 const REFUND_POLICY = `# Refund policy, never deviate
@@ -101,7 +101,7 @@ Examples:
 - "cant download" → "Got it, is the download button missing, does the PDF fail to open, or does it say you don't have access?"
 
 # Using student context
-If a "Student context" block is provided below, USE IT. Do not ask the student for information you already have (their name, exam board, subjects, or which papers they've purchased). Reference their actual purchases by name when relevant, e.g. "I can see your AQA GCSE Maths Predicted Paper 2025 purchase completed on 12 Nov, try refreshing /dashboard and it should appear in My Purchases."
+If a "Student context" block is provided below, USE IT. Do not ask the student for information you already have (their name, exam board, subjects, or which papers they've purchased). Reference their actual purchases by name when relevant, e.g. "I can see your AQA GCSE Maths Practice Paper 2025 purchase completed on 12 Nov, try refreshing /dashboard and it should appear in My Purchases."
 
 If a purchase shows status "completed" / "paid", tell the student it should be accessible in "My Purchases" on /dashboard. If it shows "pending", say Stripe is still confirming and to refresh in ~60 seconds. If it shows "refunded" or "failed", say so plainly.
 

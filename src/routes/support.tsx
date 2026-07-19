@@ -16,7 +16,7 @@ export const Route = createFileRoute("/support")({
   head: () => ({
     meta: [
       { title: "Support · Revizo, we aim to reply in 1 to 5 hours" },
-      { name: "description", content: "Get help with your Revizo account, subscriptions, predicted papers, past papers or a technical issue. Real replies from a real person, usually within 1 to 5 hours." },
+      { name: "description", content: "Get help with your Revizo account, subscriptions, practice papers, past papers or a technical issue. Real replies from a real person, usually within 1 to 5 hours." },
       { property: "og:title", content: "Revizo Support" },
       { property: "og:description", content: "Contact Revizo Support, browse the FAQ, or report a bug. Replies typically within 1 to 5 hours." },
     ],

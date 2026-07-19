@@ -29,7 +29,7 @@ function OrdersPage() {
                 <tr key={o.id} className="border-t border-white/5">
                   <td className="p-3 whitespace-nowrap text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</td>
                   <td className="p-3 font-mono text-xs">{o.user_id ?? "guest"}</td>
-                  <td className="p-3 text-xs">{o.bundle_id ? "Bundle" : o.predicted_paper_id ? "Predicted" : "—"}</td>
+                  <td className="p-3 text-xs">{o.bundle_id ? "Bundle" : o.predicted_paper_id ? "Practice" : "—"}</td>
                   <td className="p-3"><Badge variant={o.status === "paid" ? "secondary" : "outline"}>{o.status}</Badge></td>
                   <td className="p-3 text-right tabular-nums">{fmt(o.amount_pence)}</td>
                 </tr>

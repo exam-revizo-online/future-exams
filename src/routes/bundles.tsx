@@ -29,7 +29,7 @@ export const Route = createFileRoute("/bundles")({
   head: () => ({
     meta: [
       { title: "Revision Bundles, Revizo" },
-      { name: "description", content: "Premium GCSE revision bundles: predicted papers, mark schemes, checklists. Instant PDF download after payment." },
+      { name: "description", content: "Premium GCSE revision bundles: practice papers, mark schemes, checklists. Instant PDF download after payment." },
       { property: "og:title", content: "Revision Bundles, Revizo" },
       { property: "og:description", content: "Premium GCSE revision bundles for Maths, Science, English and a full GCSE exam pack." },
       { property: "og:url", content: "https://examrevizo.online/bundles" },
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/bundles")({
         "@type": "CollectionPage",
         name: "Revision Bundles",
         url: "https://examrevizo.online/bundles",
-        description: "Premium GCSE revision bundles with predicted papers, mark schemes and checklists.",
+        description: "Premium GCSE revision bundles with practice papers, mark schemes and checklists.",
       }),
     }],
   }),
@@ -74,7 +74,7 @@ function BundlesPage() {
             Revision <span className="text-gradient">Bundles</span>
           </h1>
           <p className="text-muted-foreground mt-4">
-            Calm, premium revision packs hand-built by Revizo tutors. Predicted papers, mark schemes
+            Calm, premium revision packs hand-built by Revizo tutors. Practice papers, mark schemes
             and checklists, delivered as instant PDF downloads after payment.
           </p>
           <p className="text-xs text-muted-foreground mt-3 inline-flex items-center gap-1.5">

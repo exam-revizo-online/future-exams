@@ -7,7 +7,7 @@ export const Route = createFileRoute("/subjects")({
   head: () => ({
     meta: [
       { title: "Subjects, Revizo" },
-      { name: "description", content: "Browse every core UK GCSE, A-Level and BTEC subject on Revizo. Past papers, predicted papers, flashcards, quizzes and recommended tutors, filtered by your exam board." },
+      { name: "description", content: "Browse every core UK GCSE, A-Level and BTEC subject on Revizo. Past papers, practice papers, flashcards, quizzes and recommended tutors, filtered by your exam board." },
       { property: "og:title", content: "Subjects, Revizo" },
       { property: "og:description", content: "GCSE, A-Level and BTEC subject hub for UK students." },
       { property: "og:type", content: "website" },

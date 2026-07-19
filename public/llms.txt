@@ -1,14 +1,14 @@
 # Revizo
 
-> Revizo is a UK exam countdown and revision platform for GCSE, A-Level, BTEC and T-Level students — live countdowns, past papers, predicted papers, flashcards and grade boundaries.
+> Revizo is a UK exam countdown and revision platform for GCSE, A-Level, BTEC and T-Level students — live countdowns, past papers, practice papers, flashcards and grade boundaries.
 
 ## Pages
 
 - [Home](/): Live UK exam countdown and revision dashboard.
 - [Past Papers](/past-papers): Free official UK exam board past papers, mark schemes and examiner reports.
-- [Predicted Papers](/predicted): Premium predicted exam papers in official UK exam board style.
+- [Practice Papers](/predicted): Premium predicted exam papers in official UK exam board style.
 - [Exam Timetable](/timetable): Live UK exam timetable across GCSE, A-Level, BTEC and T-Level.
-- [Revision Bundles](/bundles): Premium GCSE revision bundles with predicted papers and mark schemes.
+- [Revision Bundles](/bundles): Premium GCSE revision bundles with practice papers and mark schemes.
 - [AI Flashcards](/flashcards): Generate exam-ready flashcards for any UK exam topic.
 - [Grade Boundaries](/grade-boundaries): Estimate your UK exam grade from your raw mark.
 - [YouTube Tutors](/tutors): Curated UK YouTube tutors by subject and exam board.
