@@ -63,7 +63,7 @@ const STUDY: NavItem[] = [
   { label: "Tutors", to: "/tutors", icon: GraduationCap, desc: "Find a tutor" },
 ];
 const SHOP: NavItem[] = [
-  { label: "Predicted Papers", to: "/predicted", icon: Layers, desc: "AI-crafted predicted papers" },
+  { label: "Practice Papers", to: "/predicted", icon: Layers, desc: "AI-crafted practice papers" },
   { label: "Bundles", to: "/bundles", icon: Package, desc: "Subject bundle deals" },
 ];
 const PROGRESS: NavItem[] = [

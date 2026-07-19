@@ -16,7 +16,7 @@ const SECTIONS = [
   { to: "/admin/users", label: "Users & roles", desc: "Manage accounts and grant roles.", icon: Users },
   { to: "/admin/papers", label: "Past papers", desc: "Create, edit and delete papers.", icon: FileText },
   { to: "/admin/bundles", label: "Bundles", desc: "Manage bundle catalogue & pricing.", icon: Package },
-  { to: "/admin/predicted", label: "Predicted papers", desc: "Publish predicted papers.", icon: Sparkles },
+  { to: "/admin/predicted", label: "Predicted papers", desc: "Publish practice papers.", icon: Sparkles },
   { to: "/admin/orders", label: "Orders & purchases", desc: "View every purchase.", icon: ShoppingBag },
   { to: "/admin/announcements", label: "Announcements", desc: "Featured content & posts.", icon: Megaphone },
   { to: "/admin/support-tickets", label: "Support tickets", desc: "Handle escalations.", icon: LifeBuoy },

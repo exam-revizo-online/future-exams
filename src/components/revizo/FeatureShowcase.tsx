@@ -175,9 +175,9 @@ const ROWS: Row[] = [
   { eyebrow: "EXAM PRACTICE", title: "Practise real exam-style questions.", desc: "Every question is tagged with subject, exam board and marks. Submit an answer and get structured feedback.", icon: ClipboardCheck, visual: <ExamPracticePreview /> },
   { eyebrow: "FLASHCARDS", title: "Flashcards that actually stick.", desc: "Tap to reveal, mark what you know, and let Revizo bring back weak topics until they're locked in.", icon: Layers, visual: <FlashcardsPreview /> },
   { eyebrow: "STREAKS & RANKS", title: "Show up daily. Watch it stack up.", desc: "Build a streak up to 365 days, earn XP, climb ranks from Starter to Revizo Legend, and see your weekly league position.", icon: Trophy, visual: <StreakRankPreview />, cta: { label: "See streak system", to: "/dashboard" } },
-  { eyebrow: "PREDICTED PAPERS", title: "AI-predicted papers for 2026.", desc: "Revizo-written practice papers in official exam board style. Secure unlock after purchase. Non-refundable.", icon: Sparkles, visual: <PredictedPreview />, cta: { label: "View predicted papers", to: "/predicted" } },
+  { eyebrow: "PRACTICE PAPERS", title: "AI-practice papers for 2026.", desc: "Revizo-written practice papers in official exam board style. Secure unlock after purchase. Non-refundable.", icon: Sparkles, visual: <PredictedPreview />, cta: { label: "View practice papers", to: "/predicted" } },
   { eyebrow: "PAST PAPERS", title: "Every official past paper, one search.", desc: "Filter by qualification, subject and exam board. Question papers, mark schemes and examiner reports where available.", icon: FileText, visual: <PastPapersPreview />, cta: { label: "Browse past papers", to: "/past-papers" } },
-  { eyebrow: "DASHBOARD", title: "Your revision, at a glance.", desc: "Progress by subject, upcoming exams, streaks, recommended tutors and every predicted paper you've unlocked.", icon: LayoutDashboard, visual: <DashboardPreview />, cta: { label: "Open dashboard", to: "/dashboard" } },
+  { eyebrow: "DASHBOARD", title: "Your revision, at a glance.", desc: "Progress by subject, upcoming exams, streaks, recommended tutors and every practice paper you've unlocked.", icon: LayoutDashboard, visual: <DashboardPreview />, cta: { label: "Open dashboard", to: "/dashboard" } },
 ];
 
 type ShowcaseKind = "all" | "ai-tools" | "progress";

@@ -22,11 +22,11 @@ export const PurchaseConfirmationEmail: React.FC<PurchaseConfirmationProps> = ({
   paperLabel,
   dashboardUrl = REVIZO_DASHBOARD_URL,
 }) => (
-  <RevizoEmailShell preview="Your Revizo predicted paper is ready to download.">
+  <RevizoEmailShell preview="Your Revizo practice paper is ready to download.">
     <RevizoBadge>Purchase confirmed</RevizoBadge>
     <RevizoHeading>Thanks for your order</RevizoHeading>
     <RevizoText>
-      Your Revizo predicted paper is now ready to download from your dashboard.
+      Your Revizo practice paper is now ready to download from your dashboard.
     </RevizoText>
     <RevizoInfoBox label="Paper" value={paperLabel} />
     <RevizoButton href={dashboardUrl}>Open My Dashboard</RevizoButton>

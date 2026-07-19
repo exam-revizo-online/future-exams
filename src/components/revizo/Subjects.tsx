@@ -13,7 +13,7 @@ export function Subjects() {
           Every core UK subject, one clean hub
         </h2>
         <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
-          Tap a subject to jump straight into past papers, predicted papers, flashcards,
+          Tap a subject to jump straight into past papers, practice papers, flashcards,
           quizzes and recommended tutors, filtered by your exam board.
         </p>
       </div>

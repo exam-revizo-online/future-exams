@@ -37,7 +37,7 @@ const variants: VariantContent[] = [
           If you're preparing for more than one paper, buying separately can add up.
         </RevizoText>
         <RevizoText>
-          Revizo bundles give you multiple predicted papers together so you can practise
+          Revizo bundles give you multiple practice papers together so you can practise
           more, stay organised, and get better value compared to buying each one
           individually.
         </RevizoText>
@@ -56,7 +56,7 @@ const variants: VariantContent[] = [
     body: () => (
       <>
         <RevizoText>
-          A single predicted paper can help. A bundle gives you a fuller practice
+          A single practice paper can help. A bundle gives you a fuller practice
           routine.
         </RevizoText>
         <RevizoText>
@@ -140,7 +140,7 @@ const variants: VariantContent[] = [
           minute.
         </RevizoText>
         <RevizoText>
-          A Revizo {subj(p)} bundle gives you multiple predicted papers so you can test
+          A Revizo {subj(p)} bundle gives you multiple practice papers so you can test
           yourself, improve timing, and spot weak areas before exam day.
         </RevizoText>
         <RevizoText>

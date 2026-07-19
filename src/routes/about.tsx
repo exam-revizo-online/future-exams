@@ -10,7 +10,7 @@ export const Route = createFileRoute("/about")({
       { title: "About Revizo, Built by students, for students" },
       { name: "description", content: "Revizo is an independent UK revision platform built to tell students exactly what to revise next. Here's who built it and why." },
       { property: "og:title", content: "About Revizo" },
-      { property: "og:description", content: "Why Revizo exists, who built it, and how our predicted papers actually work." },
+      { property: "og:description", content: "Why Revizo exists, who built it, and how our practice papers actually work." },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/about" }],
   }),

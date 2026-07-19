@@ -27,7 +27,7 @@ export const Route = createFileRoute("/thank-you")({
   head: () => ({
     meta: [
       { title: "Thank you, Revizo" },
-      { name: "description", content: "Your Revizo order is confirmed. Download your predicted papers and revision bundle PDFs instantly." },
+      { name: "description", content: "Your Revizo order is confirmed. Download your practice papers and revision bundle PDFs instantly." },
       { name: "robots", content: "noindex" },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/thank-you" }],
@@ -110,7 +110,7 @@ function ThankYouPage() {
               </h1>
               <p className="text-muted-foreground text-sm mt-0.5">
                 {status === "verifying" && "Verifying your payment with Stripe…"}
-                {status === "paid" && "Your predicted paper is unlocked and linked to your Revizo account."}
+                {status === "paid" && "Your practice paper is unlocked and linked to your Revizo account."}
                 {status === "pending" && "Payment received, still syncing."}
                 {status === "missing" && "We couldn't find this order."}
                 {status === "error" && "We hit a snag verifying your payment."}
@@ -146,7 +146,7 @@ function ThankYouPage() {
                   <Sparkles className="h-5 w-5 text-accent" />
                   <div>
                     <div className="font-semibold">{label}</div>
-                    <div className="text-xs text-muted-foreground">Custom Revizo Predicted Paper, not an official exam board paper.</div>
+                    <div className="text-xs text-muted-foreground">Custom Revizo Practice Paper, not an official exam board paper.</div>
                   </div>
                 </div>
               )}
@@ -189,7 +189,7 @@ function ThankYouPage() {
 
           <div className="mt-8 flex flex-wrap gap-2">
             <Button asChild className="bg-brand-gradient border-0 glow-blue"><ProtectedLink to="/dashboard">Open dashboard</ProtectedLink></Button>
-            <Button asChild variant="outline" className="glass border-border/60"><ProtectedLink to="/predicted">Browse more predicted papers</ProtectedLink></Button>
+            <Button asChild variant="outline" className="glass border-border/60"><ProtectedLink to="/predicted">Browse more practice papers</ProtectedLink></Button>
           </div>
         </div>
       </main>

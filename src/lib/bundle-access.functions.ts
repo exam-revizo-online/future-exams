@@ -110,7 +110,7 @@ export const getBundleItemDownloadUrl = createServerFn({ method: "POST" })
         // "Priority access" style items, no PDF to generate, return a marker
         if (/priority/i.test(item.title)) {
           throw new Error(
-            "This is an evergreen perk, there's no PDF to download. We'll email you the moment a new predicted paper is released."
+            "This is an evergreen perk, there's no PDF to download. We'll email you the moment a new practice paper is released."
           );
         }
       }

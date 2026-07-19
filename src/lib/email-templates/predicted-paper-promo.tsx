@@ -35,7 +35,7 @@ const variants: VariantContent[] = [
           Reading notes can help, but exam practice shows you what you actually know.
         </RevizoText>
         <RevizoText>
-          Revizo predicted papers are designed to help you practise realistic exam-style
+          Revizo practice papers are designed to help you practise realistic exam-style
           questions, improve your timing, and spot the topics you still need to work on.
         </RevizoText>
         <RevizoText>
@@ -44,7 +44,7 @@ const variants: VariantContent[] = [
         </RevizoText>
       </>
     ),
-    cta: "View Predicted Papers",
+    cta: "View Practice Papers",
     note: "Predicted papers are revision resources and do not guarantee exam questions or grades.",
   },
   {
@@ -67,7 +67,7 @@ const variants: VariantContent[] = [
         </RevizoText>
       </>
     ),
-    cta: "Get Predicted Papers",
+    cta: "Get Practice Papers",
     note: "Use alongside normal revision, past papers, and teacher guidance.",
   },
   {
@@ -76,10 +76,10 @@ const variants: VariantContent[] = [
     body: (
       <>
         <RevizoText>
-          The best time to use predicted papers is before you start panicking.
+          The best time to use practice papers is before you start panicking.
         </RevizoText>
         <RevizoText>
-          Revizo predicted papers help you practise realistic questions, improve exam
+          Revizo practice papers help you practise realistic questions, improve exam
           timing, find weak topics, revise with more structure, and feel more confident
           before the exam.
         </RevizoText>
@@ -104,7 +104,7 @@ const variants: VariantContent[] = [
           preparation.
         </RevizoText>
         <RevizoText>
-          Open Revizo and get a predicted paper that helps you practise properly before
+          Open Revizo and get a practice paper that helps you practise properly before
           exam day.
         </RevizoText>
       </>
@@ -125,7 +125,7 @@ const variants: VariantContent[] = [
           questions, and revise with more direction.
         </RevizoText>
         <RevizoText>
-          Instead of guessing what to focus on next, use a predicted paper to test
+          Instead of guessing what to focus on next, use a practice paper to test
           yourself and make your revision more targeted.
         </RevizoText>
       </>
@@ -142,7 +142,7 @@ const variants: VariantContent[] = [
           another.
         </RevizoText>
         <RevizoText>
-          Revizo predicted papers help you practise your timing, structure your answers,
+          Revizo practice papers help you practise your timing, structure your answers,
           and get used to exam-style pressure before the real exam.
         </RevizoText>
         <RevizoText>
@@ -163,7 +163,7 @@ const Email: React.FC<Props> = ({ variant = 0 }) => {
       <RevizoHeading>{v.heading}</RevizoHeading>
       {v.body}
       <RevizoText>
-        Revizo predicted papers are available at launch pricing to help students get
+        Revizo practice papers are available at launch pricing to help students get
         exam-style practice without overpaying.
       </RevizoText>
       <RevizoButton href={`${REVIZO_SITE_URL}/predicted`}>{v.cta}</RevizoButton>

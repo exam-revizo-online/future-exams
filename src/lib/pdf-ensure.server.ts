@@ -20,7 +20,7 @@ export async function ensurePdfForPurchase(opts: {
   if (row.status !== "paid") throw new Error("Payment not yet confirmed");
   if (row.pdf_path?.includes(`/${PDF_TEMPLATE_VERSION}/`)) return row.pdf_path;
 
-  const label = row.paper_label ?? "Revizo Predicted Paper";
+  const label = row.paper_label ?? "Revizo Practice Paper";
   const boardMatch = label.match(/\(([^)]+)\)/);
   const board = boardMatch?.[1]?.split(",")[0].trim() || "AQA";
   const subjectMatch = label.match(/^(?:GCSE|A-Level|AS-Level)\s+([^(), -]+)/i);

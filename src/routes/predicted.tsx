@@ -35,9 +35,9 @@ function getCheckoutEnvironment() {
 export const Route = createFileRoute("/predicted")({
   head: () => ({
     meta: [
-      { title: "Predicted Papers, Revizo" },
-      { name: "description", content: "Custom Revizo predicted papers written in official UK exam board style, GCSE & A-Level, secure checkout." },
-      { property: "og:title", content: "Predicted Papers, Revizo" },
+      { title: "Practice Papers, Revizo" },
+      { name: "description", content: "Custom Revizo practice papers written in official UK exam board style, GCSE & A-Level, secure checkout." },
+      { property: "og:title", content: "Practice Papers, Revizo" },
       { property: "og:description", content: "AI-crafted predicted exam papers in official UK exam board style, with secure guest or member checkout." },
       { property: "og:url", content: "https://examrevizo.online/predicted" },
     ],
@@ -106,7 +106,7 @@ function PredictedPage() {
         const res = await startCheckout({
           data: {
             productKey: selected.id,
-            paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}), Revizo Predicted Paper`,
+            paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}), Revizo Practice Paper`,
           },
         });
         if (res?.error) { setCheckoutError(res.error); toast.error(res.error); setLoading(false); return; }
@@ -116,7 +116,7 @@ function PredictedPage() {
         const res = await startGuestCheckout({
           data: {
             productKey: selected.id,
-            paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}), Revizo Predicted Paper`,
+            paperLabel: `${selected.qualification} ${selected.subject} (${selected.board}), Revizo Practice Paper`,
             guestId,
             email: email || undefined,
           },
@@ -148,7 +148,7 @@ function PredictedPage() {
           <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground mb-3">
             <Sparkles className="h-3.5 w-3.5 text-accent" /> Premium
           </div>
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Revizo Predicted Papers</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Revizo Practice Papers</h1>
           <p className="mt-2 text-muted-foreground">
             Custom Revizo papers written to match official AQA, Edexcel, OCR, WJEC, Eduqas and CCEA paper structure,
             assessment objectives and mark allocation. Not copied from official exam board papers.
@@ -162,7 +162,7 @@ function PredictedPage() {
               <div className="text-xs text-muted-foreground mt-0.5">
                 {guestLimitReached
                   ? "You've reached the guest purchase limit (3 papers). Create a free account to keep buying and save all your downloads."
-                  : `You can buy up to ${GUEST_PURCHASE_LIMIT} predicted papers without signing up, ${remaining} left on this device.`}
+                  : `You can buy up to ${GUEST_PURCHASE_LIMIT} practice papers without signing up, ${remaining} left on this device.`}
               </div>
             </div>
             <div className="flex gap-2 shrink-0">
@@ -201,7 +201,7 @@ function PredictedPage() {
         <div className="mt-8 glass rounded-2xl p-5 flex items-start gap-3 max-w-3xl">
           <ShieldCheck className="h-5 w-5 text-success shrink-0 mt-0.5" />
           <div className="text-sm text-muted-foreground">
-            <p><strong className="text-foreground">Authenticity & ethics.</strong> Revizo predicted papers are written by our team using the official board specification, mark schemes and past examiner reports as structural references only. They are never copied from real exam papers.</p>
+            <p><strong className="text-foreground">Authenticity & ethics.</strong> Revizo practice papers are written by our team using the official board specification, mark schemes and past examiner reports as structural references only. They are never copied from real exam papers.</p>
             <p className="mt-2"><strong className="text-foreground">Refund policy.</strong> All digital purchases are non-refundable once the paper, bundle, download or paid content has been accessed or delivered, except where required by law. Refunds may only be considered for duplicate payments, technical delivery failures, or cases where the purchased product was not provided.</p>
           </div>
         </div>
@@ -221,7 +221,7 @@ function PredictedPage() {
               <div className="glass rounded-xl p-4 flex items-start gap-3">
                 <UserPlus className="h-5 w-5 text-primary mt-0.5" />
                 <p className="text-sm text-muted-foreground">
-                  You've reached the guest purchase limit. Create a free account to continue buying predicted papers and keep all your downloads saved.
+                  You've reached the guest purchase limit. Create a free account to continue buying practice papers and keep all your downloads saved.
                 </p>
               </div>
               <DialogFooter>
@@ -235,7 +235,7 @@ function PredictedPage() {
             <>
               <div className="space-y-3 text-sm">
                 <div className="glass rounded-xl p-3 text-muted-foreground">
-                  You're buying a Custom Revizo Predicted Paper. {user
+                  You're buying a Custom Revizo Practice Paper. {user
                     ? "It will be linked to your account, with permanent re-download access from your dashboard."
                     : `You can complete this purchase as a guest. We'll show your download on the thank-you page${email ? " and email it" : ""}. You have ${remaining} guest purchases remaining on this device.`}
                 </div>

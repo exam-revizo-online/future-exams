@@ -164,7 +164,7 @@ function PrivacyPolicyPage() {
 
           <Section icon={CreditCard} title="Refunds on digital purchases">
             <p>
-              All digital purchases, including predicted papers, bundles and
+              All digital purchases, including practice papers, bundles and
               downloads, are non-refundable once the content has been
               accessed or delivered, except where required by law. We may
               still consider refunds for duplicate payments, verified

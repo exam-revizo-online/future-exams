@@ -92,7 +92,7 @@ export const UPDATES: UpdateEntry[] = [
     summary:
       "Revizo is still being improved with more revision tools, better tracking, and stronger support for UK students.",
     features: [
-      { icon: "✨", title: "More predicted papers", tag: "Coming soon" },
+      { icon: "✨", title: "More practice papers", tag: "Coming soon" },
       { icon: "🏫", title: "More subjects and exam boards", tag: "Coming soon" },
       { icon: "📊", title: "Better revision analytics", tag: "Coming soon" },
       { icon: "🔔", title: "Smarter reminders", tag: "Coming soon" },
@@ -132,7 +132,7 @@ export const UPDATES: UpdateEntry[] = [
     date: "Before 22 June 2026",
     status: "Improved",
     summary:
-      "Revizo already had core study tools before the latest homepage upgrade, including qualification selection, results countdowns, exam board support, past papers, predicted papers, and revision tools.",
+      "Revizo already had core study tools before the latest homepage upgrade, including qualification selection, results countdowns, exam board support, past papers, practice papers, and revision tools.",
     features: [
       { icon: "🎓", title: "Qualification cards" },
       { icon: "🎉", title: "Results day countdown" },
@@ -172,7 +172,7 @@ export const UPDATES: UpdateEntry[] = [
     features: [
       { icon: "✉️", title: "Branded emails from noreply@examrevizo.online" },
       { icon: "👋", title: "Welcome emails" },
-      { icon: "📰", title: "Weekly predicted paper promo emails" },
+      { icon: "📰", title: "Weekly practice paper promo emails" },
       { icon: "🔥", title: "Streak reminder emails" },
       { icon: "⏰", title: "Exam reminder emails" },
       { icon: "🗑️", title: "Account deletion confirmation emails" },
@@ -182,11 +182,11 @@ export const UPDATES: UpdateEntry[] = [
   },
   {
     id: "purchase-2026-05-30",
-    title: "Purchase & Predicted Paper Flow",
+    title: "Purchase & Practice Paper Flow",
     date: "30 May 2026",
     status: "Improved",
     summary:
-      "Work started on making predicted papers easier to buy, unlock, and access securely from a student account.",
+      "Work started on making practice papers easier to buy, unlock, and access securely from a student account.",
     features: [
       { icon: "💳", title: "Stripe checkout improvements" },
       { icon: "🧾", title: "Purchase history", tag: "In progress" },
@@ -203,7 +203,7 @@ export const UPDATES: UpdateEntry[] = [
     date: "20 May 2026",
     status: "New",
     summary:
-      "Revizo started as a UK revision and exam platform built around exam countdowns, past papers, predicted papers, premium resources, dashboards, and protected student tools.",
+      "Revizo started as a UK revision and exam platform built around exam countdowns, past papers, practice papers, premium resources, dashboards, and protected student tools.",
     features: [
       { icon: "🇬🇧", title: "UK revision platform foundation" },
       { icon: "⏳", title: "Exam countdowns" },

@@ -28,12 +28,12 @@ function PredictedPage() {
                   <td className="p-3">{String(r.year ?? "—")}</td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={3} className="p-6 text-center text-sm text-muted-foreground">No predicted papers yet.</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={3} className="p-6 text-center text-sm text-muted-foreground">No practice papers yet.</td></tr>}
             </tbody>
           </table>
         </div>
       )}
-      <p className="text-xs text-muted-foreground">As an admin you get complimentary download access to every predicted paper via the standard purchase view.</p>
+      <p className="text-xs text-muted-foreground">As an admin you get complimentary download access to every practice paper via the standard purchase view.</p>
     </div>
   );
 }

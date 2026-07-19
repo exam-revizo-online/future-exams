@@ -361,7 +361,7 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
     if (userEmail && !purchase.confirmation_email_sent) {
       const ok = await sendPurchaseConfirmationEmail({
         recipient: userEmail,
-        paperLabel: purchase.paper_label ?? "Revizo Predicted Paper",
+        paperLabel: purchase.paper_label ?? "Revizo Practice Paper",
       });
       emailStatus = ok ? "sent" : "failed";
       if (ok) {

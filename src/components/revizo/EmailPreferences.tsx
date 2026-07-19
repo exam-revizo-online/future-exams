@@ -124,7 +124,7 @@ export function EmailPreferencesCard() {
           icon={<Megaphone className="h-4 w-4" />}
           tone="accent"
           label="Marketing &amp; promo emails"
-          desc="Updates about new predicted papers and bundle deals. You can unsubscribe from any marketing email in one click."
+          desc="Updates about new practice papers and bundle deals. You can unsubscribe from any marketing email in one click."
           checked={prefs.marketing_opt_in}
           disabled={!prefs.app_emails_enabled}
           onChange={(v) => update({ marketing_opt_in: v })}

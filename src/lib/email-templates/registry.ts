@@ -39,7 +39,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
     displayName: 'Purchase confirmation',
     previewData: {
       recipient: 'student@example.com',
-      paperLabel: 'AQA GCSE Maths Predicted Paper 2026',
+      paperLabel: 'AQA GCSE Maths Practice Paper 2026',
       downloadUrl: 'https://examrevizo.online/dashboard',
       dashboardUrl: 'https://examrevizo.online/dashboard',
     },

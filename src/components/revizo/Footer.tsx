@@ -21,7 +21,7 @@ export function Footer() {
             <li><ProtectedLink to="/flashcards" className="hover:text-foreground">Flashcards</ProtectedLink></li>
             <li><ProtectedLink to="/revision-tracker" className="hover:text-foreground">Revision Tracker</ProtectedLink></li>
             <li><ProtectedLink to="/exam-progress" className="hover:text-foreground">Exam Progress</ProtectedLink></li>
-            <li><ProtectedLink to="/predicted" className="hover:text-foreground">Predicted Papers</ProtectedLink></li>
+            <li><ProtectedLink to="/predicted" className="hover:text-foreground">Practice Papers</ProtectedLink></li>
           </ul>
         </div>
         <div>

@@ -271,7 +271,7 @@ function OnboardingPage() {
             <Section step={4} total={total} title="A few quick questions" subtitle="This helps us recommend the right resources for you.">
               <div>
                 <div className="text-xs text-muted-foreground mb-2">Why did you choose Revizo?</div>
-                <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={120} className="glass border-border/60" placeholder="I want clearer countdowns and predicted papers…" />
+                <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={120} className="glass border-border/60" placeholder="I want clearer countdowns and practice papers…" />
               </div>
               <div>
                 <div className="text-xs text-muted-foreground mb-2">Where did you find Revizo?</div>

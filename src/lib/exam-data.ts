@@ -74,7 +74,7 @@ export const features = [
   { title: "Pomodoro Timer", desc: "Focus sessions with calm, distraction-free design.", icon: "🍅" },
   { title: "Progress Analytics", desc: "See streaks, hours and subject momentum.", icon: "📈" },
   { title: "Past Papers", desc: "Direct links to official AQA, Edexcel, OCR, WJEC, Eduqas, CCEA & SQA archives.", icon: "📄" },
-  { title: "Predicted Papers", desc: "Custom Revizo papers written in official board style.", icon: "🔮" },
+  { title: "Practice Papers", desc: "Custom Revizo papers written in official board style.", icon: "🔮" },
 ];
 
 export type PaperType = "Question Paper" | "Mark Scheme" | "Examiner Report";

@@ -90,7 +90,7 @@ export async function generatePaperSections(opts: {
   notes?: string;
 }): Promise<RevizoSection[]> {
   const userPrompt =
-    `Write a premium Revizo Predicted Paper for: ${opts.paperLabel}.
+    `Write a premium Revizo Practice Paper for: ${opts.paperLabel}.
 Subject: ${opts.subject}. Style: ${opts.examBoardStyle}-style.${opts.tier ? ` Tier: ${opts.tier}.` : ""}${opts.totalMarks ? ` Target total: ${opts.totalMarks} marks.` : ""}${opts.timeAllowed ? ` Time: ${opts.timeAllowed}.` : ""}
 Context: ${opts.notes ?? "Standard higher-tier exam."}
 
