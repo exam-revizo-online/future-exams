@@ -18,6 +18,23 @@ export type UpdateEntry = {
 // Newest first
 export const UPDATES: UpdateEntry[] = [
   {
+    id: "practice-papers-2026-07-19",
+    title: "Revizo Practice Papers, unified across every subject",
+    date: "19 July 2026",
+    status: "New",
+    summary:
+      "Predicted Papers are now Revizo Practice Papers. Every subject (Maths, English Language, Physics, Chemistry, Biology, Geography, Computer Science and History) uses the same premium generation system: official Revizo cover on page 1, the paper starts on page 2, subject-appropriate question mix, and a matching mark scheme.",
+    features: [
+      { icon: "📘", title: "Standardised 25-question / 80-mark structure for Maths and the sciences", tag: "New" },
+      { icon: "🖋️", title: "Realistic source, essay and level-based tasks for English Language and History", tag: "New" },
+      { icon: "🖼️", title: "Official Revizo subject cover forced as page 1 across every subject", tag: "Improved" },
+      { icon: "🧮", title: "Generous workspace boxes scaled to the mark value of each question", tag: "Improved" },
+      { icon: "🧾", title: "Mark scheme numbering mirrors the paper exactly, with level grids on essays", tag: "Improved" },
+      { icon: "🛒", title: "Checkout, receipts and dashboard copy now read 'Revizo Practice Papers'", tag: "Improved" },
+    ],
+  },
+
+  {
     id: "widget-consistency-2026-07-14",
     title: "Floating Widget Consistency",
     date: "14 July 2026",
