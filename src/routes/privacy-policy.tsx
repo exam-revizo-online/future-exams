@@ -121,7 +121,7 @@ function PrivacyPolicyPage() {
 
           <Section icon={CreditCard} title="Payments through Stripe">
             <p>
-              Predicted papers and bundles are processed through Stripe, a PCI
+              Practice papers and bundles are processed through Stripe, a PCI
               DSS Level 1 payment provider. Stripe handles your card details
               directly and shares only the minimum information back to Revizo
               needed to unlock your purchase (order ID, product, amount, and

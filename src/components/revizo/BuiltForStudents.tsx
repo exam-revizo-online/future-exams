@@ -8,7 +8,7 @@ const TIERS = [
     points: [
       "Foundation & Higher past papers",
       "AI flashcards by topic",
-      "Predicted 2026 papers",
+      "Practice papers for 2026",
       "Grade boundary estimator",
     ],
   },

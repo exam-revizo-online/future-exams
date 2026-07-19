@@ -55,7 +55,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-6 pb-6 text-[11px] text-muted-foreground leading-relaxed">
         Revizo is an independent revision platform and is not affiliated with, endorsed by, or sponsored by
         AQA, Pearson Edexcel, OCR, WJEC, Eduqas, Pearson BTEC or any exam board. Exam board names are used
-        solely to indicate the syllabus our content is aligned to. Predicted papers are Revizo-created
+        solely to indicate the syllabus our content is aligned to. Practice papers are Revizo-created
         resources written for revision practice only and are non-refundable once unlocked.
       </div>
 

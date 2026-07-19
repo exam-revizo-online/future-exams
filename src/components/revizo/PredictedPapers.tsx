@@ -11,9 +11,9 @@ export function PredictedPapers() {
         <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground mb-3">
           <Sparkles className="h-3.5 w-3.5 text-accent" /> Optional add-on
         </div>
-        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Predicted papers, if you want extra practice</h2>
+        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Practice papers, if you want extra practice</h2>
         <p className="mt-2 text-muted-foreground">
-          Everything else on Revizo is free. Predicted papers are an optional extra for students who want more exam-style practice, 
+          Everything else on Revizo is free. Practice papers are an optional extra for students who want more exam-style practice, 
           written to match official board structure, mark allocation and assessment objectives.
         </p>
       </div>

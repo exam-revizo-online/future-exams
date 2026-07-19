@@ -165,7 +165,7 @@ const DashboardPreview = () => (
     </div>
     <div className="glass-strong rounded-lg p-3">
       <div className="text-[10px] text-muted-foreground uppercase tracking-widest">Purchased</div>
-      <div className="text-sm font-medium mt-1">Predicted Maths Paper 1 · 2026</div>
+      <div className="text-sm font-medium mt-1">Practice Maths Paper 1 · 2026</div>
     </div>
   </div>
 );

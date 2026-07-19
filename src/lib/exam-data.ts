@@ -1,6 +1,6 @@
 // Revizo exam data, real curated UK exam content.
 // Past papers link to the official exam board archives.
-// Predicted papers are Revizo-created (see predictedPapers below + Stripe products).
+// Practice papers are Revizo-created (see predictedPapers below + Stripe products).
 
 export type ExamStatus = "live" | "awaiting" | "demo" | "admin";
 
@@ -235,7 +235,7 @@ export const pastPapers: PastPaper[] = [
     "https://filestore.aqa.org.uk/sample-papers-and-mark-schemes/2023/june/AQA-13501-MS-JUN23.PDF"),
 ];
 
-// Predicted papers, these IDs match the Stripe products in the payments dashboard.
+// Practice papers, these IDs match the Stripe products in the payments dashboard.
 export interface PredictedPaper {
   id: string;            // matches DB row id once seeded
   priceId: string;       // Stripe price_id for checkout

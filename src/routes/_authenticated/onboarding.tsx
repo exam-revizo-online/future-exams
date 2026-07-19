@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
 });
 
 const YEAR_GROUPS = ["Year 9", "Year 10", "Year 11", "Year 12", "Year 13", "University", "Other"];
-const PRIMARY_USE = ["Past papers", "Predicted papers", "Countdowns", "Revision help"];
+const PRIMARY_USE = ["Past papers", "Practice papers", "Countdowns", "Revision help"];
 const FREQUENCY = ["Every day", "A few times a week", "Once a week", "Closer to exams"];
 const REASONS = ["Recommendation from a friend", "Social media", "Search engine", "School / college", "Other"];
 

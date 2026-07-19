@@ -54,7 +54,7 @@ const DEFAULT_TASKS = [
   { label: "10-minute flashcard sprint", href: "/flashcards", time: "10 min" },
   { label: "Non-calculator practice", href: "/past-papers", time: "20 min" },
   { label: "Timed exam question", href: "/past-papers", time: "15 min" },
-  { label: "Predicted paper walkthrough", href: "/predicted", time: "30 min" },
+  { label: "Practice paper walkthrough", href: "/predicted", time: "30 min" },
 ];
 
 function pickTodayFocus(subjects: string[]) {
@@ -418,7 +418,7 @@ function Dashboard() {
             <QuickAction to="/past-papers" icon={Play} label="Start revising" />
             <QuickAction to="/flashcards" icon={Layers} label="Flashcards" />
             <QuickAction to="/past-papers" icon={FileText} label="Past papers" />
-            <QuickAction to="/predicted" icon={Sparkles} label="Predicted papers" />
+            <QuickAction to="/predicted" icon={Sparkles} label="Practice papers" />
             <QuickAction to="/dashboard" icon={MessageCircle} label="Ask EduOwl" />
           </div>
         </section>
@@ -510,7 +510,7 @@ function Dashboard() {
               <EduOwlEmpty
                 variant="inline"
                 title="No papers unlocked yet."
-                description="Predicted papers stay in your account forever after purchase, always available for re-download."
+                description="Practice papers stay in your account forever after purchase, always available for re-download."
                 action={
                   <Button asChild size="sm" className="bg-brand-gradient border-0">
                     <Link to="/predicted">Browse practice papers</Link>

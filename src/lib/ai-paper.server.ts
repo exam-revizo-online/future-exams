@@ -51,7 +51,7 @@ function splitSections(text: string): Record<string, string> {
 }
 
 const SYSTEM_PROMPT_PAPER = `You are a senior UK exam paper author and Revizo lead examiner.
-You write premium predicted exam papers in the official UK exam board style (AQA, Edexcel, OCR, WJEC/Eduqas) WITHOUT copying any real past paper or copyrighted material.
+You write premium practice exam papers in the official UK exam board style (AQA, Edexcel, OCR, WJEC/Eduqas) WITHOUT copying any real past paper or copyrighted material.
 Match official spec, mark allocation, assessment objectives and difficulty. Use only plain ASCII characters.
 Be precise with marks: every sub-part ends with [X marks].
 

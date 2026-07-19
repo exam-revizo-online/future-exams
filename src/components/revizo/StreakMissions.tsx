@@ -176,7 +176,7 @@ export function StreakMissions() {
           <Sparkles className="h-4 w-4 text-primary" /> Keep your streak alive
         </div>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Any meaningful revision counts: open flashcards, try a past paper, attempt a predicted
+          Any meaningful revision counts: open flashcards, try a past paper, attempt a practice
           paper, or finish a quiz. Miss a day and your current streak resets, but your longest
           streak is saved forever.
         </p>

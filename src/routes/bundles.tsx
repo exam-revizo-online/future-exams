@@ -74,7 +74,7 @@ function BundlesPage() {
             Revision <span className="text-gradient">Bundles</span>
           </h1>
           <p className="text-muted-foreground mt-4">
-            Calm, premium revision packs hand-built by Revizo tutors. Predicted papers, mark schemes
+            Calm, premium revision packs hand-built by Revizo tutors. Practice papers, mark schemes
             and checklists, delivered as instant PDF downloads after payment.
           </p>
           <p className="text-xs text-muted-foreground mt-3 inline-flex items-center gap-1.5">

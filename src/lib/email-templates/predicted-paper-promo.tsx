@@ -45,7 +45,7 @@ const variants: VariantContent[] = [
       </>
     ),
     cta: "View Practice Papers",
-    note: "Predicted papers are revision resources and do not guarantee exam questions or grades.",
+    note: "Practice papers are revision resources and do not guarantee exam questions or grades.",
   },
   {
     subject: "Feel more prepared before exam day",
@@ -57,7 +57,7 @@ const variants: VariantContent[] = [
           enough.
         </RevizoText>
         <RevizoText>
-          Predicted papers give you a clearer way to test yourself. You can practise
+          Practice papers give you a clearer way to test yourself. You can practise
           exam-style questions, check your weak areas, and build confidence before the
           real thing.
         </RevizoText>
@@ -110,7 +110,7 @@ const variants: VariantContent[] = [
       </>
     ),
     cta: "Test Myself",
-    note: "Predicted papers help with revision practice but do not guarantee exam content or results.",
+    note: "Practice papers help with revision practice but do not guarantee exam content or results.",
   },
   {
     subject: "Find your weak spots before the exam does",
@@ -121,7 +121,7 @@ const variants: VariantContent[] = [
           The real exam is not the place to discover what you forgot.
         </RevizoText>
         <RevizoText>
-          Predicted papers help you spot weak areas earlier, practise exam-style
+          Practice papers help you spot weak areas earlier, practise exam-style
           questions, and revise with more direction.
         </RevizoText>
         <RevizoText>
@@ -180,7 +180,7 @@ export const template = {
     const idx = Math.max(0, Math.min(variants.length - 1, data?.variant ?? 0));
     return variants[idx].subject;
   },
-  displayName: "Predicted paper promo",
+  displayName: "Practice paper promo",
   previewData: { firstName: "Alex", variant: 0, subject: "Biology" },
 } satisfies TemplateEntry;
 
