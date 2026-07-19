@@ -51,7 +51,7 @@ function AdminHome() {
             <Stat label="Users" value={stats.users} />
             <Stat label="Papers" value={stats.papers} />
             <Stat label="Bundles" value={stats.bundles} />
-            <Stat label="Predicted" value={stats.predicted} />
+            <Stat label="Practice" value={stats.predicted} />
             <Stat label="Purchases" value={stats.purchases} />
             <Stat label="Paid" value={stats.paidPurchases} />
             <Stat label="Tickets" value={stats.tickets} />
