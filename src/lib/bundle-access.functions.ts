@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 
 const BUCKET = "predicted-papers";
-const PDF_TEMPLATE_VERSION = "official-covers-v2";
+const PDF_TEMPLATE_VERSION = "practice-papers-v3";
 
 export type BundleUnlock = {
   purchaseId: string;

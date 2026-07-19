@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const BUCKET = "predicted-papers";
-const PDF_TEMPLATE_VERSION = "official-covers-v2";
+const PDF_TEMPLATE_VERSION = "practice-papers-v3";
 
 export async function ensurePdfForPurchase(opts: {
   purchaseId: string;
