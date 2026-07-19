@@ -80,6 +80,82 @@ FORMAT RULES (very important, the renderer parses these markers literally):
 === MOST LIKELY TOPICS ===
 === IF WRONG REVISE ===`;
 
+// Subject-specific structural briefs. Every subject is normalised to
+// ~25 tasks / 80 marks total, but the shape of those tasks matches the
+// realistic GCSE assessment style for that subject.
+function subjectBrief(subject: string): string {
+  const s = subject.toLowerCase();
+  if (/math/.test(s)) {
+    return `Mathematics: 25 questions, 80 marks total. Realistic GCSE progression, easier at the start and harder at the end.
+- Mix mark values: about 8 x 1-2 mark, 8 x 3-4 mark, 6 x 5-mark, 3 x 6-mark questions.
+- Include number, algebra, ratio & proportion, geometry, probability, statistics.
+- Add [FIGURE: ...] for any diagram, graph, shape, coordinate grid or bar chart.
+- Add [WORKSPACE h=NN] after EVERY question so the student can show working.
+- Total across all [X marks] tags must add to EXACTLY 80.`;
+  }
+  if (/physics|chem|bio|combined|science/.test(s)) {
+    const specific = /chem/.test(s)
+      ? "Include calculation (moles, concentration, yield), balancing equations, practical apparatus, data interpretation."
+      : /bio/.test(s)
+      ? "Include recall, data / graph interpretation, required practicals, extended-response 6-mark question, and application."
+      : /phys/.test(s)
+      ? "Include equations (state, rearrange, substitute), graph analysis, circuits, required practicals, and a 6-mark extended response."
+      : "Cover Biology, Chemistry and Physics content roughly evenly.";
+    return `${subject}: 25 questions, 80 marks total. Realistic GCSE Science assessment.
+- Question 1 must be 4 multiple-choice items (1 mark each) written as "A) ... B) ... C) ... D) ...".
+- Follow with short-answer, calculation, data-interpretation and practical-style questions.
+- Include ONE 6-mark extended-response question towards the end.
+- ${specific}
+- Add [FIGURE: ...] for apparatus, graphs, circuits, molecular structures, cells, food chains, maps etc.
+- Add [TABLE] blocks for any data table.
+- Add [WORKSPACE h=NN] after every written-answer part.
+- Total across all [X marks] tags must add to EXACTLY 80.`;
+  }
+  if (/geo/.test(s)) {
+    return `Geography: 25 tasks, 80 marks total. Realistic GCSE Geography paper.
+- Include Q1 (4 x 1-mark MCQs on map / atlas skills).
+- Include OS map skills, graph / photo interpretation, case-study recall, and a 9-mark evaluation.
+- Cover physical AND human geography.
+- Add [FIGURE: ...] for maps, cross-sections, climate graphs, photos.
+- Add [WORKSPACE h=NN] after each written part.
+- Total marks must sum to EXACTLY 80.`;
+  }
+  if (/computer|computing|cs\b/.test(s)) {
+    return `Computer Science: 25 questions, 80 marks total. Realistic GCSE Computer Science assessment.
+- Include Q1: 4 x 1-mark MCQs on hardware / software basics.
+- Mix short recall, binary / hex conversion, logic gates & truth tables, algorithm tracing, pseudocode writing, and one longer program-design question.
+- Add [FIGURE: ...] for logic circuits, network diagrams, flowcharts.
+- Add [TABLE] blocks for truth tables and trace tables.
+- Add [WORKSPACE h=NN] for every written part.
+- Total marks must sum to EXACTLY 80.`;
+  }
+  if (/history/.test(s)) {
+    return `History: About 80 marks total across the paper. Realistic GCSE History assessment.
+- Do NOT force 25 short questions. Use a realistic mix of task types:
+  * Source describe / infer (4 marks)
+  * Explain question (8-10 marks) with prompt bullets
+  * Compare / usefulness of sources (10-12 marks)
+  * Interpretation analysis (10-16 marks)
+  * Extended essay / evaluation (16-20 marks) with SPaG (up to 4 marks)
+- Use "Source A", "Source B" blocks with short realistic (fictional but plausible) extracts.
+- Add [FIGURE: ...] where a photo, poster, cartoon or map source would appear.
+- Add generous [WORKSPACE h=NN] for essays (h=320+).
+- Arrange from source-based tasks to extended essay.
+- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+  }
+  if (/english|language|literature/.test(s)) {
+    return `English Language: About 80 marks total. Realistic GCSE English Language paper.
+- Structure: Section A (Reading, ~40 marks) then Section B (Writing, ~40 marks). Include a [NEWPAGE] before Section B.
+- Before Section A, include a "Source" block with a short realistic (fictional) prose extract (~250 words).
+- Section A tasks: list four things from the source (4 marks), language analysis (8 marks), structural analysis (8 marks), evaluation with prompt statement (20 marks).
+- Section B tasks: ONE extended writing task chosen from two options (24 marks content + 16 marks technical accuracy = 40 marks).
+- Do NOT include a Formulae section; write "Not required for this paper." in FORMULAE.
+- Add [WORKSPACE h=340] for the long writing task and h=200+ for the 20-mark evaluation.
+- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+  }
+  return `${subject}: 25 questions, 80 marks total. Realistic GCSE / A-Level progression from easier to harder. Include diagrams, tables and workspace as appropriate. Total marks across [X marks] tags MUST equal 80.`;
+}
+
 export async function generatePaperSections(opts: {
   paperLabel: string;
   subject: string;
@@ -89,21 +165,25 @@ export async function generatePaperSections(opts: {
   timeAllowed?: string;
   notes?: string;
 }): Promise<RevizoSection[]> {
+  const brief = subjectBrief(opts.subject);
   const userPrompt =
     `Write a premium Revizo Practice Paper for: ${opts.paperLabel}.
-Subject: ${opts.subject}. Style: ${opts.examBoardStyle}-style.${opts.tier ? ` Tier: ${opts.tier}.` : ""}${opts.totalMarks ? ` Target total: ${opts.totalMarks} marks.` : ""}${opts.timeAllowed ? ` Time: ${opts.timeAllowed}.` : ""}
+Subject: ${opts.subject}. Style: ${opts.examBoardStyle}-style.${opts.tier ? ` Tier: ${opts.tier}.` : ""}${opts.timeAllowed ? ` Time: ${opts.timeAllowed}.` : ""}
 Context: ${opts.notes ?? "Standard higher-tier exam."}
 
-Produce exactly these sections in this exact order, each opened by the delimiter shown. Every section must feel like a real GCSE / A-Level exam board page: generous spacing, clean hierarchy, structured layouts, appropriate diagrams and working space.
+SUBJECT-SPECIFIC BRIEF (MUST FOLLOW EXACTLY):
+${brief}
+
+Produce exactly these sections in this exact order, each opened by the delimiter shown. Every section must feel like a real exam board page: generous spacing, clean hierarchy, structured layouts, diagrams and working space where a real paper would have them.
 
 === INSTRUCTIONS ===
-4-6 short bullet lines using "- " prefix (materials needed, answer all questions, show working, time available, total marks, calculator policy where relevant).
+4-6 short bullet lines using "- " prefix (materials needed, answer all questions, show working, time available, "The total mark for this paper is 80.", calculator policy where relevant).
 
 === FORMULAE ===
-6-12 lines of formulae or key facts, each on its own line. Layout each equation cleanly (e.g. "Area of trapezium = 0.5 * (a + b) * h"). For chemistry / physics, use plain text symbols like "H2O", "CO2", "F = m * a". If the subject genuinely needs no formulae page, write exactly: "Not required for this paper."
+6-12 lines of formulae or key facts, each on its own line. If the subject genuinely needs no formulae page, write exactly: "Not required for this paper."
 
 === QUESTIONS ===
-8 to 12 numbered questions totalling roughly the target marks. Strict format:
+Follow the SUBJECT-SPECIFIC BRIEF above for count, marks, task types and layout. Strict formatting:
 
 Question 1.
 a) Sub-part text [X marks]
@@ -114,14 +194,14 @@ b) Sub-part text [Y marks]
 Rules:
 - ALWAYS separate questions with a blank line.
 - ALWAYS separate sub-parts (a, b, c) with a blank line.
-- Include a [FIGURE: ...] placeholder wherever a diagram, graph, table, apparatus, molecular structure, circuit, map, or labelled illustration would appear on a real paper. If the question asks the student to LABEL, COMPLETE or INTERPRET a diagram, include the [FIGURE: ...] marker.
+- Include a [FIGURE: ...] placeholder wherever a diagram, graph, table, apparatus, molecular structure, circuit, map, photograph or labelled illustration would appear on a real paper.
 - Include a [TABLE] block for any data table.
-- Include a [WORKSPACE h=NN] after every part that needs written working (h roughly proportional to marks: 40 for 1-2 marks, 80 for 3-4 marks, 140 for 5-6 marks, 200+ for extended response).
-- Use [NEWPAGE] between long questions or before a question that has a full-page diagram, so nothing feels cramped.
-- Vary difficulty: short answer, structured, extended response.
+- Include a [WORKSPACE h=NN] after every part that needs written working. Scale h to marks: 40 (1-2 marks), 80 (3-4), 140 (5-6), 220 (7-9), 340+ (extended essay / long writing).
+- Use [NEWPAGE] between long questions or before a full-page diagram, so nothing is cramped.
+- Before writing, tally the marks in your head: the sum of every [X marks] tag MUST match the subject brief.
 
 === MARK SCHEME ===
-Start on a fresh page (put [NEWPAGE] as the first line). For each question, use structured layout, not paragraphs:
+Start on a fresh page (put [NEWPAGE] as the first line). Numbering MUST mirror the QUESTIONS section one-for-one. For each part, use structured layout, not paragraphs:
 
 Question 1
 a) Accepted answer   [X marks]
@@ -129,15 +209,15 @@ a) Accepted answer   [X marks]
    - A1 for <accuracy>
    - Alternative: <alt method> accepted.
 
-Use bullet lines and short table rows where they help (e.g. accepted values, marking points). Keep numbering aligned with the questions.
+For longer / essay-style questions, give a level-based mark grid (Level 1 / 2 / 3) with indicative content bullets. Marks per question MUST equal the paper.
 
 === COMMON MISTAKES ===
 [NEWPAGE]
-6-10 bullet lines (each starting "- ") naming specific exam-style mistakes students make on this topic and how to avoid them. Group under short bold-ish headings when relevant (write them as "TOPIC:" then bullets underneath).
+6-10 bullet lines (each starting "- ") naming specific exam-style mistakes students make and how to avoid them.
 
 === GRADE BOOSTER ===
 [NEWPAGE]
-6-10 bullet lines of concise grade-9 / A* technique tips specific to this subject and paper style. One idea per line.
+6-10 bullet lines of concise grade-9 / A* technique tips specific to this subject.
 
 === MOST LIKELY TOPICS ===
 [NEWPAGE]
@@ -145,7 +225,7 @@ A short paragraph plus 5-8 bullet lines naming the topics most likely to appear 
 
 === IF WRONG REVISE ===
 [NEWPAGE]
-For each major topic covered by the paper, one bullet line of the form: "- If you got Q2 wrong, revise: <specific topic>, try Corbett Maths / Save My Exams / BBC Bitesize equivalent."`;
+For each major topic covered by the paper, one bullet line: "- If you got Q2 wrong, revise: <specific topic>, try Corbett Maths / Save My Exams / BBC Bitesize equivalent."`;
 
   const raw = await callAI(SYSTEM_PROMPT_PAPER, userPrompt);
   const parsed = splitSections(raw);
