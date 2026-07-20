@@ -69,8 +69,9 @@ function drawSamplePage(
   subject: string,
   questions: { number: string; text: string; marks: number }[],
   pageNum: number,
+  rgb: typeof import("pdf-lib").rgb,
+  degrees: typeof import("pdf-lib").degrees,
 ) {
-  const { rgb, degrees } = require("pdf-lib") as typeof import("pdf-lib");
   const W = 595;
   const H = 842;
   const M = 60;
