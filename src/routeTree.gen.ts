@@ -60,6 +60,7 @@ import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/l
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as ApiPublicSamplePaperSubjectRouteImport } from './routes/api/public/sample-paper.$subject'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicCronSendScheduledEmailsRouteImport } from './routes/api/public/cron/send-scheduled-emails'
 
@@ -329,6 +330,12 @@ const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   path: '/lovable/email/auth/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSamplePaperSubjectRoute =
+  ApiPublicSamplePaperSubjectRouteImport.update({
+    id: '/api/public/sample-paper/$subject',
+    path: '/api/public/sample-paper/$subject',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -390,6 +397,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/sample-paper/$subject': typeof ApiPublicSamplePaperSubjectRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -443,6 +451,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/sample-paper/$subject': typeof ApiPublicSamplePaperSubjectRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -499,6 +508,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/sample-paper/$subject': typeof ApiPublicSamplePaperSubjectRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -555,6 +565,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
+    | '/api/public/sample-paper/$subject'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -608,6 +619,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
+    | '/api/public/sample-paper/$subject'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -663,6 +675,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
+    | '/api/public/sample-paper/$subject'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -703,6 +716,7 @@ export interface RootRouteChildren {
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicCronSendScheduledEmailsRoute: typeof ApiPublicCronSendScheduledEmailsRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
+  ApiPublicSamplePaperSubjectRoute: typeof ApiPublicSamplePaperSubjectRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -1069,6 +1083,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sample-paper/$subject': {
+      id: '/api/public/sample-paper/$subject'
+      path: '/api/public/sample-paper/$subject'
+      fullPath: '/api/public/sample-paper/$subject'
+      preLoaderRoute: typeof ApiPublicSamplePaperSubjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -1183,6 +1204,7 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicCronSendScheduledEmailsRoute: ApiPublicCronSendScheduledEmailsRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
+  ApiPublicSamplePaperSubjectRoute: ApiPublicSamplePaperSubjectRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
