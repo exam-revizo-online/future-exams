@@ -189,7 +189,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
 
     try {
       const stripe = createStripeClient(stripeMode);
-      const stripePrice = await stripe.prices.retrieve(priceId);
+      const stripePrice = await resolvePrice(stripe, priceId);
 
       if (!stripePrice.active) {
         return { error: "This product is currently unavailable." };
