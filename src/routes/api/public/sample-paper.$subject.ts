@@ -8,7 +8,8 @@ export const Route = createFileRoute("/api/public/sample-paper/$subject")({
     handlers: {
       GET: async ({ params }) => {
         const subject = decodeURIComponent(params.subject).slice(0, 64);
-        const { PDFDocument, StandardFonts, rgb, degrees } = await import("pdf-lib");
+        const pdfLib = await import("pdf-lib");
+        const { PDFDocument, StandardFonts, rgb, degrees } = pdfLib;
         const { getCoverBytes, resolveCoverKey } = await import("@/assets/paper-covers");
 
         const key = resolveCoverKey(subject);
