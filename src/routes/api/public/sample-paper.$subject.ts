@@ -45,10 +45,9 @@ export const Route = createFileRoute("/api/public/sample-paper/$subject")({
         }
 
         const bytes = await pdf.save();
-        return new Response(bytes, {
+        return new Response(new Blob([bytes as BlobPart], { type: "application/pdf" }), {
           status: 200,
           headers: {
-            "content-type": "application/pdf",
             "content-disposition": `inline; filename="revizo-${key}-sample.pdf"`,
             "cache-control": "public, max-age=3600",
             "x-robots-tag": "noindex",
