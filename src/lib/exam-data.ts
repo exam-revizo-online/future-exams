@@ -237,8 +237,8 @@ export const pastPapers: PastPaper[] = [
 
 // Practice papers, these IDs match the Stripe products in the payments dashboard.
 export interface PredictedPaper {
-  id: string;            // matches DB row id once seeded
-  priceId: string;       // Stripe price_id for checkout
+  id: string;
+  priceId: string;
   subject: string;
   qualification: string;
   board: string;
@@ -247,14 +247,46 @@ export interface PredictedPaper {
 }
 
 export const predictedPapers: PredictedPaper[] = [
-  { id: "predicted_gcse_maths_aqa", priceId: "predicted_gcse_maths_aqa_price", subject: "Mathematics", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Higher tier, 2 papers + mark schemes, written to match AQA 8300 spec coverage and difficulty." },
-  { id: "predicted_gcse_chem_ocr", priceId: "predicted_gcse_chem_ocr_price", subject: "Chemistry", qualification: "GCSE", board: "OCR-style", pricePence: 699, description: "Gateway A-style Paper 1 + mark scheme. Full topic coverage, examiner-style mark allocation." },
-  { id: "predicted_gcse_engli_aqa", priceId: "predicted_gcse_engli_aqa_price", subject: "English Literature", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Macbeth + 19th-century novel + poetry anthology. Indicative content + AO breakdown included." },
-  { id: "predicted_gcse_combsci_edx", priceId: "predicted_gcse_combsci_edx_price", subject: "Combined Science", qualification: "GCSE", board: "Edexcel-style", pricePence: 799, description: "Biology Paper 1 written in 1SC0 style with mark scheme + assessment objective coverage." },
+  { id: "predicted_gcse_maths_aqa", priceId: "predicted_gcse_maths_aqa_price", subject: "Mathematics", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Higher tier, full paper + mark scheme, written to match AQA 8300 spec coverage and difficulty." },
+  { id: "predicted_gcse_english_lang_aqa", priceId: "predicted_gcse_english_lang_aqa_price", subject: "English Language", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Reading + writing sections with extracts, language & structure analysis and extended writing." },
+  { id: "predicted_gcse_biology_aqa", priceId: "predicted_gcse_biology_aqa_price", subject: "Biology", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Paper 1 Higher, full topic coverage with required practicals and 6-mark extended response." },
+  { id: "predicted_gcse_chem_ocr", priceId: "predicted_gcse_chem_ocr_price", subject: "Chemistry", qualification: "GCSE", board: "OCR-style", pricePence: 699, description: "Gateway A-style Paper 1 + mark scheme with calculation, equation and practical questions." },
+  { id: "predicted_gcse_physics_aqa", priceId: "predicted_gcse_physics_aqa_price", subject: "Physics", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Paper 1 Higher covering energy, electricity, particle model, atomic structure with maths skills." },
+  { id: "predicted_gcse_geography_aqa", priceId: "predicted_gcse_geography_aqa_price", subject: "Geography", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Full paper with map skills, case studies, data interpretation and 9-mark extended response." },
+  { id: "predicted_gcse_cs_ocr", priceId: "predicted_gcse_cs_ocr_price", subject: "Computer Science", qualification: "GCSE", board: "OCR-style", pricePence: 699, description: "J277-style paper covering computer systems, networks, algorithms and programming theory." },
+  { id: "predicted_gcse_history_aqa", priceId: "predicted_gcse_history_aqa_price", subject: "History", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Source analysis, interpretation, explain, compare and essay-style evaluation questions." },
+  // Legacy entries kept so existing customer purchases still resolve; not shown on storefront.
+  { id: "predicted_gcse_engli_aqa", priceId: "predicted_gcse_engli_aqa_price", subject: "English Literature", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Macbeth + 19th-century novel + poetry anthology." },
+  { id: "predicted_gcse_combsci_edx", priceId: "predicted_gcse_combsci_edx_price", subject: "Combined Science", qualification: "GCSE", board: "Edexcel-style", pricePence: 799, description: "Biology Paper 1 written in 1SC0 style." },
   { id: "predicted_alevel_bio_edx", priceId: "predicted_alevel_bio_edx_price", subject: "Biology B", qualification: "A-Level", board: "Edexcel-style", pricePence: 999, description: "Paper 1 mirroring 9BN0 spec: long-answer + multiple choice + practical skills." },
-  { id: "predicted_alevel_phys_aqa", priceId: "predicted_alevel_phys_aqa_price", subject: "Physics", qualification: "A-Level", board: "AQA-style", pricePence: 999, description: "Paper 2 written in 7408 style. Includes Maths skills, required practicals and AO weighting." },
-  { id: "predicted_alevel_psych_aqa", priceId: "predicted_alevel_psych_aqa_price", subject: "Psychology", qualification: "A-Level", board: "AQA-style", pricePence: 999, description: "Paper 1 covering Social Influence, Memory, Attachment, Psychopathology with model answers." },
-  { id: "predicted_alevel_econ_edx", priceId: "predicted_alevel_econ_edx_price", subject: "Economics A", qualification: "A-Level", board: "Edexcel-style", pricePence: 999, description: "Paper 1 micro mirroring 9EC0 with 25-mark essays and data-response sections." },
+  { id: "predicted_alevel_phys_aqa", priceId: "predicted_alevel_phys_aqa_price", subject: "Physics", qualification: "A-Level", board: "AQA-style", pricePence: 999, description: "Paper 2 written in 7408 style." },
+  { id: "predicted_alevel_psych_aqa", priceId: "predicted_alevel_psych_aqa_price", subject: "Psychology", qualification: "A-Level", board: "AQA-style", pricePence: 999, description: "Paper 1 covering Social Influence, Memory, Attachment, Psychopathology." },
+  { id: "predicted_alevel_econ_edx", priceId: "predicted_alevel_econ_edx_price", subject: "Economics A", qualification: "A-Level", board: "Edexcel-style", pricePence: 999, description: "Paper 1 micro mirroring 9EC0." },
+];
+
+// Storefront config for the /predicted page.
+export interface GcseStorefrontCard {
+  productKey: string;
+  subject: string;
+  coverSubject: string; // used by resolveCoverKey
+  questions: number;
+  marks: number;
+  format: string;
+}
+
+export const gcseStorefront: GcseStorefrontCard[] = [
+  { productKey: "predicted_gcse_maths_aqa",        subject: "Mathematics",      coverSubject: "Mathematics",      questions: 25, marks: 80, format: "Higher, calculator" },
+  { productKey: "predicted_gcse_english_lang_aqa", subject: "English Language", coverSubject: "English",          questions: 8,  marks: 80, format: "Reading + writing" },
+  { productKey: "predicted_gcse_biology_aqa",      subject: "Biology",          coverSubject: "Biology",          questions: 25, marks: 80, format: "Paper 1 Higher" },
+  { productKey: "predicted_gcse_chem_ocr",         subject: "Chemistry",        coverSubject: "Chemistry",        questions: 25, marks: 80, format: "Gateway Higher" },
+  { productKey: "predicted_gcse_physics_aqa",      subject: "Physics",          coverSubject: "Physics",          questions: 25, marks: 80, format: "Paper 1 Higher" },
+  { productKey: "predicted_gcse_geography_aqa",    subject: "Geography",        coverSubject: "Geography",        questions: 25, marks: 80, format: "Full paper" },
+  { productKey: "predicted_gcse_cs_ocr",           subject: "Computer Science", coverSubject: "Computer Science", questions: 25, marks: 80, format: "J277-style" },
+  { productKey: "predicted_gcse_history_aqa",      subject: "History",          coverSubject: "History",          questions: 6,  marks: 80, format: "Source + essay" },
+];
+
+export const alevelComingSoon: string[] = [
+  "Mathematics", "Biology", "Chemistry", "Physics", "Psychology", "Economics",
 ];
 
 export const quotes = [
