@@ -42,7 +42,7 @@ export const Route = createFileRoute("/api/public/sample-paper/$subject")({
         const questionsBySubject = getSampleQuestions(key);
         for (let i = 0; i < 2; i++) {
           const page = pdf.addPage([W, H]);
-          drawSamplePage(page, font, bold, subject, questionsBySubject, i + 1);
+          drawSamplePage(page, font, bold, subject, questionsBySubject, i + 1, rgb, degrees);
         }
 
         const bytes = await pdf.save();
