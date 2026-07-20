@@ -61,7 +61,10 @@ export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST"
 
     try {
       const stripe = createStripeClient(stripeMode);
-      const stripePrice = await stripe.prices.retrieve(priceId);
+      const stripePrice = priceId.startsWith("price_")
+        ? await stripe.prices.retrieve(priceId)
+        : (await stripe.prices.list({ lookup_keys: [priceId], limit: 1 })).data[0];
+      if (!stripePrice) throw new Error(`No Stripe price found for ${priceId}`);
       if (!stripePrice.active) return { error: "This product is currently unavailable." };
 
       const productId = typeof stripePrice.product === "string" ? stripePrice.product : stripePrice.product.id;
