@@ -62,6 +62,10 @@ async function sendPurchaseConfirmationEmail(opts: {
   }
 }
 
+// Values may be either a concrete Stripe price id (starts with `price_`) or a
+// `lookup_key` for the price. The checkout handler resolves lookup keys via
+// `stripe.prices.list({ lookup_keys })` so newly-added products don't need a
+// manual code change once their price id syncs from sandbox to live.
 export const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>>> = {
   sandbox: {
     predicted_gcse_maths_aqa: "price_1TaDR071sGl4pt6BnCzspDWy",
@@ -72,6 +76,13 @@ export const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>
     predicted_alevel_phys_aqa: "price_1TaDQx71sGl4pt6B4DEuDmtk",
     predicted_alevel_psych_aqa: "price_1TaDQw71sGl4pt6BGJgw2u20",
     predicted_alevel_econ_edx: "price_1TaDQv71sGl4pt6B38AYOfKk",
+    // New GCSE products (resolved via lookup_key).
+    predicted_gcse_english_lang_aqa: "predicted_gcse_english_lang_aqa_price",
+    predicted_gcse_biology_aqa: "predicted_gcse_biology_aqa_price",
+    predicted_gcse_physics_aqa: "predicted_gcse_physics_aqa_price",
+    predicted_gcse_geography_aqa: "predicted_gcse_geography_aqa_price",
+    predicted_gcse_cs_ocr: "predicted_gcse_cs_ocr_price",
+    predicted_gcse_history_aqa: "predicted_gcse_history_aqa_price",
   },
   live: {
     predicted_gcse_maths_aqa: "price_1TZiPXGAumWtyUPNNaxTq9pK",
@@ -82,8 +93,24 @@ export const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>
     predicted_alevel_phys_aqa: "price_1TZiPWGAumWtyUPNxTPuBKdB",
     predicted_alevel_psych_aqa: "price_1TZiPXGAumWtyUPNy97dbnKk",
     predicted_alevel_econ_edx: "price_1TZiPaGAumWtyUPN44r7V0eT",
+    // New GCSE products (resolved via lookup_key at checkout time).
+    predicted_gcse_english_lang_aqa: "predicted_gcse_english_lang_aqa_price",
+    predicted_gcse_biology_aqa: "predicted_gcse_biology_aqa_price",
+    predicted_gcse_physics_aqa: "predicted_gcse_physics_aqa_price",
+    predicted_gcse_geography_aqa: "predicted_gcse_geography_aqa_price",
+    predicted_gcse_cs_ocr: "predicted_gcse_cs_ocr_price",
+    predicted_gcse_history_aqa: "predicted_gcse_history_aqa_price",
   },
 };
+
+async function resolvePrice(stripe: ReturnType<typeof createStripeClient>, keyOrId: string) {
+  if (keyOrId.startsWith("price_")) {
+    return await stripe.prices.retrieve(keyOrId);
+  }
+  const list = await stripe.prices.list({ lookup_keys: [keyOrId], limit: 1 });
+  if (!list.data.length) throw new Error(`No Stripe price found for lookup key "${keyOrId}".`);
+  return list.data[0];
+}
 
 const inputSchema = z.object({
   productKey: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/),
