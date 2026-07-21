@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
-import { Lock, ShieldCheck, Sparkles, Loader2, UserPlus, Eye, ShoppingCart, X, Clock } from "lucide-react";
+import { Lock, ShieldCheck, Sparkles, Loader2, UserPlus, Eye, ShoppingCart, X, Clock, Zap, Package } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import {
