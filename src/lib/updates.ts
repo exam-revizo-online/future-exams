@@ -18,6 +18,21 @@ export type UpdateEntry = {
 // Newest first
 export const UPDATES: UpdateEntry[] = [
   {
+    id: "gcse-full-pack-2026-07-21",
+    title: "GCSE Full Pack, Back to School storefront refresh",
+    date: "21 July 2026",
+    status: "New",
+    summary:
+      "The Revizo GCSE Full Pack is now our flagship bundle: all 8 GCSE Practice Papers and matching mark schemes for £19.99 in one purchase. The Bundles page has been simplified, the Practice Papers storefront now leads with a Back to School promotional banner, and the older per-subject bundles have been retired to keep the offer clean.",
+    features: [
+      { icon: "🎒", title: "Back to School promotional banner on the Practice Papers page", tag: "New" },
+      { icon: "📦", title: "Revizo GCSE Full Pack (£19.99) as the flagship bundle with a premium new cover", tag: "New" },
+      { icon: "🧹", title: "Retired the standalone GCSE Maths, Science and English bundles across the site", tag: "Improved" },
+      { icon: "🔒", title: "\"Other Bundles Coming Soon\" placeholders for upcoming A-Level and toolkit packs", tag: "Coming soon" },
+      { icon: "🛒", title: "Full Pack checkout unlocks all 8 subjects and mark schemes instantly on your account", tag: "Improved" },
+    ],
+  },
+  {
     id: "practice-papers-2026-07-19",
     title: "Revizo Practice Papers, unified across every subject",
     date: "19 July 2026",
