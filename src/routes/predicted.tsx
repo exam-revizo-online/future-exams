@@ -152,21 +152,48 @@ function PredictedPage() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <Navbar />
-      <main id="main-content" className="pt-28 pb-24 mx-auto max-w-7xl px-4 md:px-6">
+      <main id="main-content" className="pt-24 pb-24 mx-auto max-w-7xl px-4 md:px-6">
+        {/* Back to School promotional banner */}
+        <section className="relative overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/15 via-accent/10 to-background p-5 md:p-8">
+          <div className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-brand-gradient opacity-25 blur-3xl" aria-hidden />
+          <div className="absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-accent/30 opacity-25 blur-3xl" aria-hidden />
+          <div className="relative">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/40 backdrop-blur border border-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+              <Zap className="h-3 w-3 text-amber-300" /> Limited-Time Back to School Offer
+            </span>
+            <h1 className="mt-3 text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-[1.05]">
+              🎒 Back to School Sale
+            </h1>
+            <p className="mt-3 text-muted-foreground max-w-2xl text-sm md:text-base">
+              Start the school year with confidence using Revizo's professionally designed GCSE Practice Papers and matching mark schemes.
+              Save more with the <strong className="text-foreground">Revizo GCSE Full Pack</strong>, all 8 GCSE Practice Papers for just £19.99.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button asChild size="lg" className="bg-brand-gradient border-0 glow-blue">
+                <a href="#gcse-practice-papers"><ShoppingCart className="h-4 w-4 mr-2" /> Shop GCSE Practice Papers</a>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="glass border-border/60">
+                <Link to="/bundles"><Package className="h-4 w-4 mr-2" /> Get the GCSE Full Pack</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+
         {/* Hero */}
-        <div className="max-w-3xl">
+        <div className="mt-12 max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground mb-4">
             <Sparkles className="h-3.5 w-3.5 text-accent" /> Revizo Storefront
           </div>
-          <h1 className="text-4xl md:text-5xl font-semibold tracking-tight leading-[1.05]">
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight leading-[1.05]">
             Practice Papers built to feel like the real exam
-          </h1>
+          </h2>
           <p className="mt-4 text-muted-foreground text-base md:text-lg leading-relaxed">
             Custom Revizo papers written to match official AQA, Edexcel and OCR structure, mark
             allocation and assessment objectives. Preview a watermarked sample before you buy,
             then get the complete paper and mark scheme instantly.
           </p>
         </div>
+
 
         {!authLoading && !user && (
           <div className="mt-6 glass rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-3 justify-between border border-primary/20">
