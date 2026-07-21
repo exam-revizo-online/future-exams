@@ -213,7 +213,7 @@ function PredictedPage() {
         )}
 
         {/* GCSE section */}
-        <section className="mt-14">
+        <section id="gcse-practice-papers" className="mt-14 scroll-mt-24">
           <div className="flex items-end justify-between flex-wrap gap-3">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary border border-primary/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide">
