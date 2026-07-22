@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { verifyClerkSessionToken } from "@/integrations/clerk/server-auth.server";
 
 /**
  * EduOwl Text-to-Speech endpoint.
