@@ -8,7 +8,7 @@
  * Keep the copy warm, specific, and student-facing.
  */
 import type { ReactNode } from "react";
-import { EduOwl3D } from "@/components/revizo/EduOwl3D";
+import { AtlasIcon } from "@/components/atlas/AtlasIcon";
 
 type Props = {
   /** Short heading, a single line the owl "says". */
@@ -51,7 +51,9 @@ export function EduOwlEmpty({
           }}
           aria-hidden
         />
-        <EduOwl3D size={owlSize} />
+        <div className="flex items-center justify-center rounded-2xl bg-gradient-to-br from-[hsl(220_90%_35%)] via-[hsl(265_85%_45%)] to-[hsl(295_85%_45%)] shadow-lg" style={{ width: owlSize, height: owlSize }}>
+          <AtlasIcon size={Math.round(owlSize * 0.6)} />
+        </div>
       </div>
       <div className="min-w-0 flex-1">
         {/* Speech-bubble style line the owl "says". */}

@@ -15,7 +15,7 @@ const EduOwlPreview = () => (
     <div className="flex items-center gap-2">
       <div className="h-9 w-9 rounded-full bg-brand-gradient flex items-center justify-center text-lg">🦉</div>
       <div>
-        <div className="text-sm font-semibold">EduOwl</div>
+        <div className="text-sm font-semibold">Atlas</div>
         <div className="text-[10px] text-muted-foreground">Your revision buddy</div>
       </div>
     </div>

@@ -1,0 +1,744 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
+import { useServerFn } from "@tanstack/react-start";
+import { X, Send, Loader2, Sparkles, LifeBuoy, MessageSquarePlus, ChevronRight } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+
+import { AtlasIcon } from "./AtlasIcon";
+import { useAuth } from "@/hooks/use-auth";
+import { ATLAS_GUEST_AI_LIMIT, getGuestAiCount, guestRemaining, incrementGuestAiCount } from "@/lib/atlas/guest-limit";
+import { escalateSupportTicket } from "@/lib/support-tickets.functions";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+
+type Role = "user" | "assistant";
+type Msg = { role: Role; content: string; id: string };
+type Tab = "ai" | "support";
+
+const AI_STORAGE = "atlas.ai.msgs";
+const SUPPORT_STORAGE = "atlas.support.msgs";
+
+const QUICK_PROMPTS = [
+  { label: "Recommend a practice paper", sub: "Find the best paper for you", prompt: "Which Revizo practice paper should I try next? I want targeted GCSE revision." },
+  { label: "Explain a GCSE topic", sub: "Get simple explanations", prompt: "Explain a GCSE topic to me. Ask which subject and topic first, then break it down clearly with an example." },
+  { label: "Help me navigate the platform", sub: "Find features and resources", prompt: "Give me a quick tour of Revizo — what should I use first?" },
+  { label: "I have a different question", sub: "Ask me anything", prompt: "" },
+];
+
+const SUPPORT_CATEGORIES: { id: "account" | "payment" | "technical" | "purchase_access" | "other"; label: string }[] = [
+  { id: "account", label: "Account / Login" },
+  { id: "payment", label: "Payment / Refund" },
+  { id: "purchase_access", label: "Access to a Practice Paper" },
+  { id: "technical", label: "Technical bug" },
+  { id: "other", label: "Something else" },
+];
+
+const FAQ_ITEMS = [
+  {
+    q: "How do I buy a practice paper?",
+    a: "Head to **Practice Papers**, pick a subject, and click **Buy**. You can pay as a guest or signed in — you'll get a download link straight after payment.",
+  },
+  {
+    q: "Where do I find papers I've bought?",
+    a: "Sign in and open **My Purchases**. Every paper you've bought (and every future one in a bundle) shows up there.",
+  },
+  {
+    q: "Do you offer refunds?",
+    a: "Practice Papers are digital downloads, so we don't offer refunds once accessed. If something's wrong with a paper, contact support in the tab above and we'll sort it.",
+  },
+  {
+    q: "Which exam boards do you cover?",
+    a: "AQA, Edexcel, OCR, WJEC/Eduqas, CCEA, Cambridge and SQA across GCSE, with A-Level coming soon.",
+  },
+];
+
+function uid() {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+function loadMsgs(key: string): Msg[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(-40) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveMsgs(key: string, msgs: Msg[]) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(msgs.slice(-40)));
+  } catch {
+    // ignore
+  }
+}
+
+export function AtlasWidget() {
+  const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>("ai");
+  const { user } = useAuth();
+  const { getToken, isLoaded } = useClerkAuth();
+
+  // AI chat state
+  const [aiMsgs, setAiMsgs] = useState<Msg[]>(() => loadMsgs(AI_STORAGE));
+  const [aiStreaming, setAiStreaming] = useState(false);
+  const [aiConvId, setAiConvId] = useState<string | null>(null);
+  const [guestBlocked, setGuestBlocked] = useState(false);
+
+  // Support state
+  const [supportMsgs, setSupportMsgs] = useState<Msg[]>(() => loadMsgs(SUPPORT_STORAGE));
+  const [showEscalate, setShowEscalate] = useState(false);
+  const [escalating, setEscalating] = useState(false);
+  const [supportForm, setSupportForm] = useState({
+    name: "",
+    email: "",
+    category: "other" as (typeof SUPPORT_CATEGORIES)[number]["id"],
+    detail: "",
+  });
+  const [escalationSuccess, setEscalationSuccess] = useState<string | null>(null);
+
+  const [input, setInput] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const escalate = useServerFn(escalateSupportTicket);
+
+  // Guest limit check
+  useEffect(() => {
+    if (!user) setGuestBlocked(getGuestAiCount() >= ATLAS_GUEST_AI_LIMIT);
+    else setGuestBlocked(false);
+  }, [user, aiMsgs.length]);
+
+  // Persist messages
+  useEffect(() => {
+    saveMsgs(AI_STORAGE, aiMsgs);
+  }, [aiMsgs]);
+  useEffect(() => {
+    saveMsgs(SUPPORT_STORAGE, supportMsgs);
+  }, [supportMsgs]);
+
+  // Prefill support form when signed in
+  useEffect(() => {
+    if (user) {
+      setSupportForm((f) => ({
+        ...f,
+        name: f.name || user.user_metadata.display_name || "",
+        email: f.email || user.email || "",
+      }));
+    }
+  }, [user]);
+
+  // Auto-scroll
+  useEffect(() => {
+    if (!listRef.current) return;
+    listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, [aiMsgs, supportMsgs, tab, open, aiStreaming]);
+
+  // Focus input on open / tab change
+  useEffect(() => {
+    if (open) setTimeout(() => inputRef.current?.focus(), 60);
+  }, [open, tab, showEscalate]);
+
+  const canSend = input.trim().length > 0 && !aiStreaming && (tab !== "ai" || !guestBlocked);
+
+  async function sendAi() {
+    const content = input.trim();
+    if (!content) return;
+    if (!user && getGuestAiCount() >= ATLAS_GUEST_AI_LIMIT) {
+      setGuestBlocked(true);
+      return;
+    }
+
+    const userMsg: Msg = { id: uid(), role: "user", content };
+    const nextMsgs = [...aiMsgs, userMsg];
+    setAiMsgs(nextMsgs);
+    setInput("");
+    setAiStreaming(true);
+
+    let token: string | null = null;
+    if (user && isLoaded) {
+      try {
+        token = await getToken();
+      } catch {
+        token = null;
+      }
+    }
+
+    try {
+      const historyPayload = nextMsgs.slice(0, -1).slice(-16).map((m) => ({ role: m.role, content: m.content }));
+      const res = await fetch("/api/atlas/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          content,
+          conversationId: aiConvId,
+          history: user ? undefined : historyPayload,
+        }),
+      });
+
+      if (!res.ok || !res.body) {
+        const msg = await res.text().catch(() => "");
+        setAiMsgs((m) => [...m, { id: uid(), role: "assistant", content: msg || "Atlas is offline. Try again in a moment." }]);
+        return;
+      }
+
+      // Count the guest message.
+      if (!user) {
+        const next = incrementGuestAiCount();
+        if (next >= ATLAS_GUEST_AI_LIMIT) setGuestBlocked(true);
+      }
+
+      const assistantId = uid();
+      setAiMsgs((m) => [...m, { id: assistantId, role: "assistant", content: "" }]);
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let idx: number;
+        while ((idx = buffer.indexOf("\n")) !== -1) {
+          const raw = buffer.slice(0, idx).trim();
+          buffer = buffer.slice(idx + 1);
+          if (!raw) continue;
+          try {
+            const evt = JSON.parse(raw);
+            if (evt.type === "meta" && evt.conversationId) {
+              setAiConvId(evt.conversationId);
+            } else if (evt.type === "delta" && typeof evt.text === "string") {
+              setAiMsgs((m) => m.map((x) => (x.id === assistantId ? { ...x, content: x.content + evt.text } : x)));
+            }
+          } catch {
+            // ignore
+          }
+        }
+      }
+    } catch (e) {
+      console.error("[atlas] chat error", e);
+      setAiMsgs((m) => [...m, { id: uid(), role: "assistant", content: "Something went wrong. Please try again." }]);
+    } finally {
+      setAiStreaming(false);
+    }
+  }
+
+  function sendSupport() {
+    const content = input.trim();
+    if (!content) return;
+    const userMsg: Msg = { id: uid(), role: "user", content };
+    setSupportMsgs((m) => [...m, userMsg]);
+    setInput("");
+    // Simple canned assistant reply — the real workflow is escalation.
+    setTimeout(() => {
+      const acknowledgement: Msg = {
+        id: uid(),
+        role: "assistant",
+        content:
+          "Thanks — I've noted that down. If you'd like a member of our team to reply by email, tap **Escalate to our team** below and I'll pass everything on.",
+      };
+      setSupportMsgs((m) => [...m, acknowledgement]);
+    }, 500);
+  }
+
+  function handleSend() {
+    if (tab === "ai") void sendAi();
+    else sendSupport();
+  }
+
+  function newChat() {
+    if (tab === "ai") {
+      setAiMsgs([]);
+      setAiConvId(null);
+    } else {
+      setSupportMsgs([]);
+      setShowEscalate(false);
+      setEscalationSuccess(null);
+    }
+    setInput("");
+    setTimeout(() => inputRef.current?.focus(), 40);
+  }
+
+  async function submitEscalation() {
+    const email = supportForm.email.trim();
+    if (!email || !supportForm.detail.trim()) {
+      toast.error("Add your email and a short description so our team can help.");
+      return;
+    }
+    setEscalating(true);
+    try {
+      const transcript = [...aiMsgs, ...supportMsgs]
+        .slice(-20)
+        .map((m) => ({ role: m.role, content: m.content.slice(0, 3800) }));
+
+      const summary = supportForm.detail.trim();
+      const contextLine = supportForm.name ? `From: ${supportForm.name} <${email}>` : `From: ${email}`;
+      const fullSummary = `${contextLine}\n\n${summary}`;
+
+      const result = await escalate({
+        data: {
+          category: supportForm.category,
+          summary: fullSummary,
+          userEmail: email,
+          transcript,
+          pageUrl: typeof window !== "undefined" ? window.location.href : null,
+          userAgent: typeof navigator !== "undefined" ? navigator.userAgent : null,
+        },
+      });
+      setEscalationSuccess(result.ticketId);
+      setShowEscalate(false);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "We couldn't submit that. Try again shortly.";
+      toast.error(msg);
+    } finally {
+      setEscalating(false);
+    }
+  }
+
+  const activeMsgs = tab === "ai" ? aiMsgs : supportMsgs;
+  const showAiEmpty = tab === "ai" && aiMsgs.length === 0;
+  const showSupportEmpty = tab === "support" && supportMsgs.length === 0 && !escalationSuccess;
+  const remaining = user ? Infinity : guestRemaining();
+
+  return (
+    <>
+      {/* Launcher */}
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Open Atlas"
+          className="fixed bottom-5 right-5 z-[60] group flex items-center gap-2 rounded-full border border-border/60 bg-card/90 pl-2 pr-4 py-2 shadow-2xl backdrop-blur-xl transition-all hover:scale-105 hover:shadow-primary/20"
+        >
+          <span className="relative inline-flex items-center justify-center h-9 w-9 rounded-full bg-gradient-to-br from-[hsl(220_90%_35%)] via-[hsl(265_85%_45%)] to-[hsl(295_85%_45%)] shadow-lg">
+            <AtlasIcon size={22} className="text-white" />
+            <span className="absolute inset-0 rounded-full bg-primary/40 blur-xl opacity-60 -z-10" />
+          </span>
+          <span className="text-sm font-semibold text-foreground">Atlas</span>
+        </button>
+      )}
+
+      {/* Panel */}
+      {open && (
+        <div
+          className={cn(
+            "fixed z-[70] flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/95 shadow-2xl backdrop-blur-xl",
+            "inset-x-3 bottom-3 top-3 sm:inset-auto sm:bottom-5 sm:right-5 sm:top-auto sm:h-[640px] sm:w-[420px]",
+          )}
+          role="dialog"
+          aria-label="Atlas assistant"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-gradient-to-b from-background/60 to-transparent px-4 py-3">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[hsl(220_90%_35%)] via-[hsl(265_85%_45%)] to-[hsl(295_85%_45%)] shadow-lg">
+                <AtlasIcon size={24} />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold leading-tight text-foreground">Atlas</h2>
+                <p className="text-xs text-muted-foreground">Your all-in-one assistant for Revizo.</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={newChat}
+                aria-label="New chat"
+                title="New chat"
+                className="rounded-md p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+              >
+                <MessageSquarePlus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close Atlas"
+                className="rounded-md p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Tabs */}
+          <div className="px-4 pt-3">
+            <div className="grid grid-cols-2 gap-1 rounded-xl border border-border/60 bg-background/60 p-1">
+              <TabButton active={tab === "ai"} onClick={() => setTab("ai")} icon={<Sparkles className="h-4 w-4" />} label="Atlas AI" />
+              <TabButton active={tab === "support"} onClick={() => setTab("support")} icon={<LifeBuoy className="h-4 w-4" />} label="Support" />
+            </div>
+          </div>
+
+          {/* Message list */}
+          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            {showAiEmpty && (
+              <AiEmptyState
+                onQuick={(prompt) => {
+                  if (prompt) {
+                    setInput(prompt);
+                    setTimeout(() => inputRef.current?.focus(), 40);
+                  } else {
+                    inputRef.current?.focus();
+                  }
+                }}
+                signedIn={!!user}
+                remaining={remaining}
+              />
+            )}
+
+            {showSupportEmpty && (
+              <SupportEmptyState
+                onCategory={(id) => {
+                  setSupportForm((f) => ({ ...f, category: id }));
+                  const cat = SUPPORT_CATEGORIES.find((c) => c.id === id);
+                  const intro: Msg = {
+                    id: uid(),
+                    role: "assistant",
+                    content: `Got it — let's sort out **${cat?.label ?? "your issue"}**. Tell me what's happening in a couple of sentences and I'll take it from there. If we can't fix it in chat I'll escalate straight to the Revizo team.`,
+                  };
+                  setSupportMsgs([intro]);
+                }}
+              />
+            )}
+
+            {activeMsgs.map((m) => (
+              <MessageBubble key={m.id} msg={m} />
+            ))}
+
+            {aiStreaming && tab === "ai" && (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                Atlas is thinking…
+              </div>
+            )}
+
+            {tab === "ai" && guestBlocked && !user && (
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+                <p className="font-semibold text-foreground">You've hit your free Atlas AI limit.</p>
+                <p className="mt-1 text-muted-foreground">
+                  Create a free Revizo account to keep chatting, save your conversation, and get personalised revision help.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <a
+                    href="/sign-up"
+                    className="inline-flex items-center rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow hover:bg-primary/90"
+                  >
+                    Create free account
+                  </a>
+                  <a
+                    href="/sign-in"
+                    className="inline-flex items-center rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent"
+                  >
+                    Sign in
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {tab === "ai" && showAiEmpty && (
+              <FaqAccordion />
+            )}
+
+            {tab === "support" && supportMsgs.length > 0 && !escalationSuccess && (
+              <button
+                type="button"
+                onClick={() => setShowEscalate(true)}
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/15"
+              >
+                <LifeBuoy className="h-4 w-4" /> Escalate to our team
+              </button>
+            )}
+
+            {escalationSuccess && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm">
+                <p className="font-semibold text-foreground">
+                  Your support request has been submitted successfully.
+                </p>
+                <p className="mt-1 text-muted-foreground">
+                  Atlas has forwarded your issue to our support team. Reference: <span className="font-mono">{escalationSuccess}</span>. We'll reply by email within 1–5 hours.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Escalation form overlay */}
+          {showEscalate && (
+            <div className="absolute inset-0 z-10 flex flex-col overflow-hidden rounded-2xl bg-card/98 backdrop-blur">
+              <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
+                <h3 className="text-sm font-semibold text-foreground">Escalate to Revizo Support</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowEscalate(false)}
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label="Close escalation form"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+                <p className="text-xs text-muted-foreground">
+                  We'll email you within 1–5 hours. Your full Atlas conversation and account details are attached automatically.
+                </p>
+                <Field
+                  label="Your name"
+                  value={supportForm.name}
+                  onChange={(v) => setSupportForm({ ...supportForm, name: v })}
+                  placeholder="Alex Taylor"
+                />
+                <Field
+                  label="Email address"
+                  type="email"
+                  required
+                  value={supportForm.email}
+                  onChange={(v) => setSupportForm({ ...supportForm, email: v })}
+                  placeholder="you@example.com"
+                />
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-foreground">Category</label>
+                  <select
+                    value={supportForm.category}
+                    onChange={(e) => setSupportForm({ ...supportForm, category: e.target.value as typeof supportForm.category })}
+                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                  >
+                    {SUPPORT_CATEGORIES.map((c) => (
+                      <option key={c.id} value={c.id}>{c.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-foreground">Describe the issue</label>
+                  <textarea
+                    value={supportForm.detail}
+                    onChange={(e) => setSupportForm({ ...supportForm, detail: e.target.value })}
+                    rows={5}
+                    placeholder="Tell us what happened, when, and what you've already tried."
+                    className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div className="border-t border-border/60 px-4 py-3">
+                <button
+                  type="button"
+                  disabled={escalating}
+                  onClick={() => void submitEscalation()}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow hover:bg-primary/90 disabled:opacity-60"
+                >
+                  {escalating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  Submit to Revizo Support
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Composer */}
+          {!showEscalate && (
+            <div className="border-t border-border/60 px-3 py-3">
+              <div className="flex items-end gap-2 rounded-2xl border border-border/60 bg-background/80 px-3 py-2 focus-within:border-primary/60">
+                <textarea
+                  ref={inputRef}
+                  rows={1}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      if (canSend) handleSend();
+                    }
+                  }}
+                  placeholder={tab === "ai" ? (guestBlocked ? "Sign up to keep chatting…" : "Ask Atlas anything…") : "Describe what's happening…"}
+                  disabled={tab === "ai" && guestBlocked}
+                  className="max-h-32 min-h-[24px] flex-1 resize-none bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed"
+                />
+                <button
+                  type="button"
+                  onClick={handleSend}
+                  disabled={!canSend}
+                  aria-label="Send"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-[hsl(285_85%_60%)] text-primary-foreground shadow transition disabled:opacity-40"
+                >
+                  {aiStreaming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                </button>
+              </div>
+              <p className="mt-2 text-center text-[10px] text-muted-foreground">
+                {tab === "ai"
+                  ? user
+                    ? "Atlas can make mistakes. Please double-check important information."
+                    : `${remaining} free messages left · Sign in for unlimited chats`
+                  : "Support chat is free and unlimited, for guests and members alike."}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+function TabButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition",
+        active
+          ? "bg-gradient-to-br from-primary to-[hsl(285_85%_60%)] text-primary-foreground shadow"
+          : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {icon}
+      {label}
+    </button>
+  );
+}
+
+function MessageBubble({ msg }: { msg: Msg }) {
+  const isUser = msg.role === "user";
+  return (
+    <div className={cn("flex", isUser ? "justify-end" : "justify-start")}>
+      {!isUser && (
+        <div className="mr-2 mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[hsl(220_90%_35%)] to-[hsl(285_85%_45%)]">
+          <AtlasIcon size={16} />
+        </div>
+      )}
+      <div
+        className={cn(
+          "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed",
+          isUser
+            ? "bg-primary text-primary-foreground"
+            : "bg-muted/60 text-foreground",
+        )}
+      >
+        {isUser ? (
+          <p className="whitespace-pre-wrap">{msg.content}</p>
+        ) : (
+          <div className="prose prose-sm dark:prose-invert prose-p:my-1.5 prose-headings:mt-2 prose-headings:mb-1 prose-ul:my-1.5 prose-code:text-xs max-w-none">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content || "…"}</ReactMarkdown>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AiEmptyState({ onQuick, signedIn, remaining }: { onQuick: (prompt: string) => void; signedIn: boolean; remaining: number }) {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-start gap-2">
+        <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[hsl(220_90%_35%)] to-[hsl(285_85%_45%)]">
+          <AtlasIcon size={18} />
+        </div>
+        <div className="rounded-2xl bg-muted/60 px-3.5 py-2 text-sm text-foreground">
+          <p>Hi! I'm Atlas 👋</p>
+          <p className="mt-0.5">How can I help you today?</p>
+          {!signedIn && (
+            <p className="mt-1 text-xs text-muted-foreground">You have {remaining} free messages to try me out.</p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {QUICK_PROMPTS.map((q) => (
+          <button
+            key={q.label}
+            type="button"
+            onClick={() => onQuick(q.prompt)}
+            className="group flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-background/60 px-3 py-2.5 text-left transition hover:border-primary/40 hover:bg-primary/5"
+          >
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-foreground">{q.label}</p>
+              <p className="truncate text-xs text-muted-foreground">{q.sub}</p>
+            </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SupportEmptyState({ onCategory }: { onCategory: (id: (typeof SUPPORT_CATEGORIES)[number]["id"]) => void }) {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-start gap-2">
+        <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[hsl(220_90%_35%)] to-[hsl(285_85%_45%)]">
+          <AtlasIcon size={18} />
+        </div>
+        <div className="rounded-2xl bg-muted/60 px-3.5 py-2 text-sm text-foreground">
+          <p>Hi, I'm Atlas — here to help. What do you need a hand with?</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-2">
+        {SUPPORT_CATEGORIES.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => onCategory(c.id)}
+            className="flex items-center justify-between rounded-xl border border-border/60 bg-background/60 px-3 py-2.5 text-left text-sm transition hover:border-primary/40 hover:bg-primary/5"
+          >
+            <span className="font-medium text-foreground">{c.label}</span>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </button>
+        ))}
+      </div>
+      <p className="text-center text-[11px] text-muted-foreground">
+        Support chat is free and unlimited — no account needed.
+      </p>
+    </div>
+  );
+}
+
+function FaqAccordion() {
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
+  return (
+    <div className="mt-5 space-y-1.5">
+      <p className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Common questions</p>
+      {FAQ_ITEMS.map((item, i) => {
+        const isOpen = openIdx === i;
+        return (
+          <div key={item.q} className="overflow-hidden rounded-xl border border-border/60 bg-background/40">
+            <button
+              type="button"
+              onClick={() => setOpenIdx(isOpen ? null : i)}
+              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm font-medium text-foreground"
+            >
+              {item.q}
+              <ChevronRight className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-90")} />
+            </button>
+            {isOpen && (
+              <div className="prose prose-sm dark:prose-invert max-w-none px-3 pb-3 text-muted-foreground">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{item.a}</ReactMarkdown>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <p className="mt-4 rounded-xl border border-border/60 bg-muted/30 p-3 text-xs text-muted-foreground">
+        Looking for EduOwl? We've simplified things. EduOwl has retired, and everything has moved to Atlas — your new all-in-one assistant for Revizo.
+      </p>
+    </div>
+  );
+}
+
+function Field({ label, value, onChange, placeholder, type = "text", required }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string; required?: boolean }) {
+  return (
+    <div>
+      <label className="mb-1 block text-xs font-medium text-foreground">
+        {label} {required && <span className="text-primary">*</span>}
+      </label>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+      />
+    </div>
+  );
+}

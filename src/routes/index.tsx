@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Hero } from "@/components/revizo/Hero";
 import { HowRevizoHelps } from "@/components/revizo/HowRevizoHelps";
-import { EduOwlStrip } from "@/components/revizo/EduOwlStrip";
+
 import { FeatureShowcase } from "@/components/revizo/FeatureShowcase";
 import { FAQ } from "@/components/revizo/FAQ";
 import { PredictedPapers } from "@/components/revizo/PredictedPapers";
@@ -43,8 +43,6 @@ function Index() {
         <Hero />
         <Hairline />
         <HowRevizoHelps />
-        <Hairline />
-        <EduOwlStrip />
         <Hairline />
         <div id="ai-tools"><FeatureShowcase kind="ai-tools" /></div>
         <Hairline />

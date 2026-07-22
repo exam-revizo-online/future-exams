@@ -45,6 +45,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as ApiEduowlTtsRouteImport } from './routes/api/eduowl/tts'
 import { Route as ApiEduowlStreamRouteImport } from './routes/api/eduowl/stream'
+import { Route as ApiAtlasChatRouteImport } from './routes/api/atlas/chat'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAdminSupportTicketsRouteImport } from './routes/_authenticated/admin/support-tickets'
 import { Route as AuthenticatedAdminPredictedRouteImport } from './routes/_authenticated/admin/predicted'
@@ -243,6 +244,11 @@ const ApiEduowlStreamRoute = ApiEduowlStreamRouteImport.update({
   path: '/api/eduowl/stream',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAtlasChatRoute = ApiAtlasChatRouteImport.update({
+  id: '/api/atlas/chat',
+  path: '/api/atlas/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -391,6 +397,7 @@ export interface FileRoutesByFullPath {
   '/admin/predicted': typeof AuthenticatedAdminPredictedRoute
   '/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/api/atlas/chat': typeof ApiAtlasChatRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -445,6 +452,7 @@ export interface FileRoutesByTo {
   '/admin/predicted': typeof AuthenticatedAdminPredictedRoute
   '/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/api/atlas/chat': typeof ApiAtlasChatRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -502,6 +510,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/predicted': typeof AuthenticatedAdminPredictedRoute
   '/_authenticated/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/api/atlas/chat': typeof ApiAtlasChatRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -559,6 +568,7 @@ export interface FileRouteTypes {
     | '/admin/predicted'
     | '/admin/support-tickets'
     | '/admin/users'
+    | '/api/atlas/chat'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
     | '/lovable/email/suppression'
@@ -613,6 +623,7 @@ export interface FileRouteTypes {
     | '/admin/predicted'
     | '/admin/support-tickets'
     | '/admin/users'
+    | '/api/atlas/chat'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
     | '/lovable/email/suppression'
@@ -669,6 +680,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/predicted'
     | '/_authenticated/admin/support-tickets'
     | '/_authenticated/admin/users'
+    | '/api/atlas/chat'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
     | '/lovable/email/suppression'
@@ -711,6 +723,7 @@ export interface RootRouteChildren {
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
+  ApiAtlasChatRoute: typeof ApiAtlasChatRoute
   ApiEduowlStreamRoute: typeof ApiEduowlStreamRoute
   ApiEduowlTtsRoute: typeof ApiEduowlTtsRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
@@ -978,6 +991,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEduowlStreamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/atlas/chat': {
+      id: '/api/atlas/chat'
+      path: '/api/atlas/chat'
+      fullPath: '/api/atlas/chat'
+      preLoaderRoute: typeof ApiAtlasChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
       path: '/users'
@@ -1199,6 +1219,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,
+  ApiAtlasChatRoute: ApiAtlasChatRoute,
   ApiEduowlStreamRoute: ApiEduowlStreamRoute,
   ApiEduowlTtsRoute: ApiEduowlTtsRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,

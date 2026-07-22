@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { GradeVerdict } from "@/components/revizo/GradeVerdict";
-import { EduOwl3D } from "@/components/revizo/EduOwl3D";
+import { AtlasIcon } from "@/components/atlas/AtlasIcon";
 import { EduOwlEmpty } from "@/components/revizo/EduOwlEmpty";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
@@ -352,8 +352,8 @@ function Dashboard() {
         <section className="grid lg:grid-cols-3 gap-4 animate-in fade-in slide-in-from-bottom-3 duration-700">
           <div className="lg:col-span-2 glass rounded-3xl p-6 md:p-8 relative overflow-hidden card-elevated">
             <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-gradient-to-br from-primary/30 to-accent/20 blur-3xl" />
-            <div className="absolute top-4 right-4 hidden md:block opacity-80">
-              <EduOwl3D size={78} />
+            <div className="absolute top-4 right-4 hidden md:flex h-[78px] w-[78px] items-center justify-center rounded-2xl bg-gradient-to-br from-[hsl(220_90%_35%)] via-[hsl(265_85%_45%)] to-[hsl(295_85%_45%)] opacity-90 shadow-xl">
+              <AtlasIcon size={44} />
             </div>
             <div className="relative">
               <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-2 flex items-center gap-1.5">
@@ -419,7 +419,7 @@ function Dashboard() {
             <QuickAction to="/flashcards" icon={Layers} label="Flashcards" />
             <QuickAction to="/past-papers" icon={FileText} label="Past papers" />
             <QuickAction to="/predicted" icon={Sparkles} label="Practice papers" />
-            <QuickAction to="/dashboard" icon={MessageCircle} label="Ask EduOwl" />
+            <QuickAction to="/dashboard" icon={MessageCircle} label="Ask Atlas" />
           </div>
         </section>
 
@@ -474,7 +474,7 @@ function Dashboard() {
             <ToolTile to="/past-papers" icon={FileText} label="Past papers" desc="Real exam-board papers with mark schemes." />
             <ToolTile to="/past-papers" icon={Timer} label="Timed practice" desc="Simulate real exam conditions." />
             <ToolTile to="/grade-boundaries" icon={Ruler} label="Grade boundaries" desc="Estimate your grade from raw marks." />
-            <ToolTile to="/dashboard" icon={MessageCircle} label="Ask EduOwl" desc="AI help for tricky topics." />
+            <ToolTile to="/dashboard" icon={MessageCircle} label="Ask Atlas" desc="AI help for tricky topics." />
           </div>
         </section>
 
