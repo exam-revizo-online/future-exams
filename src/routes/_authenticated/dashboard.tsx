@@ -352,8 +352,8 @@ function Dashboard() {
         <section className="grid lg:grid-cols-3 gap-4 animate-in fade-in slide-in-from-bottom-3 duration-700">
           <div className="lg:col-span-2 glass rounded-3xl p-6 md:p-8 relative overflow-hidden card-elevated">
             <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-gradient-to-br from-primary/30 to-accent/20 blur-3xl" />
-            <div className="absolute top-4 right-4 hidden md:block opacity-80">
-              <EduOwl3D size={78} />
+            <div className="absolute top-4 right-4 hidden md:flex h-[78px] w-[78px] items-center justify-center rounded-2xl bg-gradient-to-br from-[hsl(220_90%_35%)] via-[hsl(265_85%_45%)] to-[hsl(295_85%_45%)] opacity-90 shadow-xl">
+              <AtlasIcon size={44} />
             </div>
             <div className="relative">
               <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-2 flex items-center gap-1.5">
