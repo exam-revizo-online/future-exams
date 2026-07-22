@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Target, ArrowRight, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EduOwl3D } from "./EduOwl3D";
+import { AtlasIcon } from "@/components/atlas/AtlasIcon";
 import { listMyStudySessions, type StudySessionRow } from "@/lib/study-log.functions";
 import { computeReadiness } from "@/lib/readiness";
 import { useProfile } from "@/hooks/use-profile";
