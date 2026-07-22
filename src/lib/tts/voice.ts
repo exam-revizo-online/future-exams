@@ -118,7 +118,7 @@ export function stopSpeech() {
 
 export async function playSpeech(text: string, id: string, token: string): Promise<void> {
   stopSpeech();
-  const url = await synthesize(text);
+  const url = await synthesize(text, token);
   const audio = new Audio(url);
   audio.crossOrigin = "anonymous";
   currentAudio = audio;
