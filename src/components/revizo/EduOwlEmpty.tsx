@@ -8,7 +8,7 @@
  * Keep the copy warm, specific, and student-facing.
  */
 import type { ReactNode } from "react";
-import { EduOwl3D } from "@/components/revizo/EduOwl3D";
+import { AtlasIcon } from "@/components/atlas/AtlasIcon";
 
 type Props = {
   /** Short heading, a single line the owl "says". */
