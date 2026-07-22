@@ -63,12 +63,12 @@ export function HeroMockup() {
         <div className="text-[10px] text-muted-foreground">78 days to go</div>
       </div>
 
-      {/* EduOwl bubble - floating */}
+      {/* Atlas bubble */}
       <div className="absolute top-[62%] left-1/2 -translate-x-1/2 glass rounded-2xl p-3 rotate-[1deg] max-w-[70%] glow-soft">
         <div className="flex items-start gap-2">
           <div className="h-7 w-7 rounded-full bg-brand-gradient flex items-center justify-center text-sm shrink-0">🦉</div>
           <div className="text-[11px] leading-snug">
-            <span className="font-medium">EduOwl:</span> Want to revise photosynthesis with a quick 5-card set?
+            <span className="font-medium">Atlas:</span> Want to revise photosynthesis with a quick 5-card set?
           </div>
         </div>
       </div>

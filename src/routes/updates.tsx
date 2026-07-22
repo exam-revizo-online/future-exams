@@ -105,7 +105,7 @@ function UpdatesPage() {
             </div>
 
             <p className="mt-8 text-xs text-muted-foreground">
-              Have feedback? Reach us via Revizo Support at the bottom of any page.
+              Have feedback? Reach us via Atlas Support at the bottom of any page.
             </p>
           </article>
         </div>

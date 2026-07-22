@@ -17,8 +17,8 @@ export const Route = createFileRoute("/support")({
     meta: [
       { title: "Support · Revizo, we aim to reply in 1 to 5 hours" },
       { name: "description", content: "Get help with your Revizo account, subscriptions, practice papers, past papers or a technical issue. Real replies from a real person, usually within 1 to 5 hours." },
-      { property: "og:title", content: "Revizo Support" },
-      { property: "og:description", content: "Contact Revizo Support, browse the FAQ, or report a bug. Replies typically within 1 to 5 hours." },
+      { property: "og:title", content: "Atlas Support" },
+      { property: "og:description", content: "Contact Atlas Support, browse the FAQ, or report a bug. Replies typically within 1 to 5 hours." },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/support" }],
   }),
@@ -84,7 +84,7 @@ function SupportPage() {
       <Navbar />
       <main id="main-content" className="pt-32 pb-24 mx-auto max-w-5xl px-6">
         <div className="text-center">
-          <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Revizo Support</div>
+          <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Atlas Support</div>
           <h1 className="mt-3 text-4xl md:text-5xl font-semibold tracking-tight">
             We're here to help
           </h1>
