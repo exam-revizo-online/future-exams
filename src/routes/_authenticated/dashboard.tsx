@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { GradeVerdict } from "@/components/revizo/GradeVerdict";
-import { EduOwl3D } from "@/components/revizo/EduOwl3D";
+import { AtlasIcon } from "@/components/atlas/AtlasIcon";
 import { EduOwlEmpty } from "@/components/revizo/EduOwlEmpty";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
