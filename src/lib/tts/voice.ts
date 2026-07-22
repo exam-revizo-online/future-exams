@@ -116,7 +116,7 @@ export function stopSpeech() {
   teardown();
 }
 
-export async function playSpeech(text: string, id: string): Promise<void> {
+export async function playSpeech(text: string, id: string, token: string): Promise<void> {
   stopSpeech();
   const url = await synthesize(text);
   const audio = new Audio(url);
