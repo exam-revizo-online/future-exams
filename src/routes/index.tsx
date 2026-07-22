@@ -44,8 +44,6 @@ function Index() {
         <Hairline />
         <HowRevizoHelps />
         <Hairline />
-        <EduOwlStrip />
-        <Hairline />
         <div id="ai-tools"><FeatureShowcase kind="ai-tools" /></div>
         <Hairline />
         <PredictedPapers />
