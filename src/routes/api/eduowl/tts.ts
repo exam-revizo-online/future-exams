@@ -66,6 +66,15 @@ export const Route = createFileRoute("/api/eduowl/tts")({
     handlers: {
       POST: async ({ request }) => {
         try {
+          const auth = request.headers.get("authorization") ?? "";
+          const token = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
+          if (!token) return new Response("Unauthorized", { status: 401 });
+          try {
+            await verifyClerkSessionToken(token);
+          } catch {
+            return new Response("Unauthorized", { status: 401 });
+          }
+
           const body = (await request.json().catch(() => null)) as
             | { text?: unknown }
             | null;
