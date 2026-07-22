@@ -31,11 +31,14 @@ function remember(key: string, url: string) {
   }
 }
 
-async function fetchOnce(text: string, attempt = 0): Promise<string> {
+async function fetchOnce(text: string, token: string, attempt = 0): Promise<string> {
   try {
     const res = await fetch("/api/eduowl/tts", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify({ text }),
     });
     if (!res.ok) throw new Error(`TTS ${res.status}`);
@@ -44,20 +47,20 @@ async function fetchOnce(text: string, attempt = 0): Promise<string> {
   } catch (err) {
     if (attempt < 1) {
       await new Promise((r) => setTimeout(r, 600));
-      return fetchOnce(text, attempt + 1);
+      return fetchOnce(text, token, attempt + 1);
     }
     throw err;
   }
 }
 
-export async function synthesize(text: string): Promise<string> {
+export async function synthesize(text: string, token: string): Promise<string> {
   const key = cacheKey(text);
   const hit = cache.get(key);
   if (hit) return hit;
   const pending = inflight.get(key);
   if (pending) return pending;
 
-  const p = fetchOnce(text)
+  const p = fetchOnce(text, token)
     .then((url) => {
       remember(key, url);
       return url;
