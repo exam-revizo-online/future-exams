@@ -392,7 +392,20 @@ export function EduOwlBubble() {
                   </div>
                   {!isUser && !voiceMuted && m.content.trim().length > 0 && (
                     <button
-                      onClick={() => (isSpeaking ? speech.stop() : speech.speak(m.content, msgId))}
+                      onClick={async () => {
+                        if (isSpeaking) { speech.stop(); return; }
+                        try {
+                          const { token } = await ensureClerkSupabaseToken({
+                            action: "eduowl tts",
+                            getToken,
+                            isLoaded: isLoaded === true,
+                            isSignedIn: isSignedIn === true,
+                          });
+                          await speech.speak(m.content, msgId, token);
+                        } catch (err) {
+                          logProtectedActionError("eduowl tts", err);
+                        }
+                      }}
                       className="mt-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
                       aria-label={isSpeaking ? "Stop speech" : "Listen"}
                     >
