@@ -1,4 +1,5 @@
-import { createFileRoute, getRequestIP } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { verifyClerkSessionToken } from "@/integrations/clerk/server-auth.server";
 import { prepareEduOwlTurn, finalizeEduOwlTurn, EDUOWL_SYSTEM_PROMPT } from "@/lib/eduowl-core.server";
