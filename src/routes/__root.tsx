@@ -8,8 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
-import { EduOwlBubble } from "@/components/revizo/EduOwlBubble";
-import { SupportWidget } from "@/components/revizo/SupportWidget";
+import { AtlasWidget } from "@/components/atlas/AtlasWidget";
 import { ClerkAuthProvider } from "@/integrations/clerk/provider";
 import { getClerkPublishableKey } from "@/lib/clerk-config.functions";
 import { ThemeProvider, useTheme } from "@/components/theme/ThemeProvider";
