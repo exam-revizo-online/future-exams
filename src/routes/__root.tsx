@@ -178,8 +178,7 @@ function RootComponent() {
         <ThemeProvider>
             <CursorGlow />
             <Outlet />
-            <EduOwlBubble />
-            <SupportWidget />
+            <AtlasWidget />
             <CookieBanner />
             <ThemedToaster />
           </ThemeProvider>
