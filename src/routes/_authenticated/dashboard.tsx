@@ -419,7 +419,7 @@ function Dashboard() {
             <QuickAction to="/flashcards" icon={Layers} label="Flashcards" />
             <QuickAction to="/past-papers" icon={FileText} label="Past papers" />
             <QuickAction to="/predicted" icon={Sparkles} label="Practice papers" />
-            <QuickAction to="/dashboard" icon={MessageCircle} label="Ask EduOwl" />
+            <QuickAction to="/dashboard" icon={MessageCircle} label="Ask Atlas" />
           </div>
         </section>
 
@@ -474,7 +474,7 @@ function Dashboard() {
             <ToolTile to="/past-papers" icon={FileText} label="Past papers" desc="Real exam-board papers with mark schemes." />
             <ToolTile to="/past-papers" icon={Timer} label="Timed practice" desc="Simulate real exam conditions." />
             <ToolTile to="/grade-boundaries" icon={Ruler} label="Grade boundaries" desc="Estimate your grade from raw marks." />
-            <ToolTile to="/dashboard" icon={MessageCircle} label="Ask EduOwl" desc="AI help for tricky topics." />
+            <ToolTile to="/dashboard" icon={MessageCircle} label="Ask Atlas" desc="AI help for tricky topics." />
           </div>
         </section>
 
