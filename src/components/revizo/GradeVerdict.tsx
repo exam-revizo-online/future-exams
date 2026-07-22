@@ -53,8 +53,8 @@ export function GradeVerdict() {
   return (
     <div className="relative glass rounded-3xl p-6 md:p-8 overflow-hidden card-elevated">
       <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-gradient-to-br from-primary/30 to-accent/20 blur-3xl" />
-      <div className="absolute top-4 right-4 hidden md:block opacity-90">
-        <EduOwl3D size={72} />
+      <div className="absolute top-4 right-4 hidden md:flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-gradient-to-br from-[hsl(220_90%_35%)] via-[hsl(265_85%_45%)] to-[hsl(295_85%_45%)] opacity-90 shadow-xl">
+        <AtlasIcon size={40} />
       </div>
       <div className="relative">
         <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-2 flex items-center gap-1.5">
