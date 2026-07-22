@@ -27,10 +27,10 @@ export function useSpeech() {
     });
   }, []);
 
-  async function speak(text: string, id: string) {
+  async function speak(text: string, id: string, token: string) {
     setState((s) => ({ ...s, loadingId: id, errorId: null }));
     try {
-      await playSpeech(text, id);
+      await playSpeech(text, id, token);
     } catch {
       setState((s) => ({ ...s, loadingId: null, errorId: id }));
     }
