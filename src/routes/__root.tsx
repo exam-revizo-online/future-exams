@@ -93,8 +93,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Revizo, Know exactly what to revise next" },
       { name: "twitter:description", content: "Revizo tracks your topics, predicts your grade, and tells you the single most useful thing to study today. Free for GCSE, A-Level, BTEC and T-Level." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/35288c75-2b89-47b6-bcc8-b4be021e8749" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/35288c75-2b89-47b6-bcc8-b4be021e8749" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/63203d77-023d-4e4e-8f90-4b1bb50bd9ba" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/63203d77-023d-4e4e-8f90-4b1bb50bd9ba" },
       { name: "google-site-verification", content: "zeTpvd10cGI_VjxpsDKE-FuFKrRtMVfkExPXBZOGwDE" },
     ],
     links: [
