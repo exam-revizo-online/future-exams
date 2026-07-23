@@ -1,5 +1,6 @@
 import { Bot, FileText, Layers, Trophy, Sparkles, LayoutDashboard, ClipboardCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { AtlasIcon } from "@/components/atlas/AtlasIcon";
 
 type Row = {
   eyebrow: string;
@@ -10,13 +11,15 @@ type Row = {
   icon: React.ElementType;
 };
 
-const EduOwlPreview = () => (
+const AtlasPreview = () => (
   <div className="glass rounded-2xl p-5 space-y-3">
     <div className="flex items-center gap-2">
-      <div className="h-9 w-9 rounded-full bg-brand-gradient flex items-center justify-center text-lg">🦉</div>
+      <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[hsl(220_90%_35%)] via-[hsl(265_85%_45%)] to-[hsl(295_85%_45%)] flex items-center justify-center">
+        <AtlasIcon size={20} />
+      </div>
       <div>
         <div className="text-sm font-semibold">Atlas</div>
-        <div className="text-[10px] text-muted-foreground">Your revision buddy</div>
+        <div className="text-[10px] text-muted-foreground">Your revision assistant</div>
       </div>
     </div>
     <div className="glass-strong rounded-xl p-3 text-sm">Can you explain osmosis in one paragraph?</div>
@@ -171,7 +174,7 @@ const DashboardPreview = () => (
 );
 
 const ROWS: Row[] = [
-  { eyebrow: "AI STUDY BUDDY", title: "Meet EduOwl, your revision assistant.", desc: "Ask any topic in plain English. EduOwl explains it, quizzes you, and helps you write proper exam-style answers.", icon: Bot, visual: <EduOwlPreview /> },
+  { eyebrow: "AI STUDY ASSISTANT", title: "Meet Atlas, your revision assistant.", desc: "Ask any topic in plain English. Atlas explains it, quizzes you, and helps you write proper exam-style answers.", icon: Bot, visual: <AtlasPreview /> },
   { eyebrow: "EXAM PRACTICE", title: "Practise real exam-style questions.", desc: "Every question is tagged with subject, exam board and marks. Submit an answer and get structured feedback.", icon: ClipboardCheck, visual: <ExamPracticePreview /> },
   { eyebrow: "FLASHCARDS", title: "Flashcards that actually stick.", desc: "Tap to reveal, mark what you know, and let Revizo bring back weak topics until they're locked in.", icon: Layers, visual: <FlashcardsPreview /> },
   { eyebrow: "STREAKS & RANKS", title: "Show up daily. Watch it stack up.", desc: "Build a streak up to 365 days, earn XP, climb ranks from Starter to Revizo Legend, and see your weekly league position.", icon: Trophy, visual: <StreakRankPreview />, cta: { label: "See streak system", to: "/dashboard" } },
@@ -183,7 +186,7 @@ const ROWS: Row[] = [
 type ShowcaseKind = "all" | "ai-tools" | "progress";
 
 const AI_TOOL_TITLES = new Set([
-  "Meet EduOwl, your revision assistant.",
+  "Meet Atlas, your revision assistant.",
   "Practise real exam-style questions.",
   "Flashcards that actually stick.",
 ]);

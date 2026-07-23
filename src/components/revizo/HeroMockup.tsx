@@ -1,4 +1,5 @@
 import { Flame, Sparkles, FileText, TrendingUp, GraduationCap } from "lucide-react";
+import { AtlasIcon } from "@/components/atlas/AtlasIcon";
 
 export function HeroMockup() {
   return (
@@ -66,7 +67,9 @@ export function HeroMockup() {
       {/* Atlas bubble */}
       <div className="absolute top-[62%] left-1/2 -translate-x-1/2 glass rounded-2xl p-3 rotate-[1deg] max-w-[70%] glow-soft">
         <div className="flex items-start gap-2">
-          <div className="h-7 w-7 rounded-full bg-brand-gradient flex items-center justify-center text-sm shrink-0">🦉</div>
+          <div className="h-7 w-7 rounded-xl bg-gradient-to-br from-[hsl(220_90%_35%)] via-[hsl(265_85%_45%)] to-[hsl(295_85%_45%)] flex items-center justify-center shrink-0">
+            <AtlasIcon size={16} />
+          </div>
           <div className="text-[11px] leading-snug">
             <span className="font-medium">Atlas:</span> Want to revise photosynthesis with a quick 5-card set?
           </div>

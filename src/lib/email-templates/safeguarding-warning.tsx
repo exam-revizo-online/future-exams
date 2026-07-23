@@ -93,7 +93,7 @@ export const SafeguardingWarningEmail = ({
               adult straight away.
             </Text>
             <Text style={smallText}>
-              <em>EduOwl reminder: Treat every student in chat the way you'd want to be treated.</em>
+              <em>Atlas reminder: Treat every student in chat the way you'd want to be treated.</em>
             </Text>
           </Section>
 

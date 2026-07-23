@@ -60,7 +60,7 @@ export const DownloadNotificationEmail = ({
             <Link href={dashboardUrl} style={link}>My Purchased Papers</Link>.
           </Text>
           <Text style={smallText}>
-            <em>EduOwl tip: Save the PDF locally so you can revise offline.</em>
+            <em>Atlas tip: Save the PDF locally so you can revise offline.</em>
           </Text>
         </Section>
 
