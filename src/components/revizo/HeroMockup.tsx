@@ -1,4 +1,5 @@
 import { Flame, Sparkles, FileText, TrendingUp, GraduationCap } from "lucide-react";
+import { AtlasIcon } from "@/components/atlas/AtlasIcon";
 
 export function HeroMockup() {
   return (
