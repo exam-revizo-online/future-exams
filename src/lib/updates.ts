@@ -18,6 +18,20 @@ export type UpdateEntry = {
 // Newest first
 export const UPDATES: UpdateEntry[] = [
   {
+    id: "atlas-polish-2026-07-22",
+    title: "Atlas everywhere, EduOwl retired",
+    date: "22 July 2026",
+    status: "Improved",
+    summary:
+      "The EduOwl mascot has been fully retired. Atlas is now the single assistant across the site, with a calmer visual identity, cleaner copy, and no more owl emoji or references anywhere in the product, emails, or changelog.",
+    features: [
+      { icon: "🧭", title: "Atlas icon replaces the EduOwl mascot in the homepage hero, feature showcase and empty states", tag: "Improved" },
+      { icon: "🪶", title: "All 🦉 owl emoji and EduOwl copy removed from marketing, FAQ, changelog and transactional emails", tag: "Improved" },
+      { icon: "🗣️", title: "Atlas system prompt and support prompts rewritten to speak as Atlas, not EduOwl", tag: "Improved" },
+      { icon: "✨", title: "Consistent Atlas branding in FAQ, feature previews, and email templates", tag: "Improved" },
+    ],
+  },
+  {
     id: "gcse-full-pack-2026-07-21",
     title: "GCSE Full Pack, Back to School storefront refresh",
     date: "21 July 2026",
