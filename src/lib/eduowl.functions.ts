@@ -85,7 +85,7 @@ export const sendEduOwlMessage = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("EduOwl is not configured. Please contact support.");
+    if (!apiKey) throw new Error("Atlas is not configured. Please contact support.");
 
 
     const { prepareEduOwlTurn, finalizeEduOwlTurn } = await import("@/lib/eduowl-core.server");
