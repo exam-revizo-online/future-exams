@@ -100,6 +100,8 @@ export function AtlasWidget() {
     detail: "",
   });
   const [escalationSuccess, setEscalationSuccess] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ rating: number; comment: string; submitted: boolean }>({ rating: 0, comment: "", submitted: false });
+  const [aiThinking, setAiThinking] = useState(false);
 
   const [input, setInput] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
@@ -157,6 +159,15 @@ export function AtlasWidget() {
     const nextMsgs = [...aiMsgs, userMsg];
     setAiMsgs(nextMsgs);
     setInput("");
+    setAiThinking(true);
+
+    // Natural thinking delay based on message complexity.
+    const len = content.length;
+    const base = len < 40 ? 1000 : len < 140 ? 2000 : 3000;
+    const jitter = Math.random() * (len < 40 ? 1000 : len < 140 ? 2000 : 3000);
+    await new Promise((r) => setTimeout(r, base + jitter));
+
+    setAiThinking(false);
     setAiStreaming(true);
 
     let token: string | null = null;
@@ -234,18 +245,22 @@ export function AtlasWidget() {
     const content = input.trim();
     if (!content) return;
     const userMsg: Msg = { id: uid(), role: "user", content };
+    const turnIndex = supportMsgs.filter((m) => m.role === "user").length;
     setSupportMsgs((m) => [...m, userMsg]);
     setInput("");
-    // Simple canned assistant reply — the real workflow is escalation.
+    setAiThinking(true);
+    const delay = 900 + Math.random() * 1600;
     setTimeout(() => {
-      const acknowledgement: Msg = {
-        id: uid(),
-        role: "assistant",
-        content:
-          "Thanks — I've noted that down. If you'd like a member of our team to reply by email, tap **Escalate to our team** below and I'll pass everything on.",
-      };
-      setSupportMsgs((m) => [...m, acknowledgement]);
-    }, 500);
+      const varied = [
+        "Got it, thanks for the detail. Anything else you can share about when it started or what you've tried?",
+        "Okay, I've noted that. If you'd rather have a human take over, tap **Escalate to our team** below and I'll pass everything on.",
+        "Understood. If this isn't sorted quickly, escalating gets a real person on it within 1–5 hours.",
+        "Thanks, that helps. Feel free to add anything else, or escalate below when you're ready.",
+      ];
+      const pick = varied[Math.min(turnIndex, varied.length - 1)];
+      setAiThinking(false);
+      setSupportMsgs((m) => [...m, { id: uid(), role: "assistant", content: pick }]);
+    }, delay);
   }
 
   function handleSend() {
@@ -261,6 +276,7 @@ export function AtlasWidget() {
       setSupportMsgs([]);
       setShowEscalate(false);
       setEscalationSuccess(null);
+      setFeedback({ rating: 0, comment: "", submitted: false });
     }
     setInput("");
     setTimeout(() => inputRef.current?.focus(), 40);
@@ -329,7 +345,7 @@ export function AtlasWidget() {
       {open && (
         <div
           className={cn(
-            "fixed z-[70] flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/95 shadow-2xl backdrop-blur-xl",
+            "fixed z-[70] flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/95 shadow-2xl backdrop-blur-xl animate-scale-in",
             "inset-x-3 bottom-3 top-3 sm:inset-auto sm:bottom-5 sm:right-5 sm:top-auto sm:h-[640px] sm:w-[420px]",
           )}
           role="dialog"
@@ -408,18 +424,18 @@ export function AtlasWidget() {
             )}
 
             {activeMsgs.map((m) => (
-              <MessageBubble key={m.id} msg={m} />
+              <div key={m.id} className="animate-fade-in">
+                <MessageBubble msg={m} />
+              </div>
             ))}
 
-            {aiStreaming && tab === "ai" && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Loader2 className="h-3 w-3 animate-spin" />
-                Atlas is thinking…
-              </div>
+            {(aiThinking || (aiStreaming && tab === "ai")) && (
+              <TypingIndicator />
             )}
+            {aiThinking && tab === "support" && <TypingIndicator />}
 
             {tab === "ai" && guestBlocked && !user && (
-              <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+              <div className="animate-fade-in rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
                 <p className="font-semibold text-foreground">You've hit your free Atlas AI limit.</p>
                 <p className="mt-1 text-muted-foreground">
                   Create a free Revizo account to keep chatting, save your conversation, and get personalised revision help.
@@ -427,7 +443,7 @@ export function AtlasWidget() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <a
                     href="/sign-up"
-                    className="inline-flex items-center rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow hover:bg-primary/90"
+                    className="inline-flex items-center rounded-lg bg-gradient-to-br from-[hsl(220_90%_55%)] via-[hsl(265_85%_60%)] to-[hsl(320_85%_60%)] px-3 py-1.5 text-xs font-semibold text-white shadow hover:opacity-90"
                   >
                     Create free account
                   </a>
@@ -456,16 +472,16 @@ export function AtlasWidget() {
             )}
 
             {escalationSuccess && (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm">
-                <p className="font-semibold text-foreground">
-                  Your support request has been submitted successfully.
-                </p>
-                <p className="mt-1 text-muted-foreground">
-                  Atlas has forwarded your issue to our support team. Reference: <span className="font-mono">{escalationSuccess}</span>. We'll reply by email within 1–5 hours.
-                </p>
-              </div>
+              <EscalationSuccess
+                ticketId={escalationSuccess}
+                feedback={feedback}
+                setFeedback={setFeedback}
+                onNewChat={newChat}
+              />
             )}
           </div>
+
+
 
           {/* Escalation form overlay */}
           {showEscalate && (
@@ -609,9 +625,9 @@ function MessageBubble({ msg }: { msg: Msg }) {
       )}
       <div
         className={cn(
-          "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed",
+          "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed transition-all",
           isUser
-            ? "bg-primary text-primary-foreground"
+            ? "bg-gradient-to-br from-[hsl(220_90%_55%)] via-[hsl(265_85%_60%)] to-[hsl(320_85%_60%)] text-white shadow-[0_4px_18px_-6px_hsl(265_85%_60%/0.6)]"
             : "bg-muted/60 text-foreground",
         )}
       >
@@ -739,6 +755,102 @@ function Field({ label, value, onChange, placeholder, type = "text", required }:
         placeholder={placeholder}
         className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
       />
+    </div>
+  );
+}
+
+function TypingIndicator() {
+  return (
+    <div className="flex items-end gap-2 animate-fade-in">
+      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[hsl(220_90%_35%)] to-[hsl(285_85%_45%)]">
+        <AtlasIcon size={16} />
+      </div>
+      <div className="flex items-center gap-1.5 rounded-2xl bg-muted/60 px-3 py-2.5">
+        <span className="sr-only">Atlas is typing</span>
+        <span className="h-1.5 w-1.5 rounded-full bg-foreground/60 animate-bounce [animation-delay:-0.3s]" />
+        <span className="h-1.5 w-1.5 rounded-full bg-foreground/60 animate-bounce [animation-delay:-0.15s]" />
+        <span className="h-1.5 w-1.5 rounded-full bg-foreground/60 animate-bounce" />
+        <span className="ml-1.5 text-[11px] text-muted-foreground">Atlas is typing…</span>
+      </div>
+    </div>
+  );
+}
+
+function EscalationSuccess({
+  ticketId,
+  feedback,
+  setFeedback,
+  onNewChat,
+}: {
+  ticketId: string;
+  feedback: { rating: number; comment: string; submitted: boolean };
+  setFeedback: (f: { rating: number; comment: string; submitted: boolean }) => void;
+  onNewChat: () => void;
+}) {
+  return (
+    <div className="animate-fade-in space-y-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm">
+      <div>
+        <p className="font-semibold text-foreground">Support request submitted — chat closed.</p>
+        <p className="mt-1 text-muted-foreground">
+          Reference: <span className="font-mono">{ticketId}</span>. We'll reply by email within 1–5 hours.
+        </p>
+      </div>
+
+      {!feedback.submitted ? (
+        <div className="rounded-lg border border-border/60 bg-background/60 p-3">
+          <p className="text-xs font-semibold text-foreground">How was your Atlas experience?</p>
+          <div className="mt-2 flex items-center gap-1">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                onClick={() => setFeedback({ ...feedback, rating: n })}
+                className={cn(
+                  "text-xl leading-none transition-transform hover:scale-110",
+                  n <= feedback.rating ? "text-yellow-400" : "text-muted-foreground/40",
+                )}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+          <textarea
+            value={feedback.comment}
+            onChange={(e) => setFeedback({ ...feedback, comment: e.target.value })}
+            rows={2}
+            placeholder="Anything we could do better? (optional)"
+            className="mt-2 w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+          />
+          <button
+            type="button"
+            disabled={feedback.rating === 0}
+            onClick={() => {
+              try {
+                const key = "atlas.support.feedback";
+                const prev = JSON.parse(window.localStorage.getItem(key) ?? "[]");
+                prev.push({ ticketId, rating: feedback.rating, comment: feedback.comment, at: Date.now() });
+                window.localStorage.setItem(key, JSON.stringify(prev.slice(-20)));
+              } catch {}
+              setFeedback({ ...feedback, submitted: true });
+              toast.success("Thanks for the feedback!");
+            }}
+            className="mt-2 inline-flex items-center rounded-lg bg-gradient-to-br from-[hsl(220_90%_55%)] via-[hsl(265_85%_60%)] to-[hsl(320_85%_60%)] px-3 py-1.5 text-xs font-semibold text-white shadow disabled:opacity-40"
+          >
+            Submit feedback
+          </button>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">Thanks — your feedback helps us make Atlas better.</p>
+      )}
+
+      <button
+        type="button"
+        onClick={onNewChat}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background/60 px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-accent"
+      >
+        <MessageSquarePlus className="h-4 w-4" /> Start a new chat
+      </button>
     </div>
   );
 }
