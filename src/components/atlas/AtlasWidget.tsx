@@ -100,6 +100,8 @@ export function AtlasWidget() {
     detail: "",
   });
   const [escalationSuccess, setEscalationSuccess] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ rating: number; comment: string; submitted: boolean }>({ rating: 0, comment: "", submitted: false });
+  const [aiThinking, setAiThinking] = useState(false);
 
   const [input, setInput] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
