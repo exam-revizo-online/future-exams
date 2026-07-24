@@ -159,6 +159,15 @@ export function AtlasWidget() {
     const nextMsgs = [...aiMsgs, userMsg];
     setAiMsgs(nextMsgs);
     setInput("");
+    setAiThinking(true);
+
+    // Natural thinking delay based on message complexity.
+    const len = content.length;
+    const base = len < 40 ? 1000 : len < 140 ? 2000 : 3000;
+    const jitter = Math.random() * (len < 40 ? 1000 : len < 140 ? 2000 : 3000);
+    await new Promise((r) => setTimeout(r, base + jitter));
+
+    setAiThinking(false);
     setAiStreaming(true);
 
     let token: string | null = null;
