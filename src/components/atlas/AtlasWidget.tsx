@@ -758,3 +758,99 @@ function Field({ label, value, onChange, placeholder, type = "text", required }:
     </div>
   );
 }
+
+function TypingIndicator() {
+  return (
+    <div className="flex items-end gap-2 animate-fade-in">
+      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[hsl(220_90%_35%)] to-[hsl(285_85%_45%)]">
+        <AtlasIcon size={16} />
+      </div>
+      <div className="flex items-center gap-1.5 rounded-2xl bg-muted/60 px-3 py-2.5">
+        <span className="sr-only">Atlas is typing</span>
+        <span className="h-1.5 w-1.5 rounded-full bg-foreground/60 animate-bounce [animation-delay:-0.3s]" />
+        <span className="h-1.5 w-1.5 rounded-full bg-foreground/60 animate-bounce [animation-delay:-0.15s]" />
+        <span className="h-1.5 w-1.5 rounded-full bg-foreground/60 animate-bounce" />
+        <span className="ml-1.5 text-[11px] text-muted-foreground">Atlas is typing…</span>
+      </div>
+    </div>
+  );
+}
+
+function EscalationSuccess({
+  ticketId,
+  feedback,
+  setFeedback,
+  onNewChat,
+}: {
+  ticketId: string;
+  feedback: { rating: number; comment: string; submitted: boolean };
+  setFeedback: (f: { rating: number; comment: string; submitted: boolean }) => void;
+  onNewChat: () => void;
+}) {
+  return (
+    <div className="animate-fade-in space-y-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm">
+      <div>
+        <p className="font-semibold text-foreground">Support request submitted — chat closed.</p>
+        <p className="mt-1 text-muted-foreground">
+          Reference: <span className="font-mono">{ticketId}</span>. We'll reply by email within 1–5 hours.
+        </p>
+      </div>
+
+      {!feedback.submitted ? (
+        <div className="rounded-lg border border-border/60 bg-background/60 p-3">
+          <p className="text-xs font-semibold text-foreground">How was your Atlas experience?</p>
+          <div className="mt-2 flex items-center gap-1">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                onClick={() => setFeedback({ ...feedback, rating: n })}
+                className={cn(
+                  "text-xl leading-none transition-transform hover:scale-110",
+                  n <= feedback.rating ? "text-yellow-400" : "text-muted-foreground/40",
+                )}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+          <textarea
+            value={feedback.comment}
+            onChange={(e) => setFeedback({ ...feedback, comment: e.target.value })}
+            rows={2}
+            placeholder="Anything we could do better? (optional)"
+            className="mt-2 w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+          />
+          <button
+            type="button"
+            disabled={feedback.rating === 0}
+            onClick={() => {
+              try {
+                const key = "atlas.support.feedback";
+                const prev = JSON.parse(window.localStorage.getItem(key) ?? "[]");
+                prev.push({ ticketId, rating: feedback.rating, comment: feedback.comment, at: Date.now() });
+                window.localStorage.setItem(key, JSON.stringify(prev.slice(-20)));
+              } catch {}
+              setFeedback({ ...feedback, submitted: true });
+              toast.success("Thanks for the feedback!");
+            }}
+            className="mt-2 inline-flex items-center rounded-lg bg-gradient-to-br from-[hsl(220_90%_55%)] via-[hsl(265_85%_60%)] to-[hsl(320_85%_60%)] px-3 py-1.5 text-xs font-semibold text-white shadow disabled:opacity-40"
+          >
+            Submit feedback
+          </button>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">Thanks — your feedback helps us make Atlas better.</p>
+      )}
+
+      <button
+        type="button"
+        onClick={onNewChat}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background/60 px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-accent"
+      >
+        <MessageSquarePlus className="h-4 w-4" /> Start a new chat
+      </button>
+    </div>
+  );
+}
