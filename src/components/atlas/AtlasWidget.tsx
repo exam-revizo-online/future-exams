@@ -276,6 +276,7 @@ export function AtlasWidget() {
       setSupportMsgs([]);
       setShowEscalate(false);
       setEscalationSuccess(null);
+      setFeedback({ rating: 0, comment: "", submitted: false });
     }
     setInput("");
     setTimeout(() => inputRef.current?.focus(), 40);
