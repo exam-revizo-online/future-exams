@@ -245,18 +245,22 @@ export function AtlasWidget() {
     const content = input.trim();
     if (!content) return;
     const userMsg: Msg = { id: uid(), role: "user", content };
+    const turnIndex = supportMsgs.filter((m) => m.role === "user").length;
     setSupportMsgs((m) => [...m, userMsg]);
     setInput("");
-    // Simple canned assistant reply — the real workflow is escalation.
+    setAiThinking(true);
+    const delay = 900 + Math.random() * 1600;
     setTimeout(() => {
-      const acknowledgement: Msg = {
-        id: uid(),
-        role: "assistant",
-        content:
-          "Thanks — I've noted that down. If you'd like a member of our team to reply by email, tap **Escalate to our team** below and I'll pass everything on.",
-      };
-      setSupportMsgs((m) => [...m, acknowledgement]);
-    }, 500);
+      const varied = [
+        "Got it, thanks for the detail. Anything else you can share about when it started or what you've tried?",
+        "Okay, I've noted that. If you'd rather have a human take over, tap **Escalate to our team** below and I'll pass everything on.",
+        "Understood. If this isn't sorted quickly, escalating gets a real person on it within 1–5 hours.",
+        "Thanks, that helps. Feel free to add anything else, or escalate below when you're ready.",
+      ];
+      const pick = varied[Math.min(turnIndex, varied.length - 1)];
+      setAiThinking(false);
+      setSupportMsgs((m) => [...m, { id: uid(), role: "assistant", content: pick }]);
+    }, delay);
   }
 
   function handleSend() {
