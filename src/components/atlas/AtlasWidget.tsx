@@ -345,7 +345,7 @@ export function AtlasWidget() {
       {open && (
         <div
           className={cn(
-            "fixed z-[70] flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/95 shadow-2xl backdrop-blur-xl",
+            "fixed z-[70] flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/95 shadow-2xl backdrop-blur-xl animate-scale-in",
             "inset-x-3 bottom-3 top-3 sm:inset-auto sm:bottom-5 sm:right-5 sm:top-auto sm:h-[640px] sm:w-[420px]",
           )}
           role="dialog"
