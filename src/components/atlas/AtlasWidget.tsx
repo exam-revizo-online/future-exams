@@ -424,18 +424,18 @@ export function AtlasWidget() {
             )}
 
             {activeMsgs.map((m) => (
-              <MessageBubble key={m.id} msg={m} />
+              <div key={m.id} className="animate-fade-in">
+                <MessageBubble msg={m} />
+              </div>
             ))}
 
-            {aiStreaming && tab === "ai" && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Loader2 className="h-3 w-3 animate-spin" />
-                Atlas is thinking…
-              </div>
+            {(aiThinking || (aiStreaming && tab === "ai")) && (
+              <TypingIndicator />
             )}
+            {aiThinking && tab === "support" && <TypingIndicator />}
 
             {tab === "ai" && guestBlocked && !user && (
-              <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+              <div className="animate-fade-in rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
                 <p className="font-semibold text-foreground">You've hit your free Atlas AI limit.</p>
                 <p className="mt-1 text-muted-foreground">
                   Create a free Revizo account to keep chatting, save your conversation, and get personalised revision help.
@@ -443,7 +443,7 @@ export function AtlasWidget() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <a
                     href="/sign-up"
-                    className="inline-flex items-center rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow hover:bg-primary/90"
+                    className="inline-flex items-center rounded-lg bg-gradient-to-br from-[hsl(220_90%_55%)] via-[hsl(265_85%_60%)] to-[hsl(320_85%_60%)] px-3 py-1.5 text-xs font-semibold text-white shadow hover:opacity-90"
                   >
                     Create free account
                   </a>
@@ -472,16 +472,16 @@ export function AtlasWidget() {
             )}
 
             {escalationSuccess && (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm">
-                <p className="font-semibold text-foreground">
-                  Your support request has been submitted successfully.
-                </p>
-                <p className="mt-1 text-muted-foreground">
-                  Atlas has forwarded your issue to our support team. Reference: <span className="font-mono">{escalationSuccess}</span>. We'll reply by email within 1–5 hours.
-                </p>
-              </div>
+              <EscalationSuccess
+                ticketId={escalationSuccess}
+                feedback={feedback}
+                setFeedback={setFeedback}
+                onNewChat={newChat}
+              />
             )}
           </div>
+
+
 
           {/* Escalation form overlay */}
           {showEscalate && (
