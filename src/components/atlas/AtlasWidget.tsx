@@ -625,15 +625,20 @@ function MessageBubble({ msg }: { msg: Msg }) {
       )}
       <div
         className={cn(
-          "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed",
+          "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed transition-all",
           isUser
-            ? "bg-primary text-primary-foreground"
+            ? "bg-gradient-to-br from-[hsl(220_90%_55%)] via-[hsl(265_85%_60%)] to-[hsl(320_85%_60%)] text-white shadow-[0_4px_18px_-6px_hsl(265_85%_60%/0.6)]"
             : "bg-muted/60 text-foreground",
         )}
       >
         {isUser ? (
           <p className="whitespace-pre-wrap">{msg.content}</p>
         ) : (
+          <div className="prose prose-sm dark:prose-invert prose-p:my-1.5 prose-headings:mt-2 prose-headings:mb-1 prose-ul:my-1.5 prose-code:text-xs max-w-none">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content || "…"}</ReactMarkdown>
+          </div>
+        )}
+      </div>
           <div className="prose prose-sm dark:prose-invert prose-p:my-1.5 prose-headings:mt-2 prose-headings:mb-1 prose-ul:my-1.5 prose-code:text-xs max-w-none">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content || "…"}</ReactMarkdown>
           </div>
