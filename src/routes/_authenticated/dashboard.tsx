@@ -578,16 +578,6 @@ function Dashboard() {
             )}
           </div>
 
-          {!loadingBundles && recommendedBundles.length > 0 && (
-            <div className="mt-4">
-              <div className="text-sm font-medium mb-3 text-muted-foreground">Recommended for you</div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
-                {recommendedBundles.map((b) => (
-                  <BundleTeaser key={b.id} bundle={b} status="recommended" />
-                ))}
-              </div>
-            </div>
-          )}
         </section>
 
         {/* ── Account footer ──────────────────────────────── */}
