@@ -666,7 +666,7 @@ function BundleUnlockCard({ unlock }: { unlock: BundleUnlock }) {
             <div className="text-[11px] text-muted-foreground mt-0.5">
               {new Date(unlock.createdAt).toLocaleDateString("en-GB")} ·{" "}
               <span className={isPaid ? "text-success" : unlock.status === "pending" ? "text-warning" : "text-destructive"}>
-                {isPaid ? `${unlock.items.length} items unlocked` : unlock.status === "pending" ? "Processing" : "Failed"}
+                {isPaid ? `${unlock.items.length} items unlocked` : unlock.status === "pending" ? "Confirming payment" : "Failed"}
               </span>
             </div>
           </div>
