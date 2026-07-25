@@ -245,21 +245,47 @@ export function AtlasWidget() {
     const content = input.trim();
     if (!content) return;
     const userMsg: Msg = { id: uid(), role: "user", content };
-    const turnIndex = supportMsgs.filter((m) => m.role === "user").length;
+    const priorAssistantCount = supportMsgs.filter((m) => m.role === "assistant").length;
+    const priorUserCount = supportMsgs.filter((m) => m.role === "user").length;
     setSupportMsgs((m) => [...m, userMsg]);
     setInput("");
     setAiThinking(true);
-    const delay = 900 + Math.random() * 1600;
+    const intent = detectSupportIntent(content);
+    const len = content.length;
+    const base = len < 40 ? 900 : len < 140 ? 1600 : 2400;
+    const delay = base + Math.random() * 1400;
     setTimeout(() => {
-      const varied = [
-        "Got it, thanks for the detail. Anything else you can share about when it started or what you've tried?",
-        "Okay, I've noted that. If you'd rather have a human take over, tap **Escalate to our team** below and I'll pass everything on.",
-        "Understood. If this isn't sorted quickly, escalating gets a real person on it within 1–5 hours.",
-        "Thanks, that helps. Feel free to add anything else, or escalate below when you're ready.",
-      ];
-      const pick = varied[Math.min(turnIndex, varied.length - 1)];
+      let reply: string;
+      if (intent === "resolved") {
+        reply = "Brilliant, glad that's sorted! I'll leave things here — just come back any time if something else pops up. 👋";
+      } else if (intent === "thanks") {
+        reply = "You're welcome! Anything else I can help with, or shall we call it done?";
+      } else if (intent === "decline") {
+        reply = "No worries. If you change your mind or anything else comes up, I'm right here.";
+      } else if (intent === "affirm") {
+        // "yes / ok / got it" — continue naturally, don't restart or escalate.
+        reply = priorAssistantCount === 0
+          ? "Great — could you tell me a bit more about what's happening? Even a sentence or two helps me point you in the right direction."
+          : "Great — go ahead whenever you're ready, or ask me the next thing.";
+      } else if (intent === "escalate") {
+        reply = "Sure — tap **Escalate to our team** just below and I'll pass everything (including this chat) straight to Revizo Support.";
+      } else if (intent === "question") {
+        // Genuine question: ask a targeted follow-up rather than pushing to escalate.
+        reply = priorUserCount === 0
+          ? "Happy to help with that. When did you first notice it, and is it happening on mobile, desktop, or both?"
+          : "Got it — one more thing that'll help me narrow it down: does it happen every time, or only sometimes?";
+      } else {
+        // Substantive detail. Only mention escalation after a few genuine turns.
+        if (priorUserCount === 0) {
+          reply = "Thanks for that. Just so I've got the full picture, when did it start and what were you doing right before?";
+        } else if (priorUserCount === 1) {
+          reply = "Okay — have you tried refreshing, signing out and back in, or a different browser? Any of those change anything?";
+        } else {
+          reply = "Thanks for sticking with me. If we can't crack it here, tap **Escalate to our team** below and a real person will pick it up within 1–5 hours.";
+        }
+      }
       setAiThinking(false);
-      setSupportMsgs((m) => [...m, { id: uid(), role: "assistant", content: pick }]);
+      setSupportMsgs((m) => [...m, { id: uid(), role: "assistant", content: reply }]);
     }, delay);
   }
 
