@@ -16,11 +16,6 @@ import fullPackCover from "@/assets/bundles/gcse-full-pack-cover.png.asset.json"
 
 const FULL_PACK_SLUG = "full-gcse-pack";
 
-const COMING_SOON_BUNDLES = [
-  { title: "A-Level Full Pack", subtitle: "Every A-Level Practice Paper in one purchase", accent: "from-fuchsia-500/20 to-purple-500/10" },
-  { title: "GCSE Revision Toolkit", subtitle: "Flashcards, checklists and topic guides", accent: "from-sky-500/20 to-cyan-500/10" },
-  { title: "Exam Week Bundle", subtitle: "Timetables, last-minute drills and cheat sheets", accent: "from-emerald-500/20 to-teal-500/10" },
-];
 
 function getCheckoutEnvironment() {
   const t = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
