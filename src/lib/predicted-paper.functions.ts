@@ -108,3 +108,62 @@ export const getPredictedPaperDownloadUrl = createServerFn({ method: "POST" })
     const url = await createSignedDownloadUrl(path);
     return { url, expiresIn: 300 };
   });
+
+/**
+ * Admin-only fresh download by productKey. Used when an admin browses the
+ * storefront and every paper displays as "Owned", giving them the same
+ * download UX as a genuine customer without seeding fake purchases.
+ */
+export const getAdminPaperDownloadUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) =>
+    z.object({ productKey: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/) }).parse(i)
+  )
+  .handler(async ({ data, context }) => {
+    const { assertAdmin } = await import("@/lib/admin/guard.server");
+    await assertAdmin(context.userId as string);
+    const { predictedPapers } = await import("@/lib/exam-data");
+    const product = predictedPapers.find((p) => p.id === data.productKey);
+    if (!product) throw new Error("Unknown product");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { renderRevizoPaperPdf } = await import("@/lib/pdf-render.server");
+    const { generatePaperSections } = await import("@/lib/ai-paper.server");
+
+    const BUCKET = "predicted-papers";
+    const VERSION = "practice-papers-v3";
+    const label = `${product.qualification} ${product.subject} (${product.board}), Revizo Practice Paper`;
+    const storagePath = `admin/${VERSION}/${data.productKey}.pdf`;
+
+    const folder = storagePath.substring(0, storagePath.lastIndexOf("/"));
+    const { data: existing } = await supabaseAdmin.storage.from(BUCKET).list(folder);
+    const found = existing?.find((f) => f.name === `${data.productKey}.pdf`);
+    if (!found) {
+      const sections = await generatePaperSections({
+        paperLabel: label,
+        subject: product.subject,
+        examBoardStyle: product.board,
+        tier: "Higher",
+      });
+      const pdf = await renderRevizoPaperPdf({
+        title: label,
+        subject: product.subject,
+        examBoardStyle: `${product.board}-style`,
+        tier: "Higher",
+        timeAllowed: "1 hour 30 minutes",
+        totalMarks: 80,
+        sections,
+      });
+      const { error: upErr } = await supabaseAdmin.storage
+        .from(BUCKET)
+        .upload(storagePath, pdf, { contentType: "application/pdf", upsert: true });
+      if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
+    }
+
+    const fileName = `${label.replace(/[^A-Za-z0-9 _-]/g, "").trim() || "revizo"}.pdf`;
+    const { data: signed, error: sErr } = await supabaseAdmin.storage
+      .from(BUCKET)
+      .createSignedUrl(storagePath, 300, { download: fileName });
+    if (sErr || !signed) throw new Error(sErr?.message ?? "Could not create download link");
+    return { url: signed.signedUrl, expiresIn: 300 };
+  });
