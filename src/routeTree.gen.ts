@@ -34,6 +34,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
+import { Route as PredictedProductKeyRouteImport } from './routes/predicted.$productKey'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as DebugClerkEmailsRouteImport } from './routes/debug.clerk-emails'
 import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
@@ -188,6 +189,11 @@ const SignInSplatRoute = SignInSplatRouteImport.update({
   id: '/sign-in/$',
   path: '/sign-in/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const PredictedProductKeyRoute = PredictedProductKeyRouteImport.update({
+  id: '/$productKey',
+  path: '/$productKey',
+  getParentRoute: () => PredictedRoute,
 } as any)
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   id: '/email/unsubscribe',
@@ -365,7 +371,7 @@ export interface FileRoutesByFullPath {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
-  '/predicted': typeof PredictedRoute
+  '/predicted': typeof PredictedRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/revision-tracker': typeof RevisionTrackerRoute
@@ -385,6 +391,7 @@ export interface FileRoutesByFullPath {
   '/bundles/$slug': typeof BundlesSlugRoute
   '/debug/clerk-emails': typeof DebugClerkEmailsRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
@@ -421,7 +428,7 @@ export interface FileRoutesByTo {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
-  '/predicted': typeof PredictedRoute
+  '/predicted': typeof PredictedRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/revision-tracker': typeof RevisionTrackerRoute
@@ -440,6 +447,7 @@ export interface FileRoutesByTo {
   '/bundles/$slug': typeof BundlesSlugRoute
   '/debug/clerk-emails': typeof DebugClerkEmailsRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
@@ -478,7 +486,7 @@ export interface FileRoutesById {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
-  '/predicted': typeof PredictedRoute
+  '/predicted': typeof PredictedRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/revision-tracker': typeof RevisionTrackerRoute
@@ -498,6 +506,7 @@ export interface FileRoutesById {
   '/bundles/$slug': typeof BundlesSlugRoute
   '/debug/clerk-emails': typeof DebugClerkEmailsRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
@@ -556,6 +565,7 @@ export interface FileRouteTypes {
     | '/bundles/$slug'
     | '/debug/clerk-emails'
     | '/email/unsubscribe'
+    | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/admin/analytics'
@@ -611,6 +621,7 @@ export interface FileRouteTypes {
     | '/bundles/$slug'
     | '/debug/clerk-emails'
     | '/email/unsubscribe'
+    | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/admin/analytics'
@@ -668,6 +679,7 @@ export interface FileRouteTypes {
     | '/bundles/$slug'
     | '/debug/clerk-emails'
     | '/email/unsubscribe'
+    | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/_authenticated/admin/analytics'
@@ -706,7 +718,7 @@ export interface RootRouteChildren {
   GradeBoundariesRoute: typeof GradeBoundariesRoute
   PaperDemoRoute: typeof PaperDemoRoute
   PastPapersRoute: typeof PastPapersRoute
-  PredictedRoute: typeof PredictedRoute
+  PredictedRoute: typeof PredictedRouteWithChildren
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ReactivateRoute: typeof ReactivateRoute
   RevisionTrackerRoute: typeof RevisionTrackerRoute
@@ -913,6 +925,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/sign-in/$'
       preLoaderRoute: typeof SignInSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/predicted/$productKey': {
+      id: '/predicted/$productKey'
+      path: '/$productKey'
+      fullPath: '/predicted/$productKey'
+      preLoaderRoute: typeof PredictedProductKeyRouteImport
+      parentRoute: typeof PredictedRoute
     }
     '/email/unsubscribe': {
       id: '/email/unsubscribe'
@@ -1191,6 +1210,18 @@ const BundlesRouteChildren: BundlesRouteChildren = {
 const BundlesRouteWithChildren =
   BundlesRoute._addFileChildren(BundlesRouteChildren)
 
+interface PredictedRouteChildren {
+  PredictedProductKeyRoute: typeof PredictedProductKeyRoute
+}
+
+const PredictedRouteChildren: PredictedRouteChildren = {
+  PredictedProductKeyRoute: PredictedProductKeyRoute,
+}
+
+const PredictedRouteWithChildren = PredictedRoute._addFileChildren(
+  PredictedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
@@ -1202,7 +1233,7 @@ const rootRouteChildren: RootRouteChildren = {
   GradeBoundariesRoute: GradeBoundariesRoute,
   PaperDemoRoute: PaperDemoRoute,
   PastPapersRoute: PastPapersRoute,
-  PredictedRoute: PredictedRoute,
+  PredictedRoute: PredictedRouteWithChildren,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ReactivateRoute: ReactivateRoute,
   RevisionTrackerRoute: RevisionTrackerRoute,
