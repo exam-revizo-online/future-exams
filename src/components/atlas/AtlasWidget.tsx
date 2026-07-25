@@ -624,7 +624,7 @@ export function AtlasWidget() {
           )}
 
           {/* Composer */}
-          {!showEscalate && (
+          {!showEscalate && !supportAwaitingCategory && (
             <div className="border-t border-border/60 px-3 py-3">
               <div className="flex items-end gap-2 rounded-2xl border border-border/60 bg-background/80 px-3 py-2 focus-within:border-primary/60">
                 <textarea
