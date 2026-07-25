@@ -111,35 +111,6 @@ function BundlesPage() {
           )}
         </section>
 
-        {/* Other bundles coming soon */}
-        <section className="mt-16">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-            <Lock className="h-3.5 w-3.5" /> In development
-          </div>
-          <h2 className="mt-2 text-2xl md:text-3xl font-semibold tracking-tight">Other Bundles Coming Soon</h2>
-          <p className="mt-1 text-sm text-muted-foreground max-w-2xl">
-            We're building more Revizo bundles to cover every stage of revision. The GCSE Full Pack remains our featured bundle for now.
-          </p>
-
-          <div className="mt-6 grid md:grid-cols-3 gap-4">
-            {COMING_SOON_BUNDLES.map((b) => (
-              <div
-                key={b.title}
-                aria-disabled
-                className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 opacity-70 select-none"
-              >
-                <div className={`absolute -top-16 -right-16 h-40 w-40 rounded-full bg-gradient-to-br ${b.accent} blur-2xl`} aria-hidden />
-                <div className="relative">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-background/70 backdrop-blur border border-border/60 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    <Lock className="h-3 w-3" /> Coming soon
-                  </span>
-                  <h3 className="mt-3 text-lg font-semibold">{b.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{b.subtitle}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
       </main>
       <BuyBundleDialog bundle={buying} onClose={() => setBuying(null)} />
       <Footer />
