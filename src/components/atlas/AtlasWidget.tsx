@@ -188,7 +188,9 @@ export function AtlasWidget() {
     if (open) setTimeout(() => inputRef.current?.focus(), 60);
   }, [open, tab, showEscalate]);
 
-  const canSend = input.trim().length > 0 && !aiStreaming && (tab !== "ai" || !guestBlocked);
+  const supportAwaitingCategory = tab === "support" && supportMsgs.length === 0 && !escalationSuccess;
+  const canSend = input.trim().length > 0 && !aiStreaming && (tab !== "ai" || !guestBlocked) && !supportAwaitingCategory;
+
 
   async function sendAi() {
     const content = input.trim();
