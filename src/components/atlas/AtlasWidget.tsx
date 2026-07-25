@@ -57,6 +57,49 @@ function uid() {
   return Math.random().toString(36).slice(2, 10);
 }
 
+type SupportIntent = "resolved" | "thanks" | "decline" | "affirm" | "escalate" | "question" | "detail";
+
+function detectSupportIntent(raw: string): SupportIntent {
+  const t = raw.trim().toLowerCase().replace(/[.!?…]+$/g, "");
+  if (!t) return "detail";
+
+  // Escalation request — explicit ask for a human.
+  if (/\b(human|agent|real person|speak to (someone|a person|support)|talk to (someone|support)|escalate|contact support)\b/.test(t)) {
+    return "escalate";
+  }
+
+  // Resolution phrases.
+  if (
+    /\b(fixed|sorted|resolved|working now|works now|solved|all good|it works|nvm|never ?mind|no longer|no need)\b/.test(t) ||
+    /^(it'?s? )?(fixed|sorted|working|resolved|done)$/.test(t)
+  ) {
+    return "resolved";
+  }
+
+  // Short acknowledgements / thanks.
+  const thanksSet = new Set(["thanks", "thank you", "thanks!", "ty", "cheers", "appreciate it", "thank you!"]);
+  if (thanksSet.has(t)) return "thanks";
+
+  // Decline.
+  const declineSet = new Set(["no", "nope", "nah", "not really", "no thanks", "no thank you"]);
+  if (declineSet.has(t)) return "decline";
+
+  // Affirmations / acknowledgements — very short.
+  const affirmSet = new Set([
+    "ok", "okay", "k", "kk", "yeah", "yep", "yup", "yes", "sure", "sounds good",
+    "got it", "understood", "cool", "alright", "right", "makes sense", "gotcha",
+  ]);
+  if (affirmSet.has(t)) return "affirm";
+  if (t.length <= 3) return "affirm";
+
+  if (t.endsWith("?") || raw.trim().endsWith("?") || /^(how|why|what|when|where|can|could|would|should|do|does|is|are|will)\b/.test(t)) {
+    return "question";
+  }
+
+  return "detail";
+}
+
+
 function loadMsgs(key: string): Msg[] {
   if (typeof window === "undefined") return [];
   try {
