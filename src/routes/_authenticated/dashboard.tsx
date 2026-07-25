@@ -578,16 +578,6 @@ function Dashboard() {
             )}
           </div>
 
-          {!loadingBundles && recommendedBundles.length > 0 && (
-            <div className="mt-4">
-              <div className="text-sm font-medium mb-3 text-muted-foreground">Recommended for you</div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
-                {recommendedBundles.map((b) => (
-                  <BundleTeaser key={b.id} bundle={b} status="recommended" />
-                ))}
-              </div>
-            </div>
-          )}
         </section>
 
         {/* ── Account footer ──────────────────────────────── */}
@@ -676,7 +666,7 @@ function BundleUnlockCard({ unlock }: { unlock: BundleUnlock }) {
             <div className="text-[11px] text-muted-foreground mt-0.5">
               {new Date(unlock.createdAt).toLocaleDateString("en-GB")} ·{" "}
               <span className={isPaid ? "text-success" : unlock.status === "pending" ? "text-warning" : "text-destructive"}>
-                {isPaid ? `${unlock.items.length} items unlocked` : unlock.status === "pending" ? "Processing" : "Failed"}
+                {isPaid ? `${unlock.items.length} items unlocked` : unlock.status === "pending" ? "Confirming payment" : "Failed"}
               </span>
             </div>
           </div>
