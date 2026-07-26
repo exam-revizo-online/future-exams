@@ -18,6 +18,22 @@ export type UpdateEntry = {
 // Newest first
 export const UPDATES: UpdateEntry[] = [
   {
+    id: "results-countdown-2026-07-26",
+    title: "Interactive Exam Results Countdown",
+    date: "26 July 2026",
+    status: "Improved",
+    summary:
+      "The results countdown in the header is now interactive. Hover it on desktop (or tap it on mobile) to see both A Level and GCSE Results Day, each with its full date and its own live countdown, with the event currently being counted down to clearly highlighted.",
+    features: [
+      { icon: "⏱️", title: "Hover popover showing A Level and GCSE Results Day side by side", tag: "New" },
+      { icon: "📱", title: "Tap-to-expand card on mobile instead of hover", tag: "New" },
+      { icon: "🎯", title: "\"Counting down\" badge highlights the next results day, and rolls over automatically once one passes", tag: "Improved" },
+      { icon: "✨", title: "Smooth fade and lift animation, rounded brand-styled popover with soft shadows", tag: "Improved" },
+      { icon: "🏬", title: "Homepage Practice Papers section redesigned as a premium split showcase with real paper covers", tag: "Improved" },
+    ],
+  },
+
+  {
     id: "atlas-polish-2026-07-22",
     title: "Atlas everywhere, EduOwl retired",
     date: "22 July 2026",
