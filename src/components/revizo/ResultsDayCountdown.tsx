@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, ChevronDown } from "lucide-react";
 import { getNextSeasonEvent } from "@/lib/season-countdown";
 
 // 2026 UK results days, fixed to 08:00 Europe/London (BST = UTC+1 in August).
@@ -66,7 +66,7 @@ function useActiveCountdown() {
 
   const target = new Date(active.iso).getTime();
   const parts = diffParts(target, now);
-  return { ...parts, active };
+  return { ...parts, active, now };
 }
 
 const DATE_FMT = new Intl.DateTimeFormat("en-GB", {
