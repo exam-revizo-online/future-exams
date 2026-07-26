@@ -156,7 +156,7 @@ export function PredictedPapers() {
                 </div>
               )}
               <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/90 to-transparent" aria-hidden />
-              <span className="absolute top-3 left-3 rounded-full bg-background/70 backdrop-blur px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground border border-border/50">
+              <span className="absolute bottom-3 left-3 rounded-full bg-background/70 backdrop-blur px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground border border-border/50">
                 {e.board}
               </span>
             </div>
