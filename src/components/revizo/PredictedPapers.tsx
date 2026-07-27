@@ -64,18 +64,21 @@ export function PredictedPapers() {
               to your account.
             </p>
 
-            <div className="mt-7 flex flex-col sm:flex-row gap-3">
-              <Button asChild size="lg" className="bg-brand-gradient border-0 glow-blue w-full sm:w-auto">
-                <ProtectedLink to="/predicted">
-                  <ShoppingCart className="h-4 w-4 mr-2" /> Shop GCSE Practice Papers
-                </ProtectedLink>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="glass border-border/60 w-full sm:w-auto">
-                <Link to="/bundles">
-                  <Package className="h-4 w-4 mr-2" /> Get the Full Pack, £19.99
-                </Link>
-              </Button>
+            <div className="mt-7 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+              <ProtectedLink
+                to="/predicted"
+                className="inline-flex items-center justify-center gap-2 min-h-11 text-sm font-medium text-primary hover:text-foreground transition-colors story-link"
+              >
+                <ShoppingCart className="h-4 w-4" /> Shop GCSE Practice Papers
+              </ProtectedLink>
+              <Link
+                to="/bundles"
+                className="inline-flex items-center justify-center gap-2 min-h-11 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors story-link"
+              >
+                <Package className="h-4 w-4" /> Get the Full Pack, £19.99
+              </Link>
             </div>
+
 
             <ul className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 max-w-lg">
               {HIGHLIGHTS.map(({ icon: Icon, label }) => (

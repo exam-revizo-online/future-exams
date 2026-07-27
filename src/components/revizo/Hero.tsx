@@ -33,12 +33,12 @@ export function Hero() {
             not a wall of PDFs.
           </p>
 
-          <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-3">
+          <div className="mt-8 flex flex-col sm:flex-row sm:items-center flex-wrap gap-3 sm:gap-5">
             <Button
               asChild
               variant="premium"
               size="hero"
-              className="w-full sm:w-auto"
+              className="w-full sm:w-auto cta-pulse font-semibold"
             >
               <Link
                 to={user ? "/dashboard" : "/sign-up"}
@@ -49,12 +49,15 @@ export function Hero() {
                 <ArrowRight className="ml-1 h-4 w-4" />
               </Link>
             </Button>
-            <Button asChild variant="ghost" size="hero" className="w-full sm:w-auto">
-              <Link to="/about" onClick={() => track("hero_cta_click", { cta: "How it works" })}>
-                How it works
-              </Link>
-            </Button>
+            <Link
+              to="/about"
+              onClick={() => track("hero_cta_click", { cta: "How it works" })}
+              className="inline-flex items-center justify-center gap-1.5 min-h-11 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors story-link self-center sm:self-auto"
+            >
+              How it works <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
+
 
           {!user && (
             <p className="mt-5 text-caption text-muted-foreground">
