@@ -7,6 +7,10 @@ import { FeatureShowcase } from "@/components/revizo/FeatureShowcase";
 import { FAQ } from "@/components/revizo/FAQ";
 import { PredictedPapers } from "@/components/revizo/PredictedPapers";
 import { Footer } from "@/components/revizo/Footer";
+import { LiveStats } from "@/components/revizo/LiveStats";
+import { FounderNote } from "@/components/revizo/FounderNote";
+import { Reveal } from "@/components/revizo/Reveal";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -41,16 +45,19 @@ function Index() {
       <Navbar />
       <main id="main-content">
         <Hero />
+        <LiveStats />
         <Hairline />
-        <HowRevizoHelps />
+        <Reveal><HowRevizoHelps /></Reveal>
         <Hairline />
-        <div id="ai-tools"><FeatureShowcase kind="ai-tools" /></div>
+        <Reveal><div id="ai-tools"><FeatureShowcase kind="ai-tools" /></div></Reveal>
         <Hairline />
-        <PredictedPapers />
+        <Reveal><PredictedPapers /></Reveal>
         <Hairline />
+        <FounderNote />
         <FAQ />
       </main>
       <Footer />
     </div>
   );
 }
+

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MathText } from "@/components/revizo/MathText";
-import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, Loader2, Lightbulb, Timer } from "lucide-react";
+import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, Loader2, Lightbulb, Timer, Check } from "lucide-react";
 import { generateFlashcards, type GeneratedCard } from "@/lib/flashcards.functions";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
@@ -70,6 +70,8 @@ function FlashcardsPage() {
   const [timerSec, setTimerSec] = useState(10);
   const [timerActive, setTimerActive] = useState(false);
   const [timeLeft, setTimeLeft] = useState(0);
+  const [showKnown, setShowKnown] = useState(false);
+
 
   const [decks, setDecks] = useState<SavedDeck[]>([]);
 
@@ -108,6 +110,14 @@ function FlashcardsPage() {
 
   const next = () => { stopTimer(); setFlipped(false); setShowHint(false); setIndex((i) => (i + 1) % cards.length); };
   const prev = () => { stopTimer(); setFlipped(false); setShowHint(false); setIndex((i) => (i - 1 + cards.length) % cards.length); };
+
+  const markKnown = () => {
+    stopTimer();
+    setShowKnown(true);
+    window.setTimeout(() => setShowKnown(false), 1200);
+    if (cards.length > 1) window.setTimeout(next, 500);
+  };
+
   const shuffle = () => {
     const shuffled = [...cards].sort(() => Math.random() - 0.5);
     setCards(shuffled); setIndex(0); setFlipped(false); setShowHint(false);
@@ -239,43 +249,59 @@ function FlashcardsPage() {
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); stopTimer(); setFlipped((f) => !f); } }}
-                    className="flip-card flex-1 cursor-pointer select-none min-h-[260px]"
+                    className="flip-card relative flex-1 cursor-pointer select-none min-h-[240px] sm:min-h-[260px]"
                   >
-                    <div className={`flip-card-inner ${flipped ? "is-flipped" : ""} min-h-[260px]`}>
-                      <div className="flip-card-face rounded-2xl border border-border bg-gradient-to-br from-card to-card/60 p-8 shadow-md">
-                        <div className="absolute top-4 right-4 text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1">
-                          <RotateCw className="w-3 h-3" /> Front, tap to flip
+                    <div className={`flip-card-inner ${flipped ? "is-flipped" : ""} min-h-[240px] sm:min-h-[260px]`}>
+                      <div className="flip-card-face rounded-2xl border border-border bg-gradient-to-br from-card to-card/60 p-5 sm:p-8 shadow-md">
+                        <div className="absolute top-3 right-3 sm:top-4 sm:right-4 text-[10px] sm:text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1">
+                          <RotateCw className="w-3 h-3" /> Tap to flip
                         </div>
                         <div className="text-center max-w-prose">
-                          <p className="text-2xl font-semibold leading-snug"><MathText>{card.front}</MathText></p>
+                          <p className="text-xl sm:text-2xl font-semibold leading-snug"><MathText>{card.front}</MathText></p>
                           {card?.hint && showHint && (
                             <p className="mt-4 text-sm text-muted-foreground italic">💡 <MathText>{card.hint}</MathText></p>
                           )}
                         </div>
                       </div>
-                      <div className="flip-card-face flip-card-back rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 to-card p-8 shadow-md">
-                        <div className="absolute top-4 right-4 text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1">
-                          <RotateCw className="w-3 h-3" /> Back, tap to flip
+                      <div className="flip-card-face flip-card-back rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 to-card p-5 sm:p-8 shadow-md">
+                        <div className="absolute top-3 right-3 sm:top-4 sm:right-4 text-[10px] sm:text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1">
+                          <RotateCw className="w-3 h-3" /> Tap to flip
                         </div>
                         <div className="text-center max-w-prose">
-                          <p className="text-lg leading-snug"><MathText>{card.back}</MathText></p>
+                          <p className="text-base sm:text-lg leading-snug"><MathText>{card.back}</MathText></p>
                         </div>
                       </div>
                     </div>
+
+                    {showKnown && (
+                      <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
+                        <span className="animate-check-pop grid h-20 w-20 place-items-center rounded-full bg-success/20 border border-success/40 text-success backdrop-blur-sm">
+                          <Check className="h-10 w-10" strokeWidth={3} />
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center gap-2 justify-between">
                     <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm" onClick={prev} disabled={cards.length < 2}>
+                      <Button variant="outline" size="sm" className="min-h-10" onClick={prev} disabled={cards.length < 2}>
                         <ChevronLeft className="w-4 h-4 mr-1" /> Prev
                       </Button>
-                      <Button variant="outline" size="sm" onClick={next} disabled={cards.length < 2}>
+                      <Button variant="outline" size="sm" className="min-h-10" onClick={next} disabled={cards.length < 2}>
                         Next <ChevronRight className="w-4 h-4 ml-1" />
                       </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="min-h-10 text-success hover:text-success"
+                        onClick={markKnown}
+                      >
+                        <Check className="w-4 h-4 mr-1" /> Known
+                      </Button>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {!flipped && card?.hint && (
-                        <Button variant="ghost" size="sm" onClick={() => setShowHint((s) => !s)}>
+                        <Button variant="ghost" size="sm" className="min-h-10" onClick={() => setShowHint((s) => !s)}>
                           <Lightbulb className="w-4 h-4 mr-1" /> {showHint ? "Hide hint" : "Hint"}
                         </Button>
                       )}
@@ -291,16 +317,17 @@ function FlashcardsPage() {
                         </Select>
                       </div>
                       {timerActive ? (
-                        <Button variant="outline" size="sm" onClick={stopTimer}>
+                        <Button variant="outline" size="sm" className="min-h-10" onClick={stopTimer}>
                           Stop ({timeLeft}s)
                         </Button>
                       ) : (
-                        <Button size="sm" onClick={startTimer}>
+                        <Button size="sm" className="min-h-10" onClick={startTimer}>
                           Start timer
                         </Button>
                       )}
                     </div>
                   </div>
+
                 </>
               )}
             </Card>

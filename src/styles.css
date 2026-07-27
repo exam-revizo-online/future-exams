@@ -616,3 +616,38 @@
 .eduowl-md hr { border-color: rgba(255,255,255,0.1); }
 .eduowl-md table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
 .eduowl-md th, .eduowl-md td { border: 1px solid rgba(255,255,255,0.1); padding: 0.3rem 0.45rem; text-align: left; }
+
+/* ── Scroll-reveal (IntersectionObserver driven) ─────────────── */
+.reveal-block {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s var(--ease-premium), transform 0.7s var(--ease-premium);
+  will-change: opacity, transform;
+}
+.reveal-block.is-revealed { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-block { opacity: 1; transform: none; transition: none; }
+}
+
+/* ── Primary CTA pulse + hover lift ──────────────────────────── */
+@keyframes cta-pulse {
+  0%, 100% { box-shadow: 0 10px 30px -12px oklch(0.55 0.22 265 / 0.55), 0 0 0 0 oklch(0.6 0.2 265 / 0.35); }
+  50%      { box-shadow: 0 14px 38px -12px oklch(0.55 0.22 265 / 0.7), 0 0 0 10px oklch(0.6 0.2 265 / 0); }
+}
+.cta-pulse { animation: cta-pulse 2.8s ease-in-out infinite; transition: transform 0.2s var(--ease-premium); }
+.cta-pulse:hover { transform: translateY(-2px) scale(1.02); animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .cta-pulse { animation: none; } }
+
+/* ── Success checkmark burst ─────────────────────────────────── */
+@keyframes check-pop {
+  0%   { transform: scale(0.4); opacity: 0; }
+  55%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes check-fade-out {
+  0%, 70% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+.animate-check-pop {
+  animation: check-pop 0.35s var(--ease-premium) both, check-fade-out 1.2s ease-out forwards;
+}
