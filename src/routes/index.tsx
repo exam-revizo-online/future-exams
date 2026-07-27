@@ -41,16 +41,19 @@ function Index() {
       <Navbar />
       <main id="main-content">
         <Hero />
+        <LiveStats />
         <Hairline />
-        <HowRevizoHelps />
+        <Reveal><HowRevizoHelps /></Reveal>
         <Hairline />
-        <div id="ai-tools"><FeatureShowcase kind="ai-tools" /></div>
+        <Reveal><div id="ai-tools"><FeatureShowcase kind="ai-tools" /></div></Reveal>
         <Hairline />
-        <PredictedPapers />
+        <Reveal><PredictedPapers /></Reveal>
         <Hairline />
+        <FounderNote />
         <FAQ />
       </main>
       <Footer />
     </div>
   );
 }
+
