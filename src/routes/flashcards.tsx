@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MathText } from "@/components/revizo/MathText";
-import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, Loader2, Lightbulb, Timer } from "lucide-react";
+import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Save, Trash2, Shuffle, Loader2, Lightbulb, Timer, Check } from "lucide-react";
 import { generateFlashcards, type GeneratedCard } from "@/lib/flashcards.functions";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
@@ -70,6 +70,8 @@ function FlashcardsPage() {
   const [timerSec, setTimerSec] = useState(10);
   const [timerActive, setTimerActive] = useState(false);
   const [timeLeft, setTimeLeft] = useState(0);
+  const [showKnown, setShowKnown] = useState(false);
+
 
   const [decks, setDecks] = useState<SavedDeck[]>([]);
 
@@ -108,6 +110,14 @@ function FlashcardsPage() {
 
   const next = () => { stopTimer(); setFlipped(false); setShowHint(false); setIndex((i) => (i + 1) % cards.length); };
   const prev = () => { stopTimer(); setFlipped(false); setShowHint(false); setIndex((i) => (i - 1 + cards.length) % cards.length); };
+
+  const markKnown = () => {
+    stopTimer();
+    setShowKnown(true);
+    window.setTimeout(() => setShowKnown(false), 1200);
+    if (cards.length > 1) window.setTimeout(next, 500);
+  };
+
   const shuffle = () => {
     const shuffled = [...cards].sort(() => Math.random() - 0.5);
     setCards(shuffled); setIndex(0); setFlipped(false); setShowHint(false);
