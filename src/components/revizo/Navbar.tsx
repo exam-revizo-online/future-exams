@@ -366,8 +366,10 @@ export function Navbar() {
       }`}
     >
       <nav
-        className="mx-auto flex w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8 transition-[height] duration-300 motion-reduce:transition-none h-14 md:h-auto"
-        style={{ height: undefined }}
+        className={`mx-auto flex w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8 transition-[height] duration-300 motion-reduce:transition-none h-14 ${
+          scrolled ? "md:h-14" : "md:h-16"
+        }`}
+
 
       >
         <Link to="/" className="flex items-center gap-2 shrink-0 mr-2">
