@@ -378,7 +378,7 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-1 ml-2">
           <HoverDropdown label="Study" items={STUDY} isActiveSection={sectionActive(STUDY)} />
           <HoverDropdown label="Progress" items={PROGRESS} isActiveSection={sectionActive(PROGRESS)} />
-          <HoverDropdown label="Extras" items={SHOP} isActiveSection={sectionActive(SHOP)} />
+          <HoverDropdown label="More" items={MORE} isActiveSection={sectionActive(MORE)} />
 
           {user && (
             <Link
@@ -495,7 +495,7 @@ export function Navbar() {
           {[
             { key: "Study", items: STUDY },
             { key: "Progress", items: PROGRESS },
-            { key: "Extras", items: SHOP },
+            { key: "More", items: MORE },
           ].map(({ key, items }) => {
 
             const isOpen = mobileSection === key;
