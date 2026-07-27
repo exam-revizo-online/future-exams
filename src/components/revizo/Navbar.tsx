@@ -59,18 +59,21 @@ type NavItem = { label: string; to: string; icon: React.ComponentType<{ classNam
 const STUDY: NavItem[] = [
   { label: "Past Papers", to: "/past-papers", icon: FileText, desc: "Real exam papers and mark schemes" },
   { label: "Flashcards", to: "/flashcards", icon: BookOpen, desc: "Quick recall practice" },
+  { label: "Practice Papers", to: "/predicted", icon: Layers, desc: "Revizo-written practice papers" },
   { label: "Timetable", to: "/timetable", icon: Calendar, desc: "Your exam schedule" },
-  { label: "Tutors", to: "/tutors", icon: GraduationCap, desc: "Find a tutor" },
-];
-const SHOP: NavItem[] = [
-  { label: "Practice Papers", to: "/predicted", icon: Layers, desc: "AI-crafted practice papers" },
-  { label: "Bundles", to: "/bundles", icon: Package, desc: "Subject bundle deals" },
 ];
 const PROGRESS: NavItem[] = [
-  { label: "Grade Boundaries", to: "/grade-boundaries", icon: BarChart3, desc: "Latest grade boundaries" },
   { label: "Revision Tracker", to: "/revision-tracker", icon: LineChart, desc: "Track your study streaks" },
   { label: "Exam Progress", to: "/exam-progress", icon: Target, desc: "See where you stand" },
+  { label: "Grade Boundaries", to: "/grade-boundaries", icon: BarChart3, desc: "Latest grade boundaries" },
 ];
+const MORE: NavItem[] = [
+  { label: "Bundles", to: "/bundles", icon: Package, desc: "Subject bundle deals" },
+  { label: "Tutors", to: "/tutors", icon: GraduationCap, desc: "Find a tutor" },
+  { label: "Support", to: "/support", icon: LifeBuoy, desc: "Get help from a real person" },
+];
+const SHOP = MORE;
+
 
 function HoverDropdown({
   label, items, isActiveSection,
