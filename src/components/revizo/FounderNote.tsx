@@ -9,10 +9,10 @@ export function FounderNote() {
           so some things are rough and we're fixing them in the open. Revizo isn't affiliated
           with or endorsed by any exam board, and if something's broken, email
           {" "}
-          <a href="mailto:support@examrevizo.online" className="text-primary hover:underline">
-            support@examrevizo.online
+          <a href="mailto:kadominique11@gmail.com" className="text-primary hover:underline">
+            kadominique11@gmail.com
           </a>{" "}
-          and a real person will reply.
+          — a real person (usually the owner) will reply. We're using a personal inbox while we're in beta; a proper support address will come soon.
         </p>
       </div>
     </section>

@@ -116,7 +116,7 @@ export const template = {
       : `${prefix}, new support ticket`;
   },
   displayName: "Support notification (admin)",
-  to: "support@examrevizo.online",
+  to: "kadominique11@gmail.com",
   previewData: {
     ticketId: "REV-000123",
     kind: "escalation",

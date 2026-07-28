@@ -16,7 +16,7 @@ const SOLVED_RE = /\b(thanks|thank you|cheers|sorted|fixed|done|that worked|prob
 const INACTIVITY_MS = 5 * 60_000;
 const SPAM_LIMIT = 3;
 const SPAM_COOLDOWN_MS = 30_000;
-const REVIZO_TEAM_EMAIL = "support@examrevizo.online";
+const REVIZO_TEAM_EMAIL = "kadominique11@gmail.com";
 
 const QUICK_OPTIONS: { id: SupportCategory; label: string; followUp: string }[] = [
   {

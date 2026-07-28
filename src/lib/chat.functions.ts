@@ -35,7 +35,7 @@ function checkRate(ip: string) {
   r.count += 1;
 }
 
-const SUPPORT_EMAIL = process.env.REVIZO_SUPPORT_EMAIL ?? "support@examrevizo.online";
+const SUPPORT_EMAIL = process.env.REVIZO_SUPPORT_EMAIL ?? "kadominique11@gmail.com";
 
 const KNOWLEDGE_BASE = `# Revizo product knowledge (ground truth)
 
