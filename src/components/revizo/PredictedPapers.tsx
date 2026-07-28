@@ -8,6 +8,7 @@ import { predictedPapers, gcseStorefront } from "@/lib/exam-data";
 import { coverUrlForSubject } from "@/lib/paper-cover-urls";
 import { Button } from "@/components/ui/button";
 import { ProtectedLink } from "@/components/revizo/ProtectedLink";
+import { Reveal } from "@/components/revizo/Reveal";
 
 const HIGHLIGHTS = [
   { icon: FileCheck2, label: "Separate mark scheme" },
@@ -40,7 +41,7 @@ export function PredictedPapers() {
   const stack = storefront.slice(0, 3);
 
   return (
-    <section id="premium" className="relative container-x pt-10 pb-20 md:pt-14 md:pb-24">
+    <section id="premium" className="relative container-x pt-24 pb-20 md:pt-36 md:pb-28">
       {/* ── Premium split showcase ─────────────────────────── */}
       <div className="relative overflow-hidden rounded-[2rem] border border-primary/25 bg-gradient-to-br from-primary/15 via-accent/10 to-background p-6 sm:p-8 md:p-12">
         <div className="absolute -top-32 -right-24 h-80 w-80 rounded-full bg-brand-gradient opacity-25 blur-3xl" aria-hidden />
@@ -75,7 +76,7 @@ export function PredictedPapers() {
                 to="/bundles"
                 className="inline-flex items-center justify-center gap-2 min-h-11 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors story-link"
               >
-                <Package className="h-4 w-4" /> Get the Full Pack, £19.99
+                <Package className="h-4 w-4" /> Get the Full Pack, £19.99 · save over 60%
               </Link>
             </div>
 
@@ -94,12 +95,12 @@ export function PredictedPapers() {
 
           {/* Overlapping cover stack */}
           <div className="relative">
-            <div className="relative mx-auto w-[78%] sm:w-[62%] lg:w-full max-w-sm aspect-[3/4]">
+            <div className="relative mx-auto w-[86%] sm:w-[70%] lg:w-full max-w-md aspect-[3/4]">
               <div className="absolute -inset-10 rounded-[3rem] bg-brand-gradient opacity-25 blur-3xl -z-10" aria-hidden />
               {stack.map((e, i) => (
                 <div
                   key={e.productKey}
-                  className="absolute inset-0 rounded-2xl overflow-hidden border border-border/60 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.85)] transition-transform duration-500"
+                  className="paper-tile absolute inset-0 rounded-2xl overflow-hidden border border-primary/25"
                   style={{
                     transform: `translate(${(2 - i) * 5}%, ${(i - 2) * 4}%) rotate(${(i - 2) * 3.5}deg)`,
                     zIndex: i + 1,
@@ -109,7 +110,7 @@ export function PredictedPapers() {
                     <img
                       src={e.coverUrl}
                       alt={`Revizo GCSE ${e.subject} Practice Paper front cover`}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover contrast-[1.08] saturate-[1.05]"
                       loading="lazy"
                     />
                   ) : (
@@ -123,7 +124,7 @@ export function PredictedPapers() {
       </div>
 
       {/* ── Product showcase ───────────────────────────────── */}
-      <div className="mt-12 md:mt-16 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:flex sm:justify-between">
+      <Reveal><div className="mt-12 md:mt-16 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:flex sm:justify-between">
         <div className="min-w-0">
           <h3 className="text-2xl md:text-3xl font-semibold tracking-tight">Browse Practice Papers</h3>
           <p className="mt-1.5 text-sm text-muted-foreground">
@@ -135,22 +136,22 @@ export function PredictedPapers() {
             Browse all Practice Papers <ArrowRight className="h-4 w-4 ml-2" />
           </ProtectedLink>
         </Button>
-      </div>
+      </div></Reveal>
 
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <Reveal delay={120}><div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {featured.map((e) => (
           <ProtectedLink
             key={e.productKey}
             to="/predicted/$productKey"
             params={{ productKey: e.productKey }}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/40 backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-[0_28px_70px_-32px_hsl(var(--primary)/0.55)]"
+            className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/40 backdrop-blur-md transition-all duration-300 hover:-translate-y-2 hover:scale-[1.02] hover:border-primary/50 hover:shadow-[0_36px_90px_-32px_oklch(0.6_0.24_272/0.6)]"
           >
             <div className="relative aspect-[3/4] overflow-hidden bg-secondary/40">
               {e.coverUrl ? (
                 <img
                   src={e.coverUrl}
                   alt={`Revizo GCSE ${e.subject} Practice Paper front cover`}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
+                  className="h-full w-full object-cover contrast-[1.08] saturate-[1.05] transition-transform duration-500 group-hover:scale-[1.06]"
                   loading="lazy"
                 />
               ) : (
@@ -180,7 +181,7 @@ export function PredictedPapers() {
             </div>
           </ProtectedLink>
         ))}
-      </div>
+      </div></Reveal>
 
       <div className="mt-8 flex justify-center sm:hidden">
         <Button asChild variant="outline" className="glass border-border/60 w-full">

@@ -122,6 +122,7 @@ function saveMsgs(key: string, msgs: Msg[]) {
 
 export function AtlasWidget() {
   const [open, setOpen] = useState(false);
+  const [nudge, setNudge] = useState(false);
   const [tab, setTab] = useState<Tab>("ai");
   const { user } = useAuth();
   const { getToken, isLoaded } = useClerkAuth();
@@ -389,6 +390,13 @@ export function AtlasWidget() {
     }
   }
 
+  // Gentle nudge on the launcher when Atlas has a prompt the user hasn't seen.
+  useEffect(() => {
+    if (open) { setNudge(false); return; }
+    const t = setTimeout(() => setNudge(true), 20_000);
+    return () => clearTimeout(t);
+  }, [open]);
+
   const activeMsgs = tab === "ai" ? aiMsgs : supportMsgs;
   const showAiEmpty = tab === "ai" && aiMsgs.length === 0;
   const showSupportEmpty = tab === "support" && supportMsgs.length === 0 && !escalationSuccess;
@@ -402,13 +410,19 @@ export function AtlasWidget() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open Atlas"
-          className="fixed bottom-5 right-5 z-[60] group flex items-center gap-2 rounded-full border border-border/60 bg-card/90 pl-2 pr-4 py-2 shadow-2xl backdrop-blur-xl transition-all hover:scale-105 hover:shadow-primary/20"
+          className={`fixed bottom-5 right-5 z-[60] group flex items-center gap-2 rounded-full border border-border/60 bg-card/90 pl-2 pr-4 py-2 shadow-2xl backdrop-blur-xl transition-all hover:scale-105 hover:shadow-primary/20 ${nudge ? "atlas-nudge" : ""}`}
         >
           <span className="relative inline-flex items-center justify-center h-9 w-9 rounded-full bg-gradient-to-br from-[hsl(220_90%_35%)] via-[hsl(265_85%_45%)] to-[hsl(295_85%_45%)] shadow-lg">
             <AtlasIcon size={22} className="text-white" />
             <span className="absolute inset-0 rounded-full bg-primary/40 blur-xl opacity-60 -z-10" />
           </span>
           <span className="text-sm font-semibold text-foreground">Atlas</span>
+          {nudge && (
+            <span className="absolute -top-1 -right-1 flex h-3 w-3">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+              <span className="relative inline-flex h-3 w-3 rounded-full bg-primary" />
+            </span>
+          )}
         </button>
       )}
 

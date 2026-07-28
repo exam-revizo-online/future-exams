@@ -1,5 +1,6 @@
 import { Bot, FileText, Layers, Trophy, Sparkles, LayoutDashboard, ClipboardCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { Reveal } from "@/components/revizo/Reveal";
 import { AtlasIcon } from "@/components/atlas/AtlasIcon";
 
 type Row = {
@@ -115,7 +116,7 @@ const PredictedPreview = () => (
     ].map((c) => (
       <div key={c.s} className="glass rounded-xl p-4 space-y-2">
         <div className="flex items-center gap-1.5 text-[10px] text-warning">
-          <Sparkles className="h-3 w-3" /> PREDICTED 2026
+          <Sparkles className="h-3 w-3" /> PRACTICE PAPERS 2026
         </div>
         <div className="font-semibold text-sm">A-Level {c.s}</div>
         <div className="text-[10px] text-muted-foreground">{c.b} · Paper 1</div>
@@ -239,7 +240,7 @@ export function FeatureShowcase({ kind = "all" }: { kind?: ShowcaseKind } = {}) 
         const Icon = row.icon;
         const reverse = i % 2 === 1;
         return (
-          <div key={row.title} className={`grid lg:grid-cols-2 gap-8 lg:gap-16 items-center ${reverse ? "lg:[&>div:first-child]:order-2" : ""}`}>
+          <Reveal key={row.title} delay={80}><div className={`grid lg:grid-cols-2 gap-8 lg:gap-16 items-center ${reverse ? "lg:[&>div:first-child]:order-2" : ""}`}>
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-border/50 px-3 py-1 text-[11px] tracking-widest text-muted-foreground uppercase">
                 <Icon className="h-3.5 w-3.5 text-primary" /> {row.eyebrow}
@@ -256,7 +257,7 @@ export function FeatureShowcase({ kind = "all" }: { kind?: ShowcaseKind } = {}) 
               <div className="absolute -inset-6 rounded-[2rem] bg-brand-gradient opacity-10 blur-3xl -z-10" />
               {row.visual}
             </div>
-          </div>
+          </div></Reveal>
         );
       })}
     </section>
