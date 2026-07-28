@@ -149,7 +149,9 @@ export function ResultsDayCountdown({ className = "" }: { className?: string }) 
         className="inline-flex items-center gap-2 h-10 px-3 rounded-full border border-primary/25 bg-[oklch(0.2_0.06_270/0.55)] backdrop-blur-md text-xs font-medium transition-shadow duration-300 hover:shadow-[0_0_24px_oklch(0.65_0.22_295/0.45)]"
       >
         <CalendarClock className="h-3.5 w-3.5 text-primary shrink-0" />
-        <span className="text-muted-foreground whitespace-nowrap">{active.short}</span>
+        <span className="text-muted-foreground whitespace-nowrap">
+          {active.kind === "results" ? `${active.short} Day in` : `${active.label} in`}
+        </span>
         <span className="font-mono tabular-nums text-gradient font-semibold whitespace-nowrap">
           {value}
         </span>
@@ -181,7 +183,7 @@ export function ResultsDayCountdown({ className = "" }: { className?: string }) 
 export function ResultsDayCompact({ className = "" }: { className?: string }) {
   const { days, arrived, active, now } = useActiveCountdown();
   const [open, setOpen] = useState(false);
-  const label = active.kind === "results" ? active.short : "Next";
+  const label = active.kind === "results" ? `${active.short} Day in` : `${active.label} in`;
 
   return (
     <div className={`w-full ${className}`}>
@@ -193,9 +195,9 @@ export function ResultsDayCompact({ className = "" }: { className?: string }) {
         className="inline-flex w-full items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-foreground"
       >
         <CalendarClock className="h-3 w-3 shrink-0 text-primary" />
-        <span className="text-muted-foreground">{label}:</span>
+        <span className="text-muted-foreground">{label}</span>
         <span className="font-mono tabular-nums text-gradient font-semibold">
-          {arrived ? "here" : `${days}d`}
+          {arrived ? "today" : `${days} days`}
         </span>
         <ChevronDown
           className={`ml-auto h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-300 ${open ? "rotate-180" : ""}`}
