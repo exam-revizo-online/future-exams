@@ -7,7 +7,6 @@ import {
 import { predictedPapers, gcseStorefront } from "@/lib/exam-data";
 import { coverUrlForSubject } from "@/lib/paper-cover-urls";
 import { Button } from "@/components/ui/button";
-import { ProtectedLink } from "@/components/revizo/ProtectedLink";
 import { Reveal } from "@/components/revizo/Reveal";
 
 const HIGHLIGHTS = [
@@ -66,12 +65,12 @@ export function PredictedPapers() {
             </p>
 
             <div className="mt-7 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
-              <ProtectedLink
+              <Link
                 to="/predicted"
                 className="inline-flex items-center justify-center gap-2 min-h-11 text-sm font-medium text-primary hover:text-foreground transition-colors story-link"
               >
                 <ShoppingCart className="h-4 w-4" /> Shop GCSE Practice Papers
-              </ProtectedLink>
+              </Link>
               <Link
                 to="/bundles"
                 className="inline-flex items-center justify-center gap-2 min-h-11 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors story-link"
@@ -132,15 +131,15 @@ export function PredictedPapers() {
           </p>
         </div>
         <Button asChild variant="ghost" className="shrink-0 hidden sm:inline-flex">
-          <ProtectedLink to="/predicted">
+          <Link to="/predicted">
             Browse all Practice Papers <ArrowRight className="h-4 w-4 ml-2" />
-          </ProtectedLink>
+          </Link>
         </Button>
       </div></Reveal>
 
       <Reveal delay={120}><div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {featured.map((e) => (
-          <ProtectedLink
+          <Link
             key={e.productKey}
             to="/predicted/$productKey"
             params={{ productKey: e.productKey }}
@@ -179,15 +178,15 @@ export function PredictedPapers() {
                 </span>
               </div>
             </div>
-          </ProtectedLink>
+          </Link>
         ))}
       </div></Reveal>
 
       <div className="mt-8 flex justify-center sm:hidden">
         <Button asChild variant="outline" className="glass border-border/60 w-full">
-          <ProtectedLink to="/predicted">
+          <Link to="/predicted">
             Browse all Practice Papers <ArrowRight className="h-4 w-4 ml-2" />
-          </ProtectedLink>
+          </Link>
         </Button>
       </div>
 
