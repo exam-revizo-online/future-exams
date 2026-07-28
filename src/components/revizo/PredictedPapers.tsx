@@ -177,7 +177,19 @@ export function PredictedPapers() {
                   View paper <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={(ev) => {
+                  ev.preventDefault();
+                  ev.stopPropagation();
+                  setSample(e);
+                }}
+                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
+              >
+                <Eye className="h-3.5 w-3.5" /> See a sample question
+              </button>
             </div>
+
           </Link>
         ))}
       </div></Reveal>
