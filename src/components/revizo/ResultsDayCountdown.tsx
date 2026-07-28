@@ -109,7 +109,7 @@ function fmtCountdown(p: ReturnType<typeof diffParts>) {
 function ResultsBreakdown({ nowMs, activeIso }: { nowMs: number; activeIso: string }) {
   return (
     <div className="space-y-2">
-      {RESULTS_EVENTS.map((e) => {
+      {resultsCycle(nowMs).map((e) => {
         const target = new Date(e.iso).getTime();
         const parts = diffParts(target, nowMs);
         const isPrimary = e.iso === activeIso;
