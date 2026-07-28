@@ -24,6 +24,7 @@ import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
 import { Route as PaperDemoRouteImport } from './routes/paper-demo'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as GradeBoundariesRouteImport } from './routes/grade-boundaries'
 import { Route as FlashcardsRouteImport } from './routes/flashcards'
 import { Route as ExamProgressRouteImport } from './routes/exam-progress'
@@ -41,6 +42,8 @@ import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -57,6 +60,7 @@ import { Route as AuthenticatedAdminBundlesRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminAuditLogRouteImport } from './routes/_authenticated/admin/audit-log'
 import { Route as AuthenticatedAdminAnnouncementsRouteImport } from './routes/_authenticated/admin/announcements'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -139,6 +143,11 @@ const PastPapersRoute = PastPapersRouteImport.update({
 const PaperDemoRoute = PaperDemoRouteImport.update({
   id: '/paper-demo',
   path: '/paper-demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GradeBoundariesRoute = GradeBoundariesRouteImport.update({
@@ -225,6 +234,18 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -314,6 +335,12 @@ const AuthenticatedAdminAnalyticsRoute =
     path: '/analytics',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailTransactionalSendRoute =
   LovableEmailTransactionalSendRouteImport.update({
     id: '/lovable/email/transactional/send',
@@ -369,6 +396,7 @@ export interface FileRoutesByFullPath {
   '/exam-progress': typeof ExamProgressRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
+  '/mcp': typeof McpRoute
   '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRouteWithChildren
@@ -385,6 +413,8 @@ export interface FileRoutesByFullPath {
   '/unsubscribe': typeof UnsubscribeRoute
   '/updates': typeof UpdatesRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -394,6 +424,7 @@ export interface FileRoutesByFullPath {
   '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
@@ -426,6 +457,7 @@ export interface FileRoutesByTo {
   '/exam-progress': typeof ExamProgressRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
+  '/mcp': typeof McpRoute
   '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRouteWithChildren
@@ -441,6 +473,8 @@ export interface FileRoutesByTo {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/updates': typeof UpdatesRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -450,6 +484,7 @@ export interface FileRoutesByTo {
   '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
@@ -484,6 +519,7 @@ export interface FileRoutesById {
   '/exam-progress': typeof ExamProgressRoute
   '/flashcards': typeof FlashcardsRoute
   '/grade-boundaries': typeof GradeBoundariesRoute
+  '/mcp': typeof McpRoute
   '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
   '/predicted': typeof PredictedRouteWithChildren
@@ -500,6 +536,8 @@ export interface FileRoutesById {
   '/unsubscribe': typeof UnsubscribeRoute
   '/updates': typeof UpdatesRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -509,6 +547,7 @@ export interface FileRoutesById {
   '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/_authenticated/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
@@ -543,6 +582,7 @@ export interface FileRouteTypes {
     | '/exam-progress'
     | '/flashcards'
     | '/grade-boundaries'
+    | '/mcp'
     | '/paper-demo'
     | '/past-papers'
     | '/predicted'
@@ -559,6 +599,8 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/updates'
     | '/admin'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/dashboard'
     | '/onboarding'
     | '/settings'
@@ -568,6 +610,7 @@ export interface FileRouteTypes {
     | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/.mcp/invoke-tool/$tool'
     | '/admin/analytics'
     | '/admin/announcements'
     | '/admin/audit-log'
@@ -600,6 +643,7 @@ export interface FileRouteTypes {
     | '/exam-progress'
     | '/flashcards'
     | '/grade-boundaries'
+    | '/mcp'
     | '/paper-demo'
     | '/past-papers'
     | '/predicted'
@@ -615,6 +659,8 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/updates'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/dashboard'
     | '/onboarding'
     | '/settings'
@@ -624,6 +670,7 @@ export interface FileRouteTypes {
     | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/.mcp/invoke-tool/$tool'
     | '/admin/analytics'
     | '/admin/announcements'
     | '/admin/audit-log'
@@ -657,6 +704,7 @@ export interface FileRouteTypes {
     | '/exam-progress'
     | '/flashcards'
     | '/grade-boundaries'
+    | '/mcp'
     | '/paper-demo'
     | '/past-papers'
     | '/predicted'
@@ -673,6 +721,8 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/updates'
     | '/_authenticated/admin'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
@@ -682,6 +732,7 @@ export interface FileRouteTypes {
     | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/announcements'
     | '/_authenticated/admin/audit-log'
@@ -716,6 +767,7 @@ export interface RootRouteChildren {
   ExamProgressRoute: typeof ExamProgressRoute
   FlashcardsRoute: typeof FlashcardsRoute
   GradeBoundariesRoute: typeof GradeBoundariesRoute
+  McpRoute: typeof McpRoute
   PaperDemoRoute: typeof PaperDemoRoute
   PastPapersRoute: typeof PastPapersRoute
   PredictedRoute: typeof PredictedRouteWithChildren
@@ -731,10 +783,13 @@ export interface RootRouteChildren {
   TutorsRoute: typeof TutorsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   UpdatesRoute: typeof UpdatesRoute
+  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DebugClerkEmailsRoute: typeof DebugClerkEmailsRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
+  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiAtlasChatRoute: typeof ApiAtlasChatRoute
   ApiEduowlStreamRoute: typeof ApiEduowlStreamRoute
   ApiEduowlTtsRoute: typeof ApiEduowlTtsRoute
@@ -856,6 +911,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PaperDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/grade-boundaries': {
       id: '/grade-boundaries'
       path: '/grade-boundaries'
@@ -975,6 +1037,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -1086,6 +1162,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/analytics'
       preLoaderRoute: typeof AuthenticatedAdminAnalyticsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/lovable/email/transactional/send': {
       id: '/lovable/email/transactional/send'
@@ -1231,6 +1314,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExamProgressRoute: ExamProgressRoute,
   FlashcardsRoute: FlashcardsRoute,
   GradeBoundariesRoute: GradeBoundariesRoute,
+  McpRoute: McpRoute,
   PaperDemoRoute: PaperDemoRoute,
   PastPapersRoute: PastPapersRoute,
   PredictedRoute: PredictedRouteWithChildren,
@@ -1246,10 +1330,14 @@ const rootRouteChildren: RootRouteChildren = {
   TutorsRoute: TutorsRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   UpdatesRoute: UpdatesRoute,
+  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DebugClerkEmailsRoute: DebugClerkEmailsRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,
+  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiAtlasChatRoute: ApiAtlasChatRoute,
   ApiEduowlStreamRoute: ApiEduowlStreamRoute,
   ApiEduowlTtsRoute: ApiEduowlTtsRoute,
