@@ -1,4 +1,13 @@
+import { useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+
+/** First sentence of an answer, used as always-visible preview text. */
+function firstLine(answer: string) {
+  const match = answer.match(/^.*?[.!?](\s|$)/);
+  const line = (match?.[0] ?? answer).trim();
+  return line.length > 160 ? `${line.slice(0, 157)}…` : line;
+}
+
 
 const FAQS = [
   { q: "Who built Revizo?", a: "Revizo is an independent revision platform built by UK students. It's a small team, currently in early beta, email support@examrevizo.online and a real person will reply." },
