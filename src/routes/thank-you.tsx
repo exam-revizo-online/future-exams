@@ -15,6 +15,7 @@ import {
   getGuestPredictedPaperDownloadUrl,
 } from "@/lib/guest-checkout.functions";
 import { getGuestId } from "@/lib/guest-id";
+import { triggerDownload, withTimeout } from "@/lib/download";
 import { useAuth } from "@/hooks/use-auth";
 import { ProtectedLink } from "@/components/revizo/ProtectedLink";
 
@@ -203,21 +204,24 @@ function ThankYouDownloadButton({ purchaseId, isGuest }: { purchaseId: string; i
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const getUrl = useServerFn(getPredictedPaperDownloadUrl);
   const getGuestUrl = useServerFn(getGuestPredictedPaperDownloadUrl);
+  const [failed, setFailed] = useState(false);
   const onClick = async () => {
     try {
       setLoading(true);
+      setFailed(false);
+      let res: { url: string };
       if (isGuest) {
         const guestId = getGuestId();
-        const res = await getGuestUrl({ data: { purchaseId, guestId } });
-        window.open(res.url, "_blank", "noopener");
+        res = await withTimeout(getGuestUrl({ data: { purchaseId, guestId } }));
       } else {
         await ensureClerkSupabaseToken({ action: "thank you download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-        const res = await getUrl({ data: { purchaseId } });
-        window.open(res.url, "_blank", "noopener");
+        res = await withTimeout(getUrl({ data: { purchaseId } }));
       }
+      triggerDownload(res.url);
     } catch (e) {
       logProtectedActionError("thank you download", e);
-      toast.error((e as Error).message || "Could not generate download link");
+      setFailed(true);
+      toast.error((e as Error).message || "Download failed, tap to retry");
     } finally {
       setLoading(false);
     }
@@ -225,7 +229,7 @@ function ThankYouDownloadButton({ purchaseId, isGuest }: { purchaseId: string; i
   return (
     <Button size="sm" className="bg-brand-gradient border-0" onClick={onClick} disabled={loading}>
       {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
-      Download PDF
+      {failed ? "Download failed, tap to retry" : "Download PDF"}
     </Button>
   );
 }

@@ -26,7 +26,7 @@ function AdminMenuEntry() {
 import { Logo } from "./Logo";
 import { ProtectedLink } from "./ProtectedLink";
 
-const PROTECTED_PATHS = new Set(["/dashboard","/revision-tracker","/exam-progress","/flashcards","/timetable","/predicted","/settings","/onboarding","/study-log"]);
+const PROTECTED_PATHS = new Set(["/dashboard","/revision-tracker","/exam-progress","/flashcards","/timetable","/settings","/onboarding","/study-log"]);
 const NavLink = ({ to, ...rest }: any) => (PROTECTED_PATHS.has(to) ? <ProtectedLink to={to} {...rest} /> : <Link to={to} {...rest} />);
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { ResultsDayCountdown, ResultsDayCompact } from "./ResultsDayCountdown";
