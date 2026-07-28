@@ -116,7 +116,7 @@ const PredictedPreview = () => (
     ].map((c) => (
       <div key={c.s} className="glass rounded-xl p-4 space-y-2">
         <div className="flex items-center gap-1.5 text-[10px] text-warning">
-          <Sparkles className="h-3 w-3" /> PREDICTED 2026
+          <Sparkles className="h-3 w-3" /> PRACTICE PAPERS 2026
         </div>
         <div className="font-semibold text-sm">A-Level {c.s}</div>
         <div className="text-[10px] text-muted-foreground">{c.b} · Paper 1</div>
