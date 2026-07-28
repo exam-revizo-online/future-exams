@@ -25,6 +25,7 @@ import {
   createGuestPredictedPaperCheckout, GUEST_PURCHASE_LIMIT,
 } from "@/lib/guest-checkout.functions";
 import { getGuestId } from "@/lib/guest-id";
+import { triggerDownload, withTimeout } from "@/lib/download";
 import {
   getMyOwnedPapers, getPredictedPaperDownloadUrl, getAdminPaperDownloadUrl,
   type OwnedPapers,
@@ -125,18 +126,18 @@ function ProductPage() {
         isLoaded: isLoaded === true, isSignedIn: isSignedIn === true,
       });
       let res: { url: string } | null = null;
-      if (ownership === "admin") res = await getAdminUrl({ data: { productKey } });
-      else if (ownership === "individual") res = await getUrl({ data: { purchaseId: owned!.ownedProductKeys[productKey] } });
+      if (ownership === "admin") res = await withTimeout(getAdminUrl({ data: { productKey } }));
+      else if (ownership === "individual") res = await withTimeout(getUrl({ data: { purchaseId: owned!.ownedProductKeys[productKey] } }));
       else if (ownership === "bundle" && owned?.bundlePurchaseId) {
         // Bundle downloads go through the bundle route (per-item), so send them there.
         navigate({ to: "/dashboard" });
         return;
       }
       if (!res) throw new Error("No download available");
-      window.open(res.url, "_blank", "noopener");
+      triggerDownload(res.url);
     } catch (e) {
       logProtectedActionError("predicted download", e);
-      toast.error((e as Error).message || "Could not generate download link");
+      toast.error((e as Error).message || "Download failed, tap to retry");
     } finally {
       setDlLoading(false);
     }

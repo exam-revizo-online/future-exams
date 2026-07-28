@@ -1,26 +1,47 @@
 import { Layers, NotebookPen, MessageSquareText, Users } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getLiveStats } from "@/lib/stats.functions";
 
 /**
- * Honest, live product stats. Values are placeholders until wired to real
- * aggregate queries — keep the copy modest, we're an early beta product.
+ * Honest, live product stats pulled from real database aggregates.
+ * We're an early beta product, so we show the real numbers even when low.
  */
 export type LiveStat = { key: string; label: string; value: string };
 
-export const PLACEHOLDER_STATS: LiveStat[] = [
-  { key: "flashcards", label: "Flashcards created", value: "12,480" },
-  { key: "sessions", label: "Revision sessions logged", value: "3,910" },
-  { key: "questions", label: "Questions answered", value: "27,340" },
-  { key: "students", label: "Students in beta", value: "640" },
-];
-
 const ICONS: Record<string, React.ElementType> = {
-  flashcards: Layers,
+  papers: Layers,
   sessions: NotebookPen,
   questions: MessageSquareText,
   students: Users,
 };
 
-export function LiveStats({ stats = PLACEHOLDER_STATS }: { stats?: LiveStat[] }) {
+const LABELS: Record<string, string> = {
+  sessions: "Revision sessions logged",
+  questions: "Questions answered",
+  students: "Students in beta",
+  papers: "Practice papers unlocked",
+};
+
+const ORDER = ["sessions", "questions", "students", "papers"] as const;
+
+const fmt = (n: number) => n.toLocaleString("en-GB");
+
+export function LiveStats() {
+  const fetchStats = useServerFn(getLiveStats);
+  const { data } = useQuery({
+    queryKey: ["live-stats"],
+    queryFn: () => fetchStats(),
+    staleTime: 1000 * 60 * 60 * 3, // refresh every few hours
+    gcTime: 1000 * 60 * 60 * 6,
+  });
+
+  const stats: LiveStat[] = ORDER.map((key) => ({
+    key,
+    label: LABELS[key],
+    value: data ? fmt(data[key]) : "—",
+  }));
+
   return (
     <section className="relative container-x pt-4 pb-10 md:pt-6 md:pb-14" aria-label="Product usage so far">
       <div className="glass rounded-3xl p-5 sm:p-6 md:p-8">

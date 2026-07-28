@@ -20,6 +20,7 @@ interface PurchaseConfirmationProps {
 
 export const PurchaseConfirmationEmail: React.FC<PurchaseConfirmationProps> = ({
   paperLabel,
+  downloadUrl,
   dashboardUrl = REVIZO_DASHBOARD_URL,
 }) => (
   <RevizoEmailShell preview="Your Revizo practice paper is ready to download.">
@@ -29,7 +30,9 @@ export const PurchaseConfirmationEmail: React.FC<PurchaseConfirmationProps> = ({
       Your Revizo practice paper is now ready to download from your dashboard.
     </RevizoText>
     <RevizoInfoBox label="Paper" value={paperLabel} />
-    <RevizoButton href={dashboardUrl}>Open My Dashboard</RevizoButton>
+    <RevizoButton href={downloadUrl ?? dashboardUrl}>
+      {downloadUrl ? "Download your paper + mark scheme" : "Open My Dashboard"}
+    </RevizoButton>
     <RevizoText>
       You can re-download this paper anytime from <strong>My Purchased Papers</strong> on
       your dashboard. Secure download links expire after a few minutes for your safety.

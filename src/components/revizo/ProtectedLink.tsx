@@ -24,7 +24,11 @@ export function ProtectedLink({ onClick, ...props }: Props) {
       toast.info("Sign in to continue", {
         description: "Create a free account or sign in to access this page.",
       });
-      navigate({ to: "/auth", search: { redirect: target } });
+      navigate({
+        to: "/sign-in/$",
+        params: { _splat: "" },
+        search: { redirect_url: target.startsWith("/") ? target : "/dashboard" },
+      });
       return;
     }
     onClick?.(e);

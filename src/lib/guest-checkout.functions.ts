@@ -152,7 +152,7 @@ export const verifyGuestCheckoutSession = createServerFn({ method: "POST" })
 
     const { data: row, error } = await supabaseAdmin
       .from("purchases")
-      .select("id, status, paper_label, guest_id")
+      .select("id, status, paper_label, guest_id, guest_email")
       .eq("id", purchaseId)
       .maybeSingle();
     if (error) return { error: error.message };
@@ -163,7 +163,36 @@ export const verifyGuestCheckoutSession = createServerFn({ method: "POST" })
         .from("purchases")
         .update({ status: "paid", stripe_session_id: session.id })
         .eq("id", row.id);
-      return { status: "paid" as const, purchaseId: row.id, paperLabel: row.paper_label };
+
+      // Email the guest their paper + mark scheme download link.
+      const guestEmail =
+        session.customer_details?.email ||
+        (session.customer_email as string | null) ||
+        null;
+      if (guestEmail) {
+        try {
+          await supabaseAdmin.from("purchases").update({ guest_email: guestEmail }).eq("id", row.id);
+          const { ensurePdfForPurchase, createSignedDownloadUrl } = await import("@/lib/pdf-ensure.server");
+          const path = await ensurePdfForPurchase({ purchaseId: row.id, folder: `guest/${data.guestId}` });
+          const downloadUrl = await createSignedDownloadUrl(path);
+          const { sendAppEmail } = await import("@/lib/email/sender.server");
+          await sendAppEmail({
+            templateName: "purchase_confirmation",
+            recipientEmail: guestEmail,
+            idempotencyKey: `guest-purchase-${row.id}`,
+            templateData: {
+              recipient: guestEmail,
+              paperLabel: row.paper_label ?? "Revizo Practice Paper",
+              downloadUrl,
+            },
+          });
+          await supabaseAdmin.from("purchases").update({ confirmation_email_sent: true }).eq("id", row.id);
+        } catch (e) {
+          console.error("[guest checkout] confirmation email failed", e);
+        }
+      }
+
+      return { status: "paid" as const, purchaseId: row.id, paperLabel: row.paper_label, emailedTo: guestEmail };
     }
 
     if (row.status === "paid") {
