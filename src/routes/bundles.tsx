@@ -78,7 +78,7 @@ function BundlesPage() {
               </h1>
               <p className="mt-3 text-muted-foreground max-w-2xl text-sm md:text-base">
                 Start the school year with confidence using Revizo's professionally designed GCSE Practice Papers and matching mark schemes.
-                Save more with the <strong className="text-foreground">Revizo GCSE Full Pack</strong>, all 8 GCSE Practice Papers for just £19.99.
+                Save more with the <strong className="text-foreground">Revizo GCSE Full Pack</strong>, all 8 GCSE Practice Papers for just £19.99, instead of £55.92 bought separately (8 × £6.99), a saving of over 60%.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <Button asChild size="lg" className="bg-brand-gradient border-0 glow-blue">
@@ -147,7 +147,16 @@ function FullPackCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void 
 
           <div className="mt-5 flex items-baseline gap-3 flex-wrap">
             <span className="text-5xl font-semibold text-gradient">£19.99</span>
+            <span className="text-base text-muted-foreground line-through">£55.92</span>
             <span className="text-xs text-muted-foreground">one-off · lifetime access</span>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success/15 px-3 py-1 text-xs font-semibold text-success">
+              Save over 60% vs buying individually
+            </span>
+            <span className="text-xs text-muted-foreground">
+              8 subjects × £6.99 = £55.92 · you save £35.93
+            </span>
           </div>
 
           <ul className="mt-6 grid sm:grid-cols-2 gap-x-6 gap-y-2">
