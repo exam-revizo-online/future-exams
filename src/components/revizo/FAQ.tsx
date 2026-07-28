@@ -22,22 +22,38 @@ const FAQS = [
 ];
 
 export function FAQ() {
+  const [open, setOpen] = useState<string>("");
+
   return (
     <section className="relative mx-auto max-w-3xl px-4 sm:px-6 py-16 md:py-20">
       <div className="text-center mb-8">
         <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Frequently asked</h2>
       </div>
-      <Accordion type="single" collapsible className="glass rounded-2xl px-4 sm:px-6">
+      <Accordion
+        type="single"
+        collapsible
+        value={open}
+        onValueChange={setOpen}
+        className="glass rounded-2xl px-4 sm:px-6"
+      >
         {FAQS.map((f, i) => (
           <AccordionItem key={f.q} value={`i${i}`} className="border-white/5">
             <AccordionTrigger className="text-left text-sm sm:text-base font-medium hover:no-underline">
-              {f.q}
+              <span className="block pr-2">
+                {f.q}
+                {open !== `i${i}` && (
+                  <span className="mt-1 block text-xs sm:text-sm font-normal text-muted-foreground leading-relaxed">
+                    {firstLine(f.a)}
+                  </span>
+                )}
+              </span>
             </AccordionTrigger>
             <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
               {f.a}
             </AccordionContent>
           </AccordionItem>
         ))}
+
       </Accordion>
       <p className="mt-6 text-center text-xs text-muted-foreground max-w-xl mx-auto">
         Revizo is independent and is not affiliated with, endorsed by, or sponsored by any exam board.
