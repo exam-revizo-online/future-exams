@@ -111,6 +111,11 @@ export function GradeVerdict() {
               You're on track for{" "}
               <span className="font-serif italic text-gradient">Grade {result.grade}</span>.
             </h2>
+            <p className="mt-2 text-xs sm:text-sm text-muted-foreground">
+              Based on your last {sessions.length} logged {sessions.length === 1 ? "session" : "sessions"}
+              {weakSubject ? <> across {subjects.length || 1} {subjects.length === 1 ? "subject" : "subjects"}</> : null}.
+            </p>
+
             <p className="mt-3 text-base md:text-lg text-muted-foreground max-w-2xl leading-relaxed">
               {target && weakSubject ? (
                 <>To secure <span className="text-foreground font-medium">Grade {target}</span> in <span className="text-foreground font-medium">{weakSubject}</span>, </>
