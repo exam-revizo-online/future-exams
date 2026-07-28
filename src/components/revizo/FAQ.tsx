@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
-/** First sentence of an answer, used as always-visible preview text. */
+/** Opening of an answer, used as always-visible preview text. */
 function firstLine(answer: string) {
-  const match = answer.match(/^.*?[.!?](\s|$)/);
-  const line = (match?.[0] ?? answer).trim();
-  return line.length > 160 ? `${line.slice(0, 157)}…` : line;
+  const sentences = answer.match(/[^.!?]+[.!?]*/g) ?? [answer];
+  let line = "";
+  for (const s of sentences) {
+    line += s;
+    if (line.trim().length >= 70) break;
+  }
+  line = line.trim();
+  return line.length > 170 ? `${line.slice(0, 167)}…` : line;
 }
 
 
