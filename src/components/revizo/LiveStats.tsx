@@ -39,7 +39,7 @@ export function LiveStats() {
   const stats: LiveStat[] = ORDER.map((key) => ({
     key,
     label: LABELS[key],
-    value: data ? fmt(data[key]) : "—",
+    value: fmt(data?.[key] ?? 0),
   }));
 
   return (
@@ -47,14 +47,15 @@ export function LiveStats() {
       <div className="glass rounded-3xl p-5 sm:p-6 md:p-8">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
           <div>
-            <div className="text-label">Built by UK students, in beta</div>
+            <div className="text-label">We're just getting started</div>
             <p className="mt-2 text-sm text-muted-foreground max-w-xl">
-              No school partnerships, no inflated numbers. Just what students have actually
-              done inside Revizo so far.
+              No school partnerships, no inflated numbers. Here's exactly what real students have
+              logged inside Revizo so far.
             </p>
           </div>
           <span className="text-[11px] text-muted-foreground">Updated live</span>
         </div>
+
 
         <dl className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {stats.map((s) => {
