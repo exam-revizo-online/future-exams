@@ -4,7 +4,7 @@ import { TEMPLATES } from "@/lib/email-templates/registry";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
 const FROM_ADDRESS = "Revizo Support <noreply@examrevizo.online>";
-const SUPPORT_INBOX = "kadominique11@gmail.com";
+const SUPPORT_INBOX = "support@examrevizo.online";
 
 export interface SendResendInput {
   templateName: string;

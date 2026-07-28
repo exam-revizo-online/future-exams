@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth, useClerk } from "@clerk/tanstack-react-start";
 import { toast } from "sonner";
@@ -242,6 +242,22 @@ function SettingsPage() {
       <main className="pt-28 pb-20 mx-auto max-w-3xl px-4 md:px-6 space-y-4">
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
         <p className="text-sm text-muted-foreground">Save each section individually, your changes apply right away.</p>
+
+        {/* Data & privacy quick access, so deletion is always one click away */}
+        <div className="glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            <span className="text-foreground font-medium">Data & privacy:</span> export or delete your Revizo account at any time.
+          </p>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/privacy-policy">Privacy policy</Link>
+            </Button>
+            <Button variant="outline" size="sm" className="border-destructive/40 text-destructive hover:bg-destructive/10" onClick={() => setDeleteOpen(true)}>
+              <Trash2 className="h-3.5 w-3.5 mr-1.5" /> Delete my account
+            </Button>
+          </div>
+        </div>
+
 
         {/* Avatar */}
         <div className="glass rounded-3xl p-6 flex items-center gap-4">

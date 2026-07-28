@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { verifyClerkSessionToken } from "@/integrations/clerk/server-auth.server";
 
-const SUPPORT_EMAIL = process.env.REVIZO_SUPPORT_EMAIL ?? "kadominique11@gmail.com";
+const SUPPORT_EMAIL = process.env.REVIZO_SUPPORT_EMAIL ?? "support@examrevizo.online";
 
 const createSchema = z.object({
   message: z.string().trim().min(2).max(4000),

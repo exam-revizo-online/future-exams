@@ -1,13 +1,14 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Sparkles, ShieldCheck, ShoppingCart, Package, ArrowRight,
-  FileCheck2, Download, GraduationCap, FileText,
+  FileCheck2, Download, GraduationCap, FileText, Eye,
 } from "lucide-react";
 import { predictedPapers, gcseStorefront } from "@/lib/exam-data";
 import { coverUrlForSubject } from "@/lib/paper-cover-urls";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/revizo/Reveal";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const HIGHLIGHTS = [
   { icon: FileCheck2, label: "Separate mark scheme" },
@@ -24,6 +25,7 @@ function useStorefront() {
         return {
           productKey: card.productKey,
           subject: card.subject,
+          coverSubject: card.coverSubject,
           board: product?.board ?? "AQA-style",
           pricePence: product?.pricePence ?? 699,
           format: card.format,
@@ -36,6 +38,7 @@ function useStorefront() {
 
 export function PredictedPapers() {
   const storefront = useStorefront();
+  const [sample, setSample] = useState<ReturnType<typeof useStorefront>[number] | null>(null);
   const featured = storefront.slice(0, 4);
   const stack = storefront.slice(0, 3);
 
@@ -177,7 +180,19 @@ export function PredictedPapers() {
                   View paper <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={(ev) => {
+                  ev.preventDefault();
+                  ev.stopPropagation();
+                  setSample(e);
+                }}
+                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
+              >
+                <Eye className="h-3.5 w-3.5" /> See a sample question
+              </button>
             </div>
+
           </Link>
         ))}
       </div></Reveal>
@@ -197,6 +212,28 @@ export function PredictedPapers() {
           spec and mark schemes as structural references only.
         </p>
       </div>
+
+      <Dialog open={!!sample} onOpenChange={(o) => !o && setSample(null)}>
+        <DialogContent className="max-w-3xl w-[calc(100vw-1.5rem)] p-0 glass-strong border-border/60 max-h-[90vh] flex flex-col overflow-hidden">
+          {sample && (
+            <>
+              <DialogHeader className="px-5 pt-5 pb-3 border-b border-border/40 shrink-0">
+                <DialogTitle className="text-lg pr-8">GCSE {sample.subject} — sample preview</DialogTitle>
+                <DialogDescription className="text-xs">
+                  A watermarked cover and example questions. The full paper and mark scheme are included when you buy.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="flex-1 min-h-0 p-4">
+                <iframe
+                  title={`GCSE ${sample.subject} sample preview`}
+                  src={`/api/public/sample-paper/${encodeURIComponent(sample.coverSubject)}#toolbar=0&navpanes=0&scrollbar=0`}
+                  className="w-full h-[min(65vh,560px)] rounded-xl border border-border/60 bg-background/40"
+                />
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

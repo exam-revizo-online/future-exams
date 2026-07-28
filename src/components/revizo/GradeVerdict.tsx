@@ -68,28 +68,54 @@ export function GradeVerdict() {
         ) : empty ? (
           <>
             <h2 className="text-2xl md:text-3xl font-semibold leading-tight tracking-tight max-w-2xl">
-              Log your first session and Revizo will predict your grade.
+              Let's log your first session, it takes about 60 seconds.
             </h2>
             <p className="mt-3 text-sm text-muted-foreground max-w-xl">
-              Tell us what you studied, how confident you felt, and how you scored. We'll turn that into a live grade prediction and tell you what to revise next.
+              Revizo needs one session before it can predict your grade. Here's the quickest way in:
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
+            <ol className="mt-5 space-y-3 max-w-xl">
+              {[
+                { t: "Pick a subject and topic you revised recently", d: "Anything counts, even 15 minutes of notes." },
+                { t: "Say how confident you felt, 1 to 5", d: "This is what powers your weak-topic tracking." },
+                { t: "Add any questions or past paper scores", d: "Optional, but it sharpens your grade prediction." },
+              ].map((s, i) => (
+                <li key={s.t} className="flex gap-3">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium text-foreground">{s.t}</span>
+                    <span className="block text-xs text-muted-foreground">{s.d}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-6 flex flex-wrap gap-2">
               <Button asChild className="bg-brand-gradient text-primary-foreground border-0">
                 <ProtectedLink to="/revision-tracker">
-                  <Sparkles className="h-4 w-4 mr-1" /> Log a study session
+                  <Sparkles className="h-4 w-4 mr-1" /> Log my first session
                 </ProtectedLink>
               </Button>
               <Button asChild variant="outline" className="glass border-border/60">
-                <ProtectedLink to="/onboarding">Complete setup</ProtectedLink>
+                <ProtectedLink to="/onboarding">Finish setting up my subjects</ProtectedLink>
               </Button>
             </div>
+            <p className="mt-4 text-xs text-muted-foreground">
+              Your streak, readiness score and topic mastery all start from this first log.
+            </p>
           </>
+
         ) : (
           <>
             <h2 className="text-2xl md:text-4xl font-semibold leading-tight tracking-tight max-w-2xl">
               You're on track for{" "}
               <span className="font-serif italic text-gradient">Grade {result.grade}</span>.
             </h2>
+            <p className="mt-2 text-xs sm:text-sm text-muted-foreground">
+              Based on your last {sessions.length} logged {sessions.length === 1 ? "session" : "sessions"}
+              {weakSubject ? <> across {subjects.length || 1} {subjects.length === 1 ? "subject" : "subjects"}</> : null}.
+            </p>
+
             <p className="mt-3 text-base md:text-lg text-muted-foreground max-w-2xl leading-relaxed">
               {target && weakSubject ? (
                 <>To secure <span className="text-foreground font-medium">Grade {target}</span> in <span className="text-foreground font-medium">{weakSubject}</span>, </>

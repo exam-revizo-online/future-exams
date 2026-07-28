@@ -2,28 +2,52 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, ChevronDown } from "lucide-react";
 import { getNextSeasonEvent } from "@/lib/season-countdown";
 
-// 2026 UK results days, fixed to 08:00 Europe/London (BST = UTC+1 in August).
+// UK results days, derived dynamically for any year so the countdown never
+// goes stale or negative once August passes. Released 08:00 Europe/London
+// (BST = UTC+1 in August). A Level results fall on the Thursday between
+// 13 and 19 August; GCSE results are the following Thursday.
 type ResultsEvent = { id: string; label: string; short: string; iso: string };
 
-const RESULTS_EVENTS: ResultsEvent[] = [
-  {
-    id: "alevel-2026",
-    label: "A Level, AS & T Level Results Day",
-    short: "A Level Results",
-    iso: "2026-08-13T07:00:00Z",
-  },
-  {
-    id: "gcse-2026",
-    label: "GCSE Results Day",
-    short: "GCSE Results",
-    iso: "2026-08-20T07:00:00Z",
-  },
-];
+function aLevelResultsDay(year: number): Date {
+  for (let day = 13; day <= 19; day++) {
+    const d = new Date(Date.UTC(year, 7, day, 7, 0, 0));
+    if (d.getUTCDay() === 4) return d;
+  }
+  return new Date(Date.UTC(year, 7, 15, 7, 0, 0));
+}
+
+function resultsEventsFor(year: number): ResultsEvent[] {
+  const aLevel = aLevelResultsDay(year);
+  const gcse = new Date(aLevel.getTime() + 7 * 86_400_000);
+  return [
+    {
+      id: `alevel-${year}`,
+      label: "A Level, AS & T Level Results Day",
+      short: "A Level Results",
+      iso: aLevel.toISOString(),
+    },
+    {
+      id: `gcse-${year}`,
+      label: "GCSE Results Day",
+      short: "GCSE Results",
+      iso: gcse.toISOString(),
+    },
+  ];
+}
+
+/** The current results cycle: this year's if still ahead, otherwise next year's. */
+function resultsCycle(nowMs: number): ResultsEvent[] {
+  const year = new Date(nowMs).getUTCFullYear();
+  const thisYear = resultsEventsFor(year);
+  const lastOfCycle = new Date(thisYear[1].iso).getTime();
+  return lastOfCycle > nowMs ? thisYear : resultsEventsFor(year + 1);
+}
+
+// Stable SSR reference cycle (year only, so server/client agree).
+const RESULTS_EVENTS: ResultsEvent[] = resultsEventsFor(new Date().getUTCFullYear());
 
 function pickNextResults(nowMs: number): ResultsEvent | null {
-  return (
-    RESULTS_EVENTS.find((e) => new Date(e.iso).getTime() > nowMs) ?? null
-  );
+  return resultsCycle(nowMs).find((e) => new Date(e.iso).getTime() > nowMs) ?? null;
 }
 
 function useLiveNow(intervalMs = 1000) {
@@ -85,7 +109,7 @@ function fmtCountdown(p: ReturnType<typeof diffParts>) {
 function ResultsBreakdown({ nowMs, activeIso }: { nowMs: number; activeIso: string }) {
   return (
     <div className="space-y-2">
-      {RESULTS_EVENTS.map((e) => {
+      {resultsCycle(nowMs).map((e) => {
         const target = new Date(e.iso).getTime();
         const parts = diffParts(target, nowMs);
         const isPrimary = e.iso === activeIso;

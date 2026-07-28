@@ -64,7 +64,7 @@ export const template = {
     return `Revizo Support: feedback for ${data.ticketId ?? "REV"}, ${data.rating ?? "?"}/5`;
   },
   displayName: "Support feedback (admin)",
-  to: "kadominique11@gmail.com",
+  to: "support@examrevizo.online",
   previewData: {
     ticketId: "REV-000123",
     userEmail: "student@example.com",

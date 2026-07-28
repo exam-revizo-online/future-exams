@@ -69,7 +69,7 @@ function AboutPage() {
         </div>
 
         <p className="mt-10 text-xs text-muted-foreground">
-          Questions? Email <a className="underline hover:text-foreground" href="mailto:kadominique11@gmail.com">kadominique11@gmail.com</a>.
+          Questions? Email <a className="underline hover:text-foreground" href="mailto:support@examrevizo.online">support@examrevizo.online</a>.
         </p>
       </main>
       <Footer />
