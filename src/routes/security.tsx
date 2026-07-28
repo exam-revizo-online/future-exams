@@ -61,7 +61,7 @@ function SecurityPage() {
         <section className="mt-10 space-y-4">
           <h2 className="text-2xl font-semibold flex items-center gap-2"><Mail className="h-5 w-5 text-primary" /> Reporting a problem</h2>
           <p className="text-muted-foreground leading-relaxed">
-            Found a security issue? Email <a className="underline hover:text-foreground" href="mailto:kadominique11@gmail.com">kadominique11@gmail.com</a>.
+            Found a security issue? Email <a className="underline hover:text-foreground" href="mailto:support@examrevizo.online">support@examrevizo.online</a>.
             We'll respond within 72 hours.
           </p>
         </section>

@@ -464,7 +464,7 @@ export function Navbar() {
                 size="sm"
                 className="hidden md:inline-flex bg-brand-gradient text-primary-foreground border-0 hover:opacity-90 rounded-full px-4"
               >
-                <Link to="/sign-up">Get Started</Link>
+                <Link to="/sign-up">Start free</Link>
               </Button>
             </>
           )}
@@ -571,7 +571,7 @@ export function Navbar() {
                 onClick={() => setOpen(false)}
                 className="mt-2 px-3 py-3 rounded-xl text-base text-center bg-brand-gradient text-primary-foreground font-medium block"
               >
-                Get Started
+                Start free
               </Link>
             </>
           )}

@@ -9,8 +9,8 @@ export function FounderNote() {
           so some things are rough and we're fixing them in the open. Revizo isn't affiliated
           with or endorsed by any exam board, and if something's broken, email
           {" "}
-          <a href="mailto:kadominique11@gmail.com" className="text-primary hover:underline">
-            kadominique11@gmail.com
+          <a href="mailto:support@examrevizo.online" className="text-primary hover:underline">
+            support@examrevizo.online
           </a>{" "}
           and a real person will reply.
         </p>
