@@ -18,6 +18,23 @@ export type UpdateEntry = {
 // Newest first
 export const UPDATES: UpdateEntry[] = [
   {
+    id: "guest-checkout-2026-07-28",
+    title: "Guest checkout, open browsing and mobile download fixes",
+    date: "28 July 2026",
+    status: "Improved",
+    summary:
+      "You no longer need an account to browse or buy a Practice Paper. Every paper page is open to everyone, checkout works with just an email address, and your download link is shown instantly on the confirmation screen as well as emailed to you. Downloads on phones have also been fixed.",
+    features: [
+      { icon: "🔓", title: "Practice Paper pages are fully browsable without signing in", tag: "Improved" },
+      { icon: "🧭", title: "Fixed the broken sign-in redirect that could show a 404 after tapping \"View paper\"", tag: "Fixed" },
+      { icon: "🛒", title: "Guest checkout, buy with just an email, account creation is optional", tag: "New" },
+      { icon: "📧", title: "Paper and mark scheme download link emailed automatically after a guest purchase", tag: "New" },
+      { icon: "📱", title: "Mobile downloads no longer spin forever, with a clear \"tap to retry\" state if something fails", tag: "Fixed" },
+      { icon: "📊", title: "Homepage stats now show real, live numbers from the database instead of placeholders", tag: "Improved" },
+    ],
+  },
+  {
+
     id: "results-countdown-2026-07-26",
     title: "Interactive Exam Results Countdown",
     date: "26 July 2026",
