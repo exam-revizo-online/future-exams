@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "sdk_version": "0.20.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "revizo-mcp",
+      "version": "0.1.0",
+      "title": "Revizo"
+    },
+    "tools": [
+      {
+        "name": "list_subjects",
+        "title": "List qualifications, subjects and exam boards",
+        "description": "List the UK qualifications, subjects and exam boards covered by Revizo. Useful for discovering valid values before calling the timetable or past paper tools.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "qualification": {
+              "description": "Filter subjects by qualification name, e.g. GCSE.",
+              "type": "string"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "search_exam_timetable",
+        "title": "Search UK exam timetable",
+        "description": "Search upcoming UK GCSE and A Level exam dates by subject, exam board or qualification. Returns paper name, code, date, duration and status.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "subject": {
+              "description": "Subject name, e.g. \"Biology\". Partial matches allowed.",
+              "type": "string"
+            },
+            "examBoard": {
+              "description": "Exam board, e.g. AQA, Edexcel, OCR, WJEC, Eduqas, CCEA, SQA.",
+              "type": "string"
+            },
+            "qualification": {
+              "description": "Qualification, e.g. GCSE or A Level.",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Maximum number of exams to return. Defaults to 25.",
+              "type": "number"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "find_past_papers",
+        "title": "Find past exam papers",
+        "description": "Search the Revizo index of official UK past papers by subject, exam board, qualification or year. Returns links to the question paper, mark scheme and examiner report where available.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "subject": {
+              "description": "Subject name, e.g. \"Chemistry\". Partial matches allowed.",
+              "type": "string"
+            },
+            "examBoard": {
+              "description": "Exam board, e.g. AQA, Edexcel, OCR.",
+              "type": "string"
+            },
+            "qualification": {
+              "description": "Qualification, e.g. GCSE or A Level.",
+              "type": "string"
+            },
+            "year": {
+              "description": "Exam year, e.g. 2024.",
+              "type": "number"
+            },
+            "limit": {
+              "description": "Maximum number of papers to return. Defaults to 25.",
+              "type": "number"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_practice_papers",
+        "title": "List Revizo Practice Papers",
+        "description": "List the Revizo GCSE Practice Papers on sale, with subject, exam-board style and price in pence. These are original Revizo-written papers with matching mark schemes, not official exam board papers.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "subject": {
+              "description": "Filter by subject, e.g. \"Maths\". Partial matches allowed.",
+              "type": "string"
+            },
+            "examBoard": {
+              "description": "Filter by exam-board style, e.g. AQA.",
+              "type": "string"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_bundles",
+        "title": "List Revizo bundles",
+        "description": "List the Revizo practice paper bundles, including the flagship GCSE Full Pack, with price in pence and what each bundle includes.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "slug": {
+              "description": "Optional bundle slug to fetch a single bundle.",
+              "type": "string"
+            }
+          }
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
