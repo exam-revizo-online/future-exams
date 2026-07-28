@@ -249,7 +249,7 @@ function FlashcardsPage() {
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); stopTimer(); setFlipped((f) => !f); } }}
-                    className="flip-card relative flex-1 cursor-pointer select-none min-h-[240px] sm:min-h-[260px]"
+                    className="flip-card relative flex-1 cursor-pointer select-none min-h-[240px] sm:min-h-[260px] transition-transform duration-300 hover:-translate-y-1.5 hover:drop-shadow-[0_28px_60px_oklch(0.6_0.24_272/0.35)]"
                   >
                     <div className={`flip-card-inner ${flipped ? "is-flipped" : ""} min-h-[240px] sm:min-h-[260px]`}>
                       <div className="flip-card-face rounded-2xl border border-border bg-gradient-to-br from-card to-card/60 p-5 sm:p-8 shadow-md">
