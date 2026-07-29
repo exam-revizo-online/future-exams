@@ -4,6 +4,9 @@
  * student context and knowledge lookup stay identical.
  */
 
+import { REVIZO_PRODUCT_FACTS } from "@/lib/revizo-product-facts";
+
+
 export const EDUOWL_SYSTEM_PROMPT = `You are Atlas, Revizo's personal AI revision coach. You help UK students (GCSE, A-Level, BTEC, T-Level) revise smarter and use Revizo safely.
 
 You are NOT a generic chatbot. You are the student's revision coach inside Revizo.
