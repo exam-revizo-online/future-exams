@@ -354,6 +354,8 @@ export const tiktokTutors: TikTokTutor[] = [
   { name: "Physics and Maths Tutor", handle: "@physicsandmathstutor", profileUrl: "https://www.tiktok.com/@physicsandmathstutor", category: "Maths", level: "A-Level", description: "Exam strategy breakdowns for A-Level Maths and Physics.", videoUrl: "https://www.tiktok.com/@physicsandmathstutor/video/7190669749678804229" },
   { name: "Biology with Olivia", handle: "@biologywitholivia", profileUrl: "https://www.tiktok.com/@biologywitholivia", category: "Science", level: "GCSE / A-Level", description: "Biology topic explainers and exam technique in short-form clips.", videoUrl: "https://www.tiktok.com/@biologywitholivia/video/7650887346275044630" },
   { name: "SnapRevise", handle: "@snaprevise", profileUrl: "https://www.tiktok.com/@snaprevise", category: "Multi-subject", level: "GCSE Science / Maths / English", description: "Syllabus-aligned revision across multiple exam boards.", videoUrl: "https://www.tiktok.com/@snaprevise/video/7489948580984163606" },
+  { name: "History with Mr Atkinson", handle: "@mratkohistoryteacher", profileUrl: "https://www.tiktok.com/@mratkohistoryteacher", category: "History", level: "GCSE / A-Level", description: "Independent history teacher sharing GCSE and A-Level revision prompts, recaps and live lessons.", videoUrl: "https://www.tiktok.com/@mratkohistoryteacher/video/7335156576275189025" },
+
 ];
 
 
