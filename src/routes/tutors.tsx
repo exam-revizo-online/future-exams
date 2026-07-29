@@ -8,6 +8,8 @@ import { tutors, tiktokTutors } from "@/lib/exam-data";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getTutorChannels } from "@/lib/youtube.functions";
+import { getTikTokPreviews } from "@/lib/tiktok.functions";
+
 
 export const Route = createFileRoute("/tutors")({
   head: () => ({
@@ -84,8 +86,10 @@ function TutorsPage() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<(typeof CATEGORIES)[number]>("All");
   const [player, setPlayer] = useState<{ id: string; title: string } | null>(null);
+  const [tikTokPlaying, setTikTokPlaying] = useState<string | null>(null);
 
   const handles = useMemo(() => tutors.map((t) => handleFromUrl(t.channelUrl)), []);
+  const tikTokUrls = useMemo(() => tiktokTutors.map((t) => t.videoUrl).filter((u): u is string => !!u), []);
 
   const { data } = useQuery({
     queryKey: ["youtube-channels"],
@@ -93,8 +97,18 @@ function TutorsPage() {
     staleTime: 1000 * 60 * 30,
   });
 
+  const { data: tikTokData } = useQuery({
+    queryKey: ["tiktok-previews"],
+    queryFn: () => getTikTokPreviews({ data: { urls: tikTokUrls } }),
+    staleTime: 1000 * 60 * 60,
+    enabled: tikTokUrls.length > 0,
+  });
+
+  const tikTokPreviews = tikTokData?.previews ?? {};
+
   const channels = data?.channels ?? {};
   const info = (url: string) => channels[handleFromUrl(url)];
+
 
   const filtered = useMemo(() => {
     return tutors.filter((t) =>
@@ -294,33 +308,76 @@ function TutorsPage() {
           </div>
 
           <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {tiktokTutors.map((t) => (
-              <div key={t.handle} className="glass rounded-2xl p-5 flex flex-col transition-transform hover:-translate-y-0.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-[11px] text-muted-foreground truncate">{t.category}</div>
-                    <h3 className="font-semibold truncate">{t.name}</h3>
-                    <div className="text-xs text-muted-foreground truncate">{t.handle}</div>
+            {tiktokTutors.map((t) => {
+              const p = t.videoUrl ? tikTokPreviews[t.videoUrl] : undefined;
+              const playing = t.videoUrl ? tikTokPlaying === t.videoUrl : false;
+              return (
+                <div key={t.handle} className="glass rounded-2xl overflow-hidden flex flex-col transition-transform hover:-translate-y-0.5">
+                  {p?.videoId && (
+                    <div className="relative bg-secondary/40 aspect-[9/16] max-h-[380px]">
+                      {playing ? (
+                        <iframe
+                          className="h-full w-full"
+                          src={`https://www.tiktok.com/embed/v2/${p.videoId}`}
+                          title={`${t.name} — video preview on TikTok`}
+                          allow="encrypted-media; picture-in-picture; fullscreen"
+                          allowFullScreen
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setTikTokPlaying(t.videoUrl!)}
+                          aria-label={`Play a preview video from ${t.name} on TikTok`}
+                          className="group h-full w-full relative"
+                        >
+                          {p.thumbnail && (
+                            <img
+                              src={p.thumbnail}
+                              alt={`Thumbnail of a TikTok video by ${t.name}`}
+                              loading="lazy"
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                          <span className="absolute inset-0 bg-background/40 group-hover:bg-background/25 transition-colors flex items-center justify-center">
+                            <span className="h-12 w-12 rounded-full glass-strong flex items-center justify-center">
+                              <Play className="h-5 w-5" />
+                            </span>
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  <div className="p-5 flex-1 flex flex-col">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[11px] text-muted-foreground truncate">{t.category}</div>
+                        <h3 className="font-semibold truncate">{t.name}</h3>
+                        <div className="text-xs text-muted-foreground truncate">{t.handle}</div>
+                      </div>
+                      <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary/60 text-muted-foreground whitespace-nowrap">{t.level}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-3 flex-1">{t.description}</p>
+                    <Button asChild size="sm" className="mt-4 w-full bg-brand-gradient border-0">
+                      <a href={t.profileUrl} target="_blank" rel="noopener noreferrer">
+                        <Music2 className="h-3.5 w-3.5 mr-1.5" /> View on TikTok
+                      </a>
+                    </Button>
                   </div>
-                  <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary/60 text-muted-foreground whitespace-nowrap">{t.level}</span>
                 </div>
-                <p className="text-sm text-muted-foreground mt-3 flex-1">{t.description}</p>
-                <Button asChild size="sm" className="mt-4 w-full bg-brand-gradient border-0">
-                  <a href={t.profileUrl} target="_blank" rel="noopener noreferrer">
-                    <Music2 className="h-3.5 w-3.5 mr-1.5" /> View on TikTok
-                  </a>
-                </Button>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="mt-4 glass rounded-2xl p-4 border border-border/60 flex gap-3 items-start">
             <Info className="h-4 w-4 mt-0.5 text-primary shrink-0" />
             <p className="text-xs md:text-sm text-muted-foreground">
-              TikTok accounts link to creators' official public profiles. Revizo does not host any third-party content and
-              has not independently verified all creator credentials — please use your judgment.
+              TikTok accounts link to creators' official public profiles, and any video preview plays through TikTok's own
+              embedded player. Revizo does not host any third-party content and has not vetted these creators the way the
+              YouTube list above was checked — please use your judgment.
             </p>
           </div>
+
         </section>
 
         <p className="mt-10 text-xs text-muted-foreground max-w-3xl">
