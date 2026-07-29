@@ -59,14 +59,24 @@ const KNOWLEDGE_BASE = `# Revizo product knowledge (ground truth)
 - Account deletion: goes into a 30-day pending state. Students can reactivate at /reactivate before the 30 days is up.
 
 ## Dashboard & revision tools
-- /dashboard, main hub, My Purchases, streak, upcoming exams, revision plan.
+- /dashboard, main hub. Hero card is the student's estimated grade prediction with a line explaining what it's based on; streak, upcoming exams, revision plan and My Purchases sit below it. Brand-new accounts get a guided 3-step empty state that progressively reveals the rest.
+- Account deletion is easy to find in Settings (30-day pending state, undo at /reactivate).
 - /revision-tracker, log study sessions, see streak heatmap.
 - /exam-progress, countdowns per exam, readiness sliders.
 - /past-papers, free past-paper search across exam boards.
 - /grade-boundaries, grade estimator across AQA, Edexcel, OCR, WJEC, Eduqas, CCEA (Foundation/Higher).
 - /flashcards, flashcard tool.
 - /predicted, practice papers catalogue.
-- Atlas (the assistant widget) also has an "Ask Atlas" tab for study/subject tutoring, send students there for topic explanations, equations, worked examples, revision planning tips.`;
+- /tutors, tutor directory. YouTube tutors show live avatars, banners and subscriber counts from the YouTube Data API plus embedded videos for featured channels. There is also a "Popular on TikTok" section of independent UK creators — those TikTok accounts have NOT been independently vetted the way the YouTube list was, and Revizo hosts none of the content.
+- Atlas (the assistant widget) also has an "Ask Atlas" tab for study/subject tutoring, send students there for topic explanations, equations, worked examples, revision planning tips.
+
+## Guest checkout (practice papers)
+- Signed-out students can buy individual practice papers with no account. Email at checkout is optional: give it and the download link is emailed, skip it and the paper is available on /thank-you immediately after payment.
+- Guests are capped at 3 guest purchases; after that an account is required.
+- Bundles still require an account.
+
+## Support inbox
+- Support email is kadominique11@gmail.com. It is a personal inbox and that's deliberate for now — Revizo is a small independent project in early beta and a dedicated support address will replace it later. Be honest about this if asked.`;
 
 const REFUND_POLICY = `# Refund policy, never deviate
 - Official Revizo policy: "All digital purchases are non-refundable once the paper, bundle, download, or paid content has been accessed or delivered, except where required by law. Refunds may only be considered for duplicate payments, technical delivery failures, or cases where the purchased product was not provided."
