@@ -16,7 +16,7 @@ const SOLVED_RE = /\b(thanks|thank you|cheers|sorted|fixed|done|that worked|prob
 const INACTIVITY_MS = 5 * 60_000;
 const SPAM_LIMIT = 3;
 const SPAM_COOLDOWN_MS = 30_000;
-const REVIZO_TEAM_EMAIL = "support@examrevizo.online";
+const REVIZO_TEAM_EMAIL = "kadominique11@gmail.com";
 
 const QUICK_OPTIONS: { id: SupportCategory; label: string; followUp: string }[] = [
   {
@@ -551,9 +551,9 @@ export function SupportWidget() {
 
               {showEscalate && !escalated && (
                 <div className="glass rounded-2xl p-4 space-y-3 border border-white/10">
-                  <div className="text-sm font-semibold">Send this to the Revizo team</div>
+                <div className="text-sm font-semibold">Send this to the Revizo team</div>
                   <p className="text-xs text-muted-foreground">
-                    This goes to the Revizo team at {REVIZO_TEAM_EMAIL}. They'll use your account or guest email to reply.
+                    Revizo is in early beta, so for now this goes to a personal inbox at {REVIZO_TEAM_EMAIL}. A real person (usually the owner) will reply, and a proper support address is coming soon.
                   </p>
                   <div>
                     <label className="text-[11px] uppercase tracking-wide text-muted-foreground">Issue category</label>

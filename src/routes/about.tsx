@@ -69,7 +69,9 @@ function AboutPage() {
         </div>
 
         <p className="mt-10 text-xs text-muted-foreground">
-          Questions? Email <a className="underline hover:text-foreground" href="mailto:support@examrevizo.online">support@examrevizo.online</a>.
+          Questions? Revizo is in early beta, so for now we're using a personal inbox at{" "}
+          <a className="underline hover:text-foreground" href="mailto:kadominique11@gmail.com">kadominique11@gmail.com</a>{" "}
+          — a real person (usually the owner) will reply. A proper support address is coming soon.
         </p>
       </main>
       <Footer />
