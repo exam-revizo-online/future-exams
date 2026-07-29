@@ -305,6 +305,8 @@ export interface Tutor {
   level: string;
   description: string;
   embedId?: string;
+  /** Highlighted as a students' favourite and pinned to the Featured row. */
+  favourite?: boolean;
 }
 
 export const tutors: Tutor[] = [
