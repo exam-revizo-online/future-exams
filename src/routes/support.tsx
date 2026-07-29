@@ -93,10 +93,11 @@ function SupportPage() {
             <span className="text-foreground font-medium">1 to 5 hours</span>.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Email us any time at{" "}
-            <a href="mailto:support@examrevizo.online" className="text-foreground underline underline-offset-4">
-              support@examrevizo.online
-            </a>
+            Revizo is in early beta, so for now we're using a personal inbox at{" "}
+            <a href="mailto:kadominique11@gmail.com" className="text-foreground underline underline-offset-4">
+              kadominique11@gmail.com
+            </a>{" "}
+            — a real person (usually the owner) will reply. A proper support address is coming soon.
           </p>
         </div>
 
@@ -211,11 +212,11 @@ function SupportPage() {
 
         <div className="text-center mt-8">
           <a
-            href="mailto:support@examrevizo.online"
+            href="mailto:kadominique11@gmail.com"
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
           >
             <Mail className="h-4 w-4" />
-            Prefer email? support@examrevizo.online
+            Prefer email? kadominique11@gmail.com (beta inbox — a real person will reply)
           </a>
         </div>
       </main>

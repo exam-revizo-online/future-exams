@@ -551,9 +551,9 @@ export function SupportWidget() {
 
               {showEscalate && !escalated && (
                 <div className="glass rounded-2xl p-4 space-y-3 border border-white/10">
-                  <div className="text-sm font-semibold">Send this to the Revizo team</div>
+                <div className="text-sm font-semibold">Send this to the Revizo team</div>
                   <p className="text-xs text-muted-foreground">
-                    This goes to the Revizo team at {REVIZO_TEAM_EMAIL}. They'll use your account or guest email to reply.
+                    Revizo is in early beta, so for now this goes to a personal inbox at {REVIZO_TEAM_EMAIL}. A real person (usually the owner) will reply, and a proper support address is coming soon.
                   </p>
                   <div>
                     <label className="text-[11px] uppercase tracking-wide text-muted-foreground">Issue category</label>
