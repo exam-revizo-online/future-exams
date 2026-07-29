@@ -305,6 +305,8 @@ export interface Tutor {
   level: string;
   description: string;
   embedId?: string;
+  /** Highlighted as a students' favourite and pinned to the Featured row. */
+  favourite?: boolean;
 }
 
 export const tutors: Tutor[] = [
@@ -320,6 +322,7 @@ export const tutors: Tutor[] = [
   { name: "Physics Online", channelUrl: "https://www.youtube.com/@PhysicsOnline", category: "Science", level: "A-Level", description: "A-Level Physics by Lewis Matheson." },
   { name: "Craig'n'Dave", channelUrl: "https://www.youtube.com/@craigndave", category: "Computer Science", level: "GCSE / A-Level", description: "OCR & AQA Computer Science specification videos." },
   { name: "MrBrownCS", channelUrl: "https://www.youtube.com/@MrBrownCS", category: "Computer Science", level: "GCSE / A-Level", description: "Programming, theory and exam practice." },
+  { name: "Mr Everything English", channelUrl: "https://www.youtube.com/@MrEverythingEnglish", category: "English", level: "GCSE / A-Level", description: "Students' favourite for English — essay structure, model answers and text breakdowns.", favourite: true },
   { name: "Mr Bruff", channelUrl: "https://www.youtube.com/@MrBruff", category: "English", level: "GCSE / A-Level", description: "Iconic GCSE & A-Level English Lit and Lang." },
   { name: "Mr Salles Teaches English", channelUrl: "https://www.youtube.com/@MrSallesTeachesEnglish", category: "English", level: "GCSE / A-Level", description: "Grade 9 essay technique and analysis." },
   { name: "First Rate Tutors", channelUrl: "https://www.youtube.com/@FirstRateTutors", category: "English", level: "GCSE", description: "Model answers and analytical frameworks." },

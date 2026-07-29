@@ -103,7 +103,11 @@ function TutorsPage() {
     );
   }, [q, cat]);
 
-  const featured = useMemo(() => tutors.slice(0, 3), []);
+  const featured = useMemo(() => {
+    const favs = tutors.filter((t) => t.favourite);
+    const rest = tutors.filter((t) => !t.favourite);
+    return [...favs, ...rest].slice(0, 3);
+  }, []);
 
   return (
     <div className="min-h-dvh bg-background text-foreground relative overflow-hidden">
@@ -167,6 +171,11 @@ function TutorsPage() {
                       <div className="min-w-0">
                         <div className="text-[11px] text-muted-foreground truncate">{t.category} · {t.level}</div>
                         <div className="font-semibold truncate">{t.name}</div>
+                        {t.favourite && (
+                          <span className="mt-1 inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-warning/15 text-warning">
+                            <Star className="h-3 w-3" /> Students' favourite
+                          </span>
+                        )}
                         <TrustStats subs={c?.subscribers} videos={c?.videoCount} />
                       </div>
                     </div>
@@ -227,6 +236,11 @@ function TutorsPage() {
                       <div className="min-w-0">
                         <div className="text-[11px] text-muted-foreground truncate">{t.category}</div>
                         <h3 className="font-semibold truncate">{t.name}</h3>
+                        {t.favourite && (
+                          <span className="mt-1 inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-warning/15 text-warning">
+                            <Star className="h-3 w-3" /> Students' favourite
+                          </span>
+                        )}
                       </div>
                       <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary/60 text-muted-foreground whitespace-nowrap">{t.level}</span>
                     </div>
