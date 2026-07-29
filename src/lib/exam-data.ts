@@ -307,6 +307,8 @@ export interface Tutor {
   embedId?: string;
   /** Highlighted as a students' favourite and pinned to the Featured row. */
   favourite?: boolean;
+  /** Optional official TikTok profile for the same creator. */
+  tiktokUrl?: string;
 }
 
 export const tutors: Tutor[] = [
@@ -323,7 +325,7 @@ export const tutors: Tutor[] = [
   { name: "Craig'n'Dave", channelUrl: "https://www.youtube.com/@craigndave", category: "Computer Science", level: "GCSE / A-Level", description: "OCR & AQA Computer Science specification videos." },
   { name: "MrBrownCS", channelUrl: "https://www.youtube.com/@MrBrownCS", category: "Computer Science", level: "GCSE / A-Level", description: "Programming, theory and exam practice." },
   { name: "Mr Everything English", channelUrl: "https://www.youtube.com/@MrEverythingEnglish", category: "English", level: "GCSE / A-Level", description: "Students' favourite for English — essay structure, model answers and text breakdowns.", favourite: true },
-  { name: "Mr Bruff", channelUrl: "https://www.youtube.com/@MrBruff", category: "English", level: "GCSE / A-Level", description: "Iconic GCSE & A-Level English Lit and Lang." },
+  { name: "Mr Bruff", channelUrl: "https://www.youtube.com/@MrBruff", category: "English", level: "GCSE / A-Level", description: "Iconic GCSE & A-Level English Lit and Lang.", tiktokUrl: "https://www.tiktok.com/@mrbruff" },
   { name: "Mr Salles Teaches English", channelUrl: "https://www.youtube.com/@MrSallesTeachesEnglish", category: "English", level: "GCSE / A-Level", description: "Grade 9 essay technique and analysis." },
   { name: "First Rate Tutors", channelUrl: "https://www.youtube.com/@FirstRateTutors", category: "English", level: "GCSE", description: "Model answers and analytical frameworks." },
   { name: "tutor2u", channelUrl: "https://www.youtube.com/@tutor2u", category: "Business / Economics", level: "GCSE / A-Level", description: "Business, Economics, Psychology and more." },
@@ -334,3 +336,21 @@ export const tutors: Tutor[] = [
   { name: "Unjaded Jade", channelUrl: "https://www.youtube.com/@UnjadedJade", category: "Study & Productivity", level: "Sixth Form", description: "Study vlogs, motivation and uni advice." },
   { name: "Ali Abdaal", channelUrl: "https://www.youtube.com/@aliabdaal", category: "Study & Productivity", level: "Sixth Form / Uni", description: "Evidence-based study techniques." },
 ];
+
+// Popular on TikTok — static directory, no live stats (TikTok has no public data API)
+export interface TikTokTutor {
+  name: string;
+  handle: string;
+  profileUrl: string;
+  category: Tutor["category"] | "Science";
+  level: string;
+  description: string;
+}
+
+export const tiktokTutors: TikTokTutor[] = [
+  { name: "Hannah Kettle Maths", handle: "@hannahkettlemaths", profileUrl: "https://www.tiktok.com/@hannahkettlemaths", category: "Maths", level: "GCSE", description: "Secondary Head of Maths and GCSE examiner sharing free lessons and past paper walkthroughs." },
+  { name: "Physics and Maths Tutor", handle: "@physicsandmathstutor", profileUrl: "https://www.tiktok.com/@physicsandmathstutor", category: "Maths", level: "A-Level", description: "Exam strategy breakdowns for A-Level Maths and Physics." },
+  { name: "Biology with Olivia", handle: "@biologywitholivia", profileUrl: "https://www.tiktok.com/@biologywitholivia", category: "Science", level: "GCSE / A-Level", description: "Biology topic explainers and exam technique in short-form clips." },
+  { name: "SnapRevise", handle: "@snaprevise", profileUrl: "https://www.tiktok.com/@snaprevise", category: "Multi-subject", level: "GCSE Science / Maths / English", description: "Syllabus-aligned revision across multiple exam boards." },
+];
+

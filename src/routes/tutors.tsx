@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Youtube, Star, Play, Users, Video, Info, ExternalLink } from "lucide-react";
+import { Search, Youtube, Star, Play, Users, Video, Info, ExternalLink, Music2 } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
-import { tutors } from "@/lib/exam-data";
+import { tutors, tiktokTutors } from "@/lib/exam-data";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getTutorChannels } from "@/lib/youtube.functions";
@@ -265,6 +265,13 @@ function TutorsPage() {
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   </Button>
+                  {t.tiktokUrl && (
+                    <Button asChild size="sm" variant="outline" className="glass border-border/60">
+                      <a href={t.tiktokUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${t.name} on TikTok`}>
+                        <Music2 className="h-3.5 w-3.5" />
+                      </a>
+                    </Button>
+                  )}
                   <Button size="sm" variant="outline" className="glass border-border/60">Save</Button>
                 </div>
               </div>
@@ -275,6 +282,46 @@ function TutorsPage() {
         {filtered.length === 0 && (
           <div className="glass rounded-2xl p-8 mt-6 text-center text-sm text-muted-foreground">No channels match your search.</div>
         )}
+
+        {/* TikTok tutors */}
+        <section className="mt-16">
+          <div className="flex items-center gap-3">
+            <div className="h-11 w-11 rounded-2xl bg-secondary/60 text-foreground flex items-center justify-center"><Music2 className="h-5 w-5" /></div>
+            <div className="min-w-0">
+              <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Popular on TikTok</h2>
+              <p className="text-muted-foreground text-sm">Short-form UK revision creators worth a follow.</p>
+            </div>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {tiktokTutors.map((t) => (
+              <div key={t.handle} className="glass rounded-2xl p-5 flex flex-col transition-transform hover:-translate-y-0.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-muted-foreground truncate">{t.category}</div>
+                    <h3 className="font-semibold truncate">{t.name}</h3>
+                    <div className="text-xs text-muted-foreground truncate">{t.handle}</div>
+                  </div>
+                  <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary/60 text-muted-foreground whitespace-nowrap">{t.level}</span>
+                </div>
+                <p className="text-sm text-muted-foreground mt-3 flex-1">{t.description}</p>
+                <Button asChild size="sm" className="mt-4 w-full bg-brand-gradient border-0">
+                  <a href={t.profileUrl} target="_blank" rel="noopener noreferrer">
+                    <Music2 className="h-3.5 w-3.5 mr-1.5" /> View on TikTok
+                  </a>
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 glass rounded-2xl p-4 border border-border/60 flex gap-3 items-start">
+            <Info className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+            <p className="text-xs md:text-sm text-muted-foreground">
+              TikTok accounts link to creators' official public profiles. Revizo does not host any third-party content and
+              has not independently verified all creator credentials — please use your judgment.
+            </p>
+          </div>
+        </section>
 
         <p className="mt-10 text-xs text-muted-foreground max-w-3xl">
           All channels link to their official public YouTube pages. Revizo does not host any third-party video content —
