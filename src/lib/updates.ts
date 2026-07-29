@@ -39,6 +39,9 @@ export const UPDATES: UpdateEntry[] = [
       { icon: "▶️", title: "Embedded video previews for featured YouTube tutors", tag: "New" },
       { icon: "🎵", title: "New \"Popular on TikTok\" section with independent UK revision creators", tag: "New" },
       { icon: "⚠️", title: "Clear note that the TikTok creators haven't been vetted the way the YouTube list was", tag: "New" },
+      { icon: "🏛️", title: "History with Mr Atkinson added to the TikTok section for GCSE and A-Level history", tag: "New" },
+      { icon: "📐", title: "TikTok previews now sit in a properly sized vertical player, so the like/comment/share controls aren't cropped and you don't have to scroll inside the card", tag: "Fixed" },
+      { icon: "🤖", title: "Atlas knows about all of today's changes, so it can answer questions about the new dashboard, guest checkout and tutors page correctly", tag: "Improved" },
     ],
   },
   {
