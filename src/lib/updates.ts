@@ -18,6 +18,31 @@ export type UpdateEntry = {
 // Newest first
 export const UPDATES: UpdateEntry[] = [
   {
+    id: "dashboard-tutors-2026-07-29",
+    title: "Dashboard rebuild, guest checkout and a proper tutors page",
+    date: "29 July 2026",
+    status: "Improved",
+    summary:
+      "A big day of changes. The dashboard has been rebuilt so the most useful thing is the first thing you see, you can buy a single Practice Paper without making an account, and the tutors page now actually shows you the channels and creators instead of just linking to them. We've also stopped pretending our support inbox is something it isn't.",
+    features: [
+      { icon: "🎯", title: "Dashboard leads with your predicted grade, with a line explaining where that number came from", tag: "Improved" },
+      { icon: "🌱", title: "New first-time empty state that reveals the dashboard step by step instead of dumping everything at once", tag: "New" },
+      { icon: "🃏", title: "Secondary cards toned down so they stop competing with the things that matter", tag: "Improved" },
+      { icon: "🧭", title: "Clearer active states in the navigation so you can tell where you are", tag: "Improved" },
+      { icon: "🗒️", title: "Stats now come with context, not just numbers floating on their own", tag: "Improved" },
+      { icon: "🗑️", title: "Account deletion is easy to find in Settings instead of buried", tag: "Improved" },
+      { icon: "📱", title: "Dashboard layout reflows properly on smaller phones", tag: "Fixed" },
+      { icon: "🛒", title: "Guest checkout for individual Practice Papers, no account needed, email optional", tag: "New" },
+      { icon: "🔢", title: "Guest buying is capped at 3 purchases before you'll need an account (bundles still need one)", tag: "New" },
+      { icon: "✉️", title: "Support contact now says plainly that it's a temporary personal inbox while we're in beta", tag: "Improved" },
+      { icon: "🎥", title: "Tutors page shows live avatars, banners, subscriber and video counts from YouTube", tag: "Improved" },
+      { icon: "▶️", title: "Embedded video previews for featured YouTube tutors", tag: "New" },
+      { icon: "🎵", title: "New \"Popular on TikTok\" section with independent UK revision creators", tag: "New" },
+      { icon: "⚠️", title: "Clear note that the TikTok creators haven't been vetted the way the YouTube list was", tag: "New" },
+    ],
+  },
+  {
+
     id: "guest-checkout-2026-07-28",
     title: "Guest checkout, open browsing and mobile download fixes",
     date: "28 July 2026",
