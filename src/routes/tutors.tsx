@@ -314,16 +314,22 @@ function TutorsPage() {
               return (
                 <div key={t.handle} className="glass rounded-2xl overflow-hidden flex flex-col transition-transform hover:-translate-y-0.5">
                   {p?.videoId && (
-                    <div className="relative bg-secondary/40 aspect-[9/16] max-h-[380px]">
+                    /* TikTok's v2 embed renders the 9:16 player plus its native
+                       like/comment/share rail underneath. Sizing the box to the
+                       embed's own 325x750 ratio shows all of it with no internal
+                       scrolling and no cropped controls. */
+                    <div className="relative bg-secondary/40 aspect-[325/750] w-full max-w-[340px] mx-auto">
                       {playing ? (
                         <iframe
-                          className="h-full w-full"
+                          className="h-full w-full border-0"
                           src={`https://www.tiktok.com/embed/v2/${p.videoId}`}
                           title={`${t.name} — video preview on TikTok`}
                           allow="encrypted-media; picture-in-picture; fullscreen"
+                          scrolling="no"
                           allowFullScreen
                         />
                       ) : (
+
                         <button
                           type="button"
                           onClick={() => setTikTokPlaying(t.videoUrl!)}
