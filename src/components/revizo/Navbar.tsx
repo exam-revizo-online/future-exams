@@ -94,10 +94,10 @@ function HoverDropdown({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm whitespace-nowrap transition-all duration-200 ${
+        className={`relative inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm whitespace-nowrap transition-all duration-200 ${
           isActiveSection
-            ? "text-foreground bg-white/[0.06] shadow-[inset_0_0_0_1px_oklch(1_0_0_/_0.08)]"
-            : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
+            ? "font-semibold text-foreground bg-primary/15 shadow-[inset_0_0_0_1px_oklch(0.65_0.22_255/0.35)] after:absolute after:left-3.5 after:right-3.5 after:-bottom-[11px] after:h-[2px] after:rounded-full after:bg-brand-gradient"
+            : "font-medium text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
         }`}
       >
         {label}
@@ -388,8 +388,8 @@ export function Navbar() {
               to="/dashboard"
               className={`relative px-3.5 py-2 text-sm whitespace-nowrap transition-colors duration-200 ${
                 isDashboardActive
-                  ? "text-foreground after:absolute after:left-3 after:right-3 after:-bottom-[13px] after:h-[2px] after:rounded-full after:bg-brand-gradient"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "font-semibold text-foreground rounded-full bg-primary/15 shadow-[inset_0_0_0_1px_oklch(0.65_0.22_255/0.35)] after:absolute after:left-3.5 after:right-3.5 after:-bottom-[11px] after:h-[2px] after:rounded-full after:bg-brand-gradient"
+                  : "font-medium text-muted-foreground hover:text-foreground"
               }`}
             >
               Dashboard

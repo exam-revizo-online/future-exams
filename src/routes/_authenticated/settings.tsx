@@ -383,7 +383,7 @@ function SettingsPage() {
 
 
         {/* Danger */}
-        <div className="glass rounded-3xl p-6 border border-destructive/30">
+        <div id="danger-zone" className="glass rounded-3xl p-6 border border-destructive/30 scroll-mt-28">
           <div className="flex items-start gap-3">
             <ShieldAlert className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
             <div className="flex-1">
