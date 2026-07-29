@@ -345,12 +345,15 @@ export interface TikTokTutor {
   category: Tutor["category"] | "Science";
   level: string;
   description: string;
+  /** Representative public video, previewed via TikTok's official oEmbed/embed player. */
+  videoUrl?: string;
 }
 
 export const tiktokTutors: TikTokTutor[] = [
-  { name: "Hannah Kettle Maths", handle: "@hannahkettlemaths", profileUrl: "https://www.tiktok.com/@hannahkettlemaths", category: "Maths", level: "GCSE", description: "Secondary Head of Maths and GCSE examiner sharing free lessons and past paper walkthroughs." },
-  { name: "Physics and Maths Tutor", handle: "@physicsandmathstutor", profileUrl: "https://www.tiktok.com/@physicsandmathstutor", category: "Maths", level: "A-Level", description: "Exam strategy breakdowns for A-Level Maths and Physics." },
-  { name: "Biology with Olivia", handle: "@biologywitholivia", profileUrl: "https://www.tiktok.com/@biologywitholivia", category: "Science", level: "GCSE / A-Level", description: "Biology topic explainers and exam technique in short-form clips." },
-  { name: "SnapRevise", handle: "@snaprevise", profileUrl: "https://www.tiktok.com/@snaprevise", category: "Multi-subject", level: "GCSE Science / Maths / English", description: "Syllabus-aligned revision across multiple exam boards." },
+  { name: "Hannah Kettle Maths", handle: "@hannahkettlemaths", profileUrl: "https://www.tiktok.com/@hannahkettlemaths", category: "Maths", level: "GCSE", description: "Secondary Head of Maths and GCSE examiner sharing free lessons and past paper walkthroughs.", videoUrl: "https://www.tiktok.com/@hannahkettlemaths/video/7666942454721023264" },
+  { name: "Physics and Maths Tutor", handle: "@physicsandmathstutor", profileUrl: "https://www.tiktok.com/@physicsandmathstutor", category: "Maths", level: "A-Level", description: "Exam strategy breakdowns for A-Level Maths and Physics.", videoUrl: "https://www.tiktok.com/@physicsandmathstutor/video/7190669749678804229" },
+  { name: "Biology with Olivia", handle: "@biologywitholivia", profileUrl: "https://www.tiktok.com/@biologywitholivia", category: "Science", level: "GCSE / A-Level", description: "Biology topic explainers and exam technique in short-form clips.", videoUrl: "https://www.tiktok.com/@biologywitholivia/video/7650887346275044630" },
+  { name: "SnapRevise", handle: "@snaprevise", profileUrl: "https://www.tiktok.com/@snaprevise", category: "Multi-subject", level: "GCSE Science / Maths / English", description: "Syllabus-aligned revision across multiple exam boards.", videoUrl: "https://www.tiktok.com/@snaprevise/video/7489948580984163606" },
 ];
+
 
