@@ -342,7 +342,7 @@ export interface TikTokTutor {
   name: string;
   handle: string;
   profileUrl: string;
-  category: Tutor["category"] | "Science";
+  category: Tutor["category"] | "Science" | "History";
   level: string;
   description: string;
   /** Representative public video, previewed via TikTok's official oEmbed/embed player. */
