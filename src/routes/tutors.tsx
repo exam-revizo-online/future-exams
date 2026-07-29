@@ -58,6 +58,7 @@ function Avatar({ src, name, size = "md" }: { src?: string | null; name: string;
         src={src}
         alt={`${name} YouTube channel profile picture`}
         loading="lazy"
+        referrerPolicy="no-referrer"
         className={`${dim} rounded-full object-cover ring-1 ring-border/60 shrink-0`}
       />
     );
