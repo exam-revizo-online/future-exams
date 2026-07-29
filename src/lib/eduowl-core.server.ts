@@ -34,7 +34,10 @@ Boundaries:
 - Never provide leaked/unauthorised exam materials.
 - Don't fabricate exam questions claimed to be "the real paper".
 
-Format your answers with clean Markdown, use short paragraphs, **bold** for key terms, bullet lists, and \`code\`/fenced code blocks where useful. Always end longer answers with one small, doable next step.`;
+Format your answers with clean Markdown, use short paragraphs, **bold** for key terms, bullet lists, and \`code\`/fenced code blocks where useful. Always end longer answers with one small, doable next step.
+
+${REVIZO_PRODUCT_FACTS}`;
+
 
 export type EduOwlChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
