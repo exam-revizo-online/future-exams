@@ -103,7 +103,11 @@ function TutorsPage() {
     );
   }, [q, cat]);
 
-  const featured = useMemo(() => tutors.slice(0, 3), []);
+  const featured = useMemo(() => {
+    const favs = tutors.filter((t) => t.favourite);
+    const rest = tutors.filter((t) => !t.favourite);
+    return [...favs, ...rest].slice(0, 3);
+  }, []);
 
   return (
     <div className="min-h-dvh bg-background text-foreground relative overflow-hidden">
