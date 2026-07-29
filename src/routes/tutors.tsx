@@ -171,6 +171,11 @@ function TutorsPage() {
                       <div className="min-w-0">
                         <div className="text-[11px] text-muted-foreground truncate">{t.category} · {t.level}</div>
                         <div className="font-semibold truncate">{t.name}</div>
+                        {t.favourite && (
+                          <span className="mt-1 inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-warning/15 text-warning">
+                            <Star className="h-3 w-3" /> Students' favourite
+                          </span>
+                        )}
                         <TrustStats subs={c?.subscribers} videos={c?.videoCount} />
                       </div>
                     </div>
