@@ -334,3 +334,21 @@ export const tutors: Tutor[] = [
   { name: "Unjaded Jade", channelUrl: "https://www.youtube.com/@UnjadedJade", category: "Study & Productivity", level: "Sixth Form", description: "Study vlogs, motivation and uni advice." },
   { name: "Ali Abdaal", channelUrl: "https://www.youtube.com/@aliabdaal", category: "Study & Productivity", level: "Sixth Form / Uni", description: "Evidence-based study techniques." },
 ];
+
+// Popular on TikTok — static directory, no live stats (TikTok has no public data API)
+export interface TikTokTutor {
+  name: string;
+  handle: string;
+  profileUrl: string;
+  category: Tutor["category"] | "Science";
+  level: string;
+  description: string;
+}
+
+export const tiktokTutors: TikTokTutor[] = [
+  { name: "Hannah Kettle Maths", handle: "@hannahkettlemaths", profileUrl: "https://www.tiktok.com/@hannahkettlemaths", category: "Maths", level: "GCSE", description: "Secondary Head of Maths and GCSE examiner sharing free lessons and past paper walkthroughs." },
+  { name: "Physics and Maths Tutor", handle: "@physicsandmathstutor", profileUrl: "https://www.tiktok.com/@physicsandmathstutor", category: "Maths", level: "A-Level", description: "Exam strategy breakdowns for A-Level Maths and Physics." },
+  { name: "Biology with Olivia", handle: "@biologywitholivia", profileUrl: "https://www.tiktok.com/@biologywitholivia", category: "Science", level: "GCSE / A-Level", description: "Biology topic explainers and exam technique in short-form clips." },
+  { name: "SnapRevise", handle: "@snaprevise", profileUrl: "https://www.tiktok.com/@snaprevise", category: "Multi-subject", level: "GCSE Science / Maths / English", description: "Syllabus-aligned revision across multiple exam boards." },
+];
+
