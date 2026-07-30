@@ -26,6 +26,7 @@ import {
 } from "@/lib/guest-checkout.functions";
 import { getGuestId } from "@/lib/guest-id";
 import { triggerDownload, withTimeout } from "@/lib/download";
+import { SamplePaperViewer } from "@/components/revizo/SamplePaperViewer";
 import {
   getMyOwnedPapers, getPredictedPaperDownloadUrl, getAdminPaperDownloadUrl,
   type OwnedPapers,
@@ -288,26 +289,22 @@ function ProductPage() {
 
       {/* Sample */}
       <Dialog open={samplePreview} onOpenChange={setSamplePreview}>
-        <DialogContent className="glass-strong border-border/60 max-w-4xl h-[85vh] flex flex-col p-0 gap-0">
+        <DialogContent className="glass-strong border-border/60 max-w-4xl w-[calc(100vw-1.5rem)] max-h-[90vh] sm:h-[85vh] flex flex-col p-0 gap-0 overflow-hidden">
           <DialogHeader className="px-6 pt-5 pb-3 border-b border-border/60">
             <div className="flex items-start justify-between gap-4">
-              <div>
+              <div className="min-w-0">
                 <DialogTitle className="text-lg">GCSE {card.subject} · Sample Preview</DialogTitle>
                 <DialogDescription className="text-xs mt-1">Sample only. Full paper unlocks after purchase.</DialogDescription>
               </div>
-              <button onClick={() => setSamplePreview(false)} className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted/50" aria-label="Close">
+              <button onClick={() => setSamplePreview(false)} className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted/50 shrink-0" aria-label="Close">
                 <X className="h-4 w-4" />
               </button>
             </div>
           </DialogHeader>
-          <div className="flex-1 min-h-0 bg-muted/30 relative">
-            <iframe
-              title="sample"
-              src={`/api/public/sample-paper/${encodeURIComponent(card.coverSubject)}#toolbar=0&navpanes=0&scrollbar=0`}
-              className="absolute inset-0 h-full w-full"
-              sandbox="allow-same-origin"
-            />
+          <div className="flex-1 min-h-0 overflow-y-auto bg-muted/30 p-4">
+            <SamplePaperViewer subject={card.subject} coverSubject={card.coverSubject} />
           </div>
+
         </DialogContent>
       </Dialog>
 
