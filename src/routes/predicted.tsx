@@ -31,6 +31,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { toast } from "sonner";
+import { SamplePaperViewer } from "@/components/revizo/SamplePaperViewer";
 import {
   getMyOwnedPapers, getPredictedPaperDownloadUrl, getAdminPaperDownloadUrl,
   type OwnedPapers,
