@@ -223,12 +223,8 @@ export function PredictedPapers() {
                   A watermarked cover and example questions. The full paper and mark scheme are included when you buy.
                 </DialogDescription>
               </DialogHeader>
-              <div className="flex-1 min-h-0 p-4">
-                <iframe
-                  title={`GCSE ${sample.subject} sample preview`}
-                  src={`/api/public/sample-paper/${encodeURIComponent(sample.coverSubject)}#toolbar=0&navpanes=0&scrollbar=0`}
-                  className="w-full h-[min(65vh,560px)] rounded-xl border border-border/60 bg-background/40"
-                />
+              <div className="flex-1 min-h-0 overflow-y-auto p-4">
+                <SamplePaperViewer subject={sample.subject} coverSubject={sample.coverSubject} />
               </div>
             </>
           )}
