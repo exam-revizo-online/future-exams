@@ -143,13 +143,19 @@ export function PredictedPapers() {
 
       <Reveal delay={120}><div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {featured.map((e) => (
-          <Link
+          <div
             key={e.productKey}
-            to="/predicted/$productKey"
-            params={{ productKey: e.productKey }}
             className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/40 backdrop-blur-md transition-all duration-300 hover:-translate-y-2 hover:scale-[1.02] hover:border-primary/50 hover:shadow-[0_36px_90px_-32px_oklch(0.6_0.24_272/0.6)]"
           >
-            <div className="relative aspect-[3/4] overflow-hidden bg-secondary/40">
+            {/* Full-card link sits behind the content so the sample button
+                stays independently tappable on touch devices. */}
+            <Link
+              to="/predicted/$productKey"
+              params={{ productKey: e.productKey }}
+              aria-label={`View GCSE ${e.subject} Practice Paper`}
+              className="absolute inset-0 z-0"
+            />
+            <div className="pointer-events-none relative aspect-[3/4] overflow-hidden bg-secondary/40">
               {e.coverUrl ? (
                 <img
                   src={e.coverUrl}
@@ -168,7 +174,7 @@ export function PredictedPapers() {
               </span>
             </div>
 
-            <div className="flex flex-1 flex-col p-4">
+            <div className="pointer-events-none relative flex flex-1 flex-col p-4">
               <div className="min-w-0">
                 <h4 className="truncate font-semibold leading-tight">{e.subject}</h4>
                 <p className="mt-1 text-xs text-muted-foreground truncate">GCSE · {e.format}</p>
@@ -183,18 +189,13 @@ export function PredictedPapers() {
               </div>
               <button
                 type="button"
-                onClick={(ev) => {
-                  ev.preventDefault();
-                  ev.stopPropagation();
-                  setSample(e);
-                }}
-                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
+                onClick={() => setSample(e)}
+                className="pointer-events-auto relative z-10 mt-3 inline-flex items-center justify-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
               >
                 <Eye className="h-3.5 w-3.5" /> See a sample question
               </button>
             </div>
-
-          </Link>
+          </div>
         ))}
       </div></Reveal>
 
