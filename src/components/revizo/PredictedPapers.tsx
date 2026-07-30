@@ -9,6 +9,7 @@ import { coverUrlForSubject } from "@/lib/paper-cover-urls";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/revizo/Reveal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { SamplePaperViewer } from "@/components/revizo/SamplePaperViewer";
 
 const HIGHLIGHTS = [
   { icon: FileCheck2, label: "Separate mark scheme" },
