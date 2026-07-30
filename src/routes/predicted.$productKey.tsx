@@ -26,6 +26,7 @@ import {
 } from "@/lib/guest-checkout.functions";
 import { getGuestId } from "@/lib/guest-id";
 import { triggerDownload, withTimeout } from "@/lib/download";
+import { SamplePaperViewer } from "@/components/revizo/SamplePaperViewer";
 import {
   getMyOwnedPapers, getPredictedPaperDownloadUrl, getAdminPaperDownloadUrl,
   type OwnedPapers,
