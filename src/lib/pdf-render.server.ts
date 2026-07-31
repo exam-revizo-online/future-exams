@@ -51,6 +51,8 @@ const MAX_W = PAGE_W - MARGIN * 2;
 const LINE_H = 18;                       // generous exam-booklet line height
 const FONT_SIZE = 11;                    // body copy
 const PARA_GAP = 14;                     // gap between paragraphs
+const MARKS_COL_W = 70;                  // reserved right-hand marks column
+
 
 
 function sanitize(s: string) {
