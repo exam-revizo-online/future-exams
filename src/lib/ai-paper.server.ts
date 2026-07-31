@@ -230,6 +230,34 @@ For each major topic covered by the paper, one bullet line: "- If you got Q2 wro
   const raw = await callAI(SYSTEM_PROMPT_PAPER, userPrompt);
   const parsed = splitSections(raw);
 
+  // Real exam papers show a mark allocation on every question / sub-part.
+  // Models drop them intermittently, so backfill any missing "[X marks]"
+  // deterministically from the mark scheme, then repair with one extra AI
+  // pass if allocations are still substantially missing.
+  if (parsed.QUESTIONS) {
+    parsed.QUESTIONS = backfillMarks(parsed.QUESTIONS, parsed["MARK SCHEME"] ?? "");
+    if (missingMarkRatio(parsed.QUESTIONS) > 0.15) {
+      try {
+        const repaired = await callAI(
+          SYSTEM_PROMPT_PAPER,
+          `The QUESTIONS section below is missing mark allocations on some questions or sub-parts.
+Return the SAME questions, unchanged in wording, order, figures, tables and workspace markers, but ensure EVERY question and every sub-part ends with a mark allocation in the form [X marks] on the same line as the question text.
+Do not add commentary. Output only:
+=== QUESTIONS ===
+<the corrected questions>
+
+${parsed.QUESTIONS}`,
+        );
+        const fixed = splitSections(repaired).QUESTIONS;
+        if (fixed && missingMarkRatio(fixed) < missingMarkRatio(parsed.QUESTIONS)) {
+          parsed.QUESTIONS = backfillMarks(fixed, parsed["MARK SCHEME"] ?? "");
+        }
+      } catch {
+        // Keep the deterministic backfill if the repair pass fails.
+      }
+    }
+  }
+
   const sections: RevizoSection[] = [];
   const add = (kind: RevizoSection["kind"], key: string) => {
     const body = parsed[key];
@@ -240,6 +268,7 @@ For each major topic covered by the paper, one bullet line: "- If you got Q2 wro
     add("formulae", "FORMULAE");
   }
   add("questions", "QUESTIONS");
+
   add("markscheme", "MARK SCHEME");
   add("common_mistakes", "COMMON MISTAKES");
   add("grade_booster", "GRADE BOOSTER");
