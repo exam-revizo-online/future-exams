@@ -262,24 +262,53 @@ function paintBody(ctx: PaintCtx, body: string) {
       ctx.y -= 10; // extra top space before a new question
     }
 
-    const wrapped = wrap(raw, isHeading ? ctx.bold : ctx.font, isHeading ? 12.5 : FONT_SIZE, MAX_W - (isSub ? 22 : 0));
-    if (!isHeading) ensureSpace(ctx, estimateWrappedHeight(raw, ctx.font, FONT_SIZE, MAX_W - (isSub ? 22 : 0)));
+    // Real exam papers print marks in a dedicated right-hand column. Pull any
+    // trailing "[3 marks]" out of the sentence and reserve space for it so the
+    // question text can never wrap into / collide with the mark allocation.
+    const marksMatch = trimmed.match(/\[\s*(\d+)\s*marks?\s*\]\s*$/i);
+    const marksLabel = marksMatch ? `[${marksMatch[1]} mark${marksMatch[1] === "1" ? "" : "s"}]` : null;
+    const lineText = marksLabel ? raw.replace(/\s*\[\s*\d+\s*marks?\s*\]\s*$/i, "") : raw;
+    const indent = isSub ? 22 : 0;
+    const textWidth = MAX_W - indent - (marksLabel ? MARKS_COL_W : 0);
+
+    const wrapped = wrap(lineText, isHeading ? ctx.bold : ctx.font, isHeading ? 12.5 : FONT_SIZE, textWidth);
+    if (!isHeading) ensureSpace(ctx, estimateWrappedHeight(lineText, ctx.font, FONT_SIZE, textWidth));
+    let marksDrawn = !marksLabel;
     for (const line of wrapped) {
       ensureSpace(ctx, LINE_H + 8);
       ctx.page.drawText(line, {
-        x: MARGIN + (isSub ? 22 : 0),
+        x: MARGIN + indent,
         y: ctx.y,
         size: isHeading ? 12.5 : FONT_SIZE,
         font: isHeading ? ctx.bold : ctx.font,
         color: rgb(0.10, 0.10, 0.18),
       });
+      if (!marksDrawn && marksLabel) {
+        const mw = ctx.bold.widthOfTextAtSize(marksLabel, 9.5);
+        ctx.page.drawText(marksLabel, {
+          x: PAGE_W - MARGIN - mw,
+          y: ctx.y,
+          size: 9.5,
+          font: ctx.bold,
+          color: rgb(0.35, 0.40, 0.55),
+        });
+        marksDrawn = true;
+      }
       ctx.y -= isHeading ? LINE_H + 6 : LINE_H;
+    }
+    if (marksLabel && !marksDrawn) {
+      // Text was empty; still show the allocation.
+      const mw = ctx.bold.widthOfTextAtSize(marksLabel, 9.5);
+      ensureSpace(ctx, LINE_H + 8);
+      ctx.page.drawText(marksLabel, { x: PAGE_W - MARGIN - mw, y: ctx.y, size: 9.5, font: ctx.bold, color: rgb(0.35, 0.40, 0.55) });
+      ctx.y -= LINE_H;
     }
     if (isHeading) ctx.y -= 10;
     else if (isSub) ctx.y -= 6;
     else if (isBullet) ctx.y -= 4;
     i++;
   }
+
 
   ctx.y -= PARA_GAP;
 }
