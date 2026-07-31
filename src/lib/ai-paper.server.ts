@@ -50,10 +50,78 @@ function splitSections(text: string): Record<string, string> {
   return out;
 }
 
+/* ------------------------------------------------------------------
+   Mark-allocation integrity helpers.
+   A real exam paper prints "[X marks]" against every question and
+   sub-part. These helpers detect and repair missing allocations.
+   ------------------------------------------------------------------ */
+
+const MARKS_RE = /\[\s*\d+\s*marks?\s*\]/i;
+
+function isQuestionLine(line: string): boolean {
+  const t = line.trim();
+  if (!t) return false;
+  if (/^\[(FIGURE|TABLE|\/TABLE|WORKSPACE|NEWPAGE)/i.test(t)) return false;
+  if (/^(Section|Source|Question)\b/i.test(t) && !/\?/.test(t) && t.length < 40) return false;
+  return (
+    /^\(?[a-z]\)\s+\S/i.test(t) ||          // a) ... or (a) ...
+    /^\(?[ivx]+\)\s+\S/i.test(t) ||         // (i) ...
+    /^\d+\.\s+\S/.test(t) ||                // 1. ...
+    /^\d+\s+[A-Z]/.test(t)                  // 1 State ...
+  );
+}
+
+/** Fraction of question/sub-part lines that carry no mark allocation. */
+function missingMarkRatio(questions: string): number {
+  const lines = questions.split(/\r?\n/).filter(isQuestionLine);
+  if (!lines.length) return 0;
+  const missing = lines.filter((l) => !MARKS_RE.test(l)).length;
+  return missing / lines.length;
+}
+
+/** Build a "1a" -> 3 style lookup from the mark scheme body. */
+function markSchemeLookup(markscheme: string): Map<string, number> {
+  const map = new Map<string, number>();
+  let q = "";
+  for (const raw of markscheme.split(/\r?\n/)) {
+    const t = raw.trim();
+    const qm = t.match(/^Question\s+(\d+)/i) || t.match(/^(\d+)[.)]\s/);
+    if (qm) q = qm[1];
+    const marks = t.match(/\[\s*(\d+)\s*marks?\s*\]/i);
+    if (!marks) continue;
+    const part = t.match(/^\(?([a-z]|[ivx]+)\)/i);
+    const key = part ? `${q}${part[1].toLowerCase()}` : q;
+    if (key && !map.has(key)) map.set(key, parseInt(marks[1], 10));
+  }
+  return map;
+}
+
+/** Append mark allocations to question lines that are missing them. */
+function backfillMarks(questions: string, markscheme: string): string {
+  const lookup = markSchemeLookup(markscheme);
+  let q = "";
+  return questions
+    .split(/\r?\n/)
+    .map((raw) => {
+      const t = raw.trim();
+      const qm = t.match(/^Question\s+(\d+)/i) || t.match(/^(\d+)[.)]\s/) || t.match(/^(\d+)\s+[A-Z]/);
+      if (qm) q = qm[1];
+      if (!isQuestionLine(raw) || MARKS_RE.test(raw)) return raw;
+      const part = t.match(/^\(?([a-z]|[ivx]+)\)/i);
+      const key = part ? `${q}${part[1].toLowerCase()}` : q;
+      const marks = lookup.get(key);
+      if (!marks) return raw;
+      return `${raw.replace(/\s+$/, "")} [${marks} mark${marks === 1 ? "" : "s"}]`;
+    })
+    .join("\n");
+}
+
+
+
 const SYSTEM_PROMPT_PAPER = `You are a senior UK exam paper author and Revizo lead examiner.
 You write premium practice exam papers in the official UK exam board style (AQA, Edexcel, OCR, WJEC/Eduqas) WITHOUT copying any real past paper or copyrighted material.
 Match official spec, mark allocation, assessment objectives and difficulty. Use only plain ASCII characters.
-Be precise with marks: every sub-part ends with [X marks].
+Be precise with marks: EVERY question and EVERY sub-part MUST end with its mark allocation written as [X marks] at the very end of that question's line. A question without a mark allocation is invalid output. Never place the allocation on its own separate line.
 
 FORMAT RULES (very important, the renderer parses these markers literally):
 - No markdown (# ** __), no emojis, no preamble, no closing notes.
@@ -230,6 +298,34 @@ For each major topic covered by the paper, one bullet line: "- If you got Q2 wro
   const raw = await callAI(SYSTEM_PROMPT_PAPER, userPrompt);
   const parsed = splitSections(raw);
 
+  // Real exam papers show a mark allocation on every question / sub-part.
+  // Models drop them intermittently, so backfill any missing "[X marks]"
+  // deterministically from the mark scheme, then repair with one extra AI
+  // pass if allocations are still substantially missing.
+  if (parsed.QUESTIONS) {
+    parsed.QUESTIONS = backfillMarks(parsed.QUESTIONS, parsed["MARK SCHEME"] ?? "");
+    if (missingMarkRatio(parsed.QUESTIONS) > 0.15) {
+      try {
+        const repaired = await callAI(
+          SYSTEM_PROMPT_PAPER,
+          `The QUESTIONS section below is missing mark allocations on some questions or sub-parts.
+Return the SAME questions, unchanged in wording, order, figures, tables and workspace markers, but ensure EVERY question and every sub-part ends with a mark allocation in the form [X marks] on the same line as the question text.
+Do not add commentary. Output only:
+=== QUESTIONS ===
+<the corrected questions>
+
+${parsed.QUESTIONS}`,
+        );
+        const fixed = splitSections(repaired).QUESTIONS;
+        if (fixed && missingMarkRatio(fixed) < missingMarkRatio(parsed.QUESTIONS)) {
+          parsed.QUESTIONS = backfillMarks(fixed, parsed["MARK SCHEME"] ?? "");
+        }
+      } catch {
+        // Keep the deterministic backfill if the repair pass fails.
+      }
+    }
+  }
+
   const sections: RevizoSection[] = [];
   const add = (kind: RevizoSection["kind"], key: string) => {
     const body = parsed[key];
@@ -240,6 +336,7 @@ For each major topic covered by the paper, one bullet line: "- If you got Q2 wro
     add("formulae", "FORMULAE");
   }
   add("questions", "QUESTIONS");
+
   add("markscheme", "MARK SCHEME");
   add("common_mistakes", "COMMON MISTAKES");
   add("grade_booster", "GRADE BOOSTER");

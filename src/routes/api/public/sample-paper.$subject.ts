@@ -85,19 +85,26 @@ function drawSamplePage(
   let y = H - M - 56;
   const start = pageNum === 1 ? 0 : Math.min(2, questions.length - 1);
   const end = Math.min(questions.length, start + 2);
+  // Real exam papers keep a dedicated right-hand marks column. Reserve it so
+  // the question text can never wrap underneath / collide with "[2 marks]".
+  const NUM_W = 32;          // "Q1." gutter
+  const MARKS_COL_W = 66;    // reserved right-hand marks column
+  const textX = M + NUM_W;
+  const textW = W - M * 2 - NUM_W - MARKS_COL_W;
   for (let i = start; i < end; i++) {
     const q = questions[i];
     page.drawText(`Q${q.number}.`, { x: M, y, size: 12, font: bold, color: rgb(0.10, 0.12, 0.22) });
-    const lines = wrapText(q.text, font, 11, W - M * 2 - 40);
+    const lines = wrapText(q.text, font, 11, textW);
     let ly = y;
     for (const line of lines) {
-      page.drawText(line, { x: M + 32, y: ly, size: 11, font, color: rgb(0.10, 0.12, 0.22) });
+      page.drawText(line, { x: textX, y: ly, size: 11, font, color: rgb(0.10, 0.12, 0.22) });
       ly -= 16;
     }
     const marksLabel = `[${q.marks} mark${q.marks === 1 ? "" : "s"}]`;
-    const mw = font.widthOfTextAtSize(marksLabel, 10);
+    const mw = bold.widthOfTextAtSize(marksLabel, 10);
     page.drawText(marksLabel, { x: W - M - mw, y, size: 10, font: bold, color: rgb(0.35, 0.40, 0.55) });
     y = ly - 12;
+
 
     // Ruled working-out box
     const boxH = 120;
