@@ -50,6 +50,74 @@ function splitSections(text: string): Record<string, string> {
   return out;
 }
 
+/* ------------------------------------------------------------------
+   Mark-allocation integrity helpers.
+   A real exam paper prints "[X marks]" against every question and
+   sub-part. These helpers detect and repair missing allocations.
+   ------------------------------------------------------------------ */
+
+const MARKS_RE = /\[\s*\d+\s*marks?\s*\]/i;
+
+function isQuestionLine(line: string): boolean {
+  const t = line.trim();
+  if (!t) return false;
+  if (/^\[(FIGURE|TABLE|\/TABLE|WORKSPACE|NEWPAGE)/i.test(t)) return false;
+  if (/^(Section|Source|Question)\b/i.test(t) && !/\?/.test(t) && t.length < 40) return false;
+  return (
+    /^\(?[a-z]\)\s+\S/i.test(t) ||          // a) ... or (a) ...
+    /^\(?[ivx]+\)\s+\S/i.test(t) ||         // (i) ...
+    /^\d+\.\s+\S/.test(t) ||                // 1. ...
+    /^\d+\s+[A-Z]/.test(t)                  // 1 State ...
+  );
+}
+
+/** Fraction of question/sub-part lines that carry no mark allocation. */
+function missingMarkRatio(questions: string): number {
+  const lines = questions.split(/\r?\n/).filter(isQuestionLine);
+  if (!lines.length) return 0;
+  const missing = lines.filter((l) => !MARKS_RE.test(l)).length;
+  return missing / lines.length;
+}
+
+/** Build a "1a" -> 3 style lookup from the mark scheme body. */
+function markSchemeLookup(markscheme: string): Map<string, number> {
+  const map = new Map<string, number>();
+  let q = "";
+  for (const raw of markscheme.split(/\r?\n/)) {
+    const t = raw.trim();
+    const qm = t.match(/^Question\s+(\d+)/i) || t.match(/^(\d+)[.)]\s/);
+    if (qm) q = qm[1];
+    const marks = t.match(/\[\s*(\d+)\s*marks?\s*\]/i);
+    if (!marks) continue;
+    const part = t.match(/^\(?([a-z]|[ivx]+)\)/i);
+    const key = part ? `${q}${part[1].toLowerCase()}` : q;
+    if (key && !map.has(key)) map.set(key, parseInt(marks[1], 10));
+  }
+  return map;
+}
+
+/** Append mark allocations to question lines that are missing them. */
+function backfillMarks(questions: string, markscheme: string): string {
+  const lookup = markSchemeLookup(markscheme);
+  let q = "";
+  return questions
+    .split(/\r?\n/)
+    .map((raw) => {
+      const t = raw.trim();
+      const qm = t.match(/^Question\s+(\d+)/i) || t.match(/^(\d+)[.)]\s/) || t.match(/^(\d+)\s+[A-Z]/);
+      if (qm) q = qm[1];
+      if (!isQuestionLine(raw) || MARKS_RE.test(raw)) return raw;
+      const part = t.match(/^\(?([a-z]|[ivx]+)\)/i);
+      const key = part ? `${q}${part[1].toLowerCase()}` : q;
+      const marks = lookup.get(key);
+      if (!marks) return raw;
+      return `${raw.replace(/\s+$/, "")} [${marks} mark${marks === 1 ? "" : "s"}]`;
+    })
+    .join("\n");
+}
+
+
+
 const SYSTEM_PROMPT_PAPER = `You are a senior UK exam paper author and Revizo lead examiner.
 You write premium practice exam papers in the official UK exam board style (AQA, Edexcel, OCR, WJEC/Eduqas) WITHOUT copying any real past paper or copyrighted material.
 Match official spec, mark allocation, assessment objectives and difficulty. Use only plain ASCII characters.
