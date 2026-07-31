@@ -121,7 +121,7 @@ function backfillMarks(questions: string, markscheme: string): string {
 const SYSTEM_PROMPT_PAPER = `You are a senior UK exam paper author and Revizo lead examiner.
 You write premium practice exam papers in the official UK exam board style (AQA, Edexcel, OCR, WJEC/Eduqas) WITHOUT copying any real past paper or copyrighted material.
 Match official spec, mark allocation, assessment objectives and difficulty. Use only plain ASCII characters.
-Be precise with marks: every sub-part ends with [X marks].
+Be precise with marks: EVERY question and EVERY sub-part MUST end with its mark allocation written as [X marks] at the very end of that question's line. A question without a mark allocation is invalid output. Never place the allocation on its own separate line.
 
 FORMAT RULES (very important, the renderer parses these markers literally):
 - No markdown (# ** __), no emojis, no preamble, no closing notes.
