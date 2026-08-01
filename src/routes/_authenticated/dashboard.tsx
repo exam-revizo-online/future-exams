@@ -122,23 +122,26 @@ function QuickAction({
 }
 
 function ExamCountdownCard({
-  exam, hasExam,
+  exam, examCount, loading,
 }: {
-  exam: ReturnType<typeof useNextExam>["exam"];
-  hasExam: boolean;
+  exam: Exam | null;
+  examCount: number;
+  loading: boolean;
 }) {
-  const { days, hours, mins, secs } = useCountdown(exam.date);
-  if (!hasExam) {
+  const { days, hours, mins, secs } = useCountdown(exam?.date ?? new Date().toISOString());
+  if (loading || !exam) {
     return (
       <SecondaryCard>
         <div className="font-semibold flex items-center gap-2 mb-1 text-sm">
           <Calendar className="h-4 w-4 text-muted-foreground" /> Next exam
         </div>
         <p className="text-sm text-muted-foreground">
-          No exams tracked yet. Add your subjects to see personalised countdowns.
+          {loading
+            ? "Checking the exam timetable…"
+            : "No upcoming exams in the timetable. Add your subjects and dates to see personalised countdowns."}
         </p>
         <Button asChild size="sm" variant="outline" className="mt-4 glass border-border/60">
-          <Link to="/timetable">Track an exam</Link>
+          <Link to="/timetable">Open timetable</Link>
         </Button>
         <div className="mt-4 pt-4 border-t border-border/40">
           <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
@@ -169,17 +172,21 @@ function ExamCountdownCard({
         ))}
       </div>
       <p className="mt-3 text-[11px] text-muted-foreground">
+        {examCount > 1
+          ? `${examCount} exams in your timetable. `
+          : ""}
         That's roughly {Math.max(1, Math.ceil(Number(days) / 7))} week{Number(days) >= 14 ? "s" : ""} of revision left for this paper.
       </p>
       <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between gap-2 flex-wrap">
-        <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-          Then, results day
-        </span>
+        <Link to="/exam-progress" className="text-[11px] text-primary hover:underline">
+          All exams &amp; readiness →
+        </Link>
         <ResultsDayCountdown className="!inline-flex" />
       </div>
     </SecondaryCard>
   );
 }
+
 
 function SubjectCard({
   subject, board, breakdown, target,
