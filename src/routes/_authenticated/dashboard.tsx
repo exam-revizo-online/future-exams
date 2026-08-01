@@ -350,7 +350,7 @@ function Dashboard() {
 
     // Resolve any abandoned checkouts first so nothing shows "Confirming
     // payment" indefinitely, then load. Reconciliation is best-effort.
-    reconcileOrders({ data: undefined } as never)
+    (reconcileOrders as unknown as () => Promise<unknown>)()
       .catch(() => undefined)
       .finally(load);
 
