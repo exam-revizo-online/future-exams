@@ -1,18 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, useCallback } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { useMemo, useState } from "react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Flame, Trophy, Calendar, Plus, Sparkles, BookOpen } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { getMyStreak } from "@/lib/streak.functions";
 import { STREAK_RANKS, getCurrentRank, getNextRank, getRankProgress } from "@/lib/streak-ranks";
-import { listMyStudySessions, type StudySessionRow } from "@/lib/study-log.functions";
 import { StudyLogSheet } from "@/components/revizo/StudyLogSheet";
 import { useProfile } from "@/hooks/use-profile";
-import { computeReadiness } from "@/lib/readiness";
+import { useProgressSummary } from "@/hooks/use-progress-summary";
 
 export const Route = createFileRoute("/revision-tracker")({
   head: () => ({
@@ -57,29 +54,15 @@ function RankBadge({ days }: { days: number }) {
 
 function RevisionTrackerPage() {
   const { user } = useAuth();
-  const { profile } = useProfile();
-  const fetchStreak = useServerFn(getMyStreak);
-  const fetchSessions = useServerFn(listMyStudySessions);
-  const [current, setCurrent] = useState(0);
-  const [longest, setLongest] = useState(0);
-  const [sessions, setSessions] = useState<StudySessionRow[]>([]);
   const [logOpen, setLogOpen] = useState(false);
 
-  const refresh = useCallback(async () => {
-    if (!user) return;
-    try {
-      const [s, ss] = await Promise.all([fetchStreak(), fetchSessions()]);
-      setCurrent(s.current); setLongest(s.longest);
-      setSessions(ss);
-    } catch { /* ignore */ }
-  }, [user, fetchStreak, fetchSessions]);
-
-  useEffect(() => { void refresh(); }, [refresh]);
-
-  const readiness = useMemo(
-    () => computeReadiness(sessions, { subjects: profile?.subjects ?? [] }),
-    [sessions, profile?.subjects],
-  );
+  // Shared source of truth, identical to the Dashboard and Exam Progress.
+  const { profile } = useProfile();
+  const summary = useProgressSummary();
+  const {
+    sessions, readiness, weekMinutes, totalMinutes, refresh,
+    streak: { current, longest },
+  } = summary;
 
   const heatmap = useMemo(() => {
     const map = new Map<string, number>();
@@ -95,16 +78,6 @@ function RevisionTrackerPage() {
     return days;
   }, [sessions]);
 
-  const weekMinutes = useMemo(() => {
-    const cutoff = Date.now() - 7 * 86_400_000;
-    return sessions.filter((s) => new Date(s.created_at).getTime() >= cutoff)
-      .reduce((a, s) => a + s.minutes, 0);
-  }, [sessions]);
-
-  const totalMinutes = useMemo(
-    () => sessions.reduce((a, s) => a + s.minutes, 0),
-    [sessions],
-  );
 
   const recentTopicsBySubject = useMemo(() => {
     const map: Record<string, string[]> = {};

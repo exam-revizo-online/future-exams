@@ -6,7 +6,7 @@ import {
   Calendar, Download, GraduationCap,
   ListChecks, LogOut, Settings, Sparkles, Play,
   Lock, ShieldCheck, Loader2, MessageCircle, Timer, Ruler, Layers,
-  ArrowRight, CheckCircle2, Package, FileText, ChevronDown, ChevronUp, Flame,
+  ArrowRight, CheckCircle2, Package, FileText, ChevronDown, ChevronUp, Flame, Target, AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
@@ -17,14 +17,16 @@ import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
-import { useNextExam } from "@/hooks/use-next-exam";
-import { useStudySessions } from "@/hooks/use-study-sessions";
+import { useUpcomingExams } from "@/hooks/use-upcoming-exams";
+import { useProgressSummary } from "@/hooks/use-progress-summary";
+import type { Exam } from "@/lib/exam-data";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { supabase } from "@/integrations/supabase/client";
 import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
 import { listMyPurchases } from "@/lib/my-purchases.functions";
+import { reconcileMyPendingPurchases } from "@/lib/orders.functions";
 import { listMyBundleUnlocks, getBundleItemDownloadUrl, type BundleUnlock } from "@/lib/bundle-access.functions";
-import { subjectBreakdowns, type SubjectBreakdown } from "@/lib/readiness";
+import { type SubjectBreakdown } from "@/lib/readiness";
 import { Button } from "@/components/ui/button";
 
 interface Purchase {
@@ -122,23 +124,26 @@ function QuickAction({
 }
 
 function ExamCountdownCard({
-  exam, hasExam,
+  exam, examCount, loading,
 }: {
-  exam: ReturnType<typeof useNextExam>["exam"];
-  hasExam: boolean;
+  exam: Exam | null;
+  examCount: number;
+  loading: boolean;
 }) {
-  const { days, hours, mins, secs } = useCountdown(exam.date);
-  if (!hasExam) {
+  const { days, hours, mins, secs } = useCountdown(exam?.date ?? new Date().toISOString());
+  if (loading || !exam) {
     return (
       <SecondaryCard>
         <div className="font-semibold flex items-center gap-2 mb-1 text-sm">
           <Calendar className="h-4 w-4 text-muted-foreground" /> Next exam
         </div>
         <p className="text-sm text-muted-foreground">
-          No exams tracked yet. Add your subjects to see personalised countdowns.
+          {loading
+            ? "Checking the exam timetable…"
+            : "No upcoming exams in the timetable. Add your subjects and dates to see personalised countdowns."}
         </p>
         <Button asChild size="sm" variant="outline" className="mt-4 glass border-border/60">
-          <Link to="/timetable">Track an exam</Link>
+          <Link to="/timetable">Open timetable</Link>
         </Button>
         <div className="mt-4 pt-4 border-t border-border/40">
           <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
@@ -169,17 +174,21 @@ function ExamCountdownCard({
         ))}
       </div>
       <p className="mt-3 text-[11px] text-muted-foreground">
+        {examCount > 1
+          ? `${examCount} exams in your timetable. `
+          : ""}
         That's roughly {Math.max(1, Math.ceil(Number(days) / 7))} week{Number(days) >= 14 ? "s" : ""} of revision left for this paper.
       </p>
       <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between gap-2 flex-wrap">
-        <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-          Then, results day
-        </span>
+        <Link to="/exam-progress" className="text-[11px] text-primary hover:underline">
+          All exams &amp; readiness →
+        </Link>
         <ResultsDayCountdown className="!inline-flex" />
       </div>
     </SecondaryCard>
   );
 }
+
 
 function SubjectCard({
   subject, board, breakdown, target,
@@ -218,6 +227,44 @@ function SubjectCard({
       <Button asChild size="sm" variant="outline" className="glass border-border/60 mt-auto">
         <Link to="/past-papers">Continue <ArrowRight className="h-3 w-3 ml-1" /></Link>
       </Button>
+    </div>
+  );
+}
+
+/**
+ * Condensed read-only summary of the numbers that also appear in full on
+ * /revision-tracker and /exam-progress. Same hook, same values, no second
+ * implementation of the maths.
+ */
+function ProgressStrip({ summary }: { summary: ReturnType<typeof useProgressSummary> }) {
+  const { readiness, streak, weekMinutes, sessionCount, loading, error } = summary;
+  if (error) {
+    return (
+      <SecondaryCard>
+        <div className="text-sm font-medium flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 text-warning" /> Couldn't load your progress
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">{error}</p>
+        <Button size="sm" variant="outline" className="mt-3 glass border-border/60" onClick={() => void summary.refresh()}>
+          Try again
+        </Button>
+      </SecondaryCard>
+    );
+  }
+  const stats: Array<{ label: string; value: string; sub: string }> = [
+    { label: "Exam readiness", value: `${readiness.score}%`, sub: `Grade ${readiness.grade} · confidence ${readiness.confidence}` },
+    { label: "Current streak", value: `${streak.current}`, sub: `Longest ${streak.longest} day${streak.longest === 1 ? "" : "s"}` },
+    { label: "This week", value: `${Math.floor(weekMinutes / 60)}h ${weekMinutes % 60}m`, sub: `${sessionCount} session${sessionCount === 1 ? "" : "s"} logged` },
+  ];
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {stats.map((s) => (
+        <SecondaryCard key={s.label}>
+          <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{s.label}</div>
+          <div className="mt-2 text-3xl font-semibold tabular-nums">{loading ? "–" : s.value}</div>
+          <div className="mt-1 text-xs text-muted-foreground">{loading ? "Loading…" : s.sub}</div>
+        </SecondaryCard>
+      ))}
     </div>
   );
 }
@@ -261,37 +308,56 @@ function Dashboard() {
   const { profile } = useProfile();
   const fetchPurchases = useServerFn(listMyPurchases);
   const fetchUnlocks = useServerFn(listMyBundleUnlocks);
-  const { exam, loading: examLoading } = useNextExam();
-  const { sessions, loading: sessionsLoading, count: sessionCount } = useStudySessions();
+  const reconcileOrders = useServerFn(reconcileMyPendingPurchases);
+  // One shared source of truth for exams and for progress stats, so the
+  // dashboard can never disagree with /exam-progress or /revision-tracker.
+  const { exams, nextExam, loading: examLoading } = useUpcomingExams();
+  const summary = useProgressSummary();
+  const { sessionCount, hasData, loading: summaryLoading } = summary;
   const name = profile?.display_name || profile?.username || user?.email?.split("@")[0] || "there";
 
   const userSubjects = profile?.subjects ?? [];
   const userBoard = profile?.exam_board ?? null;
   const targetGrades = (profile?.target_grades ?? {}) as Record<string, string>;
 
-  const hasExam = !examLoading && new Date(exam.date).getTime() > Date.now();
-
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [loadingPurchases, setLoadingPurchases] = useState(true);
+  const [purchasesError, setPurchasesError] = useState<string | null>(null);
   const [unlocks, setUnlocks] = useState<BundleUnlock[]>([]);
   const [loadingUnlocks, setLoadingUnlocks] = useState(true);
+  const [unlocksError, setUnlocksError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!user) return;
     let cancel = false;
-    fetchPurchases()
-      .then((d) => { if (!cancel) { setPurchases((d as Purchase[] | null) ?? []); setLoadingPurchases(false); } })
-      .catch(() => { if (!cancel) { setPurchases([]); setLoadingPurchases(false); } });
-    fetchUnlocks()
-      .then((d) => { if (!cancel) { setUnlocks((d as BundleUnlock[] | null) ?? []); setLoadingUnlocks(false); } })
-      .catch(() => { if (!cancel) { setUnlocks([]); setLoadingUnlocks(false); } });
-    return () => { cancel = true; };
-  }, [user?.id, fetchPurchases, fetchUnlocks]);
+    // Watchdog: a request that never settles must not leave the rail spinning.
+    const watchdog = setTimeout(() => {
+      if (cancel) return;
+      setLoadingPurchases((v) => { if (v) setPurchasesError("Timed out loading your papers"); return false; });
+      setLoadingUnlocks((v) => { if (v) setUnlocksError("Timed out loading your bundles"); return false; });
+    }, 15_000);
 
-  const breakdowns = useMemo(() => subjectBreakdowns(sessions), [sessions]);
-  const breakdownBySubject = useMemo(
-    () => new Map(breakdowns.map((b) => [b.subject, b])),
-    [breakdowns],
-  );
+    const load = () => {
+      fetchPurchases()
+        .then((d) => { if (!cancel) { setPurchases((d as Purchase[] | null) ?? []); setPurchasesError(null); } })
+        .catch((e) => { if (!cancel) { setPurchases([]); setPurchasesError((e as Error).message || "Could not load your papers"); } })
+        .finally(() => { if (!cancel) setLoadingPurchases(false); });
+      fetchUnlocks()
+        .then((d) => { if (!cancel) { setUnlocks((d as BundleUnlock[] | null) ?? []); setUnlocksError(null); } })
+        .catch((e) => { if (!cancel) { setUnlocks([]); setUnlocksError((e as Error).message || "Could not load your bundles"); } })
+        .finally(() => { if (!cancel) setLoadingUnlocks(false); });
+    };
+
+    // Resolve any abandoned checkouts first so nothing shows "Confirming
+    // payment" indefinitely, then load. Reconciliation is best-effort.
+    (reconcileOrders as unknown as () => Promise<unknown>)()
+      .catch(() => undefined)
+      .finally(load);
+
+    return () => { cancel = true; clearTimeout(watchdog); };
+  }, [user?.id, fetchPurchases, fetchUnlocks, reconcileOrders]);
+
+  const breakdownBySubject = summary.breakdownBySubject;
 
   const paperPurchases = useMemo(
     () => purchases.filter((p) => !p.notes?.startsWith("bundle:") && p.status === "paid"),
@@ -301,12 +367,12 @@ function Dashboard() {
   const setupIncomplete = !profile?.onboarding_completed_at
     && (!profile?.subjects || profile.subjects.length === 0);
 
-  // Progressive reveal. Brand-new users see a focused first-run view; the full
-  // dashboard fills in as sessions accumulate.
-  const isNewUser = !sessionsLoading && sessionCount === 0;
+  // Progressive reveal, driven by the same `hasData` flag the other pages use.
+  const isNewUser = !summaryLoading && !hasData;
   const showSubjects = !isNewUser;
   const showMomentum = !isNewUser;
   const showCommerce = !isNewUser || paperPurchases.length > 0 || unlocks.length > 0;
+
 
   return (
     <div className="min-h-screen bg-background text-foreground relative">
@@ -342,7 +408,7 @@ function Dashboard() {
 
         {/* ── HERO: the core recommendation ─────────────────────── */}
         <section className="animate-in fade-in slide-in-from-bottom-3 duration-700">
-          <GradeVerdict sessions={sessions} loading={sessionsLoading} />
+          <GradeVerdict summary={summary} />
         </section>
 
         {/* ── First-run view ────────────────────────────────────── */}
@@ -354,7 +420,7 @@ function Dashboard() {
                   <Flame className="h-4 w-4 text-muted-foreground" /> Daily streak
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-4xl font-semibold tabular-nums">0</span>
+                  <span className="text-4xl font-semibold tabular-nums">{summary.streak.current}</span>
                   <span className="text-sm text-muted-foreground">days</span>
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
@@ -401,8 +467,24 @@ function Dashboard() {
                 <QuickAction to="/exam-progress" icon={ListChecks} label="Full progress" />
                 <QuickAction to="/grade-boundaries" icon={Ruler} label="Grade boundaries" />
               </div>
-              <ExamCountdownCard exam={exam} hasExam={hasExam} />
+              <ExamCountdownCard exam={nextExam} examCount={exams.length} loading={examLoading} />
             </section>
+
+            {/* ── Condensed progress summary (shared source) ────── */}
+            <section>
+              <SectionHeading
+                eyebrow="At a glance" title="Progress summary" icon={Target} secondary
+                action={
+                  <div className="flex gap-3 shrink-0 text-xs">
+                    <Link to="/revision-tracker" className="text-primary hover:underline">Tracker →</Link>
+                    <Link to="/exam-progress" className="text-primary hover:underline">Exam progress →</Link>
+                  </div>
+                }
+              />
+              <ProgressStrip summary={summary} />
+            </section>
+
+
 
             {/* ── Subjects ─────────────────────────────────────── */}
             {showSubjects && (
@@ -438,7 +520,7 @@ function Dashboard() {
                 <SectionHeading
                   eyebrow="Momentum" title="Streak & progress" icon={Sparkles} secondary
                 />
-                <StreakMissions />
+                <StreakMissions summary={summary} />
               </section>
             )}
 
@@ -470,6 +552,11 @@ function Dashboard() {
                 <div className="text-sm text-muted-foreground flex items-center gap-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading your papers…
                 </div>
+              ) : purchasesError ? (
+                <p className="text-xs text-muted-foreground flex items-start gap-1.5">
+                  <AlertCircle className="h-3.5 w-3.5 text-warning shrink-0 mt-0.5" />
+                  {purchasesError}. Refresh the page to try again, nothing you've bought is lost.
+                </p>
               ) : paperPurchases.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
                   Nothing unlocked yet. Practice papers stay in your account forever after purchase,
@@ -507,6 +594,11 @@ function Dashboard() {
                 <div className="text-sm text-muted-foreground flex items-center gap-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…
                 </div>
+              ) : unlocksError ? (
+                <p className="text-xs text-muted-foreground flex items-start gap-1.5">
+                  <AlertCircle className="h-3.5 w-3.5 text-warning shrink-0 mt-0.5" />
+                  {unlocksError}. Refresh the page to try again.
+                </p>
               ) : unlocks.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
                   No bundles yet. Bundles group practice papers, mark schemes and revision extras

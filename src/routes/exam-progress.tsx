@@ -1,16 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Target, CalendarClock, TrendingUp, ArrowRight, Sparkles } from "lucide-react";
-import { upcomingExams } from "@/lib/exam-data";
 import { useAuth } from "@/hooks/use-auth";
-import { useProfile } from "@/hooks/use-profile";
-import { listMyStudySessions, type StudySessionRow } from "@/lib/study-log.functions";
-import { computeReadiness } from "@/lib/readiness";
+import { useUpcomingExams } from "@/hooks/use-upcoming-exams";
+import { useProgressSummary } from "@/hooks/use-progress-summary";
 
 export const Route = createFileRoute("/exam-progress")({
   head: () => ({
@@ -48,35 +45,21 @@ function delta(target: number, now: number) {
 function ExamProgressPage() {
   const now = useNow();
   const { user } = useAuth();
-  const { profile } = useProfile();
-  const fetchSessions = useServerFn(listMyStudySessions);
-  const [sessions, setSessions] = useState<StudySessionRow[]>([]);
-
-  useEffect(() => {
-    if (!user) return;
-    let cancel = false;
-    fetchSessions().then((rows) => { if (!cancel) setSessions(rows); }).catch(() => undefined);
-    return () => { cancel = true; };
-  }, [user, fetchSessions]);
+  // Same shared sources as the Dashboard and Revision Tracker: one timetable
+  // query, one readiness calculation, so the pages cannot contradict.
+  const { exams: timetable, loading: examsLoading } = useUpcomingExams();
+  const { readiness } = useProgressSummary();
 
   const exams = useMemo(
-    () => upcomingExams
+    () => timetable
       .map((e) => ({ ...e, target: new Date(e.date).getTime() }))
       .filter((e) => e.target > now)
       .sort((a, b) => a.target - b.target),
-    [now],
+    [timetable, now],
   );
 
   const nextExam = exams[0];
   const nextDelta = nextExam ? delta(nextExam.target, now) : null;
-
-  const readiness = useMemo(
-    () => computeReadiness(sessions, {
-      subjects: profile?.subjects ?? [],
-      examDateISO: nextExam?.date ?? null,
-    }),
-    [sessions, profile?.subjects, nextExam?.date],
-  );
 
   function label(v: number) {
     if (v >= 80) return { text: "Exam ready", tone: "text-emerald-400" };
@@ -119,7 +102,9 @@ function ExamProgressPage() {
                 </div>
               </>
             ) : (
-              <p className="mt-3 text-muted-foreground">No upcoming exams in the timetable.</p>
+              <p className="mt-3 text-muted-foreground">
+                {examsLoading ? "Checking the exam timetable…" : "No upcoming exams in the timetable."}
+              </p>
             )}
           </Card>
           <Card className="p-6">
@@ -196,7 +181,9 @@ function ExamProgressPage() {
           <p className="text-sm text-muted-foreground">Every paper counted down to the minute.</p>
           <div className="mt-4 grid gap-3">
             {exams.length === 0 && (
-              <p className="text-sm text-muted-foreground">Nothing scheduled, check back once the next series opens.</p>
+              <p className="text-sm text-muted-foreground">
+                {examsLoading ? "Loading exams…" : "Nothing scheduled, check back once the next series opens."}
+              </p>
             )}
             {exams.map((e) => {
               const d = delta(e.target, now);
