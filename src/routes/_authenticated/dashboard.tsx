@@ -432,6 +432,22 @@ function Dashboard() {
               <ExamCountdownCard exam={nextExam} examCount={exams.length} loading={examLoading} />
             </section>
 
+            {/* ── Condensed progress summary (shared source) ────── */}
+            <section>
+              <SectionHeading
+                eyebrow="At a glance" title="Progress summary" icon={Target} secondary
+                action={
+                  <div className="flex gap-3 shrink-0 text-xs">
+                    <Link to="/revision-tracker" className="text-primary hover:underline">Tracker →</Link>
+                    <Link to="/exam-progress" className="text-primary hover:underline">Exam progress →</Link>
+                  </div>
+                }
+              />
+              <ProgressStrip summary={summary} />
+            </section>
+
+
+
             {/* ── Subjects ─────────────────────────────────────── */}
             {showSubjects && (
               <section>
