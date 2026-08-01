@@ -57,29 +57,14 @@ function RankBadge({ days }: { days: number }) {
 
 function RevisionTrackerPage() {
   const { user } = useAuth();
-  const { profile } = useProfile();
-  const fetchStreak = useServerFn(getMyStreak);
-  const fetchSessions = useServerFn(listMyStudySessions);
-  const [current, setCurrent] = useState(0);
-  const [longest, setLongest] = useState(0);
-  const [sessions, setSessions] = useState<StudySessionRow[]>([]);
   const [logOpen, setLogOpen] = useState(false);
 
-  const refresh = useCallback(async () => {
-    if (!user) return;
-    try {
-      const [s, ss] = await Promise.all([fetchStreak(), fetchSessions()]);
-      setCurrent(s.current); setLongest(s.longest);
-      setSessions(ss);
-    } catch { /* ignore */ }
-  }, [user, fetchStreak, fetchSessions]);
-
-  useEffect(() => { void refresh(); }, [refresh]);
-
-  const readiness = useMemo(
-    () => computeReadiness(sessions, { subjects: profile?.subjects ?? [] }),
-    [sessions, profile?.subjects],
-  );
+  // Shared source of truth, identical to the Dashboard and Exam Progress.
+  const summary = useProgressSummary();
+  const {
+    sessions, readiness, weekMinutes, totalMinutes, refresh,
+    streak: { current, longest },
+  } = summary;
 
   const heatmap = useMemo(() => {
     const map = new Map<string, number>();
@@ -95,16 +80,6 @@ function RevisionTrackerPage() {
     return days;
   }, [sessions]);
 
-  const weekMinutes = useMemo(() => {
-    const cutoff = Date.now() - 7 * 86_400_000;
-    return sessions.filter((s) => new Date(s.created_at).getTime() >= cutoff)
-      .reduce((a, s) => a + s.minutes, 0);
-  }, [sessions]);
-
-  const totalMinutes = useMemo(
-    () => sessions.reduce((a, s) => a + s.minutes, 0),
-    [sessions],
-  );
 
   const recentTopicsBySubject = useMemo(() => {
     const map: Record<string, string[]> = {};
