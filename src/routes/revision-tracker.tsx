@@ -1,18 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, useCallback } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { useMemo, useState } from "react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Flame, Trophy, Calendar, Plus, Sparkles, BookOpen } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { getMyStreak } from "@/lib/streak.functions";
 import { STREAK_RANKS, getCurrentRank, getNextRank, getRankProgress } from "@/lib/streak-ranks";
-import { listMyStudySessions, type StudySessionRow } from "@/lib/study-log.functions";
 import { StudyLogSheet } from "@/components/revizo/StudyLogSheet";
 import { useProfile } from "@/hooks/use-profile";
-import { computeReadiness } from "@/lib/readiness";
+import { useProgressSummary } from "@/hooks/use-progress-summary";
 
 export const Route = createFileRoute("/revision-tracker")({
   head: () => ({
@@ -60,6 +57,7 @@ function RevisionTrackerPage() {
   const [logOpen, setLogOpen] = useState(false);
 
   // Shared source of truth, identical to the Dashboard and Exam Progress.
+  const { profile } = useProfile();
   const summary = useProgressSummary();
   const {
     sessions, readiness, weekMinutes, totalMinutes, refresh,
