@@ -268,37 +268,56 @@ function Dashboard() {
   const { profile } = useProfile();
   const fetchPurchases = useServerFn(listMyPurchases);
   const fetchUnlocks = useServerFn(listMyBundleUnlocks);
-  const { exam, loading: examLoading } = useNextExam();
-  const { sessions, loading: sessionsLoading, count: sessionCount } = useStudySessions();
+  const reconcileOrders = useServerFn(reconcileMyPendingPurchases);
+  // One shared source of truth for exams and for progress stats, so the
+  // dashboard can never disagree with /exam-progress or /revision-tracker.
+  const { exams, nextExam, loading: examLoading } = useUpcomingExams();
+  const summary = useProgressSummary();
+  const { sessionCount, hasData, loading: summaryLoading } = summary;
   const name = profile?.display_name || profile?.username || user?.email?.split("@")[0] || "there";
 
   const userSubjects = profile?.subjects ?? [];
   const userBoard = profile?.exam_board ?? null;
   const targetGrades = (profile?.target_grades ?? {}) as Record<string, string>;
 
-  const hasExam = !examLoading && new Date(exam.date).getTime() > Date.now();
-
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [loadingPurchases, setLoadingPurchases] = useState(true);
+  const [purchasesError, setPurchasesError] = useState<string | null>(null);
   const [unlocks, setUnlocks] = useState<BundleUnlock[]>([]);
   const [loadingUnlocks, setLoadingUnlocks] = useState(true);
+  const [unlocksError, setUnlocksError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!user) return;
     let cancel = false;
-    fetchPurchases()
-      .then((d) => { if (!cancel) { setPurchases((d as Purchase[] | null) ?? []); setLoadingPurchases(false); } })
-      .catch(() => { if (!cancel) { setPurchases([]); setLoadingPurchases(false); } });
-    fetchUnlocks()
-      .then((d) => { if (!cancel) { setUnlocks((d as BundleUnlock[] | null) ?? []); setLoadingUnlocks(false); } })
-      .catch(() => { if (!cancel) { setUnlocks([]); setLoadingUnlocks(false); } });
-    return () => { cancel = true; };
-  }, [user?.id, fetchPurchases, fetchUnlocks]);
+    // Watchdog: a request that never settles must not leave the rail spinning.
+    const watchdog = setTimeout(() => {
+      if (cancel) return;
+      setLoadingPurchases((v) => { if (v) setPurchasesError("Timed out loading your papers"); return false; });
+      setLoadingUnlocks((v) => { if (v) setUnlocksError("Timed out loading your bundles"); return false; });
+    }, 15_000);
 
-  const breakdowns = useMemo(() => subjectBreakdowns(sessions), [sessions]);
-  const breakdownBySubject = useMemo(
-    () => new Map(breakdowns.map((b) => [b.subject, b])),
-    [breakdowns],
-  );
+    const load = () => {
+      fetchPurchases()
+        .then((d) => { if (!cancel) { setPurchases((d as Purchase[] | null) ?? []); setPurchasesError(null); } })
+        .catch((e) => { if (!cancel) { setPurchases([]); setPurchasesError((e as Error).message || "Could not load your papers"); } })
+        .finally(() => { if (!cancel) setLoadingPurchases(false); });
+      fetchUnlocks()
+        .then((d) => { if (!cancel) { setUnlocks((d as BundleUnlock[] | null) ?? []); setUnlocksError(null); } })
+        .catch((e) => { if (!cancel) { setUnlocks([]); setUnlocksError((e as Error).message || "Could not load your bundles"); } })
+        .finally(() => { if (!cancel) setLoadingUnlocks(false); });
+    };
+
+    // Resolve any abandoned checkouts first so nothing shows "Confirming
+    // payment" indefinitely, then load. Reconciliation is best-effort.
+    reconcileOrders({ data: undefined } as never)
+      .catch(() => undefined)
+      .finally(load);
+
+    return () => { cancel = true; clearTimeout(watchdog); };
+  }, [user?.id, fetchPurchases, fetchUnlocks, reconcileOrders]);
+
+  const breakdownBySubject = summary.breakdownBySubject;
 
   const paperPurchases = useMemo(
     () => purchases.filter((p) => !p.notes?.startsWith("bundle:") && p.status === "paid"),
@@ -308,12 +327,12 @@ function Dashboard() {
   const setupIncomplete = !profile?.onboarding_completed_at
     && (!profile?.subjects || profile.subjects.length === 0);
 
-  // Progressive reveal. Brand-new users see a focused first-run view; the full
-  // dashboard fills in as sessions accumulate.
-  const isNewUser = !sessionsLoading && sessionCount === 0;
+  // Progressive reveal, driven by the same `hasData` flag the other pages use.
+  const isNewUser = !summaryLoading && !hasData;
   const showSubjects = !isNewUser;
   const showMomentum = !isNewUser;
   const showCommerce = !isNewUser || paperPurchases.length > 0 || unlocks.length > 0;
+
 
   return (
     <div className="min-h-screen bg-background text-foreground relative">
