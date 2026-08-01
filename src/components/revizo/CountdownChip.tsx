@@ -3,8 +3,12 @@ import { useCountdown } from "@/hooks/use-countdown";
 import { useNextExam } from "@/hooks/use-next-exam";
 
 export function CountdownChip() {
-  const { exam } = useNextExam();
-  const { days, hours, mins, secs, urgency } = useCountdown(exam.date);
+  const { exam, loading } = useNextExam();
+  const { days, hours, mins, secs, urgency } = useCountdown(exam?.date ?? new Date().toISOString());
+
+  // No future exam in the timetable, so show nothing rather than a countdown
+  // to placeholder data.
+  if (loading || !exam) return null;
 
   const tone =
     urgency === "critical"
@@ -19,7 +23,7 @@ export function CountdownChip() {
     >
       <Clock className="h-4 w-4 text-primary" />
       <span className="text-muted-foreground">Next Exam:</span>
-      <span className="text-foreground">{exam.qualification} {exam.subject} {exam.paperName.split(" ")[0]} {exam.paperName.split(" ")[1]}</span>
+      <span className="text-foreground">{exam.qualification} {exam.subject} {exam.paperName.split(" ").slice(0, 2).join(" ")}</span>
       <span className="font-mono tabular-nums text-gradient font-semibold">
         {String(days).padStart(2, "0")}d {String(hours).padStart(2, "0")}h {String(mins).padStart(2, "0")}m {String(secs).padStart(2, "0")}s
       </span>
