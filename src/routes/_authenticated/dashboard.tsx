@@ -6,7 +6,7 @@ import {
   Calendar, Download, GraduationCap,
   ListChecks, LogOut, Settings, Sparkles, Play,
   Lock, ShieldCheck, Loader2, MessageCircle, Timer, Ruler, Layers,
-  ArrowRight, CheckCircle2, Package, FileText, ChevronDown, ChevronUp, Flame,
+  ArrowRight, CheckCircle2, Package, FileText, ChevronDown, ChevronUp, Flame, Target, AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
@@ -231,6 +231,44 @@ function SubjectCard({
   );
 }
 
+/**
+ * Condensed read-only summary of the numbers that also appear in full on
+ * /revision-tracker and /exam-progress. Same hook, same values, no second
+ * implementation of the maths.
+ */
+function ProgressStrip({ summary }: { summary: ReturnType<typeof useProgressSummary> }) {
+  const { readiness, streak, weekMinutes, sessionCount, loading, error } = summary;
+  if (error) {
+    return (
+      <SecondaryCard>
+        <div className="text-sm font-medium flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 text-warning" /> Couldn't load your progress
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">{error}</p>
+        <Button size="sm" variant="outline" className="mt-3 glass border-border/60" onClick={() => void summary.refresh()}>
+          Try again
+        </Button>
+      </SecondaryCard>
+    );
+  }
+  const stats: Array<{ label: string; value: string; sub: string }> = [
+    { label: "Exam readiness", value: `${readiness.score}%`, sub: `Grade ${readiness.grade} · confidence ${readiness.confidence}` },
+    { label: "Current streak", value: `${streak.current}`, sub: `Longest ${streak.longest} day${streak.longest === 1 ? "" : "s"}` },
+    { label: "This week", value: `${Math.floor(weekMinutes / 60)}h ${weekMinutes % 60}m`, sub: `${sessionCount} session${sessionCount === 1 ? "" : "s"} logged` },
+  ];
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {stats.map((s) => (
+        <SecondaryCard key={s.label}>
+          <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{s.label}</div>
+          <div className="mt-2 text-3xl font-semibold tabular-nums">{loading ? "–" : s.value}</div>
+          <div className="mt-1 text-xs text-muted-foreground">{loading ? "Loading…" : s.sub}</div>
+        </SecondaryCard>
+      ))}
+    </div>
+  );
+}
+
 function ToolTile({
   to, icon: Icon, label, desc,
 }: { to: string; icon: React.ComponentType<{ className?: string }>; label: string; desc: string }) {
@@ -382,7 +420,7 @@ function Dashboard() {
                   <Flame className="h-4 w-4 text-muted-foreground" /> Daily streak
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-4xl font-semibold tabular-nums">0</span>
+                  <span className="text-4xl font-semibold tabular-nums">{summary.streak.current}</span>
                   <span className="text-sm text-muted-foreground">days</span>
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
