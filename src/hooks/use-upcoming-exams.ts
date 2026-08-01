@@ -1,0 +1,72 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import type { Exam } from "@/lib/exam-data";
+
+/**
+ * SINGLE SOURCE OF TRUTH for upcoming exams.
+ *
+ * Every surface (dashboard countdown, navbar chip, Exam Progress page,
+ * timetable) must read exams through this hook. It reads the real
+ * `exam_timetables` table only, and deliberately has NO static fallback:
+ * seeding a hard-coded exam when the table has no future rows is what made
+ * the dashboard count down to a paper the Exam Progress page said didn't
+ * exist.
+ */
+export type UpcomingExamsState = {
+  exams: Exam[];
+  nextExam: Exam | null;
+  loading: boolean;
+  error: string | null;
+};
+
+function mapRow(row: Record<string, any>): Exam {
+  return {
+    id: row.id,
+    board: row.exam_board,
+    qualification: row.qualification,
+    subject: row.subject,
+    paperName: row.paper_name,
+    paperCode: row.paper_code,
+    date: row.exam_date,
+    durationMins: row.duration_mins,
+    source: row.source_url ?? "",
+    lastUpdated: row.last_updated,
+    status: row.status,
+  };
+}
+
+export function useUpcomingExams(): UpcomingExamsState {
+  const [exams, setExams] = useState<Exam[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    // Safety net: never leave a spinner up forever if the request never settles.
+    const timeout = setTimeout(() => {
+      if (!cancelled) { setLoading(false); setError("Timed out loading exam timetable"); }
+    }, 12_000);
+
+    (async () => {
+      const { data, error: err } = await supabase
+        .from("exam_timetables")
+        .select("*")
+        .eq("archived", false)
+        .gte("exam_date", new Date().toISOString())
+        .order("exam_date", { ascending: true });
+      if (cancelled) return;
+      if (err) setError(err.message);
+      setExams((data ?? []).map(mapRow));
+      setLoading(false);
+    })().catch((e) => {
+      if (cancelled) return;
+      setError((e as Error).message);
+      setExams([]);
+      setLoading(false);
+    });
+
+    return () => { cancelled = true; clearTimeout(timeout); };
+  }, []);
+
+  return { exams, nextExam: exams[0] ?? null, loading, error };
+}
