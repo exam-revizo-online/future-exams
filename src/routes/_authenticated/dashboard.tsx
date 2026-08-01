@@ -552,6 +552,11 @@ function Dashboard() {
                 <div className="text-sm text-muted-foreground flex items-center gap-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading your papers…
                 </div>
+              ) : purchasesError ? (
+                <p className="text-xs text-muted-foreground flex items-start gap-1.5">
+                  <AlertCircle className="h-3.5 w-3.5 text-warning shrink-0 mt-0.5" />
+                  {purchasesError}. Refresh the page to try again, nothing you've bought is lost.
+                </p>
               ) : paperPurchases.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
                   Nothing unlocked yet. Practice papers stay in your account forever after purchase,
@@ -589,6 +594,11 @@ function Dashboard() {
                 <div className="text-sm text-muted-foreground flex items-center gap-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…
                 </div>
+              ) : unlocksError ? (
+                <p className="text-xs text-muted-foreground flex items-start gap-1.5">
+                  <AlertCircle className="h-3.5 w-3.5 text-warning shrink-0 mt-0.5" />
+                  {unlocksError}. Refresh the page to try again.
+                </p>
               ) : unlocks.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
                   No bundles yet. Bundles group practice papers, mark schemes and revision extras
