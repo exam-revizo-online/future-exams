@@ -17,14 +17,16 @@ import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
-import { useNextExam } from "@/hooks/use-next-exam";
-import { useStudySessions } from "@/hooks/use-study-sessions";
+import { useUpcomingExams } from "@/hooks/use-upcoming-exams";
+import { useProgressSummary } from "@/hooks/use-progress-summary";
+import type { Exam } from "@/lib/exam-data";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { supabase } from "@/integrations/supabase/client";
 import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
 import { listMyPurchases } from "@/lib/my-purchases.functions";
+import { reconcileMyPendingPurchases } from "@/lib/orders.functions";
 import { listMyBundleUnlocks, getBundleItemDownloadUrl, type BundleUnlock } from "@/lib/bundle-access.functions";
-import { subjectBreakdowns, type SubjectBreakdown } from "@/lib/readiness";
+import { type SubjectBreakdown } from "@/lib/readiness";
 import { Button } from "@/components/ui/button";
 
 interface Purchase {
@@ -368,7 +370,7 @@ function Dashboard() {
 
         {/* ── HERO: the core recommendation ─────────────────────── */}
         <section className="animate-in fade-in slide-in-from-bottom-3 duration-700">
-          <GradeVerdict sessions={sessions} loading={sessionsLoading} />
+          <GradeVerdict summary={summary} />
         </section>
 
         {/* ── First-run view ────────────────────────────────────── */}
@@ -427,7 +429,7 @@ function Dashboard() {
                 <QuickAction to="/exam-progress" icon={ListChecks} label="Full progress" />
                 <QuickAction to="/grade-boundaries" icon={Ruler} label="Grade boundaries" />
               </div>
-              <ExamCountdownCard exam={exam} hasExam={hasExam} />
+              <ExamCountdownCard exam={nextExam} examCount={exams.length} loading={examLoading} />
             </section>
 
             {/* ── Subjects ─────────────────────────────────────── */}
@@ -464,7 +466,7 @@ function Dashboard() {
                 <SectionHeading
                   eyebrow="Momentum" title="Streak & progress" icon={Sparkles} secondary
                 />
-                <StreakMissions />
+                <StreakMissions summary={summary} />
               </section>
             )}
 
