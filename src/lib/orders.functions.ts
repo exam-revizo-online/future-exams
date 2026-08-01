@@ -43,17 +43,15 @@ export const reconcileMyPendingPurchases = createServerFn({ method: "POST" })
       }
 
       if (!nextStatus) continue;
-      const patch: Record<string, unknown> = {
-        status: nextStatus,
-        updated_at: new Date().toISOString(),
-      };
-      if (nextStatus === "paid") {
-        patch.unlock_status = "unlocked";
-        patch.access_granted_at = new Date().toISOString();
-      } else {
-        patch.unlock_status = "expired";
-      }
-      await supabaseAdmin.from("purchases").update(patch).eq("id", p.id);
+      const nowISO = new Date().toISOString();
+      await supabaseAdmin
+        .from("purchases")
+        .update(
+          nextStatus === "paid"
+            ? { status: "paid", unlock_status: "unlocked", access_granted_at: nowISO, updated_at: nowISO }
+            : { status: "expired", unlock_status: "expired", updated_at: nowISO },
+        )
+        .eq("id", p.id);
       if (nextStatus === "paid") paid++; else expired++;
     }
 
