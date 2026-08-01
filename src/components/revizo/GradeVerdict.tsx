@@ -1,57 +1,33 @@
-import { useMemo } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { Target, ArrowRight, Sparkles, Loader2 } from "lucide-react";
+import { Target, ArrowRight, Sparkles, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AtlasIcon } from "@/components/atlas/AtlasIcon";
-import { type StudySessionRow } from "@/lib/study-log.functions";
-import { computeReadiness } from "@/lib/readiness";
 import { useProfile } from "@/hooks/use-profile";
-import { useNextExam } from "@/hooks/use-next-exam";
-import { useStudySessions } from "@/hooks/use-study-sessions";
+import { useProgressSummary, type ProgressSummary } from "@/hooks/use-progress-summary";
 import { ProtectedLink } from "@/components/revizo/ProtectedLink";
 
 /**
- * The Grade Verdict is the dashboard's hero. It turns raw study sessions into
- * one plain-English sentence: on-target percentage, predicted grade, the
- * weakest subject/topic, and one concrete next action.
+ * The Grade Verdict is the dashboard's hero. It turns real logged study
+ * sessions into one plain-English sentence.
  *
- * Sessions can be passed in by the dashboard (which already loads them to
- * decide how much of the page to reveal) to avoid a duplicate fetch.
+ * It reads from the shared progress summary (same source as the Revision
+ * Tracker and Exam Progress pages) and NEVER invents progress: with no logged
+ * sessions it shows the first-run state, and the predicted grade always comes
+ * from the computed readiness score, not from the user's target grade.
  */
-export function GradeVerdict({
-  sessions: sessionsProp,
-  loading: loadingProp,
-}: {
-  sessions?: StudySessionRow[];
-  loading?: boolean;
-} = {}) {
+export function GradeVerdict({ summary }: { summary?: ProgressSummary } = {}) {
   const { profile } = useProfile();
-  const { exam, loading: examLoading } = useNextExam();
-  const own = useStudySessions();
-  const provided = sessionsProp !== undefined;
-  const sessions = provided ? sessionsProp! : own.sessions;
-  const loading = provided ? (loadingProp ?? false) : own.loading;
+  const own = useProgressSummary();
+  const s = summary ?? own;
 
+  const { readiness: result, sessions, hasData, loading, error } = s;
   const subjects = profile?.subjects ?? [];
   const targetGrades = (profile?.target_grades ?? {}) as Record<string, string>;
-
-  const result = useMemo(
-    () => computeReadiness(sessions, {
-      subjects,
-      examDateISO: examLoading ? null : (exam?.date ?? null),
-    }),
-    [sessions, subjects, exam, examLoading],
-  );
 
   const weakSubject = result.weakSubjects[0] ?? null;
   const weakTopic = result.weakTopics[0]?.topic ?? null;
   const target = weakSubject && targetGrades[weakSubject] ? targetGrades[weakSubject] : null;
-  const headlineGrade = target ?? result.grade;
 
-  // Rough "papers to go" heuristic: 3 for building, 2 for high, 5 for low.
   const papersToGo = result.confidence === "High" ? 2 : result.confidence === "Low" ? 5 : 3;
-
-  const empty = sessions.length === 0;
 
   return (
     <div className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-gradient-to-br from-primary/20 via-accent/10 to-background p-6 sm:p-8 md:p-12 card-elevated shadow-[0_30px_80px_-40px_oklch(0.65_0.22_255/0.6)]">
@@ -68,27 +44,40 @@ export function GradeVerdict({
           <div className="flex items-center gap-2 text-muted-foreground text-sm py-8">
             <Loader2 className="h-4 w-4 animate-spin" /> Reading your recent sessions…
           </div>
-        ) : empty ? (
+        ) : error ? (
+          <div className="py-6">
+            <h2 className="text-xl sm:text-2xl font-semibold flex items-center gap-2">
+              <AlertCircle className="h-5 w-5 text-warning" /> We couldn't load your progress
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground max-w-xl">
+              Nothing is lost, your sessions are saved. {error}
+            </p>
+            <Button variant="outline" className="mt-5 glass border-border/60" onClick={() => void s.refresh()}>
+              Try again
+            </Button>
+          </div>
+        ) : !hasData ? (
           <>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold leading-tight tracking-tight max-w-2xl">
               Log your first session and Revizo will tell you exactly what to revise next.
             </h2>
             <p className="mt-3 text-sm text-muted-foreground max-w-xl">
-              It takes about 60 seconds. Here's the quickest way in:
+              You have no logged sessions yet, so there's no grade prediction to show. It takes
+              about 60 seconds. Here's the quickest way in:
             </p>
             <ol className="mt-5 space-y-3 max-w-xl">
               {[
                 { t: "Pick a subject and topic you revised recently", d: "Anything counts, even 15 minutes of notes." },
                 { t: "Say how confident you felt, 1 to 5", d: "This is what powers your weak-topic tracking." },
                 { t: "Add any questions or past paper scores", d: "Optional, but it sharpens your grade prediction." },
-              ].map((s, i) => (
-                <li key={s.t} className="flex gap-3">
+              ].map((step, i) => (
+                <li key={step.t} className="flex gap-3">
                   <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
                     {i + 1}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium text-foreground">{s.t}</span>
-                    <span className="block text-xs text-muted-foreground">{s.d}</span>
+                    <span className="block text-sm font-medium text-foreground">{step.t}</span>
+                    <span className="block text-xs text-muted-foreground">{step.d}</span>
                   </span>
                 </li>
               ))}
@@ -114,19 +103,20 @@ export function GradeVerdict({
                 {result.score}%
               </span>
               <span className="text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight leading-tight">
-                on target for{" "}
-                <span className="font-serif italic font-normal">Grade {headlineGrade}</span>
+                exam ready, tracking{" "}
+                <span className="font-serif italic font-normal">Grade {result.grade}</span>
               </span>
             </div>
             <p className="mt-2 text-xs sm:text-sm text-muted-foreground">
               Based on your last {sessions.length} logged {sessions.length === 1 ? "session" : "sessions"}
               {subjects.length ? <> across {subjects.length} {subjects.length === 1 ? "subject" : "subjects"}</> : null}
               {" "}· confidence: {result.confidence}
+              {target && weakSubject ? <> · your target for {weakSubject} is Grade {target}</> : null}
             </p>
 
             <p className="mt-5 text-base md:text-lg text-muted-foreground max-w-2xl leading-relaxed">
               {target && weakSubject ? (
-                <>To secure <span className="text-foreground font-medium">Grade {target}</span> in <span className="text-foreground font-medium">{weakSubject}</span>, </>
+                <>To close the gap to <span className="text-foreground font-medium">Grade {target}</span> in <span className="text-foreground font-medium">{weakSubject}</span>, </>
               ) : weakSubject ? (
                 <>To push higher, focus on <span className="text-foreground font-medium">{weakSubject}</span>, </>
               ) : (
