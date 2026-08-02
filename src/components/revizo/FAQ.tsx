@@ -14,7 +14,7 @@ function firstLine(answer: string) {
 }
 
 
-const FAQS = [
+export const FAQS = [
   { q: "Who built Revizo?", a: "Revizo is an independent revision platform built by UK students. It's a small team and currently in early beta, so for now we're using a personal inbox for support at kadominique11@gmail.com — a real person (usually the owner) will reply. This'll move to a proper support address soon." },
   { q: "Is Revizo free?", a: "Yes. The dashboard, past papers, flashcards, revision tracker, exam progress and Atlas are all free. Practice papers are an optional paid extra." },
   { q: "Is my data safe?", a: "Yes, and here is exactly what that means. We collect only what the product needs: your email address, the qualification, subjects and exam board you pick, and the study data you create (flashcards, study logs, topic confidence, streaks and any papers you buy). We do not collect your address, school, date of birth, or any payment card details. Sign-in is handled by Clerk, so Revizo never sees or stores your password, and card payments are processed entirely by Stripe. Your study data sits in an encrypted managed Postgres database (encrypted in transit over TLS and at rest) behind row-level security rules, which means every query is checked against your user ID, so no other user, and no unauthenticated visitor, can read your rows. We do not sell data or share it with advertisers. You can export or permanently delete your account from Settings at any time; deletion is completed after a 30-day recovery window. Full detail is in our Privacy Policy and on /security." },
