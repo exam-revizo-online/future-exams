@@ -238,6 +238,7 @@ function HeaderSearch({ className = "", onSearch }: { className?: string; onSear
             ref={inputRef}
             type="search"
             enterKeyHint="search"
+            aria-label="Search subjects and papers"
             placeholder="Search subjects, papers…"
             value={value}
             onChange={(e) => setValue(e.target.value)}

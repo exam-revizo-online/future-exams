@@ -4,7 +4,7 @@ import { Hero } from "@/components/revizo/Hero";
 import { HowRevizoHelps } from "@/components/revizo/HowRevizoHelps";
 
 import { FeatureShowcase } from "@/components/revizo/FeatureShowcase";
-import { FAQ } from "@/components/revizo/FAQ";
+import { FAQ, FAQS } from "@/components/revizo/FAQ";
 import { PredictedPapers } from "@/components/revizo/PredictedPapers";
 import { Footer } from "@/components/revizo/Footer";
 import { LiveStats } from "@/components/revizo/LiveStats";
@@ -27,6 +27,20 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "https://examrevizo.online/" },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQS.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }),
+      },
+    ],
   }),
   component: Index,
 });
