@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { getResultsDayExams } from "@/lib/season-countdown";
 import type { Exam } from "@/lib/exam-data";
 
 /**
