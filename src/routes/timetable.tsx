@@ -3,7 +3,8 @@ import { CalendarDays, Archive, Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
-import { upcomingExams, type Exam } from "@/lib/exam-data";
+import { type Exam } from "@/lib/exam-data";
+import { getResultsDayExams } from "@/lib/season-countdown";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/timetable")({
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/timetable")({
 
 function TimetablePage() {
   const [tab, setTab] = useState<"upcoming" | "archived">("upcoming");
-  const [exams, setExams] = useState<Exam[]>(upcomingExams);
+  const [exams, setExams] = useState<Exam[]>(() => getResultsDayExams());
   const [archived, setArchived] = useState<Exam[]>([]);
 
   useEffect(() => {
@@ -39,7 +40,7 @@ function TimetablePage() {
         paperName: row.paper_name, paperCode: row.paper_code, date: row.exam_date,
         durationMins: row.duration_mins, source: row.source_url ?? "", lastUpdated: row.last_updated, status: row.status,
       });
-      if (upcomingRes.data && upcomingRes.data.length > 0) setExams(upcomingRes.data.map(mapRow));
+      setExams(upcomingRes.data && upcomingRes.data.length > 0 ? upcomingRes.data.map(mapRow) : getResultsDayExams());
       if (archivedRes.data) setArchived(archivedRes.data.map(mapRow));
     })();
     return () => { cancelled = true; };
