@@ -27,6 +27,20 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "https://examrevizo.online/" },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQS.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }),
+      },
+    ],
   }),
   component: Index,
 });
