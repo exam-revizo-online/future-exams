@@ -18,6 +18,8 @@ export type UpcomingExamsState = {
   nextExam: Exam | null;
   loading: boolean;
   error: string | null;
+  /** True when the timetable has no future papers and we're showing results days. */
+  isResultsFallback: boolean;
 };
 
 function mapRow(row: Record<string, any>): Exam {
