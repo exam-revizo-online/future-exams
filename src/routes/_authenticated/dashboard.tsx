@@ -20,6 +20,7 @@ import { useCountdown } from "@/hooks/use-countdown";
 import { useUpcomingExams } from "@/hooks/use-upcoming-exams";
 import { useProgressSummary } from "@/hooks/use-progress-summary";
 import type { Exam } from "@/lib/exam-data";
+import { openAtlas, atlasSubjectStarter } from "@/lib/atlas/open-atlas";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { supabase } from "@/integrations/supabase/client";
 import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
