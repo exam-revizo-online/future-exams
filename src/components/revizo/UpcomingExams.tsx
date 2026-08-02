@@ -1,17 +1,20 @@
 import { CalendarClock, ArrowRight } from "lucide-react";
-import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ProtectedLink } from "@/components/revizo/ProtectedLink";
+import { getResultsDayExams } from "@/lib/season-countdown";
 
-const NEXT_WINDOWS = [
-  { label: "GCSE / A-Level written exams begin", iso: "2026-05-11T08:30:00Z", tag: "May 2026" },
-  { label: "A-Level, AS & T-Level Results Day", iso: "2026-08-13T07:00:00Z", tag: "August 2026" },
-  { label: "GCSE Results Day", iso: "2026-08-20T07:00:00Z", tag: "August 2026" },
-];
+/** Next dates that matter: real future entries only, never a passed date. */
+function nextWindows() {
+  return getResultsDayExams().map((e) => ({
+    label: e.subject,
+    iso: e.date,
+    tag: new Date(e.date).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "Europe/London" }),
+  }));
+}
 
-function useNow() {
-  const [now, setNow] = useState(() => new Date(NEXT_WINDOWS[0].iso).getTime());
+function useNow(seedIso: string) {
+  const [now, setNow] = useState(() => new Date(seedIso).getTime());
   useEffect(() => {
     setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 60_000);
@@ -28,10 +31,13 @@ function fmtDelta(target: number, now: number) {
 }
 
 export function UpcomingExams() {
-  const now = useNow();
-  const items = NEXT_WINDOWS.map((e) => ({ ...e, target: new Date(e.iso).getTime() }))
+  const windows = useMemo(nextWindows, []);
+  const now = useNow(windows[0]?.iso ?? new Date().toISOString());
+  const items = windows
+    .map((e) => ({ ...e, target: new Date(e.iso).getTime() }))
     .filter((e) => e.target > now)
     .slice(0, 3);
+
 
   return (
     <section className="relative container-x section-y">

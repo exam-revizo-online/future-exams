@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { getResultsDayExams } from "@/lib/season-countdown";
 import type { Exam } from "@/lib/exam-data";
 
 /**
@@ -17,6 +18,8 @@ export type UpcomingExamsState = {
   nextExam: Exam | null;
   loading: boolean;
   error: string | null;
+  /** True when the timetable has no future papers and we're showing results days. */
+  isResultsFallback: boolean;
 };
 
 function mapRow(row: Record<string, any>): Exam {
@@ -68,5 +71,18 @@ export function useUpcomingExams(): UpcomingExamsState {
     return () => { cancelled = true; clearTimeout(timeout); };
   }, []);
 
-  return { exams, nextExam: exams[0] ?? null, loading, error };
+  // No future papers in the timetable (series finished): fall back to the next
+  // UK results days so "upcoming" is never stale, empty, or a passed exam.
+  const resolved = useMemo(() => {
+    if (loading || exams.length > 0) return { list: exams, fallback: false };
+    return { list: getResultsDayExams(), fallback: true };
+  }, [exams, loading]);
+
+  return {
+    exams: resolved.list,
+    nextExam: resolved.list[0] ?? null,
+    loading,
+    error,
+    isResultsFallback: resolved.fallback,
+  };
 }

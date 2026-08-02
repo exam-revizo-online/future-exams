@@ -50,3 +50,64 @@ export function getNextSeasonEvent(now: Date = new Date()): SeasonEvent {
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   return future[0];
 }
+
+// ---------------------------------------------------------------------------
+// Results Day timetable entries
+//
+// Between exam series the timetable has no future papers. Rather than showing a
+// stale/passed exam (or nothing), every "upcoming exams" surface falls back to
+// the next UK results days, which is the next date that actually matters.
+// A Level/AS/T Level results fall on the Thursday between 13–19 August, 08:00
+// Europe/London (BST = UTC+1); GCSE results are the Thursday after.
+// ---------------------------------------------------------------------------
+import type { Exam } from "@/lib/exam-data";
+
+function aLevelResultsDate(year: number): Date {
+  for (let day = 13; day <= 19; day++) {
+    const d = new Date(Date.UTC(year, 7, day, 7, 0, 0));
+    if (d.getUTCDay() === 4) return d;
+  }
+  return new Date(Date.UTC(year, 7, 15, 7, 0, 0));
+}
+
+function resultsDayExamsFor(year: number): Exam[] {
+  const aLevel = aLevelResultsDate(year);
+  const gcse = new Date(aLevel.getTime() + 7 * 86_400_000);
+  const base = {
+    board: "JCQ",
+    paperCode: "RESULTS",
+    durationMins: 0,
+    source: "jcq.org.uk",
+    lastUpdated: new Date(Date.UTC(year, 0, 1)).toISOString(),
+    status: "live" as const,
+  };
+  return [
+    {
+      ...base,
+      id: `results-alevel-${year}`,
+      qualification: "A Level",
+      subject: "A Level, AS & T Level Results Day",
+      paperName: "Results released from 8:00am UK time",
+      date: aLevel.toISOString(),
+    },
+    {
+      ...base,
+      id: `results-gcse-${year}`,
+      qualification: "GCSE",
+      subject: "GCSE Results Day",
+      paperName: "Results released from 8:00am UK time",
+      date: gcse.toISOString(),
+    },
+  ];
+}
+
+/** Future results-day entries, rolling into next year once this cycle passes. */
+export function getResultsDayExams(now: Date = new Date()): Exam[] {
+  const nowMs = now.getTime();
+  const year = now.getUTCFullYear();
+  const candidates = [...resultsDayExamsFor(year), ...resultsDayExamsFor(year + 1)];
+  return candidates
+    .filter((e) => new Date(e.date).getTime() > nowMs)
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .slice(0, 2);
+}

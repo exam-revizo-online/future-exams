@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 import { AtlasIcon } from "./AtlasIcon";
 import { useAuth } from "@/hooks/use-auth";
 import { ATLAS_GUEST_AI_LIMIT, getGuestAiCount, guestRemaining, incrementGuestAiCount } from "@/lib/atlas/guest-limit";
+import { ATLAS_OPEN_EVENT, type AtlasOpenDetail } from "@/lib/atlas/open-atlas";
 import { escalateSupportTicket } from "@/lib/support-tickets.functions";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -188,6 +189,28 @@ export function AtlasWidget() {
   useEffect(() => {
     if (open) setTimeout(() => inputRef.current?.focus(), 60);
   }, [open, tab, showEscalate]);
+
+  // External open requests (e.g. the dashboard "Ask Atlas" tile). The prefilled
+  // text is placed in the composer for review, never sent automatically.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const detail = (e as CustomEvent<AtlasOpenDetail>).detail ?? {};
+      setTab(detail.tab ?? "ai");
+      setShowEscalate(false);
+      setOpen(true);
+      if (detail.prefill) setInput(detail.prefill);
+      setTimeout(() => {
+        const el = inputRef.current;
+        if (!el) return;
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+      }, 120);
+    };
+    window.addEventListener(ATLAS_OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(ATLAS_OPEN_EVENT, onOpen);
+  }, []);
+
+
 
   const supportAwaitingCategory = tab === "support" && supportMsgs.length === 0 && !escalationSuccess;
   const canSend = input.trim().length > 0 && !aiStreaming && (tab !== "ai" || !guestBlocked) && !supportAwaitingCategory;
