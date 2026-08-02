@@ -269,22 +269,100 @@ function ProgressStrip({ summary }: { summary: ReturnType<typeof useProgressSumm
   );
 }
 
-function ToolTile({
-  to, icon: Icon, label, desc,
-}: { to: string; icon: React.ComponentType<{ className?: string }>; label: string; desc: string }) {
+const TILE_CLASS =
+  "text-left rounded-2xl border border-border/50 bg-card/40 p-4 flex flex-col gap-2 hover:-translate-y-0.5 hover:border-border transition-all";
+
+function TileInner({
+  icon: Icon, label, desc,
+}: { icon: React.ComponentType<{ className?: string }>; label: string; desc: string }) {
   return (
-    <Link
-      to={to}
-      className="rounded-2xl border border-border/50 bg-card/40 p-4 flex flex-col gap-2 hover:-translate-y-0.5 hover:border-border transition-all"
-    >
+    <>
       <div className="h-8 w-8 rounded-xl bg-secondary/60 flex items-center justify-center text-primary">
         <Icon className="h-4 w-4" />
       </div>
       <div className="font-medium text-sm">{label}</div>
       <div className="text-[11px] text-muted-foreground line-clamp-2">{desc}</div>
+    </>
+  );
+}
+
+function ToolTile({
+  to, icon, label, desc,
+}: { to: string; icon: React.ComponentType<{ className?: string }>; label: string; desc: string }) {
+  return (
+    <Link to={to} className={TILE_CLASS}>
+      <TileInner icon={icon} label={label} desc={desc} />
     </Link>
   );
 }
+
+/**
+ * Opens the floating Atlas panel with a starter message tailored to the
+ * student's subjects. Multiple subjects show a quick picker first; no subjects
+ * falls back to a generic starter. Nothing is auto-sent.
+ */
+function AskAtlasTile({
+  subjects, qualification, recentSubject,
+}: { subjects: string[]; qualification: string | null; recentSubject: string | null }) {
+  const [picking, setPicking] = useState(false);
+
+  const ordered = useMemo(() => {
+    if (!recentSubject) return subjects;
+    return [recentSubject, ...subjects.filter((s) => s !== recentSubject)];
+  }, [subjects, recentSubject]);
+
+  function ask(subject?: string | null) {
+    setPicking(false);
+    openAtlas({ tab: "ai", prefill: atlasSubjectStarter(subject, qualification) });
+  }
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        aria-haspopup={ordered.length > 1 ? "menu" : undefined}
+        aria-expanded={ordered.length > 1 ? picking : undefined}
+        onClick={() => (ordered.length > 1 ? setPicking((p) => !p) : ask(ordered[0] ?? null))}
+        className={`${TILE_CLASS} w-full`}
+      >
+        <TileInner icon={MessageCircle} label="Ask Atlas" desc="AI help for tricky topics." />
+      </button>
+      {picking && (
+        <div
+          role="menu"
+          className="absolute left-0 right-0 bottom-full z-30 mb-2 rounded-2xl border border-border/60 bg-popover/95 p-2 shadow-2xl backdrop-blur-xl"
+        >
+          <div className="px-2 pb-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+            Which subject?
+          </div>
+          {ordered.slice(0, 8).map((s, i) => (
+            <button
+              key={s}
+              type="button"
+              role="menuitem"
+              onClick={() => ask(s)}
+              className="w-full text-left rounded-xl px-2 py-1.5 text-xs hover:bg-secondary/60 flex items-center justify-between gap-2"
+            >
+              <span className="truncate">{s}</span>
+              {i === 0 && recentSubject === s && (
+                <span className="shrink-0 text-[9px] uppercase tracking-wide text-primary">Recent</span>
+              )}
+            </button>
+          ))}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => ask(null)}
+            className="mt-1 w-full text-left rounded-xl px-2 py-1.5 text-xs text-muted-foreground hover:bg-secondary/60"
+          >
+            Something else
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 // -- Main dashboard ---------------------------------------------------------
 
