@@ -4,7 +4,7 @@ import { Hero } from "@/components/revizo/Hero";
 import { HowRevizoHelps } from "@/components/revizo/HowRevizoHelps";
 
 import { FeatureShowcase } from "@/components/revizo/FeatureShowcase";
-import { FAQ } from "@/components/revizo/FAQ";
+import { FAQ, FAQS } from "@/components/revizo/FAQ";
 import { PredictedPapers } from "@/components/revizo/PredictedPapers";
 import { Footer } from "@/components/revizo/Footer";
 import { LiveStats } from "@/components/revizo/LiveStats";
