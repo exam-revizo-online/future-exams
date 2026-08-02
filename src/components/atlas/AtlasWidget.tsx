@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 import { AtlasIcon } from "./AtlasIcon";
 import { useAuth } from "@/hooks/use-auth";
 import { ATLAS_GUEST_AI_LIMIT, getGuestAiCount, guestRemaining, incrementGuestAiCount } from "@/lib/atlas/guest-limit";
+import { ATLAS_OPEN_EVENT, type AtlasOpenDetail } from "@/lib/atlas/open-atlas";
 import { escalateSupportTicket } from "@/lib/support-tickets.functions";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
