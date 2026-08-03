@@ -636,10 +636,11 @@ function PaperCard({
           </p>
         )}
 
-        <div className="mt-4 flex gap-2 mt-auto">
-          <Button onClick={onSample} size="sm" variant="outline" className="flex-1 glass border-border/60">
+        <div className="mt-4 flex flex-col sm:flex-row gap-2 mt-auto">
+          <Button onClick={onSample} size="sm" variant="outline" className="flex-1 min-h-11 glass border-border/60">
             <Eye className="h-3.5 w-3.5 mr-1.5" /> Sample
           </Button>
+
           {isOwned ? (
             <DownloadInlineButton
               productKey={entry.card.productKey}
