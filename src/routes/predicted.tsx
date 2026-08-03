@@ -648,9 +648,10 @@ function PaperCard({
               isAdmin={ownership === "admin"}
             />
           ) : (
-            <Button onClick={onBuy} size="sm" className="flex-1 bg-brand-gradient border-0 glow-blue">
+            <Button onClick={onBuy} size="sm" className="flex-1 min-h-11 bg-brand-gradient border-0 glow-blue">
               <ShoppingCart className="h-3.5 w-3.5 mr-1.5" /> Buy
             </Button>
+
           )}
         </div>
       </div>
