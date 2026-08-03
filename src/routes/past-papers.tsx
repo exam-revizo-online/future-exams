@@ -187,7 +187,7 @@ function PastPapersPage() {
           <div className="mt-8">
             <h2 className="font-semibold flex items-center gap-2 mb-3"><TrendingUp className="h-4 w-4 text-warning" /> Popular this week</h2>
             <p className="text-xs text-muted-foreground mb-3">Start typing a subject above to see every board's papers for that subject.</p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
               {trending.map((p) => (
                 <button key={p.id} onClick={() => setQ(p.subject)} className="glass rounded-2xl p-4 hover:-translate-y-0.5 transition-transform text-left">
                   <div className="text-xs text-muted-foreground">{p.board} · {p.qualification} · {p.year}</div>
@@ -226,27 +226,27 @@ function PastPapersPage() {
                     <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
                       {heading} <span className="text-muted-foreground/60 normal-case font-normal">· {papers.length} {papers.length === 1 ? "paper" : "papers"}</span>
                     </h3>
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3">
                       {papers.map((p) => (
-                        <div key={p.id} className="glass rounded-2xl p-5">
+                        <div key={p.id} className="glass rounded-2xl p-3.5 sm:p-5">
                           <div className="flex items-start justify-between">
                             <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center text-primary"><FileText className="h-5 w-5" /></div>
                             <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary/60 text-muted-foreground">{p.board} · {p.year}</span>
                           </div>
-                          <h4 className="mt-3 font-semibold">{p.paper}</h4>
-                          <p className="text-sm text-muted-foreground">{p.qualification} · {p.subject}</p>
+                          <h4 className="mt-3 font-semibold text-sm sm:text-base">{p.paper}</h4>
+                          <p className="text-xs sm:text-sm text-muted-foreground">{p.qualification} · {p.subject}</p>
                           {p.paperNumber && <p className="text-[11px] text-muted-foreground mt-0.5">Code: {p.paperNumber}</p>}
-                          <div className="mt-4 grid grid-cols-2 gap-2">
-                            <Button onClick={() => setPreview(p)} size="sm" variant="outline" className="glass border-border/60">
+                          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <Button onClick={() => setPreview(p)} size="sm" variant="outline" className="min-h-11 glass border-border/60">
                               <Eye className="h-3.5 w-3.5 mr-1.5" /> View details
                             </Button>
-                            <Button asChild size="sm" className="bg-brand-gradient border-0">
+                            <Button asChild size="sm" className="min-h-11 bg-brand-gradient border-0">
                               <a href={p.url} target="_blank" rel="noopener noreferrer">
                                 <Download className="h-3.5 w-3.5 mr-1.5" /> Open
                               </a>
                             </Button>
                             {p.markSchemeUrl && (
-                              <Button asChild size="sm" variant="ghost" className="col-span-2 justify-start text-xs">
+                              <Button asChild size="sm" variant="ghost" className="col-span-full min-h-11 justify-start text-xs">
                                 <a href={p.markSchemeUrl} target="_blank" rel="noopener noreferrer">
                                   <ScrollText className="h-3.5 w-3.5 mr-1.5" /> Mark scheme
                                 </a>
@@ -267,7 +267,7 @@ function PastPapersPage() {
         <div className="mt-12">
           <h2 className="font-semibold mb-3">Browse the full official archives</h2>
           <p className="text-sm text-muted-foreground mb-4">Every UK exam board publishes their complete past paper library. Browse them all here:</p>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {archiveBoards.map(([name, url]) => (
               <a key={name} href={url} target="_blank" rel="noopener noreferrer" className="glass rounded-2xl p-4 hover:-translate-y-0.5 transition-transform">
                 <div className="font-semibold">{name}</div>
