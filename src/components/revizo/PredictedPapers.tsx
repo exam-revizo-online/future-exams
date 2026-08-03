@@ -46,49 +46,49 @@ export function PredictedPapers() {
   return (
     <section id="premium" className="relative container-x pt-24 pb-20 md:pt-36 md:pb-28">
       {/* ── Premium split showcase ─────────────────────────── */}
-      <div className="relative overflow-hidden rounded-[2rem] border border-primary/25 bg-gradient-to-br from-primary/15 via-accent/10 to-background p-6 sm:p-8 md:p-12">
+      <div className="relative overflow-hidden rounded-[2rem] border border-primary/25 bg-gradient-to-br from-primary/15 via-accent/10 to-background p-4 sm:p-8 md:p-12">
         <div className="absolute -top-32 -right-24 h-80 w-80 rounded-full bg-brand-gradient opacity-25 blur-3xl" aria-hidden />
         <div className="absolute -bottom-40 -left-24 h-80 w-80 rounded-full bg-accent/30 opacity-25 blur-3xl" aria-hidden />
 
-        <div className="relative grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-10 lg:gap-14 items-center">
+        <div className="relative grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-4 sm:gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 items-center">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full glass px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
               <Sparkles className="h-3 w-3 text-primary" /> Revizo Practice Papers
             </span>
 
-            <h2 className="mt-5 text-4xl sm:text-5xl md:text-[3.4rem] font-semibold tracking-tight leading-[1.03]">
+            <h2 className="mt-3 sm:mt-5 text-xl sm:text-4xl md:text-5xl lg:text-[3.4rem] font-semibold tracking-tight leading-[1.08] sm:leading-[1.03]">
               Papers that feel like the{" "}
               <span className="font-serif italic text-gradient">real exam.</span>
             </h2>
 
-            <p className="mt-5 max-w-xl text-base md:text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-3 sm:mt-5 max-w-xl text-[13px] sm:text-base md:text-lg leading-relaxed text-muted-foreground">
               Custom Revizo GCSE Practice Papers written to match official AQA, Edexcel and OCR
               structure, mark allocation and difficulty. Every paper ships with a{" "}
               <strong className="text-foreground">separate mark scheme</strong>, delivered instantly
               to your account.
             </p>
 
-            <div className="mt-7 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+            <div className="mt-4 sm:mt-7 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6">
               <Link
                 to="/predicted"
-                className="inline-flex items-center justify-center gap-2 min-h-11 text-sm font-medium text-primary hover:text-foreground transition-colors story-link"
+                className="inline-flex items-center gap-2 min-h-11 text-[13px] sm:text-sm font-medium text-primary hover:text-foreground transition-colors story-link"
               >
-                <ShoppingCart className="h-4 w-4" /> Shop GCSE Practice Papers
+                <ShoppingCart className="h-4 w-4 shrink-0" /> Shop GCSE Practice Papers
               </Link>
               <Link
                 to="/bundles"
-                className="inline-flex items-center justify-center gap-2 min-h-11 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors story-link"
+                className="inline-flex items-center gap-2 min-h-11 text-[13px] sm:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors story-link"
               >
-                <Package className="h-4 w-4" /> Get the Full Pack, £19.99 · save over 60%
+                <Package className="h-4 w-4 shrink-0" /> <span>Full Pack, £19.99 · save over 60%</span>
               </Link>
             </div>
 
 
-            <ul className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 max-w-lg">
+            <ul className="mt-4 sm:mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 sm:gap-y-3 max-w-lg">
               {HIGHLIGHTS.map(({ icon: Icon, label }) => (
-                <li key={label} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-success/15 text-success">
-                    <Icon className="h-3.5 w-3.5" />
+                <li key={label} className="flex items-center gap-2 text-[12px] sm:text-sm text-muted-foreground">
+                  <span className="grid h-5 w-5 sm:h-6 sm:w-6 shrink-0 place-items-center rounded-full bg-success/15 text-success">
+                    <Icon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                   </span>
                   <span className="min-w-0 truncate">{label}</span>
                 </li>
@@ -98,7 +98,8 @@ export function PredictedPapers() {
 
           {/* Overlapping cover stack */}
           <div className="relative">
-            <div className="relative mx-auto w-[86%] sm:w-[70%] lg:w-full max-w-md aspect-[3/4]">
+            <div className="relative mx-auto w-full lg:w-full max-w-md aspect-[3/4]">
+
               <div className="absolute -inset-10 rounded-[3rem] bg-brand-gradient opacity-25 blur-3xl -z-10" aria-hidden />
               {stack.map((e, i) => (
                 <div
