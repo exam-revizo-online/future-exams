@@ -227,12 +227,12 @@ function TutorsPage() {
         </div>
 
         {/* Grid */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="mt-6 grid grid-cols-2 lg:grid-cols-3 gap-3">
           {filtered.map((t) => {
             const c = info(t.channelUrl);
             return (
-              <div key={t.name} className="glass rounded-2xl p-5 flex flex-col transition-transform hover:-translate-y-0.5">
-                <div className="flex items-start gap-3">
+              <div key={t.name} className="glass rounded-2xl p-3.5 sm:p-5 flex flex-col transition-transform hover:-translate-y-0.5">
+                <div className="flex flex-col sm:flex-row items-start gap-2 sm:gap-3">
                   <div className="relative group shrink-0">
                     <Avatar src={c?.avatar} name={t.name} size="lg" />
                     {c?.latestVideoId && (
@@ -261,7 +261,7 @@ function TutorsPage() {
                     <TrustStats subs={c?.subscribers} videos={c?.videoCount} />
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground mt-3 flex-1">{t.description}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-3 flex-1">{t.description}</p>
                 <div className="mt-4 flex gap-2">
                   {c?.latestVideoId ? (
                     <Button size="sm" className="flex-1 bg-brand-gradient border-0" onClick={() => setPlayer({ id: c.latestVideoId!, title: t.name })}>
@@ -307,7 +307,7 @@ function TutorsPage() {
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="mt-5 grid grid-cols-2 lg:grid-cols-3 gap-3">
             {tiktokTutors.map((t) => {
               const p = t.videoUrl ? tikTokPreviews[t.videoUrl] : undefined;
               const playing = t.videoUrl ? tikTokPlaying === t.videoUrl : false;

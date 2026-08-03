@@ -141,7 +141,7 @@ export function PredictedPapers() {
         </Button>
       </div></Reveal>
 
-      <Reveal delay={120}><div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <Reveal delay={120}><div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         {featured.map((e) => (
           <div
             key={e.productKey}
@@ -174,13 +174,13 @@ export function PredictedPapers() {
               </span>
             </div>
 
-            <div className="pointer-events-none relative flex flex-1 flex-col p-4">
+            <div className="pointer-events-none relative flex flex-1 flex-col p-3 sm:p-4">
               <div className="min-w-0">
-                <h4 className="truncate font-semibold leading-tight">{e.subject}</h4>
+                <h4 className="truncate font-semibold text-sm sm:text-base leading-tight">{e.subject}</h4>
                 <p className="mt-1 text-xs text-muted-foreground truncate">GCSE · {e.format}</p>
               </div>
               <div className="mt-4 flex items-center justify-between gap-3">
-                <span className="text-lg font-semibold text-gradient">
+                <span className="text-base sm:text-lg font-semibold text-gradient">
                   £{(e.pricePence / 100).toFixed(2)}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 px-3 py-1.5 text-xs font-medium transition-colors group-hover:border-primary/50 group-hover:text-primary">

@@ -18,13 +18,13 @@ export function Subjects() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         {SUBJECTS.map((s) => (
           <Link
             key={s.slug}
             to="/past-papers"
             search={{ subject: s.name }}
-            className={`group relative glass rounded-2xl p-5 border border-white/5 hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden`}
+            className={`group relative glass rounded-2xl p-3.5 sm:p-5 border border-white/5 hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden`}
           >
             <div className={`absolute inset-0 bg-gradient-to-br ${s.gradient} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`} />
             <div className="relative">
