@@ -234,7 +234,7 @@ function PredictedPage() {
       <Navbar />
       <main id="main-content" className="pt-24 pb-24 mx-auto max-w-7xl px-4 md:px-6">
         {/* ── Hero ─────────────────────────────────────────── */}
-        <section className="relative overflow-hidden rounded-[2rem] border border-primary/25 bg-gradient-to-br from-primary/15 via-accent/10 to-background p-6 md:p-12">
+        <section className="relative overflow-hidden rounded-[2rem] border border-primary/25 bg-gradient-to-br from-primary/15 via-accent/10 to-background p-5 sm:p-6 md:p-12">
           <div className="absolute -top-32 -right-32 h-80 w-80 rounded-full bg-brand-gradient opacity-25 blur-3xl" aria-hidden />
           <div className="absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-accent/30 opacity-25 blur-3xl" aria-hidden />
           <div className="relative grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-8 items-center">
@@ -242,7 +242,7 @@ function PredictedPage() {
               <span className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                 <Sparkles className="h-3 w-3 text-primary" /> Revizo Practice Papers
               </span>
-              <h1 className="mt-4 text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.02]">
+              <h1 className="mt-4 text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.02]">
                 Papers that feel like the <span className="text-gradient">real exam</span>.
               </h1>
               <p className="mt-4 text-muted-foreground text-base md:text-lg leading-relaxed max-w-2xl">
@@ -265,8 +265,8 @@ function PredictedPage() {
               </div>
             </div>
             {/* Small stacked preview */}
-            <div className="relative hidden lg:block">
-              <div className="relative mx-auto w-full max-w-sm aspect-[3/4]">
+            <div className="relative">
+              <div className="relative mx-auto w-[70%] sm:w-[55%] lg:w-full max-w-sm aspect-[3/4]">
                 {storefront.slice(0, 3).map((e, i) => (
                   <div
                     key={e.card.productKey}
@@ -369,7 +369,7 @@ function PredictedPage() {
           )}
 
           {/* Cards */}
-          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="mt-8 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
             {filtered.map((entry) => (
               <PaperCard
                 key={entry.card.productKey}
@@ -608,8 +608,8 @@ function PaperCard({
       </Link>
 
       {/* Body */}
-      <div className="flex flex-col flex-1 p-4">
-        <h3 className="font-semibold text-base leading-tight tracking-tight">{entry.card.subject}</h3>
+      <div className="flex flex-col flex-1 p-3 sm:p-4">
+        <h3 className="font-semibold text-sm sm:text-base leading-tight tracking-tight">{entry.card.subject}</h3>
         <p className="text-[11px] uppercase tracking-wide text-muted-foreground mt-0.5">
           Practice Paper · {entry.product.board}
         </p>
