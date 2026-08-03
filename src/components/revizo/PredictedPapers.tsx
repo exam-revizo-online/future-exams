@@ -71,19 +71,24 @@ export function PredictedPapers() {
             <div className="mt-4 sm:mt-7 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6">
               <Link
                 to="/predicted"
-                className="inline-flex flex-nowrap items-center gap-2 min-h-11 text-[13px] sm:text-sm font-medium text-primary hover:text-foreground transition-colors story-link"
+                className="min-h-11 text-[13px] sm:text-sm font-medium text-primary hover:text-foreground transition-colors story-link"
               >
-                <ShoppingCart className="h-4 w-4 shrink-0" />
-                <span className="min-w-0">Shop GCSE Practice Papers</span>
+                <span className="flex min-h-11 flex-nowrap items-center gap-2">
+                  <ShoppingCart className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0">Shop GCSE Practice Papers</span>
+                </span>
               </Link>
               <Link
                 to="/bundles"
-                className="inline-flex flex-nowrap items-center gap-2 min-h-11 text-[13px] sm:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors story-link"
+                className="min-h-11 text-[13px] sm:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors story-link"
               >
-                <Package className="h-4 w-4 shrink-0" />
-                <span className="min-w-0">Full Pack, £19.99 · save over 60%</span>
+                <span className="flex min-h-11 flex-nowrap items-center gap-2">
+                  <Package className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0">Full Pack, £19.99 · save over 60%</span>
+                </span>
               </Link>
             </div>
+
 
 
 
