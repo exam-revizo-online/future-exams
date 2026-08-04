@@ -119,12 +119,14 @@ export type Database = {
       bundle_items: {
         Row: {
           bundle_id: string
+          coming_soon: boolean
           created_at: string
           exam_board: string | null
           id: string
           kind: string
           notes: string | null
           paper_label: string | null
+          product_key: string | null
           slug: string
           sort_order: number
           subject: string | null
@@ -132,12 +134,14 @@ export type Database = {
         }
         Insert: {
           bundle_id: string
+          coming_soon?: boolean
           created_at?: string
           exam_board?: string | null
           id?: string
           kind: string
           notes?: string | null
           paper_label?: string | null
+          product_key?: string | null
           slug: string
           sort_order?: number
           subject?: string | null
@@ -145,12 +149,14 @@ export type Database = {
         }
         Update: {
           bundle_id?: string
+          coming_soon?: boolean
           created_at?: string
           exam_board?: string | null
           id?: string
           kind?: string
           notes?: string | null
           paper_label?: string | null
+          product_key?: string | null
           slug?: string
           sort_order?: number
           subject?: string | null
@@ -169,44 +175,59 @@ export type Database = {
       bundles: {
         Row: {
           badge: string | null
+          coming_soon: boolean
+          cover_url: string | null
           created_at: string
           id: string
           included_items: Json
+          list_price_pence: number | null
           long_description: string
           price_pence: number
+          sale_ends_at: string | null
           short_description: string
           slug: string
           sort_order: number
           stripe_price_id: string
           title: string
+          visible: boolean
           who_for: string
         }
         Insert: {
           badge?: string | null
+          coming_soon?: boolean
+          cover_url?: string | null
           created_at?: string
           id?: string
           included_items?: Json
+          list_price_pence?: number | null
           long_description: string
           price_pence: number
+          sale_ends_at?: string | null
           short_description: string
           slug: string
           sort_order?: number
           stripe_price_id: string
           title: string
+          visible?: boolean
           who_for: string
         }
         Update: {
           badge?: string | null
+          coming_soon?: boolean
+          cover_url?: string | null
           created_at?: string
           id?: string
           included_items?: Json
+          list_price_pence?: number | null
           long_description?: string
           price_pence?: number
+          sale_ends_at?: string | null
           short_description?: string
           slug?: string
           sort_order?: number
           stripe_price_id?: string
           title?: string
+          visible?: boolean
           who_for?: string
         }
         Relationships: []
