@@ -2,10 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 
-const FULL_PACK_SLUG = "full-gcse-pack";
-// All GCSE product keys included in the Full Pack. Kept in sync with
+// All GCSE product keys currently published. Kept in sync with
 // `gcseStorefront` in `src/lib/exam-data.ts`.
-const FULL_PACK_PRODUCT_KEYS = [
+const ALL_GCSE_PRODUCT_KEYS = [
   "predicted_gcse_maths_aqa",
   "predicted_gcse_english_lang_aqa",
   "predicted_gcse_biology_aqa",
@@ -18,19 +17,20 @@ const FULL_PACK_PRODUCT_KEYS = [
 
 export type OwnedPapers = {
   isAdmin: boolean;
+  /** True when the user owns any bundle that unlocks at least one paper. */
   bundleOwned: boolean;
-  /** productKey -> purchaseId that unlocks it (individual purchase). */
+  /** productKey -> purchaseId that unlocks it (individual purchase or bundle). */
   ownedProductKeys: Record<string, string>;
-  /** Bundle purchase id for the full pack, when owned via bundle. */
+  /** Most recent bundle purchase id, when owned via bundle. */
   bundlePurchaseId: string | null;
-  /** IDs of GCSE keys included in the Full Pack (for "Included in bundle" UI). */
+  /** IDs of GCSE keys included in the Ultimate bundle (for "Included in bundle" UI). */
   fullPackKeys: string[];
 };
 
 /**
  * Single source of truth for ownership on the Practice Papers experience.
  * - Admins (via `hasAdminEntitlement`) implicitly own every GCSE product key.
- * - A paid Full Pack purchase unlocks every GCSE product key in `FULL_PACK_PRODUCT_KEYS`.
+ * - Any paid bundle purchase unlocks the product keys mapped on its `bundle_items`.
  * - Individual paid purchases contribute to `ownedProductKeys` by `notes` column.
  */
 export const getMyOwnedPapers = createServerFn({ method: "GET" })
@@ -42,36 +42,52 @@ export const getMyOwnedPapers = createServerFn({ method: "GET" })
 
     if (isAdmin) {
       const owned: Record<string, string> = {};
-      for (const k of FULL_PACK_PRODUCT_KEYS) owned[k] = "admin";
+      for (const k of ALL_GCSE_PRODUCT_KEYS) owned[k] = "admin";
       return {
         isAdmin: true,
         bundleOwned: true,
         ownedProductKeys: owned,
         bundlePurchaseId: "admin",
-        fullPackKeys: FULL_PACK_PRODUCT_KEYS,
+        fullPackKeys: ALL_GCSE_PRODUCT_KEYS,
       };
     }
 
     const { data: purchases, error } = await supabaseAdmin
       .from("purchases")
-      .select("id, status, notes, bundle_id, bundles(slug)")
+      .select("id, status, notes, bundle_id, created_at, bundles(slug)")
       .eq("user_id", context.userId)
-      .eq("status", "paid");
+      .eq("status", "paid")
+      .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
     let bundleOwned = false;
     let bundlePurchaseId: string | null = null;
     const ownedProductKeys: Record<string, string> = {};
+    const bundleIds: Array<{ id: string; purchaseId: string }> = [];
 
     for (const p of (purchases ?? []) as any[]) {
-      const bundleSlug = p.bundles?.slug;
-      if (p.bundle_id && bundleSlug === FULL_PACK_SLUG) {
-        bundleOwned = true;
-        bundlePurchaseId = p.id;
+      if (p.bundle_id) {
+        bundleIds.push({ id: p.bundle_id, purchaseId: p.id });
         continue;
       }
-      if (!p.bundle_id && typeof p.notes === "string" && p.notes && !p.notes.startsWith("bundle:")) {
+      if (typeof p.notes === "string" && p.notes && !p.notes.startsWith("bundle:")) {
         ownedProductKeys[p.notes] = p.id;
+      }
+    }
+
+    if (bundleIds.length) {
+      const { data: items } = await supabaseAdmin
+        .from("bundle_items")
+        .select("bundle_id, product_key")
+        .in("bundle_id", bundleIds.map((b) => b.id))
+        .not("product_key", "is", null);
+      for (const { id, purchaseId } of bundleIds) {
+        const keys = (items ?? []).filter((i: any) => i.bundle_id === id).map((i: any) => i.product_key as string);
+        if (keys.length) {
+          bundleOwned = true;
+          bundlePurchaseId = bundlePurchaseId ?? purchaseId;
+          for (const k of keys) if (!ownedProductKeys[k]) ownedProductKeys[k] = purchaseId;
+        }
       }
     }
 
@@ -80,9 +96,10 @@ export const getMyOwnedPapers = createServerFn({ method: "GET" })
       bundleOwned,
       ownedProductKeys,
       bundlePurchaseId,
-      fullPackKeys: FULL_PACK_PRODUCT_KEYS,
+      fullPackKeys: ALL_GCSE_PRODUCT_KEYS,
     };
   });
+
 
 export const getPredictedPaperDownloadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
