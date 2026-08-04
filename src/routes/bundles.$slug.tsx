@@ -2,14 +2,15 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate, notFound } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Loader2, ShieldCheck, Sparkles, Users, FileText, ArrowLeft } from "lucide-react";
+import { Check, Loader2, ShieldCheck, Sparkles, Users, FileText, ArrowLeft, Clock, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { getBundleBySlug, createBundleCheckout } from "@/lib/bundles.functions";
+import { getBundleBySlug, listBundleItems, createBundleCheckout } from "@/lib/bundles.functions";
+import { getBundleCover, formatPence, daysUntil } from "@/lib/bundle-covers";
 import { useAuth } from "@/hooks/use-auth";
 
 function getCheckoutEnvironment() {
@@ -23,6 +24,12 @@ const bundleQuery = (slug: string) =>
   queryOptions({
     queryKey: ["bundle", slug],
     queryFn: () => getBundleBySlug({ data: { slug } }),
+  });
+
+const bundleItemsQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["bundle-items", slug],
+    queryFn: () => listBundleItems({ data: { slug } }),
   });
 
 export const Route = createFileRoute("/bundles/$slug")({
@@ -57,7 +64,10 @@ export const Route = createFileRoute("/bundles/$slug")({
     };
   },
   loader: async ({ context, params }) => {
-    const bundle = await context.queryClient.ensureQueryData(bundleQuery(params.slug));
+    const [bundle] = await Promise.all([
+      context.queryClient.ensureQueryData(bundleQuery(params.slug)),
+      context.queryClient.ensureQueryData(bundleItemsQuery(params.slug)),
+    ]);
     if (!bundle) throw notFound();
     return bundle;
   },
