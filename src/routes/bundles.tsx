@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ShieldCheck, ShoppingCart, Loader2, Sparkles, Zap } from "lucide-react";
+import { Check, ShieldCheck, ShoppingCart, Loader2, Sparkles, Clock, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
@@ -12,10 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { listBundles, createBundleCheckout, type BundleRow } from "@/lib/bundles.functions";
 import { useAuth } from "@/hooks/use-auth";
-import fullPackCover from "@/assets/bundles/gcse-full-pack-cover.png.asset.json";
-
-const FULL_PACK_SLUG = "full-gcse-pack";
-
+import { getBundleCover, ultimateBundleCover, ULTIMATE_BUNDLE_SLUG, formatPence, daysUntil } from "@/lib/bundle-covers";
 
 function getCheckoutEnvironment() {
   const t = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
@@ -32,24 +29,25 @@ const bundlesQuery = queryOptions({
 export const Route = createFileRoute("/bundles")({
   head: () => ({
     meta: [
-      { title: "Revizo GCSE Full Pack, All 8 Subjects for £19.99" },
-      { name: "description", content: "Get all 8 Revizo GCSE Practice Papers and matching mark schemes in one purchase for £19.99. Instant download, exam-focused, professionally designed." },
-      { property: "og:title", content: "Revizo GCSE Full Pack, £19.99" },
-      { property: "og:description", content: "All 8 GCSE Practice Papers and mark schemes in one purchase. Instant access." },
+      { title: "GCSE Practice Paper Bundles from £12.99, Revizo" },
+      { name: "description", content: "Save with Revizo GCSE bundles: Core, Science, Humanities, Languages, Business & Technology, Options, and the Ultimate GCSE Bundle with every paper and future update included." },
+      { property: "og:title", content: "GCSE Practice Paper Bundles, Revizo" },
+      { property: "og:description", content: "Seven GCSE bundles with practice papers, mark schemes and revision extras. Instant download, lifetime access." },
+      { property: "og:type", content: "website" },
       { property: "og:url", content: "https://examrevizo.online/bundles" },
-      { property: "og:image", content: fullPackCover.url },
+      { property: "og:image", content: ultimateBundleCover },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: fullPackCover.url },
+      { name: "twitter:image", content: ultimateBundleCover },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/bundles" }],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(bundlesQuery),
   component: BundlesPage,
-  errorComponent: ({ error }) => (
+  errorComponent: () => (
     <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-6">
       <div className="glass rounded-3xl p-8 max-w-md text-center">
         <h1 className="text-xl font-semibold">Couldn't load bundles</h1>
-        <p className="text-sm text-muted-foreground mt-2">{error.message}</p>
+        <p className="text-sm text-muted-foreground mt-2">Please refresh and try again.</p>
       </div>
     </div>
   ),
@@ -57,60 +55,45 @@ export const Route = createFileRoute("/bundles")({
 
 function BundlesPage() {
   const { data: bundles } = useSuspenseQuery(bundlesQuery);
-  const fullPack = bundles.find((b) => b.slug === FULL_PACK_SLUG) ?? null;
+  const ultimate = bundles.find((b) => b.slug === ULTIMATE_BUNDLE_SLUG) ?? null;
+  const others = bundles.filter((b) => b.slug !== ULTIMATE_BUNDLE_SLUG);
   const [buying, setBuying] = useState<BundleRow | null>(null);
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <Navbar />
       <main id="main-content" className="pt-24 pb-20 mx-auto max-w-7xl px-4 md:px-6">
-        {/* Back to School banner */}
-        <section className="relative overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/15 via-accent/10 to-background p-6 md:p-10">
-          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-gradient opacity-25 blur-3xl" aria-hidden />
-          <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-accent/30 opacity-25 blur-3xl" aria-hidden />
-          <div className="relative grid md:grid-cols-[1fr_auto] gap-6 items-center">
-            <div className="min-w-0">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/40 backdrop-blur border border-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-                <Zap className="h-3 w-3 text-amber-300" /> Limited-Time Back to School Offer
-              </span>
-              <h1 className="mt-3 text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-[1.05]">
-                🎒 Back to School Sale
-              </h1>
-              <p className="mt-3 text-muted-foreground max-w-2xl text-sm md:text-base">
-                Start the school year with confidence using Revizo's professionally designed GCSE Practice Papers and matching mark schemes.
-                Save more with the <strong className="text-foreground">Revizo GCSE Full Pack</strong>, all 8 GCSE Practice Papers for just £19.99, instead of £55.92 bought separately (8 × £6.99), a saving of over 60%.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Button asChild size="lg" className="bg-brand-gradient border-0 glow-blue">
-                  <Link to="/predicted">Shop GCSE Practice Papers</Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="glass border-border/60">
-                  <a href="#full-pack">Get the GCSE Full Pack</a>
-                </Button>
-              </div>
-            </div>
+        <section className="text-center max-w-3xl mx-auto">
+          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary border border-primary/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide">
+            <Sparkles className="h-3 w-3" /> GCSE 2026/2027 bundles
+          </div>
+          <h1 className="mt-4 text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-[1.05]">
+            Everything you need. All in one place.
+          </h1>
+          <p className="mt-3 text-muted-foreground text-sm md:text-base">
+            Practice papers, separate mark schemes and revision extras, grouped into bundles that match how you actually
+            pick your GCSE subjects. New subjects and bundles are marked <strong className="text-foreground">coming soon</strong> and
+            are added to the Ultimate Bundle automatically.
+          </p>
+        </section>
+
+        {ultimate && <UltimateCard bundle={ultimate} onBuy={() => setBuying(ultimate)} />}
+
+        <section className="mt-16">
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Subject bundles</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Pick the bundle that matches your options.</p>
+
+          <div className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
+            {others.map((b) => (
+              <BundleCard key={b.id} bundle={b} onBuy={() => setBuying(b)} />
+            ))}
           </div>
         </section>
 
-        {/* Flagship Full Pack */}
-        <section id="full-pack" className="mt-16 scroll-mt-24">
-          <div className="text-center max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary border border-primary/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide">
-              <Sparkles className="h-3 w-3" /> Flagship bundle
-            </div>
-            <h2 className="mt-3 text-3xl md:text-4xl font-semibold tracking-tight">Revizo GCSE Full Pack</h2>
-            <p className="mt-2 text-muted-foreground">One purchase. All 8 subjects. Complete preparation.</p>
-          </div>
-
-          {fullPack ? (
-            <FullPackCard bundle={fullPack} onBuy={() => setBuying(fullPack)} />
-          ) : (
-            <div className="glass rounded-3xl p-8 mt-8 text-center text-sm text-muted-foreground">
-              The Full Pack is being prepared. Please check back shortly.
-            </div>
-          )}
-        </section>
-
+        <p className="mt-10 text-[11px] text-muted-foreground flex items-start gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+          Secure UK checkout · Instant digital access · Digital products are non-refundable once accessed or delivered, except where required by law.
+        </p>
       </main>
       <BuyBundleDialog bundle={buying} onClose={() => setBuying(null)} />
       <Footer />
@@ -118,62 +101,59 @@ function BundlesPage() {
   );
 }
 
-function FullPackCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void }) {
+function SaleBadge({ bundle }: { bundle: BundleRow }) {
+  const days = daysUntil(bundle.sale_ends_at);
+  if (!bundle.list_price_pence || bundle.list_price_pence <= bundle.price_pence || days === null || days === 0) return null;
+  const saving = bundle.list_price_pence - bundle.price_pence;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success/15 px-3 py-1 text-xs font-semibold text-success">
+        Save {formatPence(saving)}
+      </span>
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
+        <Clock className="h-3 w-3" /> Offer ends in {days} day{days === 1 ? "" : "s"}
+      </span>
+    </div>
+  );
+}
+
+function UltimateCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void }) {
+  const cover = getBundleCover(bundle.slug);
   return (
     <article className="mt-10 relative overflow-hidden rounded-[2rem] border border-primary/30 bg-gradient-to-br from-card via-background to-card shadow-[0_30px_80px_-30px_rgba(59,130,246,0.4)]">
       <div className="absolute -top-32 -left-32 h-80 w-80 rounded-full bg-brand-gradient opacity-20 blur-3xl" aria-hidden />
-      <div className="absolute -bottom-32 -right-32 h-80 w-80 rounded-full bg-accent/30 opacity-20 blur-3xl" aria-hidden />
-
       <div className="relative grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        {/* Cover */}
         <div className="relative bg-black">
-          <img
-            src={fullPackCover.url}
-            alt="Revizo GCSE Full Pack cover, all 8 GCSE Practice Papers"
-            className="h-full w-full object-cover object-center"
-            loading="eager"
-          />
-          <div className="absolute top-4 left-4 rounded-full bg-brand-gradient px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-primary-foreground shadow-lg">
-            Best Value
-          </div>
+          {cover && (
+            <img
+              src={cover}
+              alt="Ultimate GCSE Bundle, every practice paper and mark scheme"
+              className="h-full w-full object-cover object-top"
+              loading="eager"
+            />
+          )}
+          {bundle.badge && (
+            <div className="absolute top-4 left-4 rounded-full bg-brand-gradient px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-primary-foreground shadow-lg">
+              {bundle.badge}
+            </div>
+          )}
         </div>
 
-        {/* Details */}
         <div className="p-6 md:p-10 flex flex-col">
-          <h3 className="text-2xl md:text-3xl font-semibold tracking-tight">{bundle.title}</h3>
-          <p className="mt-2 text-sm md:text-base text-muted-foreground max-w-lg">
-            Includes all 8 GCSE Practice Papers and matching mark schemes. Instant access after purchase, permanently linked to your account.
-          </p>
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">{bundle.title}</h2>
+          <p className="mt-2 text-sm md:text-base text-muted-foreground max-w-lg">{bundle.long_description}</p>
 
           <div className="mt-5 flex items-baseline gap-3 flex-wrap">
-            <span className="text-5xl font-semibold text-gradient">£19.99</span>
-            <span className="text-base text-muted-foreground line-through">£55.92</span>
+            <span className="text-5xl font-semibold text-gradient">{formatPence(bundle.price_pence)}</span>
+            {bundle.list_price_pence && bundle.list_price_pence > bundle.price_pence && (
+              <span className="text-base text-muted-foreground line-through">{formatPence(bundle.list_price_pence)}</span>
+            )}
             <span className="text-xs text-muted-foreground">one-off · lifetime access</span>
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success/15 px-3 py-1 text-xs font-semibold text-success">
-              Save over 60% vs buying individually
-            </span>
-            <span className="text-xs text-muted-foreground">
-              8 subjects × £6.99 = £55.92 · you save £35.93
-            </span>
-          </div>
+          <SaleBadge bundle={bundle} />
 
           <ul className="mt-6 grid sm:grid-cols-2 gap-x-6 gap-y-2">
-            {[
-              "8 Complete Practice Papers",
-              "8 Matching Mark Schemes",
-              "GCSE Mathematics",
-              "GCSE English Language",
-              "GCSE Biology",
-              "GCSE Chemistry",
-              "GCSE Physics",
-              "GCSE Geography",
-              "GCSE Computer Science",
-              "GCSE History",
-              "Instant download",
-              "Lifetime access to updates",
-            ].map((item) => (
+            {bundle.included_items.map((item) => (
               <li key={item} className="flex items-start gap-2 text-sm">
                 <Check className="h-4 w-4 mt-0.5 text-success shrink-0" />
                 <span className="text-muted-foreground">{item}</span>
@@ -183,16 +163,64 @@ function FullPackCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void 
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button size="lg" onClick={onBuy} className="bg-brand-gradient border-0 glow-blue">
-              <ShoppingCart className="h-4 w-4 mr-2" /> Buy the GCSE Full Pack, £19.99
+              <ShoppingCart className="h-4 w-4 mr-2" /> Buy the Ultimate Bundle, {formatPence(bundle.price_pence)}
             </Button>
             <Button asChild size="lg" variant="outline" className="glass border-border/60">
-              <Link to="/predicted">Browse individual subjects</Link>
+              <Link to="/bundles/$slug" params={{ slug: bundle.slug }}>See what's included</Link>
             </Button>
           </div>
+        </div>
+      </div>
+    </article>
+  );
+}
 
-          <p className="mt-4 text-[11px] text-muted-foreground inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5" /> Secure UK checkout · Instant digital access · Non-refundable once accessed or delivered
-          </p>
+function BundleCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void }) {
+  const cover = getBundleCover(bundle.slug);
+  return (
+    <article className="group glass rounded-2xl md:rounded-3xl overflow-hidden border border-border/60 flex flex-col">
+      <Link to="/bundles/$slug" params={{ slug: bundle.slug }} className="relative block bg-black">
+        {cover && (
+          <img
+            src={cover}
+            alt={`${bundle.title} cover`}
+            className="w-full aspect-[3/4] object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+            loading="lazy"
+          />
+        )}
+        {bundle.coming_soon ? (
+          <span className="absolute top-2 left-2 md:top-3 md:left-3 inline-flex items-center gap-1 rounded-full bg-background/85 backdrop-blur border border-border/60 px-2 py-0.5 text-[9px] md:text-[10px] font-bold uppercase tracking-wider">
+            <Clock className="h-2.5 w-2.5" /> Coming soon
+          </span>
+        ) : bundle.badge ? (
+          <span className="absolute top-2 left-2 md:top-3 md:left-3 rounded-full bg-brand-gradient px-2 py-0.5 text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+            {bundle.badge}
+          </span>
+        ) : null}
+      </Link>
+
+      <div className="p-3 md:p-5 flex flex-col flex-1">
+        <h3 className="text-sm md:text-lg font-semibold tracking-tight leading-snug">{bundle.title}</h3>
+        <p className="mt-1 text-[11px] md:text-sm text-muted-foreground line-clamp-2">{bundle.short_description}</p>
+
+        <div className="mt-3 flex items-baseline gap-2">
+          <span className="text-lg md:text-2xl font-semibold text-gradient">{formatPence(bundle.price_pence)}</span>
+          <span className="text-[10px] md:text-xs text-muted-foreground">one-off</span>
+        </div>
+
+        <div className="mt-3 md:mt-4 mt-auto flex flex-col gap-2">
+          {bundle.coming_soon ? (
+            <Button disabled size="sm" variant="outline" className="w-full glass border-border/60 text-[11px] md:text-sm">
+              <Lock className="h-3.5 w-3.5 mr-1.5" /> Coming soon
+            </Button>
+          ) : (
+            <Button size="sm" onClick={onBuy} className="w-full bg-brand-gradient border-0 text-[11px] md:text-sm">
+              <ShoppingCart className="h-3.5 w-3.5 mr-1.5" /> Buy now
+            </Button>
+          )}
+          <Button asChild size="sm" variant="ghost" className="w-full text-[11px] md:text-xs text-muted-foreground">
+            <Link to="/bundles/$slug" params={{ slug: bundle.slug }}>View details</Link>
+          </Button>
         </div>
       </div>
     </article>
@@ -209,7 +237,7 @@ function BuyBundleDialog({ bundle, onClose }: { bundle: BundleRow | null; onClos
   const onConfirm = async () => {
     if (!bundle) return;
     if (!user) {
-      toast.info("Please sign in to purchase the Full Pack.");
+      toast.info("Please sign in to purchase a bundle.");
       navigate({ to: "/sign-in" });
       return;
     }
@@ -245,13 +273,18 @@ function BuyBundleDialog({ bundle, onClose }: { bundle: BundleRow | null; onClos
         {bundle && (
           <>
             <DialogHeader>
-              <DialogTitle className="text-xl">Revizo GCSE Full Pack</DialogTitle>
-              <DialogDescription>All 8 GCSE Practice Papers and mark schemes, one purchase.</DialogDescription>
+              <DialogTitle className="text-xl">{bundle.title}</DialogTitle>
+              <DialogDescription>{bundle.short_description}</DialogDescription>
             </DialogHeader>
-            <div className="text-4xl font-semibold text-gradient">£19.99</div>
+            <div className="flex items-baseline gap-2">
+              <div className="text-4xl font-semibold text-gradient">{formatPence(bundle.price_pence)}</div>
+              {bundle.list_price_pence && bundle.list_price_pence > bundle.price_pence && (
+                <span className="text-sm text-muted-foreground line-through">{formatPence(bundle.list_price_pence)}</span>
+              )}
+            </div>
             <div className="flex items-start gap-2">
-              <Checkbox id="agree-fullpack" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
-              <Label htmlFor="agree-fullpack" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
+              <Checkbox id="agree-bundle-buy" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
+              <Label htmlFor="agree-bundle-buy" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
                 I understand that digital products are non-refundable once accessed or delivered, except where required by law.
               </Label>
             </div>
