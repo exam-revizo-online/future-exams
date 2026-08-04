@@ -96,6 +96,7 @@ export const Route = createFileRoute("/bundles/$slug")({
 function BundleDetailPage() {
   const { slug } = Route.useParams();
   const { data: bundle } = useSuspenseQuery(bundleQuery(slug));
+  const { data: items } = useSuspenseQuery(bundleItemsQuery(slug));
   const { user } = useAuth();
   const navigate = useNavigate();
   const buy = useServerFn(createBundleCheckout);
@@ -154,6 +155,19 @@ function BundleDetailPage() {
                   {bundle.badge}
                 </span>
               )}
+              {getBundleCover(bundle.slug) && (
+                <img
+                  src={getBundleCover(bundle.slug) as string}
+                  alt={`${bundle.title} cover`}
+                  className="mt-4 w-full rounded-2xl border border-border/60 object-cover"
+                  loading="eager"
+                />
+              )}
+              {bundle.coming_soon && (
+                <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/80 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
+                  <Clock className="h-3 w-3" /> Coming soon
+                </span>
+              )}
               <h1 className="text-3xl md:text-4xl font-semibold mt-3 tracking-tight">{bundle.title}</h1>
               <p className="text-muted-foreground mt-3">{bundle.long_description}</p>
               <p className="text-sm text-muted-foreground mt-3">
@@ -177,6 +191,33 @@ function BundleDetailPage() {
                 After purchase, every paper, mark scheme and resource above appears in your dashboard with its own download button.
               </p>
             </section>
+
+            {items.length > 0 && (
+              <section className="glass rounded-3xl p-6 md:p-8">
+                <h2 className="font-semibold flex items-center gap-2"><FileText className="h-4 w-4 text-primary" /> Papers & resources in this bundle</h2>
+                <ul className="mt-4 space-y-2">
+                  {items.map((item) => (
+                    <li key={item.id} className="flex items-start gap-2 text-sm glass-strong rounded-xl p-3">
+                      {item.coming_soon
+                        ? <Clock className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                        : <Check className="h-4 w-4 mt-0.5 text-success shrink-0" />}
+                      <span className="min-w-0">
+                        <span className={item.coming_soon ? "text-muted-foreground" : ""}>{item.title}</span>
+                        {item.coming_soon && (
+                          <span className="ml-2 inline-flex items-center rounded-full border border-border/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Coming soon
+                          </span>
+                        )}
+                        {item.subject && <span className="block text-xs text-muted-foreground">{item.subject}{item.exam_board ? ` · ${item.exam_board}-style` : ""}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs text-muted-foreground mt-4">
+                  Items marked coming soon are added to this bundle automatically at no extra cost as soon as they're released.
+                </p>
+              </section>
+            )}
 
             <section className="glass rounded-3xl p-6 md:p-8">
               <h2 className="font-semibold flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> Who it's for</h2>
@@ -208,22 +249,48 @@ function BundleDetailPage() {
           <aside className="lg:col-span-1">
             <div className="glass rounded-3xl p-6 lg:sticky lg:top-24">
               <div className="text-xs text-muted-foreground">One-off price</div>
-              <div className="mt-1 flex items-baseline gap-1">
-                <span className="text-4xl font-semibold text-gradient">£{(bundle.price_pence / 100).toFixed(2)}</span>
+              <div className="mt-1 flex items-baseline gap-2 flex-wrap">
+                <span className="text-4xl font-semibold text-gradient">{formatPence(bundle.price_pence)}</span>
+                {bundle.list_price_pence && bundle.list_price_pence > bundle.price_pence && (
+                  <span className="text-base text-muted-foreground line-through">{formatPence(bundle.list_price_pence)}</span>
+                )}
               </div>
+              {bundle.list_price_pence && bundle.list_price_pence > bundle.price_pence && daysUntil(bundle.sale_ends_at) ? (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success/15 px-2.5 py-0.5 text-[11px] font-semibold text-success">
+                    Save {formatPence(bundle.list_price_pence - bundle.price_pence)}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-2.5 py-0.5 text-[11px] font-semibold text-warning">
+                    <Clock className="h-3 w-3" /> {daysUntil(bundle.sale_ends_at)} days left
+                  </span>
+                </div>
+              ) : null}
               <p className="text-xs text-muted-foreground mt-2">Instant PDF download · Linked to your Revizo account</p>
 
+              {!bundle.coming_soon && (
               <div className="mt-5 flex items-start gap-2">
                 <Checkbox id="agree-bundle" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
                 <Label htmlFor="agree-bundle" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
                   I understand that digital products are non-refundable once accessed or delivered, except where required by law.
                 </Label>
               </div>
+              )}
 
-              <Button onClick={onBuy} disabled={loading} className="mt-5 w-full bg-brand-gradient border-0 hover:opacity-90 glow-blue">
-                {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-                {loading ? "Opening checkout…" : "Buy Now"}
-              </Button>
+              {bundle.coming_soon ? (
+                <>
+                  <Button disabled variant="outline" className="mt-5 w-full glass border-border/60">
+                    <Lock className="h-4 w-4 mr-2" /> Coming soon
+                  </Button>
+                  <p className="text-[11px] text-muted-foreground mt-3 text-center">
+                    This bundle isn't on sale yet. It'll be available as soon as the papers are released.
+                  </p>
+                </>
+              ) : (
+                <Button onClick={onBuy} disabled={loading} className="mt-5 w-full bg-brand-gradient border-0 hover:opacity-90 glow-blue">
+                  {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                  {loading ? "Opening checkout…" : "Buy Now"}
+                </Button>
+              )}
 
               <p className="text-[11px] text-muted-foreground mt-3 text-center flex items-center justify-center gap-1">
                 <ShieldCheck className="h-3 w-3" /> Secure UK checkout via Stripe
