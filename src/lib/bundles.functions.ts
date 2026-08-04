@@ -24,6 +24,11 @@ export type BundleRow = {
   included_items: string[];
   badge: string | null;
   sort_order: number;
+  cover_url: string | null;
+  visible: boolean;
+  coming_soon: boolean;
+  list_price_pence: number | null;
+  sale_ends_at: string | null;
 };
 
 export type BundleItemRow = {
@@ -37,13 +42,16 @@ export type BundleItemRow = {
   paper_label: string | null;
   notes: string | null;
   sort_order: number;
+  product_key: string | null;
+  coming_soon: boolean;
 };
 
 export const listBundles = createServerFn({ method: "GET" }).handler(async (): Promise<BundleRow[]> => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
     .from("bundles")
-    .select("id, slug, title, short_description, long_description, who_for, price_pence, stripe_price_id, included_items, badge, sort_order")
+    .select("id, slug, title, short_description, long_description, who_for, price_pence, stripe_price_id, included_items, badge, sort_order, cover_url, visible, coming_soon, list_price_pence, sale_ends_at")
+    .eq("visible", true)
     .order("sort_order", { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []) as BundleRow[];
@@ -57,7 +65,7 @@ export const getBundleBySlug = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("bundles")
-      .select("id, slug, title, short_description, long_description, who_for, price_pence, stripe_price_id, included_items, badge, sort_order")
+      .select("id, slug, title, short_description, long_description, who_for, price_pence, stripe_price_id, included_items, badge, sort_order, cover_url, visible, coming_soon, list_price_pence, sale_ends_at")
       .eq("slug", data.slug)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -70,7 +78,7 @@ export const listBundleItems = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("bundle_items")
-      .select("id, bundle_id, slug, kind, title, subject, exam_board, paper_label, notes, sort_order, bundles!inner(slug)")
+      .select("id, bundle_id, slug, kind, title, subject, exam_board, paper_label, notes, sort_order, product_key, coming_soon, bundles!inner(slug)")
       .eq("bundles.slug", data.slug)
       .order("sort_order", { ascending: true });
     if (error) throw new Error(error.message);
@@ -78,6 +86,7 @@ export const listBundleItems = createServerFn({ method: "GET" })
       id: r.id, bundle_id: r.bundle_id, slug: r.slug, kind: r.kind, title: r.title,
       subject: r.subject, exam_board: r.exam_board, paper_label: r.paper_label,
       notes: r.notes, sort_order: r.sort_order,
+      product_key: r.product_key, coming_soon: r.coming_soon,
     })) as BundleItemRow[];
   });
 
@@ -97,11 +106,14 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: bundle, error: bErr } = await supabaseAdmin
       .from("bundles")
-      .select("id, slug, title, price_pence, stripe_price_id")
+      .select("id, slug, title, price_pence, stripe_price_id, coming_soon, visible")
       .eq("slug", data.slug)
       .maybeSingle();
     if (bErr) return { error: bErr.message };
     if (!bundle) return { error: "Bundle not found." };
+    if ((bundle as any).coming_soon || (bundle as any).visible === false) {
+      return { error: "This bundle is coming soon and can't be purchased yet." };
+    }
 
     try {
       const stripeMode = resolveCheckoutEnv();
