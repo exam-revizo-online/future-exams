@@ -255,7 +255,15 @@ export const predictedPapers: PredictedPaper[] = [
   { id: "predicted_gcse_geography_aqa", priceId: "predicted_gcse_geography_aqa_price", subject: "Geography", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Full paper with map skills, case studies, data interpretation and 9-mark extended response." },
   { id: "predicted_gcse_cs_ocr", priceId: "predicted_gcse_cs_ocr_price", subject: "Computer Science", qualification: "GCSE", board: "OCR-style", pricePence: 699, description: "J277-style paper covering computer systems, networks, algorithms and programming theory." },
   { id: "predicted_gcse_history_aqa", priceId: "predicted_gcse_history_aqa_price", subject: "History", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Source analysis, interpretation, explain, compare and essay-style evaluation questions." },
+  { id: "predicted_gcse_english_lit_aqa", priceId: "predicted_gcse_english_lit_aqa_price", subject: "English Literature", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Shakespeare, the 19th-century novel and the poetry anthology, with unseen poetry comparison." },
+  { id: "predicted_gcse_rs_aqa", priceId: "predicted_gcse_rs_aqa_price", subject: "Religious Studies", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Beliefs and practices plus thematic studies, with 4, 5 and 12-mark evaluation questions." },
+  { id: "predicted_gcse_french_aqa", priceId: "predicted_gcse_french_aqa_price", subject: "French", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Reading comprehension, translation both ways and structured writing tasks at Higher tier." },
+  { id: "predicted_gcse_spanish_aqa", priceId: "predicted_gcse_spanish_aqa_price", subject: "Spanish", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Reading comprehension, translation both ways and structured writing tasks at Higher tier." },
+  { id: "predicted_gcse_comb_sci_aqa", priceId: "predicted_gcse_comb_sci_aqa_price", subject: "Combined Science (Trilogy)", qualification: "GCSE", board: "AQA-style", pricePence: 799, description: "Trilogy-style paper covering Biology, Chemistry and Physics with required practicals." },
+  { id: "predicted_gcse_business_aqa", priceId: "predicted_gcse_business_aqa_price", subject: "Business Studies", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Case-study based paper with calculations, analysis and 9-mark justification questions." },
+  { id: "predicted_gcse_sociology_aqa", priceId: "predicted_gcse_sociology_aqa_price", subject: "Sociology", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Families, education and research methods with 12-mark extended evaluation questions." },
   // Legacy entries kept so existing customer purchases still resolve; not shown on storefront.
+
   { id: "predicted_gcse_engli_aqa", priceId: "predicted_gcse_engli_aqa_price", subject: "English Literature", qualification: "GCSE", board: "AQA-style", pricePence: 699, description: "Macbeth + 19th-century novel + poetry anthology." },
   { id: "predicted_gcse_combsci_edx", priceId: "predicted_gcse_combsci_edx_price", subject: "Combined Science", qualification: "GCSE", board: "Edexcel-style", pricePence: 799, description: "Biology Paper 1 written in 1SC0 style." },
   { id: "predicted_alevel_bio_edx", priceId: "predicted_alevel_bio_edx_price", subject: "Biology B", qualification: "A-Level", board: "Edexcel-style", pricePence: 999, description: "Paper 1 mirroring 9BN0 spec: long-answer + multiple choice + practical skills." },
@@ -283,6 +291,14 @@ export const gcseStorefront: GcseStorefrontCard[] = [
   { productKey: "predicted_gcse_geography_aqa",    subject: "Geography",        coverSubject: "Geography",        questions: 25, marks: 80, format: "Full paper" },
   { productKey: "predicted_gcse_cs_ocr",           subject: "Computer Science", coverSubject: "Computer Science", questions: 25, marks: 80, format: "J277-style" },
   { productKey: "predicted_gcse_history_aqa",      subject: "History",          coverSubject: "History",          questions: 6,  marks: 80, format: "Source + essay" },
+  { productKey: "predicted_gcse_english_lit_aqa",  subject: "English Literature",        coverSubject: "English Literature",        questions: 6,  marks: 80, format: "Texts + poetry" },
+  { productKey: "predicted_gcse_rs_aqa",           subject: "Religious Studies",         coverSubject: "Religious Studies",         questions: 8,  marks: 80, format: "Beliefs + themes" },
+  { productKey: "predicted_gcse_french_aqa",       subject: "French",                    coverSubject: "French",                    questions: 12, marks: 80, format: "Reading + writing" },
+  { productKey: "predicted_gcse_spanish_aqa",      subject: "Spanish",                   coverSubject: "Spanish",                   questions: 12, marks: 80, format: "Reading + writing" },
+  { productKey: "predicted_gcse_comb_sci_aqa",     subject: "Combined Science (Trilogy)", coverSubject: "Combined Science",          questions: 25, marks: 80, format: "Trilogy Higher" },
+  { productKey: "predicted_gcse_business_aqa",     subject: "Business Studies",          coverSubject: "Business Studies",          questions: 20, marks: 80, format: "Case study" },
+  { productKey: "predicted_gcse_sociology_aqa",    subject: "Sociology",                 coverSubject: "Sociology",                 questions: 14, marks: 80, format: "Families + education" },
+
 ];
 
 export const alevelComingSoon: string[] = [

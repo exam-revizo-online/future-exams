@@ -2,18 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 
-// All GCSE product keys currently published. Kept in sync with
-// `gcseStorefront` in `src/lib/exam-data.ts`.
-const ALL_GCSE_PRODUCT_KEYS = [
-  "predicted_gcse_maths_aqa",
-  "predicted_gcse_english_lang_aqa",
-  "predicted_gcse_biology_aqa",
-  "predicted_gcse_chem_ocr",
-  "predicted_gcse_physics_aqa",
-  "predicted_gcse_geography_aqa",
-  "predicted_gcse_cs_ocr",
-  "predicted_gcse_history_aqa",
-];
+// Every published GCSE product key, derived from the storefront so admins and
+// bundle owners automatically pick up new subjects with no code change here.
+import { gcseStorefront } from "@/lib/exam-data";
+
+const ALL_GCSE_PRODUCT_KEYS = gcseStorefront.map((c) => c.productKey);
+
 
 export type OwnedPapers = {
   isAdmin: boolean;

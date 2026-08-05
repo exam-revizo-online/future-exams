@@ -199,6 +199,42 @@ function getSampleQuestions(key: string): { number: string; text: string; marks:
       { number: "2", text: "Explain two consequences of the Treaty of Versailles for Germany between 1919 and 1923.", marks: 8 },
       { number: "3", text: "'The main reason for the outbreak of the English Civil War in 1642 was religion.' How far do you agree? Explain your answer.", marks: 16 },
     ];
+    case "english_literature": return [
+      { number: "1", text: "Read the extract from Act 1 of the play. Starting with this extract, write about how the playwright presents ambition as a destructive force. Refer to the extract and the play as a whole.", marks: 30 },
+      { number: "2", text: "How does the writer of your studied 19th-century novel use setting to reveal a character's state of mind? Refer closely to the extract and elsewhere in the novel.", marks: 30 },
+      { number: "3", text: "Compare how two poems from the anthology present the effects of conflict on ordinary people.", marks: 8 },
+    ];
+    case "religious_studies": return [
+      { number: "1", text: "Explain two ways in which belief in life after death influences Christians today. Refer to sacred writings or another source of Christian belief and teaching in your answer.", marks: 5 },
+      { number: "2", text: "Explain two contrasting Muslim beliefs about the nature of Allah.", marks: 4 },
+      { number: "3", text: "'Religious believers should always forgive.' Evaluate this statement, giving reasoned arguments for and against and referring to religious teaching.", marks: 12 },
+    ];
+    case "french": return [
+      { number: "1", text: "Read the passage about Lucie's summer job. Answer the questions in English: (a) Where does Lucie work? (b) Give two things she dislikes about the job.", marks: 3 },
+      { number: "2", text: "Translate the following passage from French into English: 'Je vais au college en bus parce que ma maison est loin. Hier, je suis arrive en retard et le prof etait fache.'", marks: 9 },
+      { number: "3", text: "Ecrivez environ 150 mots en francais sur vos vacances ideales. Mentionnez ou vous voulez aller, avec qui, et pourquoi.", marks: 16 },
+    ];
+    case "spanish": return [
+      { number: "1", text: "Read the passage about Marta's school day. Answer the questions in English: (a) What time does Marta start lessons? (b) Give two reasons she prefers science.", marks: 3 },
+      { number: "2", text: "Translate the following passage from Spanish into English: 'Los fines de semana ayudo en casa y luego salgo con mis amigos. El sabado pasado fuimos al cine.'", marks: 9 },
+      { number: "3", text: "Escribe unas 150 palabras en espanol sobre tu vida sana. Menciona lo que comes, el deporte que haces y lo que quieres cambiar.", marks: 16 },
+    ];
+    case "combined_science": return [
+      { number: "1", text: "Which organelle controls the activities of an animal cell? A) Ribosome B) Nucleus C) Mitochondrion D) Cell membrane", marks: 1 },
+      { number: "2", text: "A student heats 5.0 g of copper carbonate until no further change occurs. Explain how the student could show that a chemical change has taken place, and calculate the percentage mass lost if 3.2 g of solid remains.", marks: 4 },
+      { number: "3", text: "A car of mass 1200 kg accelerates from 8 m/s to 20 m/s in 6 seconds. Calculate the resultant force acting on the car and explain what happens to its kinetic energy.", marks: 6 },
+    ];
+    case "business": return [
+      { number: "1", text: "Using Item A, calculate the gross profit margin for Brightline Ltd in 2025. Show your working and give your answer to one decimal place.", marks: 3 },
+      { number: "2", text: "Explain one benefit and one drawback for Brightline Ltd of selling through an online marketplace rather than its own website.", marks: 4 },
+      { number: "3", text: "Brightline Ltd is deciding whether to expand by opening a second store or by investing in digital marketing. Justify which option you would recommend, using Item A.", marks: 9 },
+    ];
+    case "sociology": return [
+      { number: "1", text: "Define the term 'nuclear family'.", marks: 2 },
+      { number: "2", text: "Identify and explain one reason why the divorce rate in the UK has increased since 1970.", marks: 4 },
+      { number: "3", text: "Discuss how far sociologists would agree that social class is the most important factor affecting educational achievement.", marks: 12 },
+    ];
     default: return [];
+
   }
 }
