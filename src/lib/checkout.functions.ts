@@ -83,7 +83,15 @@ export const PRODUCT_PRICE_MAP: Record<StripeEnv, Partial<Record<string, string>
     predicted_gcse_geography_aqa: "predicted_gcse_geography_aqa_price",
     predicted_gcse_cs_ocr: "predicted_gcse_cs_ocr_price",
     predicted_gcse_history_aqa: "predicted_gcse_history_aqa_price",
+    predicted_gcse_english_lit_aqa: "predicted_gcse_english_lit_aqa_price",
+    predicted_gcse_rs_aqa: "predicted_gcse_rs_aqa_price",
+    predicted_gcse_french_aqa: "predicted_gcse_french_aqa_price",
+    predicted_gcse_spanish_aqa: "predicted_gcse_spanish_aqa_price",
+    predicted_gcse_comb_sci_aqa: "predicted_gcse_comb_sci_aqa_price",
+    predicted_gcse_business_aqa: "predicted_gcse_business_aqa_price",
+    predicted_gcse_sociology_aqa: "predicted_gcse_sociology_aqa_price",
   },
+
   live: {
     predicted_gcse_maths_aqa: "price_1TZiPXGAumWtyUPNNaxTq9pK",
     predicted_gcse_chem_ocr: "price_1TZiPYGAumWtyUPNFfQW7PqQ",
