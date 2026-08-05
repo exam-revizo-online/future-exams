@@ -291,6 +291,14 @@ export const gcseStorefront: GcseStorefrontCard[] = [
   { productKey: "predicted_gcse_geography_aqa",    subject: "Geography",        coverSubject: "Geography",        questions: 25, marks: 80, format: "Full paper" },
   { productKey: "predicted_gcse_cs_ocr",           subject: "Computer Science", coverSubject: "Computer Science", questions: 25, marks: 80, format: "J277-style" },
   { productKey: "predicted_gcse_history_aqa",      subject: "History",          coverSubject: "History",          questions: 6,  marks: 80, format: "Source + essay" },
+  { productKey: "predicted_gcse_english_lit_aqa",  subject: "English Literature",        coverSubject: "English Literature",        questions: 6,  marks: 80, format: "Texts + poetry" },
+  { productKey: "predicted_gcse_rs_aqa",           subject: "Religious Studies",         coverSubject: "Religious Studies",         questions: 8,  marks: 80, format: "Beliefs + themes" },
+  { productKey: "predicted_gcse_french_aqa",       subject: "French",                    coverSubject: "French",                    questions: 12, marks: 80, format: "Reading + writing" },
+  { productKey: "predicted_gcse_spanish_aqa",      subject: "Spanish",                   coverSubject: "Spanish",                   questions: 12, marks: 80, format: "Reading + writing" },
+  { productKey: "predicted_gcse_comb_sci_aqa",     subject: "Combined Science (Trilogy)", coverSubject: "Combined Science",          questions: 25, marks: 80, format: "Trilogy Higher" },
+  { productKey: "predicted_gcse_business_aqa",     subject: "Business Studies",          coverSubject: "Business Studies",          questions: 20, marks: 80, format: "Case study" },
+  { productKey: "predicted_gcse_sociology_aqa",    subject: "Sociology",                 coverSubject: "Sociology",                 questions: 14, marks: 80, format: "Families + education" },
+
 ];
 
 export const alevelComingSoon: string[] = [
