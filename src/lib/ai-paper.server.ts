@@ -211,7 +211,55 @@ function subjectBrief(subject: string): string {
 - Arrange from source-based tasks to extended essay.
 - Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
   }
-  if (/english|language|literature/.test(s)) {
+  if (/english\s*lit|literature/.test(s)) {
+    return `English Literature: About 80 marks total. Realistic GCSE English Literature paper.
+- Structure: Section A Shakespeare (30 marks), Section B 19th-century novel (30 marks), Section C Poetry (20 marks). Put [NEWPAGE] before each Section.
+- For Shakespeare and the novel, include a short realistic (fictional but plausible, NOT copied) extract block before the question, then a single essay question referring to the extract and the whole text.
+- Section C: one named anthology-style theme comparison question plus one unseen-poetry question with a short original poem written for this paper.
+- Award AO1/AO2/AO3 style marks and include up to 4 SPaG marks on one question.
+- Do NOT include a Formulae section; write "Not required for this paper." in FORMULAE.
+- Add [WORKSPACE h=340] for each essay.
+- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+  }
+  if (/religious|\brs\b|religion/.test(s)) {
+    return `Religious Studies: About 80 marks total. Realistic GCSE Religious Studies paper.
+- Structure: Section A Beliefs and Practices (Christianity and Islam), Section B Thematic Studies. Put [NEWPAGE] before Section B.
+- Use the standard question ladder repeatedly: 1-mark multiple choice, 2-mark "give two", 4-mark "explain two", 5-mark "explain two ... refer to sacred writings", 12-mark evaluation of a statement (with 3 SPaG marks on one of them).
+- Quote plausible paraphrased teachings rather than copying scripture verbatim.
+- Add [WORKSPACE h=NN] after each part, h=220 for 12-mark evaluations.
+- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+  }
+  if (/french|spanish|german/.test(s)) {
+    const lang = /french/.test(s) ? "French" : /spanish/.test(s) ? "Spanish" : "German";
+    return `${lang}: About 80 marks total. Realistic GCSE ${lang} Higher tier Reading and Writing paper.
+- Structure: Section A Reading (40 marks), Section B Translation into English (9 marks), Section C Writing (~31 marks). Put [NEWPAGE] before each Section.
+- Reading: short authentic-style ${lang} passages (written for this paper, not copied) with questions in English, multiple choice, matching and short answers.
+- Include one translation ${lang} to English and one structured writing task plus one longer open-ended writing task with bullet prompts, both in ${lang}.
+- Use only plain ASCII: write accents out (e.g. "e" for an accented e) and never use special characters.
+- Do NOT include a Formulae section; write "Not required for this paper." in FORMULAE.
+- Add [WORKSPACE h=NN] after each written part, h=260+ for the long writing task.
+- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+  }
+  if (/business/.test(s)) {
+    return `Business Studies: About 80 marks total. Realistic GCSE Business paper.
+- Structure: Section A short answer / multiple choice (about 20 marks), Section B case-study based questions (about 60 marks). Put [NEWPAGE] before Section B.
+- Include a short fictional business case study ("Item A") with a data [TABLE] of figures (revenue, costs, market share).
+- Include calculation questions (gross and net profit margin, break-even, percentage change) and analysis / 9-mark and 12-mark justification questions.
+- Add [FIGURE: ...] for charts or organisational structures.
+- Add [WORKSPACE h=NN] after every written part, h=220+ for 9 and 12-mark answers.
+- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+  }
+  if (/sociolog/.test(s)) {
+    return `Sociology: About 80 marks total. Realistic GCSE Sociology paper.
+- Structure: Section A Families (about 30 marks), Section B Education (about 30 marks), Section C Research Methods and sociological theory (about 20 marks). Put [NEWPAGE] before each Section.
+- Use the standard ladder: 1-mark definitions, 2-mark "identify two", 3 and 4-mark describe / explain, 12-mark "discuss how far sociologists would agree" evaluations.
+- Include one short fictional research "Item" (a study summary plus a data [TABLE]) with questions about method, sample, reliability and validity.
+- Name key perspectives (functionalist, Marxist, feminist, interactionist) in the mark scheme.
+- Add [WORKSPACE h=NN] after each part, h=220 for 12-mark answers.
+- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+  }
+  if (/english|language/.test(s)) {
+
     return `English Language: About 80 marks total. Realistic GCSE English Language paper.
 - Structure: Section A (Reading, ~40 marks) then Section B (Writing, ~40 marks). Include a [NEWPAGE] before Section B.
 - Before Section A, include a "Source" block with a short realistic (fictional) prose extract (~250 words).
