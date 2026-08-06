@@ -3,29 +3,63 @@ import type { RevizoSection } from "./pdf-render.server";
 
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
-async function callAI(system: string, user: string): Promise<string> {
+/**
+ * Single AI call with a hard wall-clock timeout.
+ *
+ * Without an AbortController a slow model response used to hang the whole
+ * server function past the edge request budget, so the browser saw no JSON, no
+ * error and a spinner that never stopped. Every call is now bounded and every
+ * failure produces a readable message we can surface to the user.
+ */
+async function callAI(system: string, user: string, opts?: { timeoutMs?: number; maxTokens?: number }): Promise<string> {
   const apiKey = process.env.LOVABLE_API_KEY;
-  if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
-  const res = await fetch(GATEWAY_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-flash",
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    }),
-  });
+  if (!apiKey) throw new Error("Paper generator is not configured (missing AI key).");
+  const timeoutMs = opts?.timeoutMs ?? 60_000;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const started = Date.now();
+  let res: Response;
+  try {
+    res = await fetch(GATEWAY_URL, {
+      method: "POST",
+      signal: controller.signal,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash",
+        max_tokens: opts?.maxTokens ?? 6000,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      }),
+    });
+  } catch (e) {
+    const aborted = (e as Error)?.name === "AbortError";
+    console.error("[ai-paper] request_failed", { aborted, ms: Date.now() - started, message: (e as Error)?.message });
+    throw new Error(
+      aborted
+        ? "The paper writer took too long on this step. Tap download again to carry on where it left off."
+        : `Could not reach the paper writer: ${(e as Error)?.message ?? "network error"}`,
+    );
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok) {
     const t = await res.text().catch(() => "");
-    throw new Error(`AI generation failed (${res.status}): ${t.slice(0, 200)}`);
+    console.error("[ai-paper] gateway_error", res.status, t.slice(0, 300));
+    if (res.status === 429) throw new Error("The paper writer is busy right now. Try again in a minute.");
+    if (res.status === 402) throw new Error("Paper generation is temporarily unavailable. Our team has been notified.");
+    throw new Error(`Paper generation failed (${res.status}).`);
   }
   const j: any = await res.json();
   const text = j?.choices?.[0]?.message?.content;
-  if (!text || typeof text !== "string") throw new Error("AI returned empty content");
+  if (!text || typeof text !== "string") {
+    console.error("[ai-paper] empty_content", JSON.stringify(j).slice(0, 300));
+    throw new Error("The paper writer returned nothing. Tap download again to retry.");
+  }
   return text;
 }
+
 
 /**
  * Parse markdown-like delimited sections out of the model output, e.g.
