@@ -127,9 +127,12 @@ function ProductPage() {
         action: "predicted download", getToken,
         isLoaded: isLoaded === true, isSignedIn: isSignedIn === true,
       });
+      if (ownership === "individual") {
+        await downloadPaper(owned!.ownedProductKeys[productKey]);
+        return;
+      }
       let res: { url: string } | null = null;
       if (ownership === "admin") res = await withTimeout(getAdminUrl({ data: { productKey } }));
-      else if (ownership === "individual") res = await withTimeout(getUrl({ data: { purchaseId: owned!.ownedProductKeys[productKey] } }));
       else if (ownership === "bundle" && owned?.bundlePurchaseId) {
         // Bundle downloads go through the bundle route (per-item), so send them there.
         navigate({ to: "/dashboard" });
