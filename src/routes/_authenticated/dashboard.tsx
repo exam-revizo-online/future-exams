@@ -23,7 +23,7 @@ import type { Exam } from "@/lib/exam-data";
 import { openAtlas, atlasSubjectStarter } from "@/lib/atlas/open-atlas";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { supabase } from "@/integrations/supabase/client";
-import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
+import { usePaperDownload } from "@/hooks/use-paper-download";
 import { listMyPurchases } from "@/lib/my-purchases.functions";
 import { reconcileMyPendingPurchases } from "@/lib/orders.functions";
 import { listMyBundleUnlocks, getBundleItemDownloadUrl, type BundleUnlock } from "@/lib/bundle-access.functions";
@@ -729,26 +729,22 @@ function Dashboard() {
 // -- Purchase / bundle helpers (unchanged behaviour) ------------------------
 
 function DownloadButton({ purchaseId }: { purchaseId: string }) {
-  const [loading, setLoading] = useState(false);
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
-  const getUrl = useServerFn(getPredictedPaperDownloadUrl);
+  const { download, isBusy } = usePaperDownload();
+  const loading = isBusy(purchaseId);
   const onClick = async () => {
     try {
-      setLoading(true);
       await ensureClerkSupabaseToken({ action: "dashboard download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      const res = await getUrl({ data: { purchaseId } });
-      window.open(res.url, "_blank", "noopener");
+      await download(purchaseId);
     } catch (e) {
       logProtectedActionError("dashboard download", e);
       toast.error((e as Error).message || "Could not generate download link");
-    } finally {
-      setLoading(false);
     }
   };
   return (
     <Button size="sm" variant="outline" className="glass border-border/60 shrink-0" onClick={onClick} disabled={loading}>
       {loading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
-      Download
+      {loading ? "Preparing…" : "Download"}
     </Button>
   );
 }

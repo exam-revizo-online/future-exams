@@ -9,10 +9,9 @@ import { Footer } from "@/components/revizo/Footer";
 import { Button } from "@/components/ui/button";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { verifyCheckoutSession } from "@/lib/checkout.functions";
-import { getPredictedPaperDownloadUrl } from "@/lib/predicted-paper.functions";
+import { usePaperDownload } from "@/hooks/use-paper-download";
 import {
   verifyGuestCheckoutSession,
-  getGuestPredictedPaperDownloadUrl,
 } from "@/lib/guest-checkout.functions";
 import { getGuestId } from "@/lib/guest-id";
 import { triggerDownload, withTimeout } from "@/lib/download";
@@ -202,22 +201,16 @@ function ThankYouPage() {
 function ThankYouDownloadButton({ purchaseId, isGuest }: { purchaseId: string; isGuest: boolean }) {
   const [loading, setLoading] = useState(false);
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
-  const getUrl = useServerFn(getPredictedPaperDownloadUrl);
-  const getGuestUrl = useServerFn(getGuestPredictedPaperDownloadUrl);
+  const { download, isBusy } = usePaperDownload(isGuest ? { guestId: getGuestId() } : undefined);
   const [failed, setFailed] = useState(false);
   const onClick = async () => {
     try {
       setLoading(true);
       setFailed(false);
-      let res: { url: string };
-      if (isGuest) {
-        const guestId = getGuestId();
-        res = await withTimeout(getGuestUrl({ data: { purchaseId, guestId } }));
-      } else {
+      if (!isGuest) {
         await ensureClerkSupabaseToken({ action: "thank you download", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-        res = await withTimeout(getUrl({ data: { purchaseId } }));
       }
-      triggerDownload(res.url);
+      await download(purchaseId);
     } catch (e) {
       logProtectedActionError("thank you download", e);
       setFailed(true);
@@ -227,7 +220,7 @@ function ThankYouDownloadButton({ purchaseId, isGuest }: { purchaseId: string; i
     }
   };
   return (
-    <Button size="sm" className="bg-brand-gradient border-0" onClick={onClick} disabled={loading}>
+    <Button size="sm" className="bg-brand-gradient border-0" onClick={onClick} disabled={loading || isBusy(purchaseId)}>
       {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
       {failed ? "Download failed, tap to retry" : "Download PDF"}
     </Button>

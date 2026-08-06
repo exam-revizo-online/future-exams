@@ -19,6 +19,7 @@ import {
 import { predictedPapers, gcseStorefront } from "@/lib/exam-data";
 import { coverUrlForSubject } from "@/lib/paper-cover-urls";
 import { useAuth } from "@/hooks/use-auth";
+import { usePaperDownload } from "@/hooks/use-paper-download";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { createPredictedPaperCheckout } from "@/lib/checkout.functions";
 import {
@@ -28,7 +29,7 @@ import { getGuestId } from "@/lib/guest-id";
 import { triggerDownload, withTimeout } from "@/lib/download";
 import { SamplePaperViewer } from "@/components/revizo/SamplePaperViewer";
 import {
-  getMyOwnedPapers, getPredictedPaperDownloadUrl, getAdminPaperDownloadUrl,
+  getMyOwnedPapers, getAdminPaperDownloadUrl,
   type OwnedPapers,
 } from "@/lib/predicted-paper.functions";
 
@@ -90,7 +91,7 @@ function ProductPage() {
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const navigate = useNavigate();
   const fetchOwned = useServerFn(getMyOwnedPapers);
-  const getUrl = useServerFn(getPredictedPaperDownloadUrl);
+  const { download: downloadPaper } = usePaperDownload();
   const getAdminUrl = useServerFn(getAdminPaperDownloadUrl);
   const startCheckout = useServerFn(createPredictedPaperCheckout);
   const startGuestCheckout = useServerFn(createGuestPredictedPaperCheckout);
@@ -126,9 +127,12 @@ function ProductPage() {
         action: "predicted download", getToken,
         isLoaded: isLoaded === true, isSignedIn: isSignedIn === true,
       });
+      if (ownership === "individual") {
+        await downloadPaper(owned!.ownedProductKeys[productKey]);
+        return;
+      }
       let res: { url: string } | null = null;
       if (ownership === "admin") res = await withTimeout(getAdminUrl({ data: { productKey } }));
-      else if (ownership === "individual") res = await withTimeout(getUrl({ data: { purchaseId: owned!.ownedProductKeys[productKey] } }));
       else if (ownership === "bundle" && owned?.bundlePurchaseId) {
         // Bundle downloads go through the bundle route (per-item), so send them there.
         navigate({ to: "/dashboard" });

@@ -667,6 +667,54 @@ export type Database = {
         }
         Relationships: []
       }
+      paper_jobs: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          draft: Json
+          error: string | null
+          id: string
+          library_key: string
+          pdf_path: string | null
+          spec: Json
+          stage: number
+          status: string
+          total_stages: number
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          draft?: Json
+          error?: string | null
+          id?: string
+          library_key: string
+          pdf_path?: string | null
+          spec?: Json
+          stage?: number
+          status?: string
+          total_stages?: number
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          draft?: Json
+          error?: string | null
+          id?: string
+          library_key?: string
+          pdf_path?: string | null
+          spec?: Json
+          stage?: number
+          status?: string
+          total_stages?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       past_papers: {
         Row: {
           created_at: string

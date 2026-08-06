@@ -30,10 +30,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
+import { triggerDownload } from "@/lib/download";
+import { usePaperDownload } from "@/hooks/use-paper-download";
 import { toast } from "sonner";
 import { SamplePaperViewer } from "@/components/revizo/SamplePaperViewer";
 import {
-  getMyOwnedPapers, getPredictedPaperDownloadUrl, getAdminPaperDownloadUrl,
+  getMyOwnedPapers, getAdminPaperDownloadUrl,
   type OwnedPapers,
 } from "@/lib/predicted-paper.functions";
 
@@ -664,8 +666,9 @@ function DownloadInlineButton({
 }: { productKey: string; purchaseId: string | null; isAdmin: boolean }) {
   const [loading, setLoading] = useState(false);
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
-  const getUrl = useServerFn(getPredictedPaperDownloadUrl);
   const getAdminUrl = useServerFn(getAdminPaperDownloadUrl);
+  const { download, isBusy } = usePaperDownload();
+  const busy = loading || (purchaseId ? isBusy(purchaseId) : false);
 
   const onClick = async () => {
     try {
@@ -674,13 +677,13 @@ function DownloadInlineButton({
         action: "predicted download",
         getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true,
       });
-      const res = isAdmin
-        ? await getAdminUrl({ data: { productKey } })
-        : purchaseId
-          ? await getUrl({ data: { purchaseId } })
-          : null;
-      if (!res) throw new Error("No download available");
-      window.open(res.url, "_blank", "noopener");
+      if (isAdmin && !purchaseId) {
+        const res = await getAdminUrl({ data: { productKey } });
+        triggerDownload(res.url);
+        return;
+      }
+      if (!purchaseId) throw new Error("No download available");
+      await download(purchaseId);
     } catch (e) {
       logProtectedActionError("predicted download", e);
       toast.error((e as Error).message || "Could not generate download link");
@@ -690,9 +693,9 @@ function DownloadInlineButton({
   };
 
   return (
-    <Button onClick={onClick} disabled={loading} size="sm" className="flex-1 bg-brand-gradient border-0 glow-blue">
-      {loading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
-      Download
+    <Button onClick={onClick} disabled={busy} size="sm" className="flex-1 bg-brand-gradient border-0 glow-blue">
+      {busy ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
+      {busy ? "Preparing…" : "Download"}
     </Button>
   );
 }

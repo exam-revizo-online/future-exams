@@ -3,29 +3,63 @@ import type { RevizoSection } from "./pdf-render.server";
 
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
-async function callAI(system: string, user: string): Promise<string> {
+/**
+ * Single AI call with a hard wall-clock timeout.
+ *
+ * Without an AbortController a slow model response used to hang the whole
+ * server function past the edge request budget, so the browser saw no JSON, no
+ * error and a spinner that never stopped. Every call is now bounded and every
+ * failure produces a readable message we can surface to the user.
+ */
+async function callAI(system: string, user: string, opts?: { timeoutMs?: number; maxTokens?: number }): Promise<string> {
   const apiKey = process.env.LOVABLE_API_KEY;
-  if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
-  const res = await fetch(GATEWAY_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-flash",
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    }),
-  });
+  if (!apiKey) throw new Error("Paper generator is not configured (missing AI key).");
+  const timeoutMs = opts?.timeoutMs ?? 60_000;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const started = Date.now();
+  let res: Response;
+  try {
+    res = await fetch(GATEWAY_URL, {
+      method: "POST",
+      signal: controller.signal,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash",
+        max_tokens: opts?.maxTokens ?? 6000,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      }),
+    });
+  } catch (e) {
+    const aborted = (e as Error)?.name === "AbortError";
+    console.error("[ai-paper] request_failed", { aborted, ms: Date.now() - started, message: (e as Error)?.message });
+    throw new Error(
+      aborted
+        ? "The paper writer took too long on this step. Tap download again to carry on where it left off."
+        : `Could not reach the paper writer: ${(e as Error)?.message ?? "network error"}`,
+    );
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok) {
     const t = await res.text().catch(() => "");
-    throw new Error(`AI generation failed (${res.status}): ${t.slice(0, 200)}`);
+    console.error("[ai-paper] gateway_error", res.status, t.slice(0, 300));
+    if (res.status === 429) throw new Error("The paper writer is busy right now. Try again in a minute.");
+    if (res.status === 402) throw new Error("Paper generation is temporarily unavailable. Our team has been notified.");
+    throw new Error(`Paper generation failed (${res.status}).`);
   }
   const j: any = await res.json();
   const text = j?.choices?.[0]?.message?.content;
-  if (!text || typeof text !== "string") throw new Error("AI returned empty content");
+  if (!text || typeof text !== "string") {
+    console.error("[ai-paper] empty_content", JSON.stringify(j).slice(0, 300));
+    throw new Error("The paper writer returned nothing. Tap download again to retry.");
+  }
   return text;
 }
+
 
 /**
  * Parse markdown-like delimited sections out of the model output, e.g.
@@ -499,5 +533,182 @@ The main content of the resource, comprehensive, structured with clear headings 
   if (parsed.MAIN) out.push({ kind: "free_text", title: opts.paperLabel, body: parsed.MAIN });
   if (parsed["GRADE BOOSTER"]) out.push({ kind: "grade_booster", body: parsed["GRADE BOOSTER"] });
   if (out.length === 0) out.push({ kind: "free_text", title: opts.paperLabel, body: raw });
+  return out;
+}
+
+/* ==================================================================
+   Staged generation.
+
+   A full paper (questions + mark scheme + study sections) is far too
+   much output for one model call: it routinely ran past the edge
+   request budget, so the browser got no response at all. Generation is
+   now split into short, independently retryable steps that each finish
+   well inside the request budget.
+   ================================================================== */
+
+export type PaperDraft = {
+  instructions?: string;
+  formulae?: string;
+  questions?: string;
+  markscheme?: string;
+  common_mistakes?: string;
+  grade_booster?: string;
+  most_likely_topics?: string;
+  if_wrong_revise?: string;
+  main?: string;
+  topic_checklist?: string;
+  model_answers?: string;
+};
+
+export type PaperStageOpts = {
+  paperLabel: string;
+  subject: string;
+  examBoardStyle: string;
+  tier?: string;
+  totalMarks?: number;
+  timeAllowed?: string;
+  notes?: string;
+};
+
+/** Step 1: instructions, formulae and the question paper itself. */
+export async function generateQuestionsStage(opts: PaperStageOpts): Promise<PaperDraft> {
+  const brief = subjectBrief(opts.subject);
+  const raw = await callAI(
+    SYSTEM_PROMPT_PAPER,
+    `Write the QUESTION PAPER part of a premium Revizo Practice Paper for: ${opts.paperLabel}.
+Subject: ${opts.subject}. Style: ${opts.examBoardStyle}-style.${opts.tier ? ` Tier: ${opts.tier}.` : ""}${opts.timeAllowed ? ` Time: ${opts.timeAllowed}.` : ""}
+Context: ${opts.notes ?? "Standard higher-tier exam."}
+
+SUBJECT-SPECIFIC BRIEF (MUST FOLLOW EXACTLY):
+${brief}
+
+Produce exactly these three sections, in this order, nothing else:
+
+=== INSTRUCTIONS ===
+4-6 short bullet lines using "- " prefix (materials, answer all questions, show working, time available, "The total mark for this paper is 80.", calculator policy).
+
+=== FORMULAE ===
+6-12 lines of formulae or key facts, one per line. If the subject genuinely needs none, write exactly: "Not required for this paper."
+
+=== QUESTIONS ===
+Follow the SUBJECT-SPECIFIC BRIEF for count, marks, task types and layout.
+- Every question and sub-part ends with its allocation as [X marks] on the same line.
+- Blank line between every question and every sub-part.
+- Use [FIGURE: ...] where a real paper would print a diagram, graph, map or apparatus.
+- Use [TABLE] blocks for data tables.
+- Use [WORKSPACE h=NN] after each part needing working: 40 (1-2 marks), 80 (3-4), 140 (5-6), 220 (7-9), 340+ (extended writing).
+- Use [NEWPAGE] between long questions or before full-page diagrams.`,
+    { maxTokens: 6000 },
+  );
+  const parsed = splitSections(raw);
+  return {
+    instructions: parsed.INSTRUCTIONS,
+    formulae: parsed.FORMULAE,
+    questions: parsed.QUESTIONS || raw,
+  };
+}
+
+/** Step 2: the mark scheme, written against the questions produced in step 1. */
+export async function generateMarkSchemeStage(opts: PaperStageOpts & { questions: string }): Promise<PaperDraft> {
+  const raw = await callAI(
+    SYSTEM_PROMPT_PAPER,
+    `Write the MARK SCHEME for the Revizo Practice Paper below (${opts.paperLabel}, ${opts.examBoardStyle}-style).
+
+Rules:
+- Numbering MUST mirror the questions one-for-one (Question 1, a), b), (i)...).
+- Every part shows the accepted answer and its allocation as [X marks], plus M1/A1/B1 style breakdown and accepted alternatives.
+- Level-based grids (Level 1/2/3) with indicative content for essay-style questions.
+- No commentary outside the section. Plain ASCII only.
+
+Output only:
+=== MARK SCHEME ===
+[NEWPAGE]
+<the mark scheme>
+
+QUESTIONS:
+${opts.questions.slice(0, 18000)}`,
+    { maxTokens: 6000 },
+  );
+  const parsed = splitSections(raw);
+  const markscheme = parsed["MARK SCHEME"] || raw;
+  let questions = backfillMarks(opts.questions, markscheme);
+  if (missingMarkRatio(questions) > 0.15) {
+    try {
+      const repaired = await callAI(
+        SYSTEM_PROMPT_PAPER,
+        `The QUESTIONS below are missing mark allocations on some parts. Return the SAME questions, unchanged in wording, order, figures, tables and workspace markers, but with every question and sub-part ending in [X marks] on its own question line. Output only:
+=== QUESTIONS ===
+<corrected questions>
+
+${questions}`,
+        { maxTokens: 6000 },
+      );
+      const fixed = splitSections(repaired).QUESTIONS;
+      if (fixed && missingMarkRatio(fixed) < missingMarkRatio(questions)) {
+        questions = backfillMarks(fixed, markscheme);
+      }
+    } catch (e) {
+      console.warn("[ai-paper] mark_repair_skipped", (e as Error)?.message);
+    }
+  }
+  return { markscheme, questions };
+}
+
+/** Step 3: the Revizo study sections that follow the mark scheme. */
+export async function generateStudyStage(opts: PaperStageOpts & { questions: string }): Promise<PaperDraft> {
+  const raw = await callAI(
+    SYSTEM_PROMPT_PAPER,
+    `Write the Revizo study sections that follow the mark scheme for: ${opts.paperLabel} (${opts.subject}).
+
+Base them on these questions:
+${opts.questions.slice(0, 9000)}
+
+Output exactly these sections, nothing else:
+
+=== COMMON MISTAKES ===
+[NEWPAGE]
+6-10 bullet lines ("- ") naming specific exam mistakes in this subject and how to avoid them.
+
+=== GRADE BOOSTER ===
+[NEWPAGE]
+6-10 bullet lines of grade-9 / A* technique tips specific to this subject.
+
+=== MOST LIKELY TOPICS ===
+[NEWPAGE]
+A short paragraph plus 5-8 bullet lines naming the topics most likely to appear this year and why.
+
+=== IF WRONG REVISE ===
+[NEWPAGE]
+One bullet line per major topic: "- If you got Q2 wrong, revise: <topic>, try Corbett Maths / Save My Exams / BBC Bitesize equivalent."`,
+    { maxTokens: 4000 },
+  );
+  const parsed = splitSections(raw);
+  return {
+    common_mistakes: parsed["COMMON MISTAKES"],
+    grade_booster: parsed["GRADE BOOSTER"],
+    most_likely_topics: parsed["MOST LIKELY TOPICS"],
+    if_wrong_revise: parsed["IF WRONG REVISE"],
+  };
+}
+
+/** Turn an accumulated draft into renderer sections, skipping empty parts. */
+export function draftToSections(draft: PaperDraft, freeTextTitle?: string): RevizoSection[] {
+  const out: RevizoSection[] = [];
+  const push = (kind: RevizoSection["kind"], body?: string) => {
+    if (body && body.trim().length > 0) out.push({ kind, body } as RevizoSection);
+  };
+  push("instructions", draft.instructions);
+  if (draft.formulae && !/^not required/i.test(draft.formulae.trim())) push("formulae", draft.formulae);
+  push("questions", draft.questions);
+  push("topic_checklist", draft.topic_checklist);
+  push("model_answers", draft.model_answers);
+  if (draft.main && draft.main.trim()) {
+    out.push({ kind: "free_text", title: freeTextTitle ?? "Revizo Resource", body: draft.main });
+  }
+  push("markscheme", draft.markscheme);
+  push("common_mistakes", draft.common_mistakes);
+  push("grade_booster", draft.grade_booster);
+  push("most_likely_topics", draft.most_likely_topics);
+  push("if_wrong_revise", draft.if_wrong_revise);
   return out;
 }
