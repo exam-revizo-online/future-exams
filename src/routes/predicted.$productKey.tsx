@@ -19,6 +19,7 @@ import {
 import { predictedPapers, gcseStorefront } from "@/lib/exam-data";
 import { coverUrlForSubject } from "@/lib/paper-cover-urls";
 import { useAuth } from "@/hooks/use-auth";
+import { usePaperDownload } from "@/hooks/use-paper-download";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { createPredictedPaperCheckout } from "@/lib/checkout.functions";
 import {
@@ -28,7 +29,7 @@ import { getGuestId } from "@/lib/guest-id";
 import { triggerDownload, withTimeout } from "@/lib/download";
 import { SamplePaperViewer } from "@/components/revizo/SamplePaperViewer";
 import {
-  getMyOwnedPapers, getPredictedPaperDownloadUrl, getAdminPaperDownloadUrl,
+  getMyOwnedPapers, getAdminPaperDownloadUrl,
   type OwnedPapers,
 } from "@/lib/predicted-paper.functions";
 
@@ -90,7 +91,7 @@ function ProductPage() {
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const navigate = useNavigate();
   const fetchOwned = useServerFn(getMyOwnedPapers);
-  const getUrl = useServerFn(getPredictedPaperDownloadUrl);
+  const { download: downloadPaper } = usePaperDownload();
   const getAdminUrl = useServerFn(getAdminPaperDownloadUrl);
   const startCheckout = useServerFn(createPredictedPaperCheckout);
   const startGuestCheckout = useServerFn(createGuestPredictedPaperCheckout);
