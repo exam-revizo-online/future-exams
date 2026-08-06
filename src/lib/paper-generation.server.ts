@@ -11,6 +11,7 @@
  * buyer of the same paper gets an instant download.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { Json } from "@/integrations/supabase/types";
 import type { PaperDraft, PaperStageOpts } from "@/lib/ai-paper.server";
 
 const BUCKET = "predicted-papers";
@@ -119,7 +120,7 @@ export async function ensurePaperJob(spec: PaperSpec): Promise<JobView> {
     .from("paper_jobs")
     .insert({
       library_key: spec.libraryKey,
-      spec: spec as unknown as Record<string, unknown>,
+      spec: spec as unknown as Json,
       total_stages: TOTAL_STAGES,
       status: "queued",
       stage: 0,
@@ -196,7 +197,7 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
       .from("paper_jobs")
       .update({
         stage,
-        draft: nextDraft as unknown as Record<string, unknown>,
+        draft: nextDraft as unknown as Json,
         pdf_path: pdfPath,
         status: completed ? "completed" : "queued",
         error: null,
