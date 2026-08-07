@@ -214,9 +214,10 @@ function BundleCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void })
             </Button>
           ) : (
             <Button size="sm" onClick={onBuy} className="w-full bg-brand-gradient border-0 text-[11px] md:text-sm">
-              <ShoppingCart className="h-3.5 w-3.5 mr-1.5" /> Buy now
+              <ShoppingCart className="h-3.5 w-3.5 mr-1.5" /> {isAdmin ? "Unlock free" : "Buy now"}
             </Button>
           )}
+
           <Button asChild size="sm" variant="ghost" className="w-full text-[11px] md:text-xs text-muted-foreground">
             <Link to="/bundles/$slug" params={{ slug: bundle.slug }}>View details</Link>
           </Button>
