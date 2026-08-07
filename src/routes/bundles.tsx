@@ -58,6 +58,23 @@ function BundlesPage() {
   const ultimate = bundles.find((b) => b.slug === ULTIMATE_BUNDLE_SLUG) ?? null;
   const others = bundles.filter((b) => b.slug !== ULTIMATE_BUNDLE_SLUG);
   const [buying, setBuying] = useState<BundleRow | null>(null);
+  const { isAdmin } = useAdminStatus();
+  const claimFree = useServerFn(claimBundleFree);
+  const navigate = useNavigate();
+
+  // Admins get complimentary access to every bundle: skip checkout entirely.
+  const handleBuy = async (bundle: BundleRow) => {
+    if (!isAdmin) { setBuying(bundle); return; }
+    try {
+      const res = await claimFree({ data: { slug: bundle.slug } });
+      if ("error" in res && res.error) { toast.error(res.error); return; }
+      toast.success(`${bundle.title} unlocked, admin access.`);
+      navigate({ to: "/dashboard" });
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
