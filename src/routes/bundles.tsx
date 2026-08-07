@@ -117,7 +117,7 @@ function SaleBadge({ bundle }: { bundle: BundleRow }) {
   );
 }
 
-function UltimateCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void }) {
+function UltimateCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: () => void; isAdmin: boolean }) {
   const cover = getBundleCover(bundle.slug);
   return (
     <article className="mt-10 relative overflow-hidden rounded-[2rem] border border-primary/30 bg-gradient-to-br from-card via-background to-card shadow-[0_30px_80px_-30px_rgba(59,130,246,0.4)]">
