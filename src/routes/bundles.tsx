@@ -174,7 +174,7 @@ function UltimateCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: ()
   );
 }
 
-function BundleCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void }) {
+function BundleCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: () => void; isAdmin: boolean }) {
   const cover = getBundleCover(bundle.slug);
   return (
     <article className="group glass rounded-2xl md:rounded-3xl overflow-hidden border border-border/60 flex flex-col">
