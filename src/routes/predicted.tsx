@@ -257,7 +257,7 @@ function PredictedPage() {
                   <a href="#gcse-practice-papers"><ShoppingCart className="h-4 w-4 mr-2" /> Shop GCSE Practice Papers</a>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="glass border-border/60">
-                  <Link to="/bundles"><Package className="h-4 w-4 mr-2" /> Get the Full Pack, £19.99</Link>
+                  <Link to="/bundles"><Package className="h-4 w-4 mr-2" /> Shop GCSE Bundle Papers</Link>
                 </Button>
               </div>
               <div className="mt-6 flex flex-wrap gap-4 text-xs text-muted-foreground">

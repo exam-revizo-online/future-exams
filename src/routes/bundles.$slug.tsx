@@ -9,7 +9,8 @@ import { Footer } from "@/components/revizo/Footer";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { getBundleBySlug, listBundleItems, createBundleCheckout } from "@/lib/bundles.functions";
+import { getBundleBySlug, listBundleItems, createBundleCheckout, claimBundleFree } from "@/lib/bundles.functions";
+import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { getBundleCover, formatPence, daysUntil } from "@/lib/bundle-covers";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -100,12 +101,28 @@ function BundleDetailPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const buy = useServerFn(createBundleCheckout);
+  const claimFree = useServerFn(claimBundleFree);
+  const { isAdmin } = useAdminStatus();
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
 
   if (!bundle) return null;
 
   const onBuy = async () => {
+    // Admins get complimentary access to every bundle: no checkout, no charge.
+    if (isAdmin) {
+      setLoading(true);
+      try {
+        const res = await claimFree({ data: { slug: bundle.slug } });
+        if ("error" in res && res.error) { toast.error(res.error); setLoading(false); return; }
+        toast.success(`${bundle.title} unlocked, admin access.`);
+        navigate({ to: "/dashboard" });
+      } catch (e) {
+        toast.error((e as Error).message);
+        setLoading(false);
+      }
+      return;
+    }
     if (!user) {
       toast.info("Please sign in to purchase a bundle.");
       navigate({ to: "/sign-in" });
@@ -170,11 +187,7 @@ function BundleDetailPage() {
               )}
               <h1 className="text-3xl md:text-4xl font-semibold mt-3 tracking-tight">{bundle.title}</h1>
               <p className="text-muted-foreground mt-3">{bundle.long_description}</p>
-              <p className="text-sm text-muted-foreground mt-3">
-                Premium Revizo practice papers designed to match the style, timing and topic coverage of your exam board,
-                with mark schemes, model answers and revision extras included. Includes diagrams, data questions, graphs
-                and exam-style visual prompts where appropriate.
-              </p>
+              <BundleDetailSummary bundle={bundle} items={items} />
             </div>
 
             <section className="glass rounded-3xl p-6 md:p-8">
@@ -267,7 +280,7 @@ function BundleDetailPage() {
               ) : null}
               <p className="text-xs text-muted-foreground mt-2">Instant PDF download · Linked to your Revizo account</p>
 
-              {!bundle.coming_soon && (
+              {!bundle.coming_soon && !isAdmin && (
               <div className="mt-5 flex items-start gap-2">
                 <Checkbox id="agree-bundle" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
                 <Label htmlFor="agree-bundle" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
@@ -288,7 +301,7 @@ function BundleDetailPage() {
               ) : (
                 <Button onClick={onBuy} disabled={loading} className="mt-5 w-full bg-brand-gradient border-0 hover:opacity-90 glow-blue">
                   {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-                  {loading ? "Opening checkout…" : "Buy Now"}
+                  {loading ? (isAdmin ? "Unlocking…" : "Opening checkout…") : isAdmin ? "Unlock free (admin)" : "Buy Now"}
                 </Button>
               )}
 
@@ -300,6 +313,65 @@ function BundleDetailPage() {
         </div>
       </main>
       <Footer />
+    </div>
+  );
+}
+
+/**
+ * Bundle-specific explainer: subjects covered, what you actually get, and how
+ * it's delivered, all derived from this bundle's own data (no generic filler).
+ */
+function BundleDetailSummary({
+  bundle,
+  items,
+}: {
+  bundle: { title: string; short_description: string; who_for: string };
+  items: Array<{ kind: string; subject: string | null; exam_board: string | null; coming_soon: boolean }>;
+}) {
+  const subjects = Array.from(new Set(items.map((i) => i.subject).filter(Boolean))) as string[];
+  const boards = Array.from(new Set(items.map((i) => i.exam_board).filter(Boolean))) as string[];
+  const papers = items.filter((i) => i.kind === "paper").length;
+  const markSchemes = items.filter((i) => i.kind === "mark_scheme").length;
+  const extras = items.filter((i) => !["paper", "mark_scheme"].includes(i.kind)).length;
+  const upcoming = items.filter((i) => i.coming_soon).length;
+
+  const stats = [
+    papers ? `${papers} practice paper${papers === 1 ? "" : "s"}` : null,
+    markSchemes ? `${markSchemes} separate mark scheme${markSchemes === 1 ? "" : "s"}` : null,
+    extras ? `${extras} revision extra${extras === 1 ? "" : "s"}` : null,
+    subjects.length ? `${subjects.length} subject${subjects.length === 1 ? "" : "s"}` : null,
+  ].filter(Boolean) as string[];
+
+  return (
+    <div className="mt-5 space-y-4">
+      <p className="text-sm text-muted-foreground">{bundle.short_description}</p>
+
+      {stats.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {stats.map((s) => (
+            <span key={s} className="rounded-full border border-border/60 bg-background/60 px-3 py-1 text-[11px] font-semibold">
+              {s}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {subjects.length > 0 && (
+        <p className="text-sm text-muted-foreground">
+          <strong className="text-foreground">Subjects in {bundle.title}:</strong> {subjects.join(", ")}.
+          {boards.length > 0 && ` Written in ${boards.join(", ")} style.`}
+        </p>
+      )}
+
+      <p className="text-sm text-muted-foreground">
+        <strong className="text-foreground">Best for:</strong> {bundle.who_for}
+      </p>
+
+      <p className="text-sm text-muted-foreground">
+        Every paper is timed like the real thing, with its own mark scheme so you can grade yourself honestly.
+        Downloads appear in your dashboard the moment you unlock the bundle, on any device, with lifetime access.
+        {upcoming > 0 && ` ${upcoming} item${upcoming === 1 ? " is" : "s are"} still in production and will be added to this bundle free of charge.`}
+      </p>
     </div>
   );
 }

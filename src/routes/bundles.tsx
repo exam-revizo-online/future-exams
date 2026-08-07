@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { listBundles, createBundleCheckout, type BundleRow } from "@/lib/bundles.functions";
+import { listBundles, createBundleCheckout, claimBundleFree, type BundleRow } from "@/lib/bundles.functions";
+import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { useAuth } from "@/hooks/use-auth";
 import { getBundleCover, ultimateBundleCover, ULTIMATE_BUNDLE_SLUG, formatPence, daysUntil } from "@/lib/bundle-covers";
 
@@ -58,6 +59,23 @@ function BundlesPage() {
   const ultimate = bundles.find((b) => b.slug === ULTIMATE_BUNDLE_SLUG) ?? null;
   const others = bundles.filter((b) => b.slug !== ULTIMATE_BUNDLE_SLUG);
   const [buying, setBuying] = useState<BundleRow | null>(null);
+  const { isAdmin } = useAdminStatus();
+  const claimFree = useServerFn(claimBundleFree);
+  const navigate = useNavigate();
+
+  // Admins get complimentary access to every bundle: skip checkout entirely.
+  const handleBuy = async (bundle: BundleRow) => {
+    if (!isAdmin) { setBuying(bundle); return; }
+    try {
+      const res = await claimFree({ data: { slug: bundle.slug } });
+      if ("error" in res && res.error) { toast.error(res.error); return; }
+      toast.success(`${bundle.title} unlocked, admin access.`);
+      navigate({ to: "/dashboard" });
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -77,7 +95,7 @@ function BundlesPage() {
           </p>
         </section>
 
-        {ultimate && <UltimateCard bundle={ultimate} onBuy={() => setBuying(ultimate)} />}
+        {ultimate && <UltimateCard bundle={ultimate} isAdmin={isAdmin} onBuy={() => handleBuy(ultimate)} />}
 
         <section className="mt-16">
           <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Subject bundles</h2>
@@ -85,7 +103,7 @@ function BundlesPage() {
 
           <div className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
             {others.map((b) => (
-              <BundleCard key={b.id} bundle={b} onBuy={() => setBuying(b)} />
+              <BundleCard key={b.id} bundle={b} isAdmin={isAdmin} onBuy={() => handleBuy(b)} />
             ))}
           </div>
         </section>
@@ -117,7 +135,7 @@ function SaleBadge({ bundle }: { bundle: BundleRow }) {
   );
 }
 
-function UltimateCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void }) {
+function UltimateCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: () => void; isAdmin: boolean }) {
   const cover = getBundleCover(bundle.slug);
   return (
     <article className="mt-10 relative overflow-hidden rounded-[2rem] border border-primary/30 bg-gradient-to-br from-card via-background to-card shadow-[0_30px_80px_-30px_rgba(59,130,246,0.4)]">
@@ -163,19 +181,18 @@ function UltimateCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void 
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button size="lg" onClick={onBuy} className="bg-brand-gradient border-0 glow-blue">
-              <ShoppingCart className="h-4 w-4 mr-2" /> Buy the Ultimate Bundle, {formatPence(bundle.price_pence)}
-            </Button>
-            <Button asChild size="lg" variant="outline" className="glass border-border/60">
-              <Link to="/bundles/$slug" params={{ slug: bundle.slug }}>See what's included</Link>
+              <ShoppingCart className="h-4 w-4 mr-2" />
+              {isAdmin ? "Unlock free (admin)" : `Buy the Ultimate Bundle, ${formatPence(bundle.price_pence)}`}
             </Button>
           </div>
+
         </div>
       </div>
     </article>
   );
 }
 
-function BundleCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void }) {
+function BundleCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: () => void; isAdmin: boolean }) {
   const cover = getBundleCover(bundle.slug);
   return (
     <article className="group glass rounded-2xl md:rounded-3xl overflow-hidden border border-border/60 flex flex-col">
@@ -215,9 +232,10 @@ function BundleCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void })
             </Button>
           ) : (
             <Button size="sm" onClick={onBuy} className="w-full bg-brand-gradient border-0 text-[11px] md:text-sm">
-              <ShoppingCart className="h-3.5 w-3.5 mr-1.5" /> Buy now
+              <ShoppingCart className="h-3.5 w-3.5 mr-1.5" /> {isAdmin ? "Unlock free" : "Buy now"}
             </Button>
           )}
+
           <Button asChild size="sm" variant="ghost" className="w-full text-[11px] md:text-xs text-muted-foreground">
             <Link to="/bundles/$slug" params={{ slug: bundle.slug }}>View details</Link>
           </Button>

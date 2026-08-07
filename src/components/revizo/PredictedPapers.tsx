@@ -84,7 +84,7 @@ export function PredictedPapers() {
               >
                 <span className="flex min-h-11 flex-nowrap items-center gap-2">
                   <Package className="h-4 w-4 shrink-0" />
-                  <span className="min-w-0">Full Pack, £19.99 · save over 60%</span>
+                  <span className="min-w-0">Shop GCSE Bundle Papers</span>
                 </span>
               </Link>
             </div>

@@ -30,6 +30,7 @@ const PROTECTED_PATHS = new Set(["/dashboard","/revision-tracker","/exam-progres
 const NavLink = ({ to, ...rest }: any) => (PROTECTED_PATHS.has(to) ? <ProtectedLink to={to} {...rest} /> : <Link to={to} {...rest} />);
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { ResultsDayCountdown, ResultsDayCompact } from "./ResultsDayCountdown";
+import { UltimateBundlePromoBar } from "./UltimateBundlePromoBar";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -366,6 +367,7 @@ export function Navbar() {
           : "border-transparent shadow-[0_0_28px_-14px_oklch(0.65_0.22_255/0.18)]"
       }`}
     >
+      <UltimateBundlePromoBar />
       <nav
         className={`mx-auto flex w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8 transition-[height] duration-300 motion-reduce:transition-none h-14 ${
           scrolled ? "md:h-14" : "md:h-16"
