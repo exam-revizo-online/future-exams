@@ -163,12 +163,11 @@ function UltimateCard({ bundle, onBuy }: { bundle: BundleRow; onBuy: () => void 
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button size="lg" onClick={onBuy} className="bg-brand-gradient border-0 glow-blue">
-              <ShoppingCart className="h-4 w-4 mr-2" /> Buy the Ultimate Bundle, {formatPence(bundle.price_pence)}
-            </Button>
-            <Button asChild size="lg" variant="outline" className="glass border-border/60">
-              <Link to="/bundles/$slug" params={{ slug: bundle.slug }}>See what's included</Link>
+              <ShoppingCart className="h-4 w-4 mr-2" />
+              {isAdmin ? "Unlock free (admin)" : `Buy the Ultimate Bundle, ${formatPence(bundle.price_pence)}`}
             </Button>
           </div>
+
         </div>
       </div>
     </article>
