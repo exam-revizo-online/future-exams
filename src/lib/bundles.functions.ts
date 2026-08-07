@@ -99,6 +99,53 @@ function getSiteOrigin(referer: string | null) {
   return process.env.SITE_URL || process.env.VITE_SITE_URL || `https://${ROOT_DOMAIN}`;
 }
 
+/**
+ * Admin complimentary access: grants a paid purchase row for a bundle without
+ * charging. `assertAdmin` re-checks the role server-side, so this can never be
+ * triggered by a normal signed-in user.
+ */
+export const claimBundleFree = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => checkoutSchema.parse(i))
+  .handler(async ({ data, context }) => {
+    const { assertAdmin } = await import("@/lib/admin/guard.server");
+    await assertAdmin(context.userId as string);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: bundle, error: bErr } = await supabaseAdmin
+      .from("bundles")
+      .select("id, slug, title")
+      .eq("slug", data.slug)
+      .maybeSingle();
+    if (bErr) return { error: bErr.message };
+    if (!bundle) return { error: "Bundle not found." };
+
+    const { data: existing } = await supabaseAdmin
+      .from("purchases")
+      .select("id")
+      .eq("user_id", context.userId)
+      .eq("bundle_id", bundle.id)
+      .eq("status", "paid")
+      .maybeSingle();
+    if (existing) return { ok: true, purchaseId: existing.id, alreadyOwned: true };
+
+    const { data: purchase, error: pErr } = await supabaseAdmin
+      .from("purchases")
+      .insert({
+        user_id: context.userId,
+        bundle_id: bundle.id,
+        amount_pence: 0,
+        status: "paid",
+        paper_label: bundle.title,
+        notes: `bundle:${bundle.slug} admin-complimentary`,
+      })
+      .select("id")
+      .single();
+    if (pErr || !purchase) return { error: pErr?.message ?? "Could not unlock bundle" };
+    return { ok: true, purchaseId: purchase.id, alreadyOwned: false };
+  });
+
+
 export const createBundleCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => checkoutSchema.parse(i))
