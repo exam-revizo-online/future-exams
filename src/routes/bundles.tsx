@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { listBundles, createBundleCheckout, type BundleRow } from "@/lib/bundles.functions";
+import { listBundles, createBundleCheckout, claimBundleFree, type BundleRow } from "@/lib/bundles.functions";
+import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { useAuth } from "@/hooks/use-auth";
 import { getBundleCover, ultimateBundleCover, ULTIMATE_BUNDLE_SLUG, formatPence, daysUntil } from "@/lib/bundle-covers";
 
@@ -94,7 +95,7 @@ function BundlesPage() {
           </p>
         </section>
 
-        {ultimate && <UltimateCard bundle={ultimate} onBuy={() => setBuying(ultimate)} />}
+        {ultimate && <UltimateCard bundle={ultimate} isAdmin={isAdmin} onBuy={() => handleBuy(ultimate)} />}
 
         <section className="mt-16">
           <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Subject bundles</h2>
@@ -102,7 +103,7 @@ function BundlesPage() {
 
           <div className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
             {others.map((b) => (
-              <BundleCard key={b.id} bundle={b} onBuy={() => setBuying(b)} />
+              <BundleCard key={b.id} bundle={b} isAdmin={isAdmin} onBuy={() => handleBuy(b)} />
             ))}
           </div>
         </section>
