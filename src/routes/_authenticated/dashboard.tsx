@@ -730,7 +730,7 @@ function Dashboard() {
 
 function DownloadButton({ purchaseId }: { purchaseId: string }) {
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
-  const { download, isBusy } = usePaperDownload();
+  const { download, isBusy, share, canShare, canShareId } = usePaperDownload();
   const loading = isBusy(purchaseId);
   const onClick = async () => {
     try {
@@ -742,12 +742,20 @@ function DownloadButton({ purchaseId }: { purchaseId: string }) {
     }
   };
   return (
-    <Button size="sm" variant="outline" className="glass border-border/60 shrink-0" onClick={onClick} disabled={loading}>
-      {loading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
-      {loading ? "Preparing…" : "Download"}
-    </Button>
+    <div className="flex shrink-0 items-center gap-2">
+      <Button size="sm" variant="outline" className="glass border-border/60" onClick={onClick} disabled={loading}>
+        {loading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
+        {loading ? "Preparing…" : "Download"}
+      </Button>
+      {canShare && canShareId(purchaseId) && (
+        <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => void share(purchaseId)} aria-label="Share or save the paper to Files">
+          <Share2 className="h-3.5 w-3.5 mr-1.5" /> Share
+        </Button>
+      )}
+    </div>
   );
 }
+
 
 function kindLabel(kind: string) {
   switch (kind) {
