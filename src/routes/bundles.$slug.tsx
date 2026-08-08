@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate, notFound } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Loader2, ShieldCheck, Sparkles, Users, FileText, ArrowLeft, Clock, Lock } from "lucide-react";
+import { Check, Loader2, ShieldCheck, Sparkles, Users, FileText, ArrowLeft, Clock, Lock, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
