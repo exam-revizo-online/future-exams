@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { triggerDownload } from "@/lib/download";
+import { triggerDownload, sharePaper, canSharePaper } from "@/lib/download";
 import {
   startPaperDownload,
   advancePaperDownload,
@@ -9,6 +9,7 @@ import {
   advanceGuestPaperDownload,
   type DownloadStep,
 } from "@/lib/paper-jobs.functions";
+
 
 /**
  * Downloads a purchased paper, generating it in short stages if needed.
