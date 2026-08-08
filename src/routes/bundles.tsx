@@ -316,7 +316,9 @@ function BuyBundleDialog({ bundle, onClose }: { bundle: BundleRow | null; onClos
                 <span className="text-sm text-muted-foreground line-through">{formatPence(bundle.list_price_pence)}</span>
               )}
             </div>
+            <PeNotice slug={bundle.slug} />
             <div className="flex items-start gap-2">
+
               <Checkbox id="agree-bundle-buy" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
               <Label htmlFor="agree-bundle-buy" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
                 I understand that digital products are non-refundable once accessed or delivered, except where required by law.
