@@ -91,7 +91,7 @@ function ProductPage() {
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const navigate = useNavigate();
   const fetchOwned = useServerFn(getMyOwnedPapers);
-  const { download: downloadPaper } = usePaperDownload();
+  const { download: downloadPaper, share: sharePurchase, canShare, canShareId } = usePaperDownload();
   const getAdminUrl = useServerFn(getAdminPaperDownloadUrl);
   const startCheckout = useServerFn(createPredictedPaperCheckout);
   const startGuestCheckout = useServerFn(createGuestPredictedPaperCheckout);
