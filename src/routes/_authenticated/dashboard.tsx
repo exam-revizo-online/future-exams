@@ -6,7 +6,7 @@ import {
   Calendar, Download, GraduationCap,
   ListChecks, LogOut, Settings, Sparkles, Play,
   Lock, ShieldCheck, Loader2, MessageCircle, Timer, Ruler, Layers,
-  ArrowRight, CheckCircle2, Package, FileText, ChevronDown, ChevronUp, Flame, Target, AlertCircle,
+  ArrowRight, CheckCircle2, Package, FileText, ChevronDown, ChevronUp, Flame, Target, AlertCircle, Share2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
