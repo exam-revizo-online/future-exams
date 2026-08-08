@@ -37,7 +37,11 @@ async function ownedPurchase(purchaseId: string, opts: { userId?: string; guestI
 async function stepFor(purchase: { id: string; paper_label: string | null; notes: string | null; pdf_path: string | null }, advance: boolean): Promise<DownloadStep> {
   const gen = await import("@/lib/paper-generation.server");
   const label = purchase.paper_label ?? "Revizo Practice Paper";
+  // GCSE PE isn't written yet, so never attempt generation for it.
+  const { isPePaper, PE_UNAVAILABLE_MESSAGE } = await import("@/lib/pe-availability");
+  if (isPePaper(label) || isPePaper(purchase.notes)) throw new Error(PE_UNAVAILABLE_MESSAGE);
   const fileName = `${label.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "")}.pdf`;
+
 
   if (purchase.pdf_path?.startsWith("library/")) {
     return { ready: true, url: await gen.createSignedUrl(purchase.pdf_path, fileName) };
