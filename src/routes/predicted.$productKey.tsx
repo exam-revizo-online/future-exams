@@ -4,7 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import {
   ArrowLeft, CheckCircle2, Download, Eye, FileText, Loader2, Package,
-  ShieldCheck, ShoppingCart, Sparkles, X,
+  ShieldCheck, ShoppingCart, Sparkles, X, Share2,
+
 } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
