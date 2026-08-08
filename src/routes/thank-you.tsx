@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
-import { CheckCircle2, Download, Loader2, Mail, ShieldCheck, Sparkles, AlertTriangle } from "lucide-react";
+import { CheckCircle2, Download, Loader2, Mail, ShieldCheck, Sparkles, AlertTriangle, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
