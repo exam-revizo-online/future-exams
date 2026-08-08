@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ShieldCheck, ShoppingCart, Loader2, Sparkles, Clock, Lock } from "lucide-react";
+import { Check, ShieldCheck, ShoppingCart, Loader2, Sparkles, Clock, Lock, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
@@ -14,6 +14,19 @@ import { listBundles, createBundleCheckout, claimBundleFree, type BundleRow } fr
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { useAuth } from "@/hooks/use-auth";
 import { getBundleCover, ultimateBundleCover, ULTIMATE_BUNDLE_SLUG, formatPence, daysUntil } from "@/lib/bundle-covers";
+import { bundleIncludesPe, PE_PRE_PURCHASE_NOTICE } from "@/lib/pe-availability";
+
+/** Pre-purchase warning that the PE paper hasn't been released yet. */
+function PeNotice({ slug, className = "" }: { slug: string; className?: string }) {
+  if (!bundleIncludesPe(slug)) return null;
+  return (
+    <p className={`flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning ${className}`}>
+      <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+      <span>Please note: {PE_PRE_PURCHASE_NOTICE} It's added automatically at no extra cost once released.</span>
+    </p>
+  );
+}
+
 
 function getCheckoutEnvironment() {
   const t = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
@@ -179,7 +192,10 @@ function UltimateCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: ()
             ))}
           </ul>
 
+          <PeNotice slug={bundle.slug} className="mt-6 max-w-lg" />
+
           <div className="mt-8 flex flex-wrap gap-3">
+
             <Button size="lg" onClick={onBuy} className="bg-brand-gradient border-0 glow-blue">
               <ShoppingCart className="h-4 w-4 mr-2" />
               {isAdmin ? "Unlock free (admin)" : `Buy the Ultimate Bundle, ${formatPence(bundle.price_pence)}`}
@@ -300,7 +316,9 @@ function BuyBundleDialog({ bundle, onClose }: { bundle: BundleRow | null; onClos
                 <span className="text-sm text-muted-foreground line-through">{formatPence(bundle.list_price_pence)}</span>
               )}
             </div>
+            <PeNotice slug={bundle.slug} />
             <div className="flex items-start gap-2">
+
               <Checkbox id="agree-bundle-buy" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
               <Label htmlFor="agree-bundle-buy" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
                 I understand that digital products are non-refundable once accessed or delivered, except where required by law.

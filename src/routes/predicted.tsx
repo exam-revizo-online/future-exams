@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import {
   Lock, ShieldCheck, Sparkles, Loader2, UserPlus, Eye, ShoppingCart, X,
-  Clock, Package, Search, Download, CheckCircle2, Filter, Flame, TrendingUp,
+  Clock, Package, Search, Download, CheckCircle2, Filter, Flame, TrendingUp, Share2,
 } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
@@ -30,7 +30,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
-import { triggerDownload } from "@/lib/download";
+import { triggerDownload, sharePaper } from "@/lib/download";
+import { isPePaper, PE_UNAVAILABLE_MESSAGE } from "@/lib/pe-availability";
+
 import { usePaperDownload } from "@/hooks/use-paper-download";
 import { toast } from "sonner";
 import { SamplePaperViewer } from "@/components/revizo/SamplePaperViewer";
@@ -665,10 +667,19 @@ function DownloadInlineButton({
   productKey, purchaseId, isAdmin,
 }: { productKey: string; purchaseId: string | null; isAdmin: boolean }) {
   const [loading, setLoading] = useState(false);
+  const [adminShareUrl, setAdminShareUrl] = useState<string | null>(null);
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const getAdminUrl = useServerFn(getAdminPaperDownloadUrl);
-  const { download, isBusy } = usePaperDownload();
+  const { download, isBusy, share, canShare, canShareId } = usePaperDownload();
   const busy = loading || (purchaseId ? isBusy(purchaseId) : false);
+  const shareable = canShare && (adminShareUrl !== null || (purchaseId ? canShareId(purchaseId) : false));
+
+  // PE papers aren't written yet: never start a generation the user can't finish.
+  if (isPePaper(productKey)) {
+    return (
+      <span className="flex-1 text-xs text-warning self-center">{PE_UNAVAILABLE_MESSAGE}</span>
+    );
+  }
 
   const onClick = async () => {
     try {
@@ -679,6 +690,7 @@ function DownloadInlineButton({
       });
       if (isAdmin && !purchaseId) {
         const res = await getAdminUrl({ data: { productKey } });
+        setAdminShareUrl(res.url);
         triggerDownload(res.url);
         return;
       }
@@ -692,10 +704,28 @@ function DownloadInlineButton({
     }
   };
 
+  const onShare = async () => {
+    if (adminShareUrl) {
+      const result = await sharePaper(adminShareUrl);
+      if (result === "copied") toast.success("Link copied");
+      if (result === "unsupported") toast.error("Sharing isn't supported on this device");
+      return;
+    }
+    if (purchaseId) await share(purchaseId);
+  };
+
   return (
-    <Button onClick={onClick} disabled={busy} size="sm" className="flex-1 bg-brand-gradient border-0 glow-blue">
-      {busy ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
-      {busy ? "Preparing…" : "Download"}
-    </Button>
+    <>
+      <Button onClick={onClick} disabled={busy} size="sm" className="flex-1 bg-brand-gradient border-0 glow-blue">
+        {busy ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
+        {busy ? "Preparing…" : "Download"}
+      </Button>
+      {shareable && (
+        <Button onClick={onShare} size="sm" variant="outline" className="glass border-border/60" aria-label="Share or save the paper to Files">
+          <Share2 className="h-3.5 w-3.5" />
+        </Button>
+      )}
+    </>
   );
 }
+

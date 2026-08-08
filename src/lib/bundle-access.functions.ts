@@ -19,6 +19,7 @@ export type BundleUnlock = {
     kind: string;
     subject: string | null;
     examBoard: string | null;
+    comingSoon: boolean;
   }>;
 };
 
@@ -39,7 +40,7 @@ export const listMyBundleUnlocks = createServerFn({ method: "GET" })
       if (!p.bundles) continue;
       const { data: items } = await supabaseAdmin
         .from("bundle_items")
-        .select("slug, kind, title, subject, exam_board")
+        .select("slug, kind, title, subject, exam_board, coming_soon")
         .eq("bundle_id", p.bundle_id)
         .order("sort_order", { ascending: true });
       result.push({
@@ -52,11 +53,14 @@ export const listMyBundleUnlocks = createServerFn({ method: "GET" })
         items: (items ?? []).map((i: any) => ({
           itemSlug: i.slug, title: i.title, kind: i.kind,
           subject: i.subject, examBoard: i.exam_board,
+          comingSoon: i.coming_soon === true,
         })),
       });
     }
     return result;
   });
+
+
 
 export const getBundleItemDownloadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -96,6 +100,11 @@ export const getBundleItemDownloadUrl = createServerFn({ method: "POST" })
       .maybeSingle();
     if (iErr) throw new Error(iErr.message);
     if (!item) throw new Error("Item not found in this bundle");
+
+    // PE hasn't been written yet: never attempt generation, explain instead.
+    const { isPePaper, PE_UNAVAILABLE_MESSAGE } = await import("@/lib/pe-availability");
+    if (isPePaper(item.title) || isPePaper(item.subject)) throw new Error(PE_UNAVAILABLE_MESSAGE);
+
 
     // 3. Storage path includes the template version so old compressed PDFs are not reused.
     const storagePath = `bundles/${PDF_TEMPLATE_VERSION}/${data.purchaseId}/${data.itemSlug}.pdf`;

@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { triggerDownload } from "@/lib/download";
+import { triggerDownload, sharePaper, canSharePaper } from "@/lib/download";
 import {
   startPaperDownload,
   advancePaperDownload,
@@ -9,6 +9,7 @@ import {
   advanceGuestPaperDownload,
   type DownloadStep,
 } from "@/lib/paper-jobs.functions";
+
 
 /**
  * Downloads a purchased paper, generating it in short stages if needed.
@@ -24,7 +25,10 @@ export function usePaperDownload(opts?: { guestId?: string }) {
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ stage: number; totalStages: number; message: string } | null>(null);
+  // Last successful download, so a Share button can stay visible after the toast.
+  const [shareUrl, setShareUrl] = useState<{ purchaseId: string; url: string } | null>(null);
   const cancelled = useRef(false);
+
 
   const download = useCallback(
     async (purchaseId: string) => {
@@ -55,8 +59,25 @@ export function usePaperDownload(opts?: { guestId?: string }) {
           polls += 1;
         }
 
-        toast.success("Your paper is ready", { id: toastId, description: "The download should start now." });
+        const shareable = canSharePaper();
+        toast.success("Your paper is ready", {
+          id: toastId,
+          description: shareable
+            ? "The download has started. Tap Share to save it to Files or send it to another app."
+            : "The download should start now.",
+          duration: shareable ? 12000 : 6000,
+          ...(shareable
+            ? {
+                action: {
+                  label: "Share",
+                  onClick: () => { void sharePaper(step.url); },
+                },
+              }
+            : {}),
+        });
+        setShareUrl({ purchaseId, url: step.url });
         triggerDownload(step.url);
+
       } catch (e) {
         toast.error("Download problem", { id: toastId, description: (e as Error)?.message ?? "Please try again." });
       } finally {
@@ -71,5 +92,25 @@ export function usePaperDownload(opts?: { guestId?: string }) {
     cancelled.current = true;
   }, []);
 
-  return { download, busyId, isBusy: (id: string) => busyId === id, progress, cancel };
+  const share = useCallback(
+    async (purchaseId: string) => {
+      if (!shareUrl || shareUrl.purchaseId !== purchaseId) return;
+      const result = await sharePaper(shareUrl.url);
+      if (result === "copied") toast.success("Link copied", { description: "Paste it anywhere to open your paper." });
+      if (result === "unsupported") toast.error("Sharing isn't supported on this device");
+    },
+    [shareUrl],
+  );
+
+  return {
+    download,
+    busyId,
+    isBusy: (id: string) => busyId === id,
+    progress,
+    cancel,
+    share,
+    canShare: canSharePaper(),
+    canShareId: (id: string) => shareUrl?.purchaseId === id,
+  };
 }
+

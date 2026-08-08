@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate, notFound } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Loader2, ShieldCheck, Sparkles, Users, FileText, ArrowLeft, Clock, Lock } from "lucide-react";
+import { Check, Loader2, ShieldCheck, Sparkles, Users, FileText, ArrowLeft, Clock, Lock, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
@@ -13,6 +13,8 @@ import { getBundleBySlug, listBundleItems, createBundleCheckout, claimBundleFree
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { getBundleCover, formatPence, daysUntil } from "@/lib/bundle-covers";
 import { useAuth } from "@/hooks/use-auth";
+import { bundleIncludesPe, PE_PRE_PURCHASE_NOTICE, PE_UNAVAILABLE_MESSAGE, isPePaper } from "@/lib/pe-availability";
+
 
 function getCheckoutEnvironment() {
   const t = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
@@ -221,7 +223,11 @@ function BundleDetailPage() {
                             Coming soon
                           </span>
                         )}
+                        {isPePaper(item.title) || isPePaper(item.subject) ? (
+                          <span className="block text-xs text-warning">{PE_UNAVAILABLE_MESSAGE}</span>
+                        ) : null}
                         {item.subject && <span className="block text-xs text-muted-foreground">{item.subject}{item.exam_board ? ` · ${item.exam_board}-style` : ""}</span>}
+
                       </span>
                     </li>
                   ))}
@@ -279,6 +285,17 @@ function BundleDetailPage() {
                 </div>
               ) : null}
               <p className="text-xs text-muted-foreground mt-2">Instant PDF download · Linked to your Revizo account</p>
+
+              {bundleIncludesPe(bundle.slug) && (
+                <p className="mt-3 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                  <span>
+                    Please note: {PE_PRE_PURCHASE_NOTICE} Every other paper in this bundle is ready to download now, and PE
+                    is added automatically at no extra cost when it's released.
+                  </span>
+                </p>
+              )}
+
 
               {!bundle.coming_soon && !isAdmin && (
               <div className="mt-5 flex items-start gap-2">

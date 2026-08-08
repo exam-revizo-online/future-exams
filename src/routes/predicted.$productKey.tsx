@@ -4,7 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import {
   ArrowLeft, CheckCircle2, Download, Eye, FileText, Loader2, Package,
-  ShieldCheck, ShoppingCart, Sparkles, X,
+  ShieldCheck, ShoppingCart, Sparkles, X, Share2,
+
 } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
@@ -26,7 +27,7 @@ import {
   createGuestPredictedPaperCheckout, GUEST_PURCHASE_LIMIT,
 } from "@/lib/guest-checkout.functions";
 import { getGuestId } from "@/lib/guest-id";
-import { triggerDownload, withTimeout } from "@/lib/download";
+import { triggerDownload, withTimeout, sharePaper } from "@/lib/download";
 import { SamplePaperViewer } from "@/components/revizo/SamplePaperViewer";
 import {
   getMyOwnedPapers, getAdminPaperDownloadUrl,
@@ -91,7 +92,7 @@ function ProductPage() {
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
   const navigate = useNavigate();
   const fetchOwned = useServerFn(getMyOwnedPapers);
-  const { download: downloadPaper } = usePaperDownload();
+  const { download: downloadPaper, share: sharePurchase, canShare, canShareId } = usePaperDownload();
   const getAdminUrl = useServerFn(getAdminPaperDownloadUrl);
   const startCheckout = useServerFn(createPredictedPaperCheckout);
   const startGuestCheckout = useServerFn(createGuestPredictedPaperCheckout);
@@ -104,6 +105,9 @@ function ProductPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [dlLoading, setDlLoading] = useState(false);
+  // Direct (admin) download URL kept so the Share button can hand the PDF to the OS.
+  const [adminShareUrl, setAdminShareUrl] = useState<string | null>(null);
+
 
   useEffect(() => {
     if (authLoading || !user) return;
@@ -139,7 +143,9 @@ function ProductPage() {
         return;
       }
       if (!res) throw new Error("No download available");
+      setAdminShareUrl(res.url);
       triggerDownload(res.url);
+
     } catch (e) {
       logProtectedActionError("predicted download", e);
       toast.error((e as Error).message || "Download failed, tap to retry");
@@ -253,9 +259,23 @@ function ProductPage() {
                   <ShoppingCart className="h-4 w-4 mr-2" /> Buy for £{(price / 100).toFixed(2)}
                 </Button>
               )}
+              {canShare && (adminShareUrl || (ownership === "individual" && canShareId(owned?.ownedProductKeys[productKey] ?? ""))) && (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="glass border-border/60"
+                  onClick={() => {
+                    if (adminShareUrl) void sharePaper(adminShareUrl);
+                    else void sharePurchase(owned!.ownedProductKeys[productKey]);
+                  }}
+                >
+                  <Share2 className="h-4 w-4 mr-2" /> Share / Save to Files
+                </Button>
+              )}
               <Button onClick={() => setSamplePreview(true)} size="lg" variant="outline" className="glass border-border/60">
                 <Eye className="h-4 w-4 mr-2" /> View sample
               </Button>
+
             </div>
 
             <p className="mt-4 text-[11px] text-muted-foreground inline-flex items-center gap-1.5">
