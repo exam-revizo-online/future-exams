@@ -280,6 +280,17 @@ function BundleDetailPage() {
               ) : null}
               <p className="text-xs text-muted-foreground mt-2">Instant PDF download · Linked to your Revizo account</p>
 
+              {bundleIncludesPe(bundle.slug) && (
+                <p className="mt-3 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                  <span>
+                    Please note: {PE_PRE_PURCHASE_NOTICE} Every other paper in this bundle is ready to download now, and PE
+                    is added automatically at no extra cost when it's released.
+                  </span>
+                </p>
+              )}
+
+
               {!bundle.coming_soon && !isAdmin && (
               <div className="mt-5 flex items-start gap-2">
                 <Checkbox id="agree-bundle" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
