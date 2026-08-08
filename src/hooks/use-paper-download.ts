@@ -25,7 +25,10 @@ export function usePaperDownload(opts?: { guestId?: string }) {
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ stage: number; totalStages: number; message: string } | null>(null);
+  // Last successful download, so a Share button can stay visible after the toast.
+  const [shareUrl, setShareUrl] = useState<{ purchaseId: string; url: string } | null>(null);
   const cancelled = useRef(false);
+
 
   const download = useCallback(
     async (purchaseId: string) => {
