@@ -223,7 +223,11 @@ function BundleDetailPage() {
                             Coming soon
                           </span>
                         )}
+                        {isPePaper(item.title) || isPePaper(item.subject) ? (
+                          <span className="block text-xs text-warning">{PE_UNAVAILABLE_MESSAGE}</span>
+                        ) : null}
                         {item.subject && <span className="block text-xs text-muted-foreground">{item.subject}{item.exam_board ? ` · ${item.exam_board}-style` : ""}</span>}
+
                       </span>
                     </li>
                   ))}
