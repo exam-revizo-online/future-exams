@@ -13,6 +13,8 @@ import { getBundleBySlug, listBundleItems, createBundleCheckout, claimBundleFree
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { getBundleCover, formatPence, daysUntil } from "@/lib/bundle-covers";
 import { useAuth } from "@/hooks/use-auth";
+import { bundleIncludesPe, PE_PRE_PURCHASE_NOTICE, PE_UNAVAILABLE_MESSAGE, isPePaper } from "@/lib/pe-availability";
+
 
 function getCheckoutEnvironment() {
   const t = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
