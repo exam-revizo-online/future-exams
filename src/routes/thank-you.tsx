@@ -201,7 +201,7 @@ function ThankYouPage() {
 function ThankYouDownloadButton({ purchaseId, isGuest }: { purchaseId: string; isGuest: boolean }) {
   const [loading, setLoading] = useState(false);
   const { isLoaded, isSignedIn, getToken } = useClerkAuth();
-  const { download, isBusy } = usePaperDownload(isGuest ? { guestId: getGuestId() } : undefined);
+  const { download, isBusy, share, canShare, canShareId } = usePaperDownload(isGuest ? { guestId: getGuestId() } : undefined);
   const [failed, setFailed] = useState(false);
   const onClick = async () => {
     try {
@@ -220,9 +220,17 @@ function ThankYouDownloadButton({ purchaseId, isGuest }: { purchaseId: string; i
     }
   };
   return (
-    <Button size="sm" className="bg-brand-gradient border-0" onClick={onClick} disabled={loading || isBusy(purchaseId)}>
-      {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
-      {failed ? "Download failed, tap to retry" : "Download PDF"}
-    </Button>
+    <div className="flex flex-wrap gap-2">
+      <Button size="sm" className="bg-brand-gradient border-0" onClick={onClick} disabled={loading || isBusy(purchaseId)}>
+        {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
+        {failed ? "Download failed, tap to retry" : "Download PDF"}
+      </Button>
+      {canShare && canShareId(purchaseId) && (
+        <Button size="sm" variant="outline" className="glass border-border/60" onClick={() => void share(purchaseId)}>
+          <Share2 className="h-4 w-4 mr-2" /> Share / Save to Files
+        </Button>
+      )}
+    </div>
   );
 }
+
