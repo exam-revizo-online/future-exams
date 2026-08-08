@@ -104,6 +104,9 @@ function ProductPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [dlLoading, setDlLoading] = useState(false);
+  // Direct (admin) download URL kept so the Share button can hand the PDF to the OS.
+  const [adminShareUrl, setAdminShareUrl] = useState<string | null>(null);
+
 
   useEffect(() => {
     if (authLoading || !user) return;
