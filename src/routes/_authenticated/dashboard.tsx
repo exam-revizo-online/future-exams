@@ -29,6 +29,8 @@ import { reconcileMyPendingPurchases } from "@/lib/orders.functions";
 import { listMyBundleUnlocks, getBundleItemDownloadUrl, type BundleUnlock } from "@/lib/bundle-access.functions";
 import { type SubjectBreakdown } from "@/lib/readiness";
 import { Button } from "@/components/ui/button";
+import { isPePaper, PE_UNAVAILABLE_MESSAGE } from "@/lib/pe-availability";
+
 
 interface Purchase {
   id: string; status: string; amount_pence: number;
