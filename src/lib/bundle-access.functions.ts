@@ -19,6 +19,7 @@ export type BundleUnlock = {
     kind: string;
     subject: string | null;
     examBoard: string | null;
+    comingSoon: boolean;
   }>;
 };
 
@@ -39,7 +40,7 @@ export const listMyBundleUnlocks = createServerFn({ method: "GET" })
       if (!p.bundles) continue;
       const { data: items } = await supabaseAdmin
         .from("bundle_items")
-        .select("slug, kind, title, subject, exam_board")
+        .select("slug, kind, title, subject, exam_board, coming_soon")
         .eq("bundle_id", p.bundle_id)
         .order("sort_order", { ascending: true });
       result.push({
@@ -52,7 +53,13 @@ export const listMyBundleUnlocks = createServerFn({ method: "GET" })
         items: (items ?? []).map((i: any) => ({
           itemSlug: i.slug, title: i.title, kind: i.kind,
           subject: i.subject, examBoard: i.exam_board,
+          comingSoon: i.coming_soon === true,
         })),
+      });
+    }
+    return result;
+  });
+
       });
     }
     return result;
