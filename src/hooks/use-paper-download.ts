@@ -56,8 +56,25 @@ export function usePaperDownload(opts?: { guestId?: string }) {
           polls += 1;
         }
 
-        toast.success("Your paper is ready", { id: toastId, description: "The download should start now." });
+        const shareable = canSharePaper();
+        toast.success("Your paper is ready", {
+          id: toastId,
+          description: shareable
+            ? "The download has started. Tap Share to save it to Files or send it to another app."
+            : "The download should start now.",
+          duration: shareable ? 12000 : 6000,
+          ...(shareable
+            ? {
+                action: {
+                  label: "Share",
+                  onClick: () => { void sharePaper(step.url); },
+                },
+              }
+            : {}),
+        });
+        setShareUrl(step.url);
         triggerDownload(step.url);
+
       } catch (e) {
         toast.error("Download problem", { id: toastId, description: (e as Error)?.message ?? "Please try again." });
       } finally {
