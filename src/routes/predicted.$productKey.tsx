@@ -142,7 +142,9 @@ function ProductPage() {
         return;
       }
       if (!res) throw new Error("No download available");
+      setAdminShareUrl(res.url);
       triggerDownload(res.url);
+
     } catch (e) {
       logProtectedActionError("predicted download", e);
       toast.error((e as Error).message || "Download failed, tap to retry");
