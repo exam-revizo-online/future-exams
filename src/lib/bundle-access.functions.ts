@@ -101,6 +101,11 @@ export const getBundleItemDownloadUrl = createServerFn({ method: "POST" })
     if (iErr) throw new Error(iErr.message);
     if (!item) throw new Error("Item not found in this bundle");
 
+    // PE hasn't been written yet: never attempt generation, explain instead.
+    const { isPePaper, PE_UNAVAILABLE_MESSAGE } = await import("@/lib/pe-availability");
+    if (isPePaper(item.title) || isPePaper(item.subject)) throw new Error(PE_UNAVAILABLE_MESSAGE);
+
+
     // 3. Storage path includes the template version so old compressed PDFs are not reused.
     const storagePath = `bundles/${PDF_TEMPLATE_VERSION}/${data.purchaseId}/${data.itemSlug}.pdf`;
     const fileName = `${item.title.replace(/[^A-Za-z0-9 _-]/g, "").trim() || "revizo"}.pdf`;
