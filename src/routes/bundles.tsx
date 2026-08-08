@@ -14,6 +14,19 @@ import { listBundles, createBundleCheckout, claimBundleFree, type BundleRow } fr
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { useAuth } from "@/hooks/use-auth";
 import { getBundleCover, ultimateBundleCover, ULTIMATE_BUNDLE_SLUG, formatPence, daysUntil } from "@/lib/bundle-covers";
+import { bundleIncludesPe, PE_PRE_PURCHASE_NOTICE } from "@/lib/pe-availability";
+
+/** Pre-purchase warning that the PE paper hasn't been released yet. */
+function PeNotice({ slug, className = "" }: { slug: string; className?: string }) {
+  if (!bundleIncludesPe(slug)) return null;
+  return (
+    <p className={`flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning ${className}`}>
+      <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+      <span>Please note: {PE_PRE_PURCHASE_NOTICE} It's added automatically at no extra cost once released.</span>
+    </p>
+  );
+}
+
 
 function getCheckoutEnvironment() {
   const t = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
