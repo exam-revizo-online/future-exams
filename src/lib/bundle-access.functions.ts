@@ -60,10 +60,7 @@ export const listMyBundleUnlocks = createServerFn({ method: "GET" })
     return result;
   });
 
-      });
-    }
-    return result;
-  });
+
 
 export const getBundleItemDownloadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
