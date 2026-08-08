@@ -75,7 +75,7 @@ export function usePaperDownload(opts?: { guestId?: string }) {
               }
             : {}),
         });
-        setShareUrl(step.url);
+        setShareUrl({ purchaseId, url: step.url });
         triggerDownload(step.url);
 
       } catch (e) {
