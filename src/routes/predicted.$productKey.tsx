@@ -258,9 +258,23 @@ function ProductPage() {
                   <ShoppingCart className="h-4 w-4 mr-2" /> Buy for £{(price / 100).toFixed(2)}
                 </Button>
               )}
+              {canShare && (adminShareUrl || (ownership === "individual" && canShareId(owned?.ownedProductKeys[productKey] ?? ""))) && (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="glass border-border/60"
+                  onClick={() => {
+                    if (adminShareUrl) void sharePaper(adminShareUrl);
+                    else void sharePurchase(owned!.ownedProductKeys[productKey]);
+                  }}
+                >
+                  <Share2 className="h-4 w-4 mr-2" /> Share / Save to Files
+                </Button>
+              )}
               <Button onClick={() => setSamplePreview(true)} size="lg" variant="outline" className="glass border-border/60">
                 <Eye className="h-4 w-4 mr-2" /> View sample
               </Button>
+
             </div>
 
             <p className="mt-4 text-[11px] text-muted-foreground inline-flex items-center gap-1.5">
