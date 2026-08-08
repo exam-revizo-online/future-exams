@@ -803,12 +803,18 @@ function BundleUnlockCard({ unlock }: { unlock: BundleUnlock }) {
                   <FileText className="h-3.5 w-3.5 text-primary shrink-0" /> {item.title}
                 </div>
                 <div className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wide">{kindLabel(item.kind)}</div>
+                {(isPePaper(item.title) || isPePaper(item.subject)) && (
+                  <div className="text-[11px] text-warning mt-1">{PE_UNAVAILABLE_MESSAGE}</div>
+                )}
               </div>
-              {isPaid ? (
+              {isPePaper(item.title) || isPePaper(item.subject) ? (
+                <span className="text-xs text-muted-foreground whitespace-nowrap">Coming soon</span>
+              ) : isPaid ? (
                 <BundleItemDownloadButton purchaseId={unlock.purchaseId} itemSlug={item.itemSlug} />
               ) : (
                 <span className="text-xs text-muted-foreground">Locked</span>
               )}
+
             </div>
           ))}
         </div>
