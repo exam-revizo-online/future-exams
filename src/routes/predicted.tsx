@@ -30,7 +30,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
-import { triggerDownload } from "@/lib/download";
+import { triggerDownload, sharePaper } from "@/lib/download";
+import { isPePaper, PE_UNAVAILABLE_MESSAGE } from "@/lib/pe-availability";
+
 import { usePaperDownload } from "@/hooks/use-paper-download";
 import { toast } from "sonner";
 import { SamplePaperViewer } from "@/components/revizo/SamplePaperViewer";
