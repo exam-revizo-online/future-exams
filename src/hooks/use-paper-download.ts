@@ -92,5 +92,25 @@ export function usePaperDownload(opts?: { guestId?: string }) {
     cancelled.current = true;
   }, []);
 
-  return { download, busyId, isBusy: (id: string) => busyId === id, progress, cancel };
+  const share = useCallback(
+    async (purchaseId: string) => {
+      if (!shareUrl || shareUrl.purchaseId !== purchaseId) return;
+      const result = await sharePaper(shareUrl.url);
+      if (result === "copied") toast.success("Link copied", { description: "Paste it anywhere to open your paper." });
+      if (result === "unsupported") toast.error("Sharing isn't supported on this device");
+    },
+    [shareUrl],
+  );
+
+  return {
+    download,
+    busyId,
+    isBusy: (id: string) => busyId === id,
+    progress,
+    cancel,
+    share,
+    canShare: canSharePaper(),
+    canShareId: (id: string) => shareUrl?.purchaseId === id,
+  };
 }
+
