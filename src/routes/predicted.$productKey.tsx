@@ -27,7 +27,7 @@ import {
   createGuestPredictedPaperCheckout, GUEST_PURCHASE_LIMIT,
 } from "@/lib/guest-checkout.functions";
 import { getGuestId } from "@/lib/guest-id";
-import { triggerDownload, withTimeout } from "@/lib/download";
+import { triggerDownload, withTimeout, sharePaper } from "@/lib/download";
 import { SamplePaperViewer } from "@/components/revizo/SamplePaperViewer";
 import {
   getMyOwnedPapers, getAdminPaperDownloadUrl,
