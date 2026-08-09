@@ -50,7 +50,7 @@ export const getMyProfile = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("profiles")
-      .select("id, username, display_name, bio, avatar_url, qualification, exam_board, year_group, exam_year, subjects, reminders_opt_in, target_grades, onboarding_completed_at, account_status, deletion_requested_at, deletion_scheduled_at, reactivated_at")
+      .select("id, username, display_name, bio, qualification, exam_board, year_group, exam_year, subjects, reminders_opt_in, target_grades, onboarding_completed_at, priority_access, priority_access_granted_at, account_status, deletion_requested_at, deletion_scheduled_at, reactivated_at")
       .eq("id", context.userId)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -64,7 +64,6 @@ export const getMyProfile = createServerFn({ method: "GET" })
       username: string | null;
       display_name: string | null;
       bio: string | null;
-      avatar_url: string | null;
       qualification: string | null;
       exam_board: string | null;
       year_group: string | null;
@@ -73,6 +72,8 @@ export const getMyProfile = createServerFn({ method: "GET" })
       reminders_opt_in: boolean;
       target_grades: Record<string, string>;
       onboarding_completed_at: string | null;
+      priority_access: boolean;
+      priority_access_granted_at: string | null;
       account_status: "active" | "pending_deletion" | "deactivated";
       deletion_requested_at: string | null;
       deletion_scheduled_at: string | null;
@@ -207,7 +208,6 @@ const UpdateProfileSchema = z.object({
   examYear: z.number().int().min(2025).max(2035).optional(),
   subjects: z.array(z.string().min(1).max(60)).max(15).optional(),
   remindersOptIn: z.boolean().optional(),
-  avatarUrl: z.string().url().max(500).nullable().optional(),
 });
 
 export const updateProfile = createServerFn({ method: "POST" })
@@ -225,38 +225,10 @@ export const updateProfile = createServerFn({ method: "POST" })
       ...(data.examYear !== undefined ? { exam_year: data.examYear } : {}),
       ...(data.subjects !== undefined ? { subjects: data.subjects } : {}),
       ...(data.remindersOptIn !== undefined ? { reminders_opt_in: data.remindersOptIn } : {}),
-      ...(data.avatarUrl !== undefined ? { avatar_url: data.avatarUrl } : {}),
     }).eq("id", context.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
-
-export const getAvatarUploadUrl = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const path = `${context.userId}/avatar.webp`;
-    const { data, error } = await supabaseAdmin.storage.from("avatars").createSignedUploadUrl(path);
-    if (error || !data) throw new Error(error?.message ?? "Failed to create upload URL");
-    return { path, signedUrl: data.signedUrl, token: data.token };
-  });
-
-/**
- * Returns a long-lived signed read URL for the caller's avatar path.
- * The avatars bucket is private, so signed URLs are required to display images.
- */
-export const getAvatarReadUrl = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ path: z.string().min(1).max(300) }).parse(input))
-  .handler(async ({ context, data }) => {
-    if (!data.path.startsWith(`${context.userId}/`)) throw new Error("Forbidden");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const tenYears = 60 * 60 * 24 * 365 * 10;
-    const { data: signed, error } = await supabaseAdmin.storage.from("avatars").createSignedUrl(data.path, tenYears);
-    if (error || !signed) throw new Error(error?.message ?? "Failed to sign avatar URL");
-    return { url: signed.signedUrl };
-  });
-
 
 /**
  * Schedules account deactivation. Account is marked pending_deletion and

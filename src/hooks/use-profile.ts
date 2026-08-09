@@ -8,7 +8,6 @@ export interface ProfileRow {
   username: string | null;
   display_name: string | null;
   bio: string | null;
-  avatar_url: string | null;
   qualification: string | null;
   exam_board: string | null;
   year_group: string | null;
@@ -16,6 +15,8 @@ export interface ProfileRow {
   subjects: string[];
   reminders_opt_in: boolean;
   target_grades: Record<string, string>;
+  priority_access: boolean;
+  priority_access_granted_at: string | null;
   onboarding_completed_at: string | null;
   account_status: "active" | "pending_deletion" | "deactivated";
   deletion_requested_at: string | null;

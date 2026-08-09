@@ -20,7 +20,6 @@ export function useAuth() {
             clerkUser.username ??
             clerkUser.primaryEmailAddress?.emailAddress?.split("@")[0] ??
             "",
-          avatar_url: clerkUser.imageUrl,
         },
       }
     : null;
