@@ -445,11 +445,18 @@ export type Database = {
           last_exam_reminder_sent_at: string | null
           last_predicted_promo_sent_at: string | null
           last_predicted_variant: number
+          last_release_alert_at: string | null
+          last_release_key: string | null
+          last_seasonal_key: string | null
+          last_seasonal_sent_at: string | null
+          last_seasonal_variant: number
           last_streak_sent_at: string | null
           last_streak_variant: number
           marketing_opt_in: boolean
           permanent_deletion_email_sent_at: string | null
           predicted_paper_promos: boolean
+          priority_release_alerts: boolean
+          seasonal_campaign_emails: boolean
           streak_reminders: boolean
           updated_at: string
           user_id: string
@@ -468,11 +475,18 @@ export type Database = {
           last_exam_reminder_sent_at?: string | null
           last_predicted_promo_sent_at?: string | null
           last_predicted_variant?: number
+          last_release_alert_at?: string | null
+          last_release_key?: string | null
+          last_seasonal_key?: string | null
+          last_seasonal_sent_at?: string | null
+          last_seasonal_variant?: number
           last_streak_sent_at?: string | null
           last_streak_variant?: number
           marketing_opt_in?: boolean
           permanent_deletion_email_sent_at?: string | null
           predicted_paper_promos?: boolean
+          priority_release_alerts?: boolean
+          seasonal_campaign_emails?: boolean
           streak_reminders?: boolean
           updated_at?: string
           user_id: string
@@ -491,11 +505,18 @@ export type Database = {
           last_exam_reminder_sent_at?: string | null
           last_predicted_promo_sent_at?: string | null
           last_predicted_variant?: number
+          last_release_alert_at?: string | null
+          last_release_key?: string | null
+          last_seasonal_key?: string | null
+          last_seasonal_sent_at?: string | null
+          last_seasonal_variant?: number
           last_streak_sent_at?: string | null
           last_streak_variant?: number
           marketing_opt_in?: boolean
           permanent_deletion_email_sent_at?: string | null
           predicted_paper_promos?: boolean
+          priority_release_alerts?: boolean
+          seasonal_campaign_emails?: boolean
           streak_reminders?: boolean
           updated_at?: string
           user_id?: string
@@ -715,6 +736,48 @@ export type Database = {
         }
         Relationships: []
       }
+      paper_releases: {
+        Row: {
+          created_at: string
+          exam_board: string | null
+          id: string
+          notes: string | null
+          priority_release_at: string
+          product_key: string
+          public_release_at: string
+          qualification: string | null
+          subject: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          exam_board?: string | null
+          id?: string
+          notes?: string | null
+          priority_release_at?: string
+          product_key: string
+          public_release_at?: string
+          qualification?: string | null
+          subject?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          exam_board?: string | null
+          id?: string
+          notes?: string | null
+          priority_release_at?: string
+          product_key?: string
+          public_release_at?: string
+          qualification?: string | null
+          subject?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       past_papers: {
         Row: {
           created_at: string
@@ -799,7 +862,6 @@ export type Database = {
       profiles: {
         Row: {
           account_status: string
-          avatar_url: string | null
           bio: string | null
           created_at: string
           current_streak: number
@@ -815,6 +877,8 @@ export type Database = {
           longest_streak: number
           onboarding: Json
           onboarding_completed_at: string | null
+          priority_access: boolean
+          priority_access_granted_at: string | null
           qualification: string | null
           reactivated_at: string | null
           reminders_opt_in: boolean
@@ -827,7 +891,6 @@ export type Database = {
         }
         Insert: {
           account_status?: string
-          avatar_url?: string | null
           bio?: string | null
           created_at?: string
           current_streak?: number
@@ -843,6 +906,8 @@ export type Database = {
           longest_streak?: number
           onboarding?: Json
           onboarding_completed_at?: string | null
+          priority_access?: boolean
+          priority_access_granted_at?: string | null
           qualification?: string | null
           reactivated_at?: string | null
           reminders_opt_in?: boolean
@@ -855,7 +920,6 @@ export type Database = {
         }
         Update: {
           account_status?: string
-          avatar_url?: string | null
           bio?: string | null
           created_at?: string
           current_streak?: number
@@ -871,6 +935,8 @@ export type Database = {
           longest_streak?: number
           onboarding?: Json
           onboarding_completed_at?: string | null
+          priority_access?: boolean
+          priority_access_granted_at?: string | null
           qualification?: string | null
           reactivated_at?: string | null
           reminders_opt_in?: boolean
@@ -880,6 +946,54 @@ export type Database = {
           updated_at?: string
           username?: string | null
           year_group?: string | null
+        }
+        Relationships: []
+      }
+      promo_campaigns: {
+        Row: {
+          archived: boolean
+          body: string
+          created_at: string
+          cta_href: string
+          cta_label: string
+          ends_at: string
+          id: string
+          key: string
+          kind: string
+          sort_order: number
+          starts_at: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          archived?: boolean
+          body: string
+          created_at?: string
+          cta_href?: string
+          cta_label?: string
+          ends_at: string
+          id?: string
+          key: string
+          kind: string
+          sort_order?: number
+          starts_at: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          archived?: boolean
+          body?: string
+          created_at?: string
+          cta_href?: string
+          cta_label?: string
+          ends_at?: string
+          id?: string
+          key?: string
+          kind?: string
+          sort_order?: number
+          starts_at?: string
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }
