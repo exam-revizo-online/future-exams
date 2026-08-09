@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CalendarDays, Sparkles } from "lucide-react";
 import { listActiveCampaigns } from "@/lib/campaigns.functions";
@@ -43,12 +42,12 @@ export function SeasonalPromo({ className = "" }: { className?: string }) {
         <h2 className="font-semibold text-base">{title}</h2>
         <p className="text-sm text-muted-foreground mt-0.5">{body}</p>
       </div>
-      <Link
-        to={href}
+      <a
+        href={href}
         className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-gradient px-4 py-2 text-sm font-medium text-primary-foreground"
       >
         {ctaLabel} <ArrowRight className="h-4 w-4" />
-      </Link>
+      </a>
     </section>
   );
 }

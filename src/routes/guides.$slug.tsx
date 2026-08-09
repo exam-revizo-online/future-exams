@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
-import { GUIDES, getGuide } from "@/lib/guides-content";
+import { GUIDES, getGuide, type GuideSection } from "@/lib/guides-content";
 
 export const Route = createFileRoute("/guides/$slug")({
   loader: ({ params }) => {
@@ -61,15 +61,15 @@ function GuidePage() {
         <p className="mt-3 text-base text-muted-foreground">{guide.intro}</p>
 
         <article className="mt-10 space-y-8">
-          {guide.sections.map((s) => (
+          {guide.sections.map((s: GuideSection) => (
             <section key={s.heading} className="space-y-3">
               <h2 className="text-lg font-semibold">{s.heading}</h2>
-              {s.paragraphs?.map((p) => (
+              {s.paragraphs?.map((p: string) => (
                 <p key={p} className="text-sm leading-relaxed text-muted-foreground">{p}</p>
               ))}
               {s.bullets && (
                 <ul className="space-y-2">
-                  {s.bullets.map((b) => (
+                  {s.bullets.map((b: string) => (
                     <li key={b} className="flex gap-2 text-sm text-muted-foreground">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                       <span>{b}</span>
