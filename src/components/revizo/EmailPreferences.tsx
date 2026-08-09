@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Mail, Loader2, ShieldCheck, Megaphone } from "lucide-react";
+import { Mail, Loader2, ShieldCheck, Megaphone, CalendarDays, Zap } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
   getMyEmailPreferences,
@@ -43,6 +43,8 @@ export function EmailPreferencesCard() {
       next.exam_reminders = false;
       next.predicted_paper_promos = false;
       next.bundle_promos = false;
+      next.seasonal_campaign_emails = false;
+      next.priority_release_alerts = false;
     }
     if (patch.app_emails_enabled === true) {
       next.streak_reminders = true;
@@ -128,6 +130,30 @@ export function EmailPreferencesCard() {
           checked={prefs.marketing_opt_in}
           disabled={!prefs.app_emails_enabled}
           onChange={(v) => update({ marketing_opt_in: v })}
+        />
+
+        <div className="my-4 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+        <PreferenceRow
+          icon={<CalendarDays className="h-4 w-4" />}
+          tone="primary"
+          label="Results Day &amp; Back to School"
+          desc="Seasonal guides sent around results day and the start of term. At most a couple of emails per season."
+          checked={prefs.seasonal_campaign_emails}
+          disabled={!prefs.app_emails_enabled}
+          onChange={(v) => update({ seasonal_campaign_emails: v })}
+        />
+
+        <div className="my-4 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+        <PreferenceRow
+          icon={<Zap className="h-4 w-4" />}
+          tone="accent"
+          label="Priority access alerts"
+          desc="Get told the moment a new practice paper enters early access, before general release."
+          checked={prefs.priority_release_alerts}
+          disabled={!prefs.app_emails_enabled}
+          onChange={(v) => update({ priority_release_alerts: v })}
         />
 
         <div className="mt-6 flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] text-muted-foreground leading-relaxed">

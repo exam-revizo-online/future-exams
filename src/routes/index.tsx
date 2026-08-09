@@ -10,6 +10,7 @@ import { Footer } from "@/components/revizo/Footer";
 import { LiveStats } from "@/components/revizo/LiveStats";
 import { FounderNote } from "@/components/revizo/FounderNote";
 import { Reveal } from "@/components/revizo/Reveal";
+import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
 
 
 export const Route = createFileRoute("/")({
@@ -59,6 +60,9 @@ function Index() {
       <Navbar />
       <main id="main-content">
         <Hero />
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+          <SeasonalPromo />
+        </div>
         <LiveStats />
         <Hairline />
         <Reveal><HowRevizoHelps /></Reveal>

@@ -16,6 +16,7 @@ import { STREAK_VARIANT_COUNT } from "@/lib/email-templates/streak-reminder";
 import { DAILY_VARIANT_COUNT } from "@/lib/email-templates/daily-revision";
 import { PREDICTED_VARIANT_COUNT } from "@/lib/email-templates/predicted-paper-promo";
 import { BUNDLE_VARIANT_COUNT } from "@/lib/email-templates/bundle-promo";
+import { currentSeason } from "@/lib/seasonal";
 
 const STREAK_COOLDOWN_HOURS = 22;       // ~1/day
 const DAILY_COOLDOWN_HOURS = 22;        // ~1/day
@@ -39,6 +40,11 @@ interface PrefRow {
   last_daily_sent_at: string | null;
   last_predicted_promo_sent_at: string | null;
   last_bundle_promo_sent_at: string | null;
+  seasonal_campaign_emails: boolean;
+  last_seasonal_variant: number;
+  last_seasonal_key: string | null;
+  priority_release_alerts: boolean;
+  last_release_key: string | null;
 }
 
 interface ProfileRow {
@@ -46,6 +52,8 @@ interface ProfileRow {
   display_name: string | null;
   subjects: string[] | null;
   exam_board: string | null;
+  qualification?: string | null;
+  priority_access?: boolean | null;
 }
 
 function pickNext(prev: number, total: number): number {
@@ -81,7 +89,7 @@ async function loadCandidates(filter: (q: any) => any): Promise<Candidate[]> {
     supabaseAdmin
       .from("email_preferences")
       .select(
-        "user_id, app_emails_enabled, marketing_opt_in, streak_reminders, daily_revision_reminders, predicted_paper_promos, bundle_promos, last_streak_variant, last_daily_variant, last_predicted_variant, last_bundle_variant, last_streak_sent_at, last_daily_sent_at, last_predicted_promo_sent_at, last_bundle_promo_sent_at"
+        "user_id, app_emails_enabled, marketing_opt_in, streak_reminders, daily_revision_reminders, predicted_paper_promos, bundle_promos, last_streak_variant, last_daily_variant, last_predicted_variant, last_bundle_variant, last_streak_sent_at, last_daily_sent_at, last_predicted_promo_sent_at, last_bundle_promo_sent_at, seasonal_campaign_emails, last_seasonal_variant, last_seasonal_key, priority_release_alerts, last_release_key"
       )
       .eq("app_emails_enabled", true)
       .limit(BATCH_PER_KIND)
@@ -91,7 +99,7 @@ async function loadCandidates(filter: (q: any) => any): Promise<Candidate[]> {
   const userIds = data.map((r: PrefRow) => r.user_id);
   const { data: profs } = await supabaseAdmin
     .from("profiles")
-    .select("id, display_name, subjects, exam_board")
+    .select("id, display_name, subjects, exam_board, qualification, priority_access")
     .in("id", userIds);
   const profileMap = new Map<string, ProfileRow>((profs ?? []).map((p: ProfileRow) => [p.id, p]));
 
@@ -108,6 +116,8 @@ async function loadCandidates(filter: (q: any) => any): Promise<Candidate[]> {
 
 export interface CronStats {
   streak: number;
+  seasonal: number;
+  earlyAccess: number;
   daily: number;
   predicted: number;
   bundle: number;
@@ -115,7 +125,7 @@ export interface CronStats {
 }
 
 export async function runScheduledEmails(): Promise<CronStats> {
-  const stats: CronStats = { streak: 0, daily: 0, predicted: 0, bundle: 0, errors: 0 };
+  const stats: CronStats = { streak: 0, seasonal: 0, earlyAccess: 0, daily: 0, predicted: 0, bundle: 0, errors: 0 };
   const now = new Date();
   const streakCutoff = new Date(now.getTime() - STREAK_COOLDOWN_HOURS * 3600 * 1000).toISOString();
   const dailyCutoff = new Date(now.getTime() - DAILY_COOLDOWN_HOURS * 3600 * 1000).toISOString();
@@ -249,6 +259,95 @@ export async function runScheduledEmails(): Promise<CronStats> {
     }
   } catch (e) {
     console.error("[cron] bundle failed", e);
+    stats.errors++;
+  }
+
+  // --- Seasonal campaign (Results Day → Back to School, switches by date) ---
+  try {
+    const season = currentSeason(now);
+    if (season.kind !== "none") {
+      const cands = await loadCandidates((q) => q.eq("seasonal_campaign_emails", true));
+      for (const c of cands) {
+        const isALevel = (c.profile.qualification ?? "").toLowerCase().includes("a level");
+        const variant =
+          season.kind === "results_day"
+            ? isALevel
+              ? 0
+              : 1
+            : pickNext(c.pref.last_seasonal_variant ?? -1, 3);
+        const key = `${season.key}:${variant}`;
+        if (c.pref.last_seasonal_key === key) continue;
+        const r = await sendAppEmail({
+          templateName: season.kind === "results_day" ? "results_day" : "back_to_school",
+          recipientEmail: c.email,
+          marketing: season.kind === "back_to_school",
+          templateData: {
+            firstName: firstName(c.profile.display_name),
+            variant,
+            subject: c.profile.subjects?.[0],
+          },
+          idempotencyKey: `seasonal-${key}-${c.pref.user_id}`,
+        });
+        if (r.ok) {
+          stats.seasonal++;
+          await supabaseAdmin
+            .from("email_preferences")
+            .update({
+              last_seasonal_variant: variant,
+              last_seasonal_key: key,
+              last_seasonal_sent_at: now.toISOString(),
+            })
+            .eq("user_id", c.pref.user_id);
+        } else stats.errors++;
+      }
+    }
+  } catch (e) {
+    console.error("[cron] seasonal failed", e);
+    stats.errors++;
+  }
+
+  // --- Priority access release alerts ---
+  try {
+    const { data: releases } = await supabaseAdmin
+      .from("paper_releases")
+      .select("product_key, title, subject, qualification, exam_board, priority_release_at, public_release_at")
+      .lte("priority_release_at", now.toISOString())
+      .gt("public_release_at", now.toISOString())
+      .order("priority_release_at", { ascending: false })
+      .limit(1);
+    const release = releases?.[0] as
+      | { product_key: string; title: string; subject: string | null; qualification: string | null; exam_board: string | null; public_release_at: string }
+      | undefined;
+    if (release) {
+      const cands = await loadCandidates((q) => q.eq("priority_release_alerts", true));
+      for (const c of cands) {
+        if (!c.profile.priority_access) continue;
+        if (c.pref.last_release_key === release.product_key) continue;
+        const r = await sendAppEmail({
+          templateName: "early_access",
+          recipientEmail: c.email,
+          templateData: {
+            firstName: firstName(c.profile.display_name),
+            paperTitle: release.title,
+            meta: [release.exam_board, release.qualification, release.subject].filter(Boolean).join(" · "),
+            publicReleaseDate: new Date(release.public_release_at).toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "long",
+            }),
+          },
+          idempotencyKey: `early-access-${release.product_key}-${c.pref.user_id}`,
+        });
+        if (r.ok) {
+          stats.earlyAccess++;
+          await supabaseAdmin
+            .from("email_preferences")
+            .update({ last_release_key: release.product_key, last_release_alert_at: now.toISOString() })
+            .eq("user_id", c.pref.user_id);
+        } else stats.errors++;
+      }
+    }
+  } catch (e) {
+    console.error("[cron] early access failed", e);
     stats.errors++;
   }
 

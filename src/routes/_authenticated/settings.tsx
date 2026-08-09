@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth, useClerk } from "@clerk/tanstack-react-start";
 import { toast } from "sonner";
-import { Camera, CheckCircle2, Loader2, Moon, ShieldAlert, Trash2 } from "lucide-react";
+import { CheckCircle2, Loader2, Moon, ShieldAlert, Trash2 } from "lucide-react";
 import { Navbar } from "@/components/revizo/Navbar";
 
 import { EmailPreferencesCard } from "@/components/revizo/EmailPreferences";
@@ -20,7 +20,7 @@ import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integration
 import { supabase } from "@/integrations/supabase/client";
 import { qualifications, examBoards } from "@/lib/exam-data";
 import { ALL_SUBJECTS } from "@/lib/channels";
-import { updateProfile, setUsername, deleteMyAccount, getAvatarUploadUrl, getAvatarReadUrl } from "@/lib/profile.functions";
+import { updateProfile, setUsername, deleteMyAccount } from "@/lib/profile.functions";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Settings, Revizo" }] }),
@@ -28,20 +28,6 @@ export const Route = createFileRoute("/_authenticated/settings")({
 });
 
 const YEAR_GROUPS = ["Year 9", "Year 10", "Year 11", "Year 12", "Year 13", "University", "Other"];
-
-async function resizeImage(file: File, max = 512): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const ratio = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
-  const w = Math.round(bitmap.width * ratio);
-  const h = Math.round(bitmap.height * ratio);
-  const canvas = document.createElement("canvas");
-  canvas.width = w; canvas.height = h;
-  const ctx = canvas.getContext("2d")!;
-  ctx.drawImage(bitmap, 0, 0, w, h);
-  return await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode failed"))), "image/webp", 0.85)
-  );
-}
 
 type SaveState = "idle" | "saving" | "saved";
 
@@ -64,8 +50,6 @@ function SettingsPage() {
   const save = useServerFn(updateProfile);
   const saveUsername = useServerFn(setUsername);
   const deleteFn = useServerFn(deleteMyAccount);
-  const getAvatarUpload = useServerFn(getAvatarUploadUrl);
-  const getAvatarRead = useServerFn(getAvatarReadUrl);
 
 
   // Field state
@@ -78,8 +62,6 @@ function SettingsPage() {
   const [examYear, setExamYear] = useState(new Date().getFullYear() + 1);
   const [subjects, setSubjects] = useState<string[]>([]);
   const [reminders, setReminders] = useState(true);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   // Per-section save state
   const [usernameState, setUsernameState] = useState<SaveState>("idle");
@@ -145,28 +127,6 @@ function SettingsPage() {
 
   const handleSaveReminders = () =>
     runSave(setRemindersState, () => save({ data: { remindersOptIn: reminders } }));
-
-  const handleAvatar = async (file: File) => {
-    if (!user) return;
-    const allowed = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowed.includes(file.type)) { toast.error("JPG, PNG, or WEBP only."); return; }
-    if (file.size > 5 * 1024 * 1024) { toast.error("Max 5MB."); return; }
-    setUploadingAvatar(true);
-    try {
-      await ensureClerkSupabaseToken({ action: "settings avatar", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-      const blob = await resizeImage(file);
-      const { path, signedUrl } = await getAvatarUpload();
-      const up = await fetch(signedUrl, { method: "PUT", body: blob, headers: { "Content-Type": "image/webp" } });
-      if (!up.ok) throw new Error("Upload failed");
-      const { url } = await getAvatarRead({ data: { path } });
-      const cacheBusted = `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`;
-      await save({ data: { avatarUrl: cacheBusted } });
-
-      await refresh();
-      toast.success("Profile picture updated.");
-    } catch (e) { logProtectedActionError("settings avatar", e); toast.error(e instanceof Error ? e.message : "Upload failed"); }
-    finally { setUploadingAvatar(false); }
-  };
 
   // Delete flow, 2 steps: leaving reason -> final 30-day warning + typed confirm
   type DeleteStep = "reason" | "confirm";
@@ -234,8 +194,6 @@ function SettingsPage() {
     }
   };
 
-  const avatarUrl = profile?.avatar_url;
-
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
@@ -259,25 +217,13 @@ function SettingsPage() {
         </div>
 
 
-        {/* Avatar */}
-        <div className="glass rounded-3xl p-6 flex items-center gap-4">
-          <div className="relative">
-            <div className="h-20 w-20 rounded-full overflow-hidden glass-strong flex items-center justify-center">
-              {avatarUrl
-                ? <img src={avatarUrl} alt="Profile" className="h-full w-full object-cover" />
-                : <span className="text-2xl">{(profile?.username ?? user?.email ?? "?")[0]?.toUpperCase()}</span>}
-            </div>
-            {uploadingAvatar && <div className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-white" /></div>}
-          </div>
-          <div className="flex-1">
-            <div className="font-semibold">{profile?.username ? `@${profile.username}` : "Set a username below"}</div>
-            <div className="text-xs text-muted-foreground">{user?.email}</div>
-            <Button size="sm" variant="outline" className="mt-2 glass border-border/60" onClick={() => fileRef.current?.click()}>
-              <Camera className="h-4 w-4 mr-1.5" /> Change photo
-            </Button>
-            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => e.target.files?.[0] && handleAvatar(e.target.files[0])} />
-            <p className="text-[10px] text-muted-foreground mt-1">JPG, PNG or WEBP. Auto-resized to 512×512.</p>
-          </div>
+        {/* Account identity */}
+        <div className="glass rounded-3xl p-6 space-y-1">
+          <div className="font-semibold">{profile?.username ? `@${profile.username}` : "Set a username below"}</div>
+          <div className="text-xs text-muted-foreground">{user?.email}</div>
+          <p className="text-[11px] text-muted-foreground pt-1">
+            Revizo doesn't use profile pictures, your username is your identity across the app.
+          </p>
         </div>
 
         {/* Username */}
