@@ -38,6 +38,7 @@ import { Route as SignInIndexRouteImport } from './routes/sign-in.index'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as PredictedProductKeyRouteImport } from './routes/predicted.$productKey'
+import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as DebugClerkEmailsRouteImport } from './routes/debug.clerk-emails'
 import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
@@ -215,6 +216,11 @@ const PredictedProductKeyRoute = PredictedProductKeyRouteImport.update({
   id: '/$productKey',
   path: '/$productKey',
   getParentRoute: () => PredictedRoute,
+} as any)
+const GuidesSlugRoute = GuidesSlugRouteImport.update({
+  id: '/guides/$slug',
+  path: '/guides/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   id: '/email/unsubscribe',
@@ -433,6 +439,7 @@ export interface FileRoutesByFullPath {
   '/bundles/$slug': typeof BundlesSlugRoute
   '/debug/clerk-emails': typeof DebugClerkEmailsRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
@@ -495,6 +502,7 @@ export interface FileRoutesByTo {
   '/bundles/$slug': typeof BundlesSlugRoute
   '/debug/clerk-emails': typeof DebugClerkEmailsRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
@@ -560,6 +568,7 @@ export interface FileRoutesById {
   '/bundles/$slug': typeof BundlesSlugRoute
   '/debug/clerk-emails': typeof DebugClerkEmailsRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
@@ -625,6 +634,7 @@ export interface FileRouteTypes {
     | '/bundles/$slug'
     | '/debug/clerk-emails'
     | '/email/unsubscribe'
+    | '/guides/$slug'
     | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
@@ -687,6 +697,7 @@ export interface FileRouteTypes {
     | '/bundles/$slug'
     | '/debug/clerk-emails'
     | '/email/unsubscribe'
+    | '/guides/$slug'
     | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
@@ -751,6 +762,7 @@ export interface FileRouteTypes {
     | '/bundles/$slug'
     | '/debug/clerk-emails'
     | '/email/unsubscribe'
+    | '/guides/$slug'
     | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
@@ -811,6 +823,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DebugClerkEmailsRoute: typeof DebugClerkEmailsRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
+  GuidesSlugRoute: typeof GuidesSlugRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
   SignInIndexRoute: typeof SignInIndexRoute
@@ -1034,6 +1047,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/predicted/$productKey'
       preLoaderRoute: typeof PredictedProductKeyRouteImport
       parentRoute: typeof PredictedRoute
+    }
+    '/guides/$slug': {
+      id: '/guides/$slug'
+      path: '/guides/$slug'
+      fullPath: '/guides/$slug'
+      preLoaderRoute: typeof GuidesSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/email/unsubscribe': {
       id: '/email/unsubscribe'
@@ -1375,6 +1395,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DebugClerkEmailsRoute: DebugClerkEmailsRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
+  GuidesSlugRoute: GuidesSlugRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,
   SignInIndexRoute: SignInIndexRoute,
