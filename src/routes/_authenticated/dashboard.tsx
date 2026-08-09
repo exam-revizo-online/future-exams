@@ -493,6 +493,11 @@ function Dashboard() {
           </div>
         </header>
 
+        {/* ── Seasonal campaign + priority access ────────────────── */}
+        <SeasonalPromo />
+        <PriorityAccessCard />
+
+
         {/* ── HERO: the core recommendation ─────────────────────── */}
         <section className="animate-in fade-in slide-in-from-bottom-3 duration-700">
           <GradeVerdict summary={summary} />
