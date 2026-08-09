@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 import { ProtectedLink } from "@/components/revizo/ProtectedLink";
 
-const SESSION_KEY = "revizo:setup-popup-dismissed";
+const STORAGE_KEY = "revizo:setup-popup-seen";
 
 export function SetupPopup({ incomplete }: { incomplete: boolean }) {
   const [open, setOpen] = useState(false);
@@ -13,13 +13,13 @@ export function SetupPopup({ incomplete }: { incomplete: boolean }) {
   useEffect(() => {
     if (!incomplete) return;
     if (typeof window === "undefined") return;
-    if (sessionStorage.getItem(SESSION_KEY) === "1") return;
+    if (localStorage.getItem(STORAGE_KEY) === "1") return;
     const t = setTimeout(() => setOpen(true), 600);
     return () => clearTimeout(t);
   }, [incomplete]);
 
   const skip = () => {
-    try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* ignore */ }
+    try { localStorage.setItem(STORAGE_KEY, "1"); } catch { /* ignore */ }
     setOpen(false);
   };
 

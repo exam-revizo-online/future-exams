@@ -14,6 +14,8 @@ import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { GradeVerdict } from "@/components/revizo/GradeVerdict";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
+import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
+import { PriorityAccessCard } from "@/components/revizo/PriorityAccessCard";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
@@ -445,8 +447,12 @@ function Dashboard() {
     [purchases],
   );
 
-  const setupIncomplete = !profile?.onboarding_completed_at
-    && (!profile?.subjects || profile.subjects.length === 0);
+  // Only prompt during genuine first-time setup: never once onboarding is
+  // complete, and never again after the student has picked subjects.
+  const setupIncomplete = !!profile
+    && !profile.onboarding_completed_at
+    && (!profile.subjects || profile.subjects.length === 0)
+    && !profile.username;
 
   // Progressive reveal, driven by the same `hasData` flag the other pages use.
   const isNewUser = !summaryLoading && !hasData;

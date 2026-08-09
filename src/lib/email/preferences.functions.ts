@@ -13,6 +13,8 @@ const PrefsSchema = z.object({
   exam_reminders: z.boolean().optional(),
   predicted_paper_promos: z.boolean().optional(),
   bundle_promos: z.boolean().optional(),
+  seasonal_campaign_emails: z.boolean().optional(),
+  priority_release_alerts: z.boolean().optional(),
 });
 
 export type EmailPreferences = {
@@ -23,10 +25,12 @@ export type EmailPreferences = {
   exam_reminders: boolean;
   predicted_paper_promos: boolean;
   bundle_promos: boolean;
+  seasonal_campaign_emails: boolean;
+  priority_release_alerts: boolean;
 };
 
 const SELECT_COLS =
-  "app_emails_enabled, marketing_opt_in, streak_reminders, daily_revision_reminders, exam_reminders, predicted_paper_promos, bundle_promos";
+  "app_emails_enabled, marketing_opt_in, streak_reminders, daily_revision_reminders, exam_reminders, predicted_paper_promos, bundle_promos, seasonal_campaign_emails, priority_release_alerts";
 
 export const getMyEmailPreferences = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -54,6 +58,8 @@ export const getMyEmailPreferences = createServerFn({ method: "GET" })
         exam_reminders: true,
         predicted_paper_promos: false,
         bundle_promos: false,
+        seasonal_campaign_emails: true,
+        priority_release_alerts: true,
       } satisfies EmailPreferences;
     }
     return data as EmailPreferences;
@@ -72,6 +78,8 @@ export const updateMyEmailPreferences = createServerFn({ method: "POST" })
       patch.marketing_opt_in = false;
       patch.predicted_paper_promos = false;
       patch.bundle_promos = false;
+      patch.seasonal_campaign_emails = false;
+      patch.priority_release_alerts = false;
     }
     // Marketing OFF → marketing categories off.
     if (data.marketing_opt_in === false) {
