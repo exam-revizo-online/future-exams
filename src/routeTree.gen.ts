@@ -44,6 +44,7 @@ import { Route as DebugClerkEmailsRouteImport } from './routes/debug.clerk-email
 import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedMistakesRouteImport } from './routes/_authenticated/mistakes'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
@@ -53,6 +54,7 @@ import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/em
 import { Route as ApiEduowlTtsRouteImport } from './routes/api/eduowl/tts'
 import { Route as ApiEduowlStreamRouteImport } from './routes/api/eduowl/stream'
 import { Route as ApiAtlasChatRouteImport } from './routes/api/atlas/chat'
+import { Route as AuthenticatedReviseSessionRouteImport } from './routes/_authenticated/revise.session'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAdminSupportTicketsRouteImport } from './routes/_authenticated/admin/support-tickets'
 import { Route as AuthenticatedAdminPredictedRouteImport } from './routes/_authenticated/admin/predicted'
@@ -247,6 +249,11 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedMistakesRoute = AuthenticatedMistakesRouteImport.update({
+  id: '/mistakes',
+  path: '/mistakes',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -294,6 +301,12 @@ const ApiAtlasChatRoute = ApiAtlasChatRouteImport.update({
   path: '/api/atlas/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedReviseSessionRoute =
+  AuthenticatedReviseSessionRouteImport.update({
+    id: '/revise/session',
+    path: '/revise/session',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -434,6 +447,7 @@ export interface FileRoutesByFullPath {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/mistakes': typeof AuthenticatedMistakesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
@@ -456,6 +470,7 @@ export interface FileRoutesByFullPath {
   '/admin/predicted': typeof AuthenticatedAdminPredictedRoute
   '/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/revise/session': typeof AuthenticatedReviseSessionRoute
   '/api/atlas/chat': typeof ApiAtlasChatRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
@@ -497,6 +512,7 @@ export interface FileRoutesByTo {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/mistakes': typeof AuthenticatedMistakesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
@@ -519,6 +535,7 @@ export interface FileRoutesByTo {
   '/admin/predicted': typeof AuthenticatedAdminPredictedRoute
   '/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/revise/session': typeof AuthenticatedReviseSessionRoute
   '/api/atlas/chat': typeof ApiAtlasChatRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
@@ -563,6 +580,7 @@ export interface FileRoutesById {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/mistakes': typeof AuthenticatedMistakesRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/bundles/$slug': typeof BundlesSlugRoute
@@ -585,6 +603,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/predicted': typeof AuthenticatedAdminPredictedRoute
   '/_authenticated/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/_authenticated/revise/session': typeof AuthenticatedReviseSessionRoute
   '/api/atlas/chat': typeof ApiAtlasChatRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
@@ -629,6 +648,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/dashboard'
+    | '/mistakes'
     | '/onboarding'
     | '/settings'
     | '/bundles/$slug'
@@ -651,6 +671,7 @@ export interface FileRouteTypes {
     | '/admin/predicted'
     | '/admin/support-tickets'
     | '/admin/users'
+    | '/revise/session'
     | '/api/atlas/chat'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
@@ -692,6 +713,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/dashboard'
+    | '/mistakes'
     | '/onboarding'
     | '/settings'
     | '/bundles/$slug'
@@ -714,6 +736,7 @@ export interface FileRouteTypes {
     | '/admin/predicted'
     | '/admin/support-tickets'
     | '/admin/users'
+    | '/revise/session'
     | '/api/atlas/chat'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
@@ -757,6 +780,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/dashboard'
+    | '/_authenticated/mistakes'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
     | '/bundles/$slug'
@@ -779,6 +803,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/predicted'
     | '/_authenticated/admin/support-tickets'
     | '/_authenticated/admin/users'
+    | '/_authenticated/revise/session'
     | '/api/atlas/chat'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
@@ -1090,6 +1115,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/mistakes': {
+      id: '/_authenticated/mistakes'
+      path: '/mistakes'
+      fullPath: '/mistakes'
+      preLoaderRoute: typeof AuthenticatedMistakesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -1152,6 +1184,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/atlas/chat'
       preLoaderRoute: typeof ApiAtlasChatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/revise/session': {
+      id: '/_authenticated/revise/session'
+      path: '/revise/session'
+      fullPath: '/revise/session'
+      preLoaderRoute: typeof AuthenticatedReviseSessionRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
@@ -1327,15 +1366,19 @@ const AuthenticatedAdminRouteRouteWithChildren =
 interface AuthenticatedRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedMistakesRoute: typeof AuthenticatedMistakesRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedReviseSessionRoute: typeof AuthenticatedReviseSessionRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedMistakesRoute: AuthenticatedMistakesRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedReviseSessionRoute: AuthenticatedReviseSessionRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          earned_at: string
+          id: string
+          key: string
+          meta: Json
+          user_id: string
+        }
+        Insert: {
+          earned_at?: string
+          id?: string
+          key: string
+          meta?: Json
+          user_id: string
+        }
+        Update: {
+          earned_at?: string
+          id?: string
+          key?: string
+          meta?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_audit_log: {
         Row: {
           action: string
@@ -688,6 +712,51 @@ export type Database = {
         }
         Relationships: []
       }
+      mistakes: {
+        Row: {
+          concept: string
+          created_at: string
+          id: string
+          last_missed_at: string
+          last_reviewed_at: string | null
+          misses: number
+          resolved_at: string | null
+          review_count: number
+          subject: string
+          topic: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          concept: string
+          created_at?: string
+          id?: string
+          last_missed_at?: string
+          last_reviewed_at?: string | null
+          misses?: number
+          resolved_at?: string | null
+          review_count?: number
+          subject: string
+          topic: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          concept?: string
+          created_at?: string
+          id?: string
+          last_missed_at?: string
+          last_reviewed_at?: string | null
+          misses?: number
+          resolved_at?: string | null
+          review_count?: number
+          subject?: string
+          topic?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       paper_jobs: {
         Row: {
           attempts: number
@@ -1120,6 +1189,54 @@ export type Database = {
         }
         Relationships: []
       }
+      question_attempts: {
+        Row: {
+          chosen: string | null
+          concept: string | null
+          correct: boolean
+          created_at: string
+          id: string
+          marks_awarded: number
+          marks_total: number
+          question_hash: string
+          question_text: string
+          session_id: string | null
+          subject: string
+          topic: string
+          user_id: string
+        }
+        Insert: {
+          chosen?: string | null
+          concept?: string | null
+          correct?: boolean
+          created_at?: string
+          id?: string
+          marks_awarded?: number
+          marks_total?: number
+          question_hash: string
+          question_text: string
+          session_id?: string | null
+          subject: string
+          topic: string
+          user_id: string
+        }
+        Update: {
+          chosen?: string | null
+          concept?: string | null
+          correct?: boolean
+          created_at?: string
+          id?: string
+          marks_awarded?: number
+          marks_total?: number
+          question_hash?: string
+          question_text?: string
+          session_id?: string | null
+          subject?: string
+          topic?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       saved_items: {
         Row: {
           created_at: string
@@ -1331,6 +1448,33 @@ export type Database = {
           id?: string
           metadata?: Json | null
           reason?: string
+        }
+        Relationships: []
+      }
+      topic_catalogue: {
+        Row: {
+          created_at: string
+          id: string
+          qualification: string
+          sort_order: number
+          subject: string
+          topic: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          qualification?: string
+          sort_order?: number
+          subject: string
+          topic: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          qualification?: string
+          sort_order?: number
+          subject?: string
+          topic?: string
         }
         Relationships: []
       }
