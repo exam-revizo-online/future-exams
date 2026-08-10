@@ -38,7 +38,7 @@ export type MistakeRow = {
 export type AchievementRow = {
   id: string;
   key: string;
-  meta: Record<string, unknown>;
+  meta: Record<string, string | number | boolean | null>;
   earned_at: string;
 };
 
