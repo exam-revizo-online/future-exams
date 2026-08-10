@@ -233,14 +233,14 @@ function SessionPage() {
                 <BookOpen className="h-4 w-4 text-primary" /> Learn · {split.learn} min
               </div>
               <div className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                <MathText text={plan.learn} />
+                <MathText>{plan.learn}</MathText>
               </div>
               {plan.keyPoints.length > 0 && (
                 <ul className="mt-4 space-y-2">
                   {plan.keyPoints.map((k) => (
                     <li key={k} className="flex gap-2 text-sm">
                       <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                      <span><MathText text={k} /></span>
+                      <span><MathText>{k}</MathText></span>
                     </li>
                   ))}
                 </ul>
@@ -272,7 +272,7 @@ function SessionPage() {
             </div>
 
             <Card className="p-5 sm:p-6">
-              <div className="text-base leading-relaxed"><MathText text={current.question} /></div>
+              <div className="text-base leading-relaxed"><MathText>{current.question}</MathText></div>
 
               {current.type === "mcq" && current.options.length > 0 ? (
                 <div className="mt-4 grid gap-2">
@@ -292,7 +292,7 @@ function SessionPage() {
                             : chosen ? "border-primary bg-primary/10" : "border-border hover:border-primary/50",
                         ].join(" ")}
                       >
-                        <MathText text={opt} />
+                        <MathText>{opt}</MathText>
                       </button>
                     );
                   })}
@@ -314,11 +314,11 @@ function SessionPage() {
                     {marked.correct ? <CheckCircle2 className="h-4 w-4 text-emerald-400" /> : <X className="h-4 w-4 text-amber-400" />}
                     {marked.awarded}/{marked.total} marks
                   </p>
-                  <div className="mt-2 text-sm text-muted-foreground"><MathText text={marked.feedback} /></div>
+                  <div className="mt-2 text-sm text-muted-foreground"><MathText>{marked.feedback}</MathText></div>
                   {!marked.correct && (
                     <div className="mt-3 text-sm">
                       <span className="text-muted-foreground">Model answer: </span>
-                      <MathText text={current.answer} />
+                      <MathText>{current.answer}</MathText>
                     </div>
                   )}
                 </div>
