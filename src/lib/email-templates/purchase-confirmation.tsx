@@ -16,12 +16,21 @@ interface PurchaseConfirmationProps {
   paperLabel: string;
   downloadUrl?: string;
   dashboardUrl?: string;
+  /** Exact version bought, when the customer chose one. */
+  boardStyle?: string | null;
+  tier?: string | null;
+  paperName?: string | null;
+  accessType?: string | null;
 }
 
 export const PurchaseConfirmationEmail: React.FC<PurchaseConfirmationProps> = ({
   paperLabel,
   downloadUrl,
   dashboardUrl = REVIZO_DASHBOARD_URL,
+  boardStyle,
+  tier,
+  paperName,
+  accessType,
 }) => (
   <RevizoEmailShell preview="Your Revizo practice paper is ready to download.">
     <RevizoBadge>Purchase confirmed</RevizoBadge>
@@ -30,6 +39,11 @@ export const PurchaseConfirmationEmail: React.FC<PurchaseConfirmationProps> = ({
       Your Revizo practice paper is now ready to download from your dashboard.
     </RevizoText>
     <RevizoInfoBox label="Paper" value={paperLabel} />
+    {paperName ? <RevizoInfoBox label="Paper version" value={paperName} /> : null}
+    {boardStyle ? <RevizoInfoBox label="Exam board style" value={boardStyle} /> : null}
+    {tier ? <RevizoInfoBox label="Tier" value={tier} /> : null}
+    {accessType ? <RevizoInfoBox label="Access" value={accessType} /> : null}
+
     <RevizoButton href={downloadUrl ?? dashboardUrl}>
       {downloadUrl ? "Download your paper + mark scheme" : "Open My Dashboard"}
     </RevizoButton>

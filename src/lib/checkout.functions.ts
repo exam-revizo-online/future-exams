@@ -15,6 +15,8 @@ const FROM_ADDRESS = `${SITE_NAME} <noreply@${ROOT_DOMAIN}>`;
 async function sendPurchaseConfirmationEmail(opts: {
   recipient: string;
   paperLabel: string;
+  variant?: { boardStyle: string; tier: string | null; paperLabel: string } | null;
+  accessType?: string;
 }): Promise<boolean> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   try {
@@ -24,7 +26,12 @@ async function sendPurchaseConfirmationEmail(opts: {
       paperLabel: opts.paperLabel,
       downloadUrl: dashboardUrl,
       dashboardUrl,
+      boardStyle: opts.variant?.boardStyle ?? null,
+      tier: opts.variant?.tier ?? null,
+      paperName: opts.variant?.paperLabel ?? null,
+      accessType: opts.accessType ?? "Permanent — yours to keep",
     });
+
     const html = await render(element);
     const text = await render(element, { plainText: true });
     const messageId = crypto.randomUUID();
@@ -128,10 +135,20 @@ async function resolvePrice(stripe: ReturnType<typeof createStripeClient>, keyOr
   return list.data[0];
 }
 
+const variantSchema = z
+  .object({
+    boardStyle: z.string().min(2).max(40).optional(),
+    tier: z.string().min(4).max(20).optional(),
+    paperId: z.string().min(1).max(40).optional(),
+  })
+  .optional();
+
 const inputSchema = z.object({
   productKey: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/),
   paperLabel: z.string().min(1).max(200),
+  variant: variantSchema,
 });
+
 
 function getTokenStatus(token: string | undefined) {
   if (!token) return "missing";
@@ -184,8 +201,22 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       return { error: PE_UNAVAILABLE_MESSAGE };
     }
 
+    // Re-validate the chosen version server-side. The client can send anything,
+    // so board/tier/paper are resolved against the catalogue here and a
+    // coming-soon or impossible combination never reaches Stripe.
+    const { validateSelection } = await import("@/lib/variants/variants.server");
+    const { variantLabel, variantId } = await import("@/lib/variants/catalogue");
+    let selection: Awaited<ReturnType<typeof validateSelection>> = null;
+    try {
+      selection = validateSelection(data.productKey, data.variant ?? null);
+    } catch (e) {
+      return { error: (e as Error).message };
+    }
+    const paperLabel = selection ? variantLabel(selection) : data.paperLabel;
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const stripeMode = resolveCheckoutEnv();
+
 
     const priceId = PRODUCT_PRICE_MAP[stripeMode][data.productKey];
     const clientToken = getConfiguredClientToken();
@@ -228,7 +259,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
           user_id: context.userId,
           amount_pence: stripePrice.unit_amount ?? 0,
           status: "pending",
-          paper_label: data.paperLabel,
+          paper_label: paperLabel,
           notes: data.productKey,
         })
         .select("id")
@@ -240,6 +271,19 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
 
       const siteOrigin = getSiteOrigin(requestReferer);
 
+      // Variant fields ride along in session metadata so the confirmation path
+      // can record exactly which version was bought, even if the browser never
+      // comes back and only the webhook completes the order.
+      const variantMeta: Record<string, string> = selection
+        ? {
+            variant_id: variantId(selection),
+            board_style: selection.boardStyle,
+            paper_id: selection.paperId,
+            paper_variant_label: selection.paperLabel,
+            ...(selection.tier ? { tier: selection.tier } : {}),
+          }
+        : {};
+
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         line_items: [{ price: stripePrice.id, quantity: 1 }],
@@ -250,10 +294,12 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
           purchase_id: purchase.id,
           userId: context.userId,
           product_key: data.productKey,
-          paper_label: data.paperLabel,
+          paper_label: paperLabel,
+          ...variantMeta,
         },
         payment_intent_data: {
-          description: product.name || data.paperLabel,
+          description: product.name || paperLabel,
+
           metadata: { purchase_id: purchase.id, userId: context.userId },
         },
       });
@@ -418,6 +464,36 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
 
     if (updErr) return { error: updErr.message };
 
+    // 4b) Record the exact version bought. Metadata was written by us at
+    //     checkout creation, so it is trusted, but it is still re-validated
+    //     against the catalogue before being stored.
+    const meta = (session.metadata ?? {}) as Record<string, string>;
+    let purchasedVariant: { boardStyle: string; tier: string | null; paperLabel: string } | null = null;
+    if (meta['product_key'] && meta['board_style'] && meta['paper_id']) {
+      try {
+        const { validateSelection, recordEntitlementVariant } = await import("@/lib/variants/variants.server");
+        const sel = validateSelection(meta['product_key'], {
+          boardStyle: meta['board_style'],
+          tier: meta['tier'] ?? null,
+          paperId: meta['paper_id'],
+        });
+        if (sel) {
+          await recordEntitlementVariant({
+            selection: sel,
+            userId: purchase.user_id,
+            purchaseId: purchase.id,
+            source: "purchase",
+          });
+          purchasedVariant = { boardStyle: sel.boardStyle, tier: sel.tier, paperLabel: sel.paperLabel };
+        }
+      } catch (e) {
+        // Never block an unlock on variant bookkeeping.
+        console.error("[verifyCheckoutSession] variant_record_failed", (e as Error).message);
+      }
+    }
+
+
+
 
     // 5) Send branded confirmation email (best-effort, never blocks unlock)
     let emailStatus: "sent" | "failed" | "unavailable" = "unavailable";
@@ -425,7 +501,9 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
       const ok = await sendPurchaseConfirmationEmail({
         recipient: userEmail,
         paperLabel: purchase.paper_label ?? "Revizo Practice Paper",
+        variant: purchasedVariant,
       });
+
       emailStatus = ok ? "sent" : "failed";
       if (ok) {
         await supabaseAdmin

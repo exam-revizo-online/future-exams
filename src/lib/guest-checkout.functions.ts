@@ -13,7 +13,15 @@ const createSchema = z.object({
   paperLabel: z.string().min(1).max(200),
   guestId: guestIdSchema,
   email: z.string().email().max(200).optional(),
+  variant: z
+    .object({
+      boardStyle: z.string().min(2).max(40).optional(),
+      tier: z.string().min(4).max(20).optional(),
+      paperId: z.string().min(1).max(40).optional(),
+    })
+    .optional(),
 });
+
 
 function getSiteOrigin(requestReferer: string | null) {
   if (requestReferer) {
@@ -44,7 +52,19 @@ export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST"
       return { error: PE_UNAVAILABLE_MESSAGE };
     }
 
+    // Guests get the same server-side variant validation as signed-in buyers.
+    const { validateSelection } = await import("@/lib/variants/variants.server");
+    const { variantLabel, variantId } = await import("@/lib/variants/catalogue");
+    let selection: Awaited<ReturnType<typeof validateSelection>> = null;
+    try {
+      selection = validateSelection(data.productKey, data.variant ?? null);
+    } catch (e) {
+      return { error: (e as Error).message };
+    }
+    const paperLabel = selection ? variantLabel(selection) : data.paperLabel;
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
 
 
     // Enforce guest limit
@@ -85,7 +105,7 @@ export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST"
           guest_email: data.email ?? null,
           amount_pence: stripePrice.unit_amount ?? 0,
           status: "pending",
-          paper_label: data.paperLabel,
+          paper_label: paperLabel,
           notes: data.productKey,
         })
         .select("id")
@@ -96,6 +116,16 @@ export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST"
 
       const request = getRequest();
       const siteOrigin = getSiteOrigin(request?.headers.get("referer") ?? null);
+
+      const variantMeta: Record<string, string> = selection
+        ? {
+            variant_id: variantId(selection),
+            board_style: selection.boardStyle,
+            paper_id: selection.paperId,
+            paper_variant_label: selection.paperLabel,
+            ...(selection.tier ? { tier: selection.tier } : {}),
+          }
+        : {};
 
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
@@ -108,13 +138,15 @@ export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST"
           purchase_id: purchase.id,
           guest_id: data.guestId,
           product_key: data.productKey,
-          paper_label: data.paperLabel,
+          paper_label: paperLabel,
+          ...variantMeta,
         },
         payment_intent_data: {
-          description: product.name || data.paperLabel,
+          description: product.name || paperLabel,
           metadata: { purchase_id: purchase.id, guest_id: data.guestId },
         },
       });
+
 
       if (!session.url || !session.url.startsWith("https://checkout.stripe.com/")) {
         return { error: "Stripe did not return a valid checkout URL." };
@@ -179,6 +211,31 @@ export const verifyGuestCheckoutSession = createServerFn({ method: "POST" })
         .eq("id", row.id);
 
 
+      // Record which version the guest bought (metadata is ours, but still
+      // re-validated) so generation and the email describe the right paper.
+      let guestVariant: { boardStyle: string; tier: string | null; paperLabel: string } | null = null;
+      if (meta['product_key'] && meta['board_style'] && meta['paper_id']) {
+        try {
+          const { validateSelection, recordEntitlementVariant } = await import("@/lib/variants/variants.server");
+          const sel = validateSelection(meta['product_key'], {
+            boardStyle: meta['board_style'],
+            tier: meta['tier'] ?? null,
+            paperId: meta['paper_id'],
+          });
+          if (sel) {
+            await recordEntitlementVariant({
+              selection: sel,
+              guestId: data.guestId,
+              purchaseId: row.id,
+              source: "purchase",
+            });
+            guestVariant = { boardStyle: sel.boardStyle, tier: sel.tier, paperLabel: sel.paperLabel };
+          }
+        } catch (e) {
+          console.error("[guest checkout] variant_record_failed", (e as Error).message);
+        }
+      }
+
       // Email the guest their paper + mark scheme download link.
       const guestEmail =
         session.customer_details?.email ||
@@ -199,8 +256,13 @@ export const verifyGuestCheckoutSession = createServerFn({ method: "POST" })
               recipient: guestEmail,
               paperLabel: row.paper_label ?? "Revizo Practice Paper",
               downloadUrl,
+              boardStyle: guestVariant?.boardStyle ?? null,
+              tier: guestVariant?.tier ?? null,
+              paperName: guestVariant?.paperLabel ?? null,
+              accessType: "Permanent — yours to keep",
             },
           });
+
           await supabaseAdmin.from("purchases").update({ confirmation_email_sent: true }).eq("id", row.id);
         } catch (e) {
           console.error("[guest checkout] confirmation email failed", e);

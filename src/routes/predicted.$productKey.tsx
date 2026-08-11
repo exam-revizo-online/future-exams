@@ -33,6 +33,24 @@ import {
   getMyOwnedPapers, getAdminPaperDownloadUrl,
   type OwnedPapers,
 } from "@/lib/predicted-paper.functions";
+import {
+  VariantConfigurator, type VariantDraft,
+} from "@/components/revizo/VariantConfigurator";
+import {
+  defaultSelection, resolveVariant, variantConfigForProduct, variantLabel,
+  type SubjectVariantConfig,
+} from "@/lib/variants/catalogue";
+
+/** Pre-select the most common combination so the buy button is never dead. */
+function defaultDraft(config: SubjectVariantConfig | null): VariantDraft {
+  const sel = config ? defaultSelection(config.productKey) : null;
+  return {
+    boardStyle: sel?.boardStyle ?? null,
+    tier: sel?.tier ?? null,
+    paperId: sel?.paperId ?? null,
+  };
+}
+
 
 function getCheckoutEnvironment() {
   const t = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
@@ -126,7 +144,28 @@ function ProductPage() {
   const isOwned = ownership !== "none";
 
   const price = product?.pricePence ?? 699;
-  const label = `GCSE ${card.subject} (${product?.board ?? "AQA-style"}), Revizo Practice Paper`;
+
+  // Board / tier / paper selection. Subjects with no variant config keep the
+  // old single-version behaviour, so the picker only renders where it applies.
+  const variantConfig = variantConfigForProduct(productKey);
+  const [variantDraft, setVariantDraft] = useState<VariantDraft>(() => defaultDraft(variantConfig));
+  const variantResolution = variantConfig
+    ? resolveVariant({ productKey, ...variantDraft })
+    : null;
+  const variantSelection = variantResolution?.selection ?? null;
+  const variantReady = !variantConfig || Boolean(variantSelection);
+
+  const label = variantSelection
+    ? variantLabel(variantSelection)
+    : `GCSE ${card.subject} (${product?.board ?? "AQA-style"}), Revizo Practice Paper`;
+  const variantPayload = variantSelection
+    ? {
+        boardStyle: variantSelection.boardStyle,
+        tier: variantSelection.tier ?? undefined,
+        paperId: variantSelection.paperId,
+      }
+    : undefined;
+
 
   const doDownload = async () => {
     try {
@@ -161,17 +200,22 @@ function ProductPage() {
 
   const onBuy = async () => {
     if (!agreed) { toast.error("Please confirm the non-refundable digital policy."); return; }
+    if (!variantReady) {
+      toast.error(variantResolution?.reason ?? "Choose your exam board style, tier and paper first.");
+      return;
+    }
     if (!checkoutEnv) { toast.error("Payments are not configured for this build yet."); return; }
     setLoading(true);
     try {
       if (user) {
         await ensureClerkSupabaseToken({ action: "predicted checkout", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-        const res = await startCheckout({ data: { productKey, paperLabel: label } });
+        const res = await startCheckout({ data: { productKey, paperLabel: label, variant: variantPayload } });
         if (res?.error) { toast.error(res.error); setLoading(false); return; }
         if (res?.url) { window.location.assign(res.url); return; }
       } else {
         const guestId = getGuestId();
-        const res = await startGuestCheckout({ data: { productKey, paperLabel: label, guestId, email: email || undefined } });
+        const res = await startGuestCheckout({ data: { productKey, paperLabel: label, guestId, email: email || undefined, variant: variantPayload } });
+
         if ("error" in res && res.error) { toast.error(res.error); setLoading(false); return; }
         if ("url" in res && res.url) { window.location.assign(res.url); return; }
       }
@@ -218,18 +262,37 @@ function ProductPage() {
             <div className="mt-6 grid grid-cols-3 gap-3 text-sm">
               <Stat label="Questions" value={String(card.questions)} />
               <Stat label="Marks" value={String(card.marks)} />
-              <Stat label="Board" value={product?.board ?? "AQA-style"} />
+              <Stat label="Board" value={variantSelection?.boardStyle ?? product?.board ?? "AQA-style"} />
             </div>
 
-            <div className="mt-6 glass rounded-2xl p-5">
-              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">What's included</div>
-              <ul className="mt-3 space-y-2 text-sm">
-                <li className="flex items-start gap-2"><FileText className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Complete Question Paper (PDF)</li>
-                <li className="flex items-start gap-2"><FileText className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Separate Mark Scheme (PDF)</li>
-                <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> Instant download after purchase</li>
-                <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> Permanent re-download from your dashboard</li>
-              </ul>
-            </div>
+            {/* Board style / tier / paper picker — only for variant subjects */}
+            {variantConfig && !isOwned && (
+              <div className="mt-6 glass rounded-2xl p-5">
+                <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  Choose your version
+                </div>
+                <div className="mt-4">
+                  <VariantConfigurator
+                    config={variantConfig}
+                    draft={variantDraft}
+                    onChange={setVariantDraft}
+                  />
+                </div>
+              </div>
+            )}
+
+            {!variantConfig && (
+              <div className="mt-6 glass rounded-2xl p-5">
+                <div className="text-[11px] uppercase tracking-wide text-muted-foreground">What's included</div>
+                <ul className="mt-3 space-y-2 text-sm">
+                  <li className="flex items-start gap-2"><FileText className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Complete Question Paper (PDF)</li>
+                  <li className="flex items-start gap-2"><FileText className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Separate Mark Scheme (PDF)</li>
+                  <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> Instant download after purchase</li>
+                  <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> Permanent re-download from your dashboard</li>
+                </ul>
+              </div>
+            )}
+
 
             {ownership === "bundle" && (
               <p className="mt-4 text-sm text-primary inline-flex items-center gap-1.5">
@@ -368,7 +431,7 @@ function ProductPage() {
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setBuying(false)}>Cancel</Button>
-            <Button onClick={onBuy} disabled={loading || !agreed} className="bg-brand-gradient border-0">
+            <Button onClick={onBuy} disabled={loading || !agreed || !variantReady} className="bg-brand-gradient border-0">
               {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Redirecting…</> : "Continue to secure checkout"}
             </Button>
           </DialogFooter>
