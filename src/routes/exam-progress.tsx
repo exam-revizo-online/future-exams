@@ -96,18 +96,19 @@ function ExamProgressPage() {
       <div className="aurora" aria-hidden />
       <Navbar />
       <main id="main-content" className="container-app pt-28 pb-24 relative space-y-4">
-        <header className="max-w-2xl">
-          <p className="hairline text-sm text-muted-foreground mb-4">Progress</p>
-          <h1 className="text-h1 font-serif tracking-[-0.01em]">Exam Progress</h1>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Automatic readiness, calculated from your revision log, not guessed.
-          </p>
-          {!user && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              <Link to="/sign-in" className="text-primary hover:underline">Sign in</Link> to see your personalised score.
-            </p>
-          )}
-        </header>
+        <PageHero
+          eyebrow="Progress"
+          title="Exam Progress"
+          description="Automatic readiness, calculated from your revision log, not guessed."
+          note={
+            !user ? (
+              <>
+                <Link to="/sign-in" className="font-medium text-primary hover:underline">Sign in</Link> to see your personalised score.
+              </>
+            ) : undefined
+          }
+        />
+
 
         {error && (
           <Card className="p-5 border-destructive/40 bg-destructive/5">
