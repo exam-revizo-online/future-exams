@@ -17,7 +17,14 @@ import type { PaperDraft, PaperStageOpts } from "@/lib/ai-paper.server";
 const BUCKET = "predicted-papers";
 export const TOTAL_STAGES = 4;
 
-export type PaperSpec = PaperStageOpts & { libraryKey: string };
+export type PaperSpec = PaperStageOpts & {
+  libraryKey: string;
+  /** Present when the buyer chose an exam-board / tier version. */
+  variantId?: string;
+  productKey?: string;
+  boardStyle?: string;
+  paperId?: string;
+};
 
 export type JobView = {
   jobId: string;
