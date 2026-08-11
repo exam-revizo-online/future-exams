@@ -194,7 +194,9 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: bundle, error: bErr } = await supabaseAdmin
       .from("bundles")
-      .select("id, slug, title, price_pence, stripe_price_id, coming_soon, visible")
+      .select(
+        "id, slug, title, price_pence, stripe_price_id, coming_soon, visible, list_price_pence, sale_ends_at",
+      )
       .eq("slug", data.slug)
       .maybeSingle();
     if (bErr) return { error: bErr.message };
@@ -236,12 +238,23 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
         return { error: "This bundle is currently unavailable." };
       }
 
+      // New Student Offer — 10% off a first bundle. Bundles already on a
+      // limited sale are excluded server-side so discounts never stack.
+      const { prepareWelcomeDiscount } = await import("@/lib/welcome-offer.server");
+      const welcome = await prepareWelcomeDiscount({
+        userId: context.userId as string,
+        kind: "bundle",
+        amountPence: price.unit_amount ?? bundle.price_pence,
+        stripe,
+        bundle: bundle as any,
+      });
+
       const { data: purchase, error: pErr } = await supabaseAdmin
         .from("purchases")
         .insert({
           user_id: context.userId,
           bundle_id: bundle.id,
-          amount_pence: price.unit_amount ?? bundle.price_pence,
+          amount_pence: welcome ? welcome.totalPence : (price.unit_amount ?? bundle.price_pence),
           status: "pending",
           paper_label: bundle.title,
           notes: `bundle:${bundle.slug}`,
@@ -270,6 +283,7 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         line_items: [{ price: price.id, quantity: 1 }],
+        ...(welcome ? { discounts: [{ coupon: welcome.couponId }] } : {}),
         success_url: `${origin}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/bundles/${bundle.slug}?cancelled=1`,
         client_reference_id: purchase.id,
@@ -288,6 +302,14 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
             )
             .join(",")
             .slice(0, 480),
+          ...(welcome
+            ? {
+                welcome_offer: welcome.kind,
+                welcome_percent_off: String(welcome.percentOff),
+                welcome_discount_pence: String(welcome.discountPence),
+                welcome_subtotal_pence: String(price.unit_amount ?? bundle.price_pence),
+              }
+            : {}),
         },
         payment_intent_data: {
           description: bundle.title,
