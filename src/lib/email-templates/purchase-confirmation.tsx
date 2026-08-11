@@ -21,7 +21,14 @@ interface PurchaseConfirmationProps {
   tier?: string | null;
   paperName?: string | null;
   accessType?: string | null;
+  /** Applied New Student Offer, when the order used one. */
+  welcome?: { percentOff: number; discountPence: number; subtotalPence: number } | null;
+  /** Free subject revision checklists unlocked with the welcome offer. */
+  bonusChecklists?: string[];
 }
+
+const gbp = (pence: number) =>
+  `£${(pence / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export const PurchaseConfirmationEmail: React.FC<PurchaseConfirmationProps> = ({
   paperLabel,
@@ -31,6 +38,8 @@ export const PurchaseConfirmationEmail: React.FC<PurchaseConfirmationProps> = ({
   tier,
   paperName,
   accessType,
+  welcome,
+  bonusChecklists = [],
 }) => (
   <RevizoEmailShell preview="Your Revizo practice paper is ready to download.">
     <RevizoBadge>Purchase confirmed</RevizoBadge>
@@ -43,6 +52,18 @@ export const PurchaseConfirmationEmail: React.FC<PurchaseConfirmationProps> = ({
     {boardStyle ? <RevizoInfoBox label="Exam board style" value={boardStyle} /> : null}
     {tier ? <RevizoInfoBox label="Tier" value={tier} /> : null}
     {accessType ? <RevizoInfoBox label="Access" value={accessType} /> : null}
+    {welcome && welcome.discountPence > 0 ? (
+      <RevizoInfoBox
+        label={`New Student Offer (${welcome.percentOff}% off)`}
+        value={`You saved ${gbp(welcome.discountPence)}`}
+      />
+    ) : null}
+    {bonusChecklists.length ? (
+      <RevizoInfoBox
+        label="Free bonus unlocked"
+        value={`${bonusChecklists.join(", ")} Revision Checklist${bonusChecklists.length > 1 ? "s" : ""}`}
+      />
+    ) : null}
 
     <RevizoButton href={downloadUrl ?? dashboardUrl}>
       {downloadUrl ? "Download your paper + mark scheme" : "Open My Dashboard"}
