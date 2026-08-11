@@ -177,8 +177,16 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data, context }) => {
+    // Never take money for a paper we can't deliver. The UI hides PE, but the
+    // endpoint is callable directly, so the guard belongs here too.
+    const { isPePaper, PE_UNAVAILABLE_MESSAGE } = await import("@/lib/pe-availability");
+    if (isPePaper(data.productKey) || isPePaper(data.paperLabel)) {
+      return { error: PE_UNAVAILABLE_MESSAGE };
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const stripeMode = resolveCheckoutEnv();
+
     const priceId = PRODUCT_PRICE_MAP[stripeMode][data.productKey];
     const clientToken = getConfiguredClientToken();
     const tokenStatus = describeTokenStatus(clientToken, stripeMode);
