@@ -13,6 +13,8 @@ import {
   hasEnoughEvidence, type TopicMastery, type SubjectMastery,
 } from "@/lib/mastery";
 import { buildTodayPlan, atlasInsights, type TodayPlan } from "@/lib/recommend";
+import { withTimeout } from "@/lib/with-timeout";
+
 
 /**
  * SINGLE SOURCE OF TRUTH for revision intelligence.
@@ -67,10 +69,12 @@ export function useRevisionIntel(): RevisionIntel {
 
   const load = useCallback(async () => {
     if (authLoading) return;
-    try {
-      const cat = await fetchCatalogue();
-      setCatalogue((cat ?? []) as TopicCatalogueRow[]);
-    } catch { /* catalogue is reference data; a failure just limits topic pickers */ }
+
+    // Reference data: never block the spinner on it, and never let a stall
+    // hold the dashboard hostage.
+    void withTimeout(Promise.resolve(fetchCatalogue()), 12_000, "Topic list")
+      .then((cat) => setCatalogue((cat ?? []) as TopicCatalogueRow[]))
+      .catch(() => { /* a failure just limits topic pickers */ });
 
     if (!user) {
       setAttempts([]); setMistakes([]); setAchievements([]); setLoading(false);
@@ -78,7 +82,11 @@ export function useRevisionIntel(): RevisionIntel {
     }
     setLoading(true);
     try {
-      const [a, m, ac] = await Promise.all([fetchAttempts(), fetchMistakes(), fetchAchievements()]);
+      const [a, m, ac] = await withTimeout(
+        Promise.all([fetchAttempts(), fetchMistakes(), fetchAchievements()]),
+        20_000,
+        "Your revision data",
+      );
       setAttempts((a ?? []) as AttemptRow[]);
       setMistakes((m ?? []) as MistakeRow[]);
       setAchievements((ac ?? []) as AchievementRow[]);
@@ -90,6 +98,7 @@ export function useRevisionIntel(): RevisionIntel {
       setLoading(false);
     }
   }, [authLoading, user?.id, fetchAttempts, fetchMistakes, fetchAchievements, fetchCatalogue]);
+
 
   useEffect(() => { void load(); }, [load]);
 
