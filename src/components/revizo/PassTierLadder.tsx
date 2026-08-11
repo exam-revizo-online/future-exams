@@ -22,7 +22,7 @@ import type { PassPlan, PassState } from "@/lib/pass-plan";
 function DiamondWaitlist({ planKey }: { planKey: string }) {
   const { user } = useAuth();
   const join = useServerFn(joinPassWaitlist);
-  const [email, setEmail] = useState(user?.primaryEmailAddress?.emailAddress ?? "");
+  const [email, setEmail] = useState(user?.email ?? "");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
