@@ -4,8 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import {
   Lock, ShieldCheck, Sparkles, Loader2, UserPlus, Eye, ShoppingCart, X,
-  Clock, Package, Search, Download, CheckCircle2, Filter, Flame, TrendingUp, Share2,
+  Clock, Package, Search, Download, CheckCircle2, Filter, Flame, TrendingUp, Share2, Crown,
 } from "lucide-react";
+import { RevizoPassCard } from "@/components/revizo/RevizoPassCard";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import {
@@ -426,6 +427,8 @@ function PredictedPage() {
             </div>
           </div>
         </section>
+
+        <RevizoPassCard pass={owned?.pass} isAdmin={owned?.isAdmin} />
       </main>
 
       {/* Sample preview modal */}
