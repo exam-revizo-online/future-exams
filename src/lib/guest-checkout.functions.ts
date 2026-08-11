@@ -159,10 +159,18 @@ export const verifyGuestCheckoutSession = createServerFn({ method: "POST" })
     if (!row || row.guest_id !== data.guestId) return { error: "Purchase not found." };
 
     if (row.status !== "paid" && session.payment_status === "paid") {
+      const nowISO = new Date().toISOString();
       await supabaseAdmin
         .from("purchases")
-        .update({ status: "paid", stripe_session_id: session.id })
+        .update({
+          status: "paid",
+          stripe_session_id: session.id,
+          unlock_status: "unlocked",
+          access_granted_at: nowISO,
+          updated_at: nowISO,
+        })
         .eq("id", row.id);
+
 
       // Email the guest their paper + mark scheme download link.
       const guestEmail =
