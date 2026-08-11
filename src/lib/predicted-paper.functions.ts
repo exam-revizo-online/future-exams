@@ -2,9 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 
-// Every published GCSE product key, derived from the storefront so admins and
-// bundle owners automatically pick up new subjects with no code change here.
+// Every published GCSE product key, derived from the storefront so admins,
+// Pass members and bundle owners pick up new subjects with no code change.
 import { gcseStorefront } from "@/lib/exam-data";
+import type { EntitlementSource, PassState } from "@/lib/entitlements.server";
 
 const ALL_GCSE_PRODUCT_KEYS = gcseStorefront.map((c) => c.productKey);
 
@@ -13,86 +14,48 @@ export type OwnedPapers = {
   isAdmin: boolean;
   /** True when the user owns any bundle that unlocks at least one paper. */
   bundleOwned: boolean;
-  /** productKey -> purchaseId that unlocks it (individual purchase or bundle). */
+  /** True when the user owns the Ultimate GCSE Bundle permanently. */
+  ultimateOwned: boolean;
+  /** productKey -> purchaseId that unlocks it, or "admin" / "pass". */
   ownedProductKeys: Record<string, string>;
+  /** productKey -> where the access comes from. */
+  sources: Record<string, EntitlementSource>;
   /** Most recent bundle purchase id, when owned via bundle. */
   bundlePurchaseId: string | null;
+  /** Revizo Pass subscription state. */
+  pass: PassState;
   /** IDs of GCSE keys included in the Ultimate bundle (for "Included in bundle" UI). */
   fullPackKeys: string[];
 };
 
 /**
- * Single source of truth for ownership on the Practice Papers experience.
- * - Admins (via `hasAdminEntitlement`) implicitly own every GCSE product key.
- * - Any paid bundle purchase unlocks the product keys mapped on its `bundle_items`.
- * - Individual paid purchases contribute to `ownedProductKeys` by `notes` column.
+ * Single source of truth for access on the Practice Papers experience: a thin
+ * wrapper over the central entitlement resolver.
+ * admin > active Revizo Pass > Ultimate > bundle > individual purchase > none.
  */
 export const getMyOwnedPapers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<OwnedPapers> => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { hasAdminEntitlement } = await import("@/lib/admin/guard.server");
-    const isAdmin = await hasAdminEntitlement(context.userId as string);
+    const { resolveEntitlements } = await import("@/lib/entitlements.server");
+    const state = await resolveEntitlements(context.userId as string);
 
-    if (isAdmin) {
-      const owned: Record<string, string> = {};
-      for (const k of ALL_GCSE_PRODUCT_KEYS) owned[k] = "admin";
-      return {
-        isAdmin: true,
-        bundleOwned: true,
-        ownedProductKeys: owned,
-        bundlePurchaseId: "admin",
-        fullPackKeys: ALL_GCSE_PRODUCT_KEYS,
-      };
-    }
-
-    const { data: purchases, error } = await supabaseAdmin
-      .from("purchases")
-      .select("id, status, notes, bundle_id, created_at, bundles(slug)")
-      .eq("user_id", context.userId)
-      .eq("status", "paid")
-      .order("created_at", { ascending: false });
-    if (error) throw new Error(error.message);
-
-    let bundleOwned = false;
-    let bundlePurchaseId: string | null = null;
     const ownedProductKeys: Record<string, string> = {};
-    const bundleIds: Array<{ id: string; purchaseId: string }> = [];
-
-    for (const p of (purchases ?? []) as any[]) {
-      if (p.bundle_id) {
-        bundleIds.push({ id: p.bundle_id, purchaseId: p.id });
-        continue;
-      }
-      if (typeof p.notes === "string" && p.notes && !p.notes.startsWith("bundle:")) {
-        ownedProductKeys[p.notes] = p.id;
-      }
-    }
-
-    if (bundleIds.length) {
-      const { data: items } = await supabaseAdmin
-        .from("bundle_items")
-        .select("bundle_id, product_key")
-        .in("bundle_id", bundleIds.map((b) => b.id))
-        .not("product_key", "is", null);
-      for (const { id, purchaseId } of bundleIds) {
-        const keys = (items ?? []).filter((i: any) => i.bundle_id === id).map((i: any) => i.product_key as string);
-        if (keys.length) {
-          bundleOwned = true;
-          bundlePurchaseId = bundlePurchaseId ?? purchaseId;
-          for (const k of keys) if (!ownedProductKeys[k]) ownedProductKeys[k] = purchaseId;
-        }
-      }
+    for (const [key, source] of Object.entries(state.sources)) {
+      ownedProductKeys[key] = state.purchaseIds[key] ?? source;
     }
 
     return {
-      isAdmin: false,
-      bundleOwned,
+      isAdmin: state.isAdmin,
+      bundleOwned: state.bundleOwned || state.isAdmin,
+      ultimateOwned: state.ultimateOwned,
       ownedProductKeys,
-      bundlePurchaseId,
+      sources: state.sources,
+      bundlePurchaseId: state.bundlePurchaseId ?? (state.isAdmin ? "admin" : null),
+      pass: state.pass,
       fullPackKeys: ALL_GCSE_PRODUCT_KEYS,
     };
   });
+
 
 
 export const getPredictedPaperDownloadUrl = createServerFn({ method: "POST" })
@@ -121,9 +84,12 @@ export const getPredictedPaperDownloadUrl = createServerFn({ method: "POST" })
   });
 
 /**
- * Admin-only fresh download by productKey. Used when an admin browses the
- * storefront and every paper displays as "Owned", giving them the same
- * download UX as a genuine customer without seeding fake purchases.
+ * Entitlement-gated download of a subject's MASTER paper by productKey.
+ *
+ * One master file per subject, served to whoever is entitled: admin, an active
+ * Revizo Pass, Ultimate, a bundle, or an individual purchase. Only the
+ * permission check differs, never the file. Entitlement is verified
+ * server-side before any URL is signed.
  */
 export const getAdminPaperDownloadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -131,11 +97,14 @@ export const getAdminPaperDownloadUrl = createServerFn({ method: "POST" })
     z.object({ productKey: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/) }).parse(i)
   )
   .handler(async ({ data, context }) => {
-    const { assertAdmin } = await import("@/lib/admin/guard.server");
-    await assertAdmin(context.userId as string);
+    const { assertPaperEntitlement } = await import("@/lib/entitlements.server");
+    await assertPaperEntitlement(context.userId as string, data.productKey);
     const { predictedPapers } = await import("@/lib/exam-data");
     const product = predictedPapers.find((p) => p.id === data.productKey);
     if (!product) throw new Error("Unknown product");
+
+    const { isPePaper, PE_UNAVAILABLE_MESSAGE } = await import("@/lib/pe-availability");
+    if (isPePaper(product.subject)) throw new Error(PE_UNAVAILABLE_MESSAGE);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { renderRevizoPaperPdf } = await import("@/lib/pdf-render.server");
@@ -144,7 +113,9 @@ export const getAdminPaperDownloadUrl = createServerFn({ method: "POST" })
     const BUCKET = "predicted-papers";
     const VERSION = "practice-papers-v3";
     const label = `${product.qualification} ${product.subject} (${product.board}), Revizo Practice Paper`;
-    const storagePath = `admin/${VERSION}/${data.productKey}.pdf`;
+    // Single shared master file per subject — never duplicated per product.
+    const storagePath = `master/${VERSION}/${data.productKey}.pdf`;
+
 
     const folder = storagePath.substring(0, storagePath.lastIndexOf("/"));
     const { data: existing } = await supabaseAdmin.storage.from(BUCKET).list(folder);
