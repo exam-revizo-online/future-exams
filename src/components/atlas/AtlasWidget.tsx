@@ -439,6 +439,8 @@ export function AtlasWidget() {
       setFeedback({ rating: 0, comment: "", submitted: false });
     }
     setInput("");
+    attach.clear();
+
     setTimeout(() => inputRef.current?.focus(), 40);
   }
 
