@@ -200,17 +200,22 @@ function ProductPage() {
 
   const onBuy = async () => {
     if (!agreed) { toast.error("Please confirm the non-refundable digital policy."); return; }
+    if (!variantReady) {
+      toast.error(variantResolution?.reason ?? "Choose your exam board style, tier and paper first.");
+      return;
+    }
     if (!checkoutEnv) { toast.error("Payments are not configured for this build yet."); return; }
     setLoading(true);
     try {
       if (user) {
         await ensureClerkSupabaseToken({ action: "predicted checkout", getToken, isLoaded: isLoaded === true, isSignedIn: isSignedIn === true });
-        const res = await startCheckout({ data: { productKey, paperLabel: label } });
+        const res = await startCheckout({ data: { productKey, paperLabel: label, variant: variantPayload } });
         if (res?.error) { toast.error(res.error); setLoading(false); return; }
         if (res?.url) { window.location.assign(res.url); return; }
       } else {
         const guestId = getGuestId();
-        const res = await startGuestCheckout({ data: { productKey, paperLabel: label, guestId, email: email || undefined } });
+        const res = await startGuestCheckout({ data: { productKey, paperLabel: label, guestId, email: email || undefined, variant: variantPayload } });
+
         if ("error" in res && res.error) { toast.error(res.error); setLoading(false); return; }
         if ("url" in res && res.url) { window.location.assign(res.url); return; }
       }
