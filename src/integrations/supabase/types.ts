@@ -1840,6 +1840,63 @@ export type Database = {
         }
         Relationships: []
       }
+      welcome_offers: {
+        Row: {
+          created_at: string
+          discount_type: string | null
+          eligible: boolean
+          expires_at: string
+          purchase_id: string | null
+          redeemed_at: string | null
+          reminder_sent_at: string | null
+          started_at: string
+          updated_at: string
+          user_id: string
+          welcome_email_sent_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          discount_type?: string | null
+          eligible?: boolean
+          expires_at: string
+          purchase_id?: string | null
+          redeemed_at?: string | null
+          reminder_sent_at?: string | null
+          started_at?: string
+          updated_at?: string
+          user_id: string
+          welcome_email_sent_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          discount_type?: string | null
+          eligible?: boolean
+          expires_at?: string
+          purchase_id?: string | null
+          redeemed_at?: string | null
+          reminder_sent_at?: string | null
+          started_at?: string
+          updated_at?: string
+          user_id?: string
+          welcome_email_sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "welcome_offers_purchase_id_fkey"
+            columns: ["purchase_id"]
+            isOneToOne: false
+            referencedRelation: "purchases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "welcome_offers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
