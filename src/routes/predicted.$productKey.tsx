@@ -265,11 +265,36 @@ function ProductPage() {
               <Stat label="Board" value={variantSelection?.boardStyle ?? product?.board ?? "AQA-style"} />
             </div>
 
-            {/* Board style / tier / paper picker — only for variant subjects */}
-            {variantConfig && !isOwned && (
+            {/* Board style / tier / paper picker. Shown to EVERYONE with a
+                variant config — it selects which version to open, not just to
+                buy. Entitlement only changes the call to action below. */}
+            {variantConfig && (
               <div className="mt-6 glass rounded-2xl p-5">
-                <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                  Choose your version
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                    Choose your paper
+                  </div>
+                  {ownership === "admin" && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 text-primary px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide">
+                      <ShieldCheck className="h-3 w-3" /> All variants unlocked
+                    </span>
+                  )}
+                  {ownership === "pass" && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 text-primary px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide">
+                      <Crown className="h-3 w-3" /> Included with Revizo Pass
+                    </span>
+                  )}
+                  {ownership === "bundle" && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 text-primary px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide">
+                      <Package className="h-3 w-3" />
+                      {owned?.ultimateOwned ? "Included with Ultimate" : "Included with your bundle"}
+                    </span>
+                  )}
+                  {ownership === "individual" && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-success/15 text-success px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide">
+                      <CheckCircle2 className="h-3 w-3" /> Your version · owned
+                    </span>
+                  )}
                 </div>
                 <div className="mt-4">
                   <VariantConfigurator
@@ -292,6 +317,7 @@ function ProductPage() {
                 </ul>
               </div>
             )}
+
 
 
             {ownership === "bundle" && (
