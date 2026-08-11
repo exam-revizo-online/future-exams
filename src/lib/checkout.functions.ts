@@ -17,6 +17,8 @@ async function sendPurchaseConfirmationEmail(opts: {
   paperLabel: string;
   variant?: { boardStyle: string; tier: string | null; paperLabel: string } | null;
   accessType?: string;
+  welcome?: { percentOff: number; discountPence: number; subtotalPence: number } | null;
+  bonusChecklists?: string[];
 }): Promise<boolean> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   try {
@@ -30,6 +32,8 @@ async function sendPurchaseConfirmationEmail(opts: {
       tier: opts.variant?.tier ?? null,
       paperName: opts.variant?.paperLabel ?? null,
       accessType: opts.accessType ?? "Permanent — yours to keep",
+      welcome: opts.welcome ?? null,
+      bonusChecklists: opts.bonusChecklists ?? [],
     });
 
     const html = await render(element);
@@ -253,11 +257,21 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       const productId = typeof stripePrice.product === "string" ? stripePrice.product : stripePrice.product.id;
       const product = await stripe.products.retrieve(productId);
 
+      // New Student Offer: the server decides eligibility and the rate, then
+      // attaches a real Stripe coupon so the charge matches what we showed.
+      const { prepareWelcomeDiscount } = await import("@/lib/welcome-offer.server");
+      const welcome = await prepareWelcomeDiscount({
+        userId: context.userId as string,
+        kind: "paper",
+        amountPence: stripePrice.unit_amount ?? 0,
+        stripe,
+      });
+
       const { data: purchase, error: purchaseError } = await supabaseAdmin
         .from("purchases")
         .insert({
           user_id: context.userId,
-          amount_pence: stripePrice.unit_amount ?? 0,
+          amount_pence: welcome ? welcome.totalPence : (stripePrice.unit_amount ?? 0),
           status: "pending",
           paper_label: paperLabel,
           notes: data.productKey,
@@ -287,6 +301,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         line_items: [{ price: stripePrice.id, quantity: 1 }],
+        ...(welcome ? { discounts: [{ coupon: welcome.couponId }] } : {}),
         success_url: `${siteOrigin}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${siteOrigin}/predicted?cancelled=1`,
         client_reference_id: purchase.id,
@@ -296,6 +311,14 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
           product_key: data.productKey,
           paper_label: paperLabel,
           ...variantMeta,
+          ...(welcome
+            ? {
+                welcome_offer: welcome.kind,
+                welcome_percent_off: String(welcome.percentOff),
+                welcome_discount_pence: String(welcome.discountPence),
+                welcome_subtotal_pence: String(stripePrice.unit_amount ?? 0),
+              }
+            : {}),
         },
         payment_intent_data: {
           description: product.name || paperLabel,
@@ -326,6 +349,13 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
         tokenSource,
         purchaseId: purchase.id,
         url: session.url,
+        welcome: welcome
+          ? {
+              percentOff: welcome.percentOff,
+              discountPence: welcome.discountPence,
+              totalPence: welcome.totalPence,
+            }
+          : null,
       };
     } catch (error) {
       const message = getStripeErrorMessage(error);
@@ -495,6 +525,32 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
 
 
 
+    // 4c) Payment is genuinely confirmed, so now — and only now — the welcome
+    //     offer is spent, and the free subject checklist bonus is unlocked.
+    let welcomeUsed: { percentOff: number; discountPence: number; subtotalPence: number } | null =
+      null;
+    let bonusChecklists: string[] = [];
+    if (meta['welcome_offer'] === "paper" || meta['welcome_offer'] === "bundle") {
+      try {
+        const { redeemWelcomeOffer } = await import("@/lib/welcome-offer.server");
+        const res = await redeemWelcomeOffer({
+          userId: purchase.user_id as string,
+          purchaseId: purchase.id,
+          discountType: meta['welcome_offer'] as "paper" | "bundle",
+          productKey: meta['product_key'] ?? null,
+          bundleId: meta['bundle_id'] ?? null,
+        });
+        bonusChecklists = res.checklists;
+        welcomeUsed = {
+          percentOff: Number(meta['welcome_percent_off'] ?? 0),
+          discountPence: Number(meta['welcome_discount_pence'] ?? 0),
+          subtotalPence: Number(meta['welcome_subtotal_pence'] ?? 0),
+        };
+      } catch (e) {
+        console.error("[verifyCheckoutSession] welcome_offer_failed", (e as Error).message);
+      }
+    }
+
     // 5) Send branded confirmation email (best-effort, never blocks unlock)
     let emailStatus: "sent" | "failed" | "unavailable" = "unavailable";
     if (userEmail && !purchase.confirmation_email_sent) {
@@ -502,6 +558,8 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
         recipient: userEmail,
         paperLabel: purchase.paper_label ?? "Revizo Practice Paper",
         variant: purchasedVariant,
+        welcome: welcomeUsed,
+        bonusChecklists,
       });
 
       emailStatus = ok ? "sent" : "failed";
