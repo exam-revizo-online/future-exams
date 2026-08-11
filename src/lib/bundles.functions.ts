@@ -46,18 +46,28 @@ export type BundleItemRow = {
   coming_soon: boolean;
 };
 
-export const listBundles = createServerFn({ method: "GET" }).handler(async (): Promise<BundleRow[]> => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin
-    .from("bundles")
-    .select("id, slug, title, short_description, long_description, who_for, price_pence, stripe_price_id, included_items, badge, sort_order, cover_url, visible, coming_soon, list_price_pence, sale_ends_at")
-    .eq("visible", true)
-    .order("sort_order", { ascending: true });
-  if (error) throw new Error(error.message);
-  return (data ?? []) as BundleRow[];
-});
+export const listBundles = createServerFn({ method: "GET" }).handler(
+  async (): Promise<BundleRow[]> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("bundles")
+      .select(
+        "id, slug, title, short_description, long_description, who_for, price_pence, stripe_price_id, included_items, badge, sort_order, cover_url, visible, coming_soon, list_price_pence, sale_ends_at",
+      )
+      .eq("visible", true)
+      .order("sort_order", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as BundleRow[];
+  },
+);
 
-const slugSchema = z.object({ slug: z.string().min(1).max(64).regex(/^[a-z0-9-]+$/) });
+const slugSchema = z.object({
+  slug: z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z0-9-]+$/),
+});
 
 export const getBundleBySlug = createServerFn({ method: "GET" })
   .inputValidator((i: unknown) => slugSchema.parse(i))
@@ -65,7 +75,9 @@ export const getBundleBySlug = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("bundles")
-      .select("id, slug, title, short_description, long_description, who_for, price_pence, stripe_price_id, included_items, badge, sort_order, cover_url, visible, coming_soon, list_price_pence, sale_ends_at")
+      .select(
+        "id, slug, title, short_description, long_description, who_for, price_pence, stripe_price_id, included_items, badge, sort_order, cover_url, visible, coming_soon, list_price_pence, sale_ends_at",
+      )
       .eq("slug", data.slug)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -78,24 +90,54 @@ export const listBundleItems = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("bundle_items")
-      .select("id, bundle_id, slug, kind, title, subject, exam_board, paper_label, notes, sort_order, product_key, coming_soon, bundles!inner(slug)")
+      .select(
+        "id, bundle_id, slug, kind, title, subject, exam_board, paper_label, notes, sort_order, product_key, coming_soon, bundles!inner(slug)",
+      )
       .eq("bundles.slug", data.slug)
       .order("sort_order", { ascending: true });
     if (error) throw new Error(error.message);
     return (rows ?? []).map((r: any) => ({
-      id: r.id, bundle_id: r.bundle_id, slug: r.slug, kind: r.kind, title: r.title,
-      subject: r.subject, exam_board: r.exam_board, paper_label: r.paper_label,
-      notes: r.notes, sort_order: r.sort_order,
-      product_key: r.product_key, coming_soon: r.coming_soon,
+      id: r.id,
+      bundle_id: r.bundle_id,
+      slug: r.slug,
+      kind: r.kind,
+      title: r.title,
+      subject: r.subject,
+      exam_board: r.exam_board,
+      paper_label: r.paper_label,
+      notes: r.notes,
+      sort_order: r.sort_order,
+      product_key: r.product_key,
+      coming_soon: r.coming_soon,
     })) as BundleItemRow[];
   });
 
+/** One configured subject inside a bundle. */
+const bundleVariantSchema = z.object({
+  productKey: z.string().min(1).max(120),
+  boardStyle: z.string().min(1).max(64),
+  tier: z.enum(["Foundation", "Higher"]).nullable().optional(),
+  paperId: z.string().min(1).max(64),
+});
+
 const checkoutSchema = z.object({
-  slug: z.string().min(1).max(64).regex(/^[a-z0-9-]+$/),
+  slug: z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z0-9-]+$/),
+  /** Buyer's per-subject board / tier / paper configuration. */
+  variants: z.array(bundleVariantSchema).max(40).optional(),
 });
 
 function getSiteOrigin(referer: string | null) {
-  if (referer) { try { return new URL(referer).origin; } catch { /* ignore */ } }
+  if (referer) {
+    try {
+      return new URL(referer).origin;
+    } catch {
+      /* ignore */
+    }
+  }
   return process.env.SITE_URL || process.env.VITE_SITE_URL || `https://${ROOT_DOMAIN}`;
 }
 
@@ -145,7 +187,6 @@ export const claimBundleFree = createServerFn({ method: "POST" })
     return { ok: true, purchaseId: purchase.id, alreadyOwned: false };
   });
 
-
 export const createBundleCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => checkoutSchema.parse(i))
@@ -160,6 +201,28 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
     if (!bundle) return { error: "Bundle not found." };
     if ((bundle as any).coming_soon || (bundle as any).visible === false) {
       return { error: "This bundle is coming soon and can't be purchased yet." };
+    }
+
+    // Re-validate every configured subject server-side. The client's picker is
+    // convenience only; an unavailable board/tier/paper combination must never
+    // reach Stripe.
+    const { validateSelection } = await import("@/lib/variants/variants.server");
+    const validated: Array<{
+      productKey: string;
+      selection: ReturnType<typeof validateSelection>;
+    }> = [];
+    for (const v of data.variants ?? []) {
+      const selection = validateSelection(v.productKey, {
+        boardStyle: v.boardStyle,
+        tier: v.tier ?? null,
+        paperId: v.paperId,
+      });
+      if (!selection) {
+        return {
+          error: `That combination isn't available yet for ${v.productKey}. Please pick another paper.`,
+        };
+      }
+      validated.push({ productKey: v.productKey, selection });
     }
 
     try {
@@ -187,6 +250,20 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
         .single();
       if (pErr || !purchase) return { error: pErr?.message ?? "Could not create purchase record" };
 
+      // Persist the exact configured version for every subject in the bundle so
+      // downloads and generation later use the version that was bought.
+      if (validated.length) {
+        const { recordEntitlementVariant } = await import("@/lib/variants/variants.server");
+        for (const v of validated) {
+          await recordEntitlementVariant({
+            selection: v.selection!,
+            userId: context.userId as string,
+            purchaseId: purchase.id,
+            source: "bundle",
+          });
+        }
+      }
+
       const request = getRequest();
       const origin = getSiteOrigin(request?.headers.get("referer") ?? null);
 
@@ -203,6 +280,14 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
           bundle_slug: bundle.slug,
           bundle_name: bundle.title,
           paper_label: bundle.title,
+          // Stripe metadata values cap at 500 chars, so store a compact summary.
+          bundle_variants: validated
+            .map(
+              (v) =>
+                `${v.productKey}:${v.selection!.boardStyle}${v.selection!.tier ? `/${v.selection!.tier}` : ""}/${v.selection!.paperId}`,
+            )
+            .join(",")
+            .slice(0, 480),
         },
         payment_intent_data: {
           description: bundle.title,
@@ -214,7 +299,10 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
         return { error: "Stripe did not return a valid checkout URL." };
       }
 
-      await supabaseAdmin.from("purchases").update({ stripe_session_id: session.id }).eq("id", purchase.id);
+      await supabaseAdmin
+        .from("purchases")
+        .update({ stripe_session_id: session.id })
+        .eq("id", purchase.id);
 
       return { url: session.url, purchaseId: purchase.id };
     } catch (e) {

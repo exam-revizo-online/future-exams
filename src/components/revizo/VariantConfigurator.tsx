@@ -1,5 +1,7 @@
 import { Check, Info, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PaperCarousel } from "@/components/revizo/PaperCarousel";
+
 import {
   INDEPENDENCE_NOTE,
   selectableBoards,
@@ -133,7 +135,9 @@ export function VariantConfigurator({ config, draft, onChange, compact }: Props)
               <OptionCard
                 key={tier}
                 label={tier}
-                hint={tier === "Foundation" ? "Grades 1–5, more scaffolding" : "Grades 4–9, full demand"}
+                hint={
+                  tier === "Foundation" ? "Grades 1–5, more scaffolding" : "Grades 4–9, full demand"
+                }
                 selected={draft.tier === tier}
                 onSelect={() => onChange({ ...draft, tier })}
               />
@@ -142,25 +146,19 @@ export function VariantConfigurator({ config, draft, onChange, compact }: Props)
         </div>
       )}
 
-      {/* Paper */}
+      {/* Paper — left/right carousel, shared with the bundle configurator */}
       <div className="space-y-2.5">
-        <GroupLabel>Paper</GroupLabel>
-        <div className="grid gap-2.5 sm:grid-cols-2">
-          {config.papers.map((paper) => {
-            const availability = paperAvailability(paper.id);
-            const blocked = availability !== "available";
-            return (
-              <OptionCard
-                key={paper.id}
-                label={paper.label}
-                hint={blocked ? "Coming soon" : paper.summary}
-                selected={draft.paperId === paper.id}
-                disabled={blocked}
-                onSelect={() => onChange({ ...draft, paperId: paper.id })}
-              />
-            );
-          })}
-        </div>
+        <GroupLabel note="Swipe or use ← →">Paper</GroupLabel>
+        <PaperCarousel
+          papers={config.papers.map((paper) => ({
+            id: paper.id,
+            label: paper.label,
+            summary: paper.summary,
+            available: paperAvailability(paper.id) === "available",
+          }))}
+          value={draft.paperId}
+          onChange={(paperId) => onChange({ ...draft, paperId })}
+        />
       </div>
 
       {/* Selection summary */}
