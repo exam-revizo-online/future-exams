@@ -6,7 +6,11 @@
  * outlives the platform's timeout and the user always sees real progress.
  */
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+// Auth is Clerk-backed: the client attaches a Clerk session token, so this
+// must be the Clerk verifier. Using the Supabase-generated middleware here
+// rejected every signed-in download as "Unauthorized".
+import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
+
 import { z } from "zod";
 
 const guestIdSchema = z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/);
