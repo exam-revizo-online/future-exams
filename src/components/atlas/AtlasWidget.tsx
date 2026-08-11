@@ -155,8 +155,43 @@ export function AtlasWidget() {
   const [input, setInput] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const [dragOver, setDragOver] = useState(false);
+  /** Local blob previews so sent images render instantly without public URLs. */
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+
+  const getAttachToken = useCallback(async () => {
+    if (!user || !isLoaded) return null;
+    try {
+      return await getToken();
+    } catch {
+      return null;
+    }
+  }, [user, isLoaded, getToken]);
+
+  const attach = useAtlasAttachments(getAttachToken);
+
+  /** Consumes ready uploads, recording local previews for sent image bubbles. */
+  const takeAttachments = useCallback((): AtlasAttachment[] => {
+    const ready = attach.ready;
+    if (ready.length) {
+      const map: Record<string, string> = {};
+      for (const item of attach.items) {
+        if (item.uploaded && item.previewUrl) map[item.uploaded.path] = item.previewUrl;
+      }
+      if (Object.keys(map).length) setPreviews((p) => ({ ...p, ...map }));
+    }
+    // Keep the object URLs alive for the message bubble; drop the tray items.
+    attach.items.forEach((i) => {
+      if (i.status !== "ready") attach.remove(i.id);
+    });
+    attach.clearKeepPreviews();
+    return ready;
+  }, [attach]);
 
   const escalate = useServerFn(escalateSupportTicket);
+
 
   // Guest limit check
   useEffect(() => {
