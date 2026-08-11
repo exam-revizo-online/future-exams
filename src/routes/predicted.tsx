@@ -177,10 +177,15 @@ function PredictedPage() {
     return list;
   }, [storefront, query, boardFilter, sortBy]);
 
-  const ownership = (entry: StorefrontEntry): "individual" | "bundle" | "admin" | "none" => {
+  const ownership = (entry: StorefrontEntry): Ownership => {
     if (!owned) return "none";
     if (owned.isAdmin) return "admin";
-    if (owned.bundleOwned && owned.fullPackKeys.includes(entry.card.productKey)) return "bundle";
+    const source = owned.sources?.[entry.card.productKey];
+    // Permanent ownership is shown ahead of subscription access so members can
+    // see what stays theirs if Revizo Pass ever lapses.
+    if (source === "purchase") return "individual";
+    if (source === "bundle" || source === "ultimate") return "bundle";
+    if (owned.pass?.active) return "pass";
     if (owned.ownedProductKeys[entry.card.productKey]) return "individual";
     return "none";
   };
@@ -549,11 +554,13 @@ function PredictedPage() {
 }
 
 // ─── Card component ────────────────────────────────────────────────────
+type Ownership = "individual" | "bundle" | "admin" | "pass" | "none";
+
 function PaperCard({
   entry, ownership, owned, onSample, onBuy,
 }: {
   entry: StorefrontEntry;
-  ownership: "individual" | "bundle" | "admin" | "none";
+  ownership: Ownership;
   owned: OwnedPapers | null;
   onSample: () => void;
   onBuy: () => void;
@@ -563,6 +570,9 @@ function PaperCard({
     ownership === "individual" ? owned?.ownedProductKeys[entry.card.productKey] :
     ownership === "bundle" ? owned?.bundlePurchaseId :
     null;
+  // Admin and Revizo Pass access read the shared master file by product key
+  // instead of a purchase row.
+  const useMasterFile = ownership === "admin" || ownership === "pass";
 
   return (
     <article className="group relative flex flex-col rounded-2xl overflow-hidden bg-card border border-border/60 shadow-[0_2px_20px_-8px_rgba(0,0,0,0.35)] hover:shadow-[0_24px_60px_-16px_rgba(59,130,246,0.4)] hover:-translate-y-1 transition-all duration-300">
@@ -639,6 +649,11 @@ function PaperCard({
             <ShieldCheck className="h-3 w-3" /> Admin access
           </p>
         )}
+        {ownership === "pass" && (
+          <p className="mt-2 text-[11px] text-primary inline-flex items-center gap-1">
+            <Crown className="h-3 w-3" /> Included with Revizo Pass
+          </p>
+        )}
 
         <div className="mt-4 flex flex-col sm:flex-row gap-2 mt-auto">
           <Button onClick={onSample} size="sm" variant="outline" className="flex-1 min-h-11 glass border-border/60">
@@ -648,8 +663,8 @@ function PaperCard({
           {isOwned ? (
             <DownloadInlineButton
               productKey={entry.card.productKey}
-              purchaseId={purchaseId ?? null}
-              isAdmin={ownership === "admin"}
+              purchaseId={useMasterFile ? null : purchaseId ?? null}
+              isAdmin={useMasterFile}
             />
           ) : (
             <Button onClick={onBuy} size="sm" className="flex-1 min-h-11 bg-brand-gradient border-0 glow-blue">
