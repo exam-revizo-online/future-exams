@@ -18,6 +18,7 @@ import { BackToSchoolCountdown } from "@/components/revizo/BackToSchoolCountdown
 import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
 import { PriorityAccessCard } from "@/components/revizo/PriorityAccessCard";
 import { TodayRevision } from "@/components/revizo/TodayRevision";
+import { OnboardingTour } from "@/components/revizo/OnboardingTour";
 import { useRevisionIntel } from "@/hooks/use-revision-intel";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -489,6 +490,7 @@ function Dashboard() {
       <div className="aurora pointer-events-none" aria-hidden />
       <Navbar />
       <SetupPopup incomplete={setupIncomplete} />
+      <OnboardingTour enabled={!setupIncomplete} />
       {/* Extra bottom padding so the floating Atlas bubble never overlaps. */}
       <main
         id="main-content"
@@ -518,7 +520,9 @@ function Dashboard() {
 
         {/* ── Seasonal campaign + priority access ────────────────── */}
         {/* ── TODAY: what to revise right now ───────────────────── */}
-        <TodayRevision intel={intel} />
+        <div data-tour="today">
+          <TodayRevision intel={intel} />
+        </div>
 
         {/* ── Seasonal campaign + priority access ────────────────── */}
         <SeasonalPromo />
@@ -526,7 +530,7 @@ function Dashboard() {
 
 
         {/* ── Grade verdict (same shared summary) ────────────────── */}
-        <section className="animate-in fade-in slide-in-from-bottom-3 duration-700">
+        <section data-tour="verdict" className="animate-in fade-in slide-in-from-bottom-3 duration-700">
           <GradeVerdict summary={summary} />
         </section>
 
@@ -579,7 +583,7 @@ function Dashboard() {
           <>
             {/* ── Quick actions + next exam ─────────────────────── */}
             <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 content-start">
+              <div data-tour="quick-actions" className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 content-start">
                 <QuickAction to="/revision-tracker" icon={Play} label="Log a session" />
                 <QuickAction to="/flashcards" icon={Layers} label="Flashcards" />
                 <QuickAction to="/past-papers" icon={FileText} label="Past papers" />
@@ -587,7 +591,7 @@ function Dashboard() {
                 <QuickAction to="/exam-progress" icon={ListChecks} label="Full progress" />
                 <QuickAction to="/grade-boundaries" icon={Ruler} label="Grade boundaries" />
               </div>
-              <div className="grid grid-cols-1 gap-4 content-start">
+              <div data-tour="next-exam" className="grid grid-cols-1 gap-4 content-start">
                 <ExamCountdownCard exam={nextExam} examCount={exams.length} loading={examLoading} />
                 <BackToSchoolCountdown />
               </div>
@@ -605,14 +609,14 @@ function Dashboard() {
                   </div>
                 }
               />
-              <ProgressStrip summary={summary} />
+              <div data-tour="progress"><ProgressStrip summary={summary} /></div>
             </section>
 
 
 
             {/* ── Subjects ─────────────────────────────────────── */}
             {showSubjects && (
-              <section>
+              <section data-tour="subjects">
                 <SectionHeading
                   eyebrow="Your revision" title="Subject breakdown" icon={GraduationCap}
                   action={<Link to="/settings" className="text-xs text-primary hover:underline shrink-0">Edit subjects →</Link>}
@@ -640,7 +644,7 @@ function Dashboard() {
 
             {/* ── Momentum ─────────────────────────────────────── */}
             {showMomentum && (
-              <section>
+              <section data-tour="streak">
                 <SectionHeading
                   eyebrow="Momentum" title="Streak & progress" icon={Sparkles} secondary
                 />
@@ -651,7 +655,7 @@ function Dashboard() {
             {/* ── Revision tools ───────────────────────────────── */}
             <section>
               <SectionHeading eyebrow="Everything you need" title="Revision tools" icon={ListChecks} secondary />
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div data-tour="tools" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <ToolTile to="/flashcards" icon={Layers} label="Flashcards" desc="Spaced-repetition sets for every subject." />
                 <ToolTile to="/past-papers" icon={FileText} label="Past papers" desc="Real exam-board papers with mark schemes." />
                 <ToolTile to="/past-papers" icon={Timer} label="Timed practice" desc="Simulate real exam conditions." />
@@ -669,7 +673,7 @@ function Dashboard() {
 
         {/* ── Secondary: purchases & bundles ───────────────────── */}
         {showCommerce && (
-          <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <section data-tour="library" className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <SecondaryCard>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 mb-3">
                 <h2 className="font-semibold text-sm flex items-center gap-2 truncate">
