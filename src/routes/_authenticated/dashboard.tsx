@@ -14,6 +14,7 @@ import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { GradeVerdict } from "@/components/revizo/GradeVerdict";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
+import { BackToSchoolCountdown } from "@/components/revizo/BackToSchoolCountdown";
 import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
 import { PriorityAccessCard } from "@/components/revizo/PriorityAccessCard";
 import { TodayRevision } from "@/components/revizo/TodayRevision";
