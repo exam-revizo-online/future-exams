@@ -297,15 +297,6 @@ function BundleDetailPage() {
               )}
 
 
-              {!bundle.coming_soon && !isAdmin && (
-              <div className="mt-5 flex items-start gap-2">
-                <Checkbox id="agree-bundle" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
-                <Label htmlFor="agree-bundle" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
-                  I understand that digital products are non-refundable once accessed or delivered, except where required by law.
-                </Label>
-              </div>
-              )}
-
               {bundle.coming_soon ? (
                 <>
                   <Button disabled variant="outline" className="mt-5 w-full glass border-border/60">
@@ -318,9 +309,10 @@ function BundleDetailPage() {
               ) : (
                 <Button onClick={onBuy} disabled={loading} className="mt-5 w-full bg-brand-gradient border-0 hover:opacity-90 glow-blue">
                   {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-                  {loading ? (isAdmin ? "Unlocking…" : "Opening checkout…") : isAdmin ? "Unlock free (admin)" : "Buy Now"}
+                  {loading ? (isAdmin ? "Unlocking…" : "Opening checkout…") : isAdmin ? "Unlock free (admin)" : "Configure & buy"}
                 </Button>
               )}
+
 
               <p className="text-[11px] text-muted-foreground mt-3 text-center flex items-center justify-center gap-1">
                 <ShieldCheck className="h-3 w-3" /> Secure UK checkout via Stripe
