@@ -33,6 +33,24 @@ import {
   getMyOwnedPapers, getAdminPaperDownloadUrl,
   type OwnedPapers,
 } from "@/lib/predicted-paper.functions";
+import {
+  VariantConfigurator, type VariantDraft,
+} from "@/components/revizo/VariantConfigurator";
+import {
+  defaultSelection, resolveVariant, variantConfigForProduct, variantLabel,
+  type SubjectVariantConfig,
+} from "@/lib/variants/catalogue";
+
+/** Pre-select the most common combination so the buy button is never dead. */
+function defaultDraft(config: SubjectVariantConfig | null): VariantDraft {
+  const sel = config ? defaultSelection(config.productKey) : null;
+  return {
+    boardStyle: sel?.boardStyle ?? null,
+    tier: sel?.tier ?? null,
+    paperId: sel?.paperId ?? null,
+  };
+}
+
 
 function getCheckoutEnvironment() {
   const t = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
@@ -126,7 +144,28 @@ function ProductPage() {
   const isOwned = ownership !== "none";
 
   const price = product?.pricePence ?? 699;
-  const label = `GCSE ${card.subject} (${product?.board ?? "AQA-style"}), Revizo Practice Paper`;
+
+  // Board / tier / paper selection. Subjects with no variant config keep the
+  // old single-version behaviour, so the picker only renders where it applies.
+  const variantConfig = variantConfigForProduct(productKey);
+  const [variantDraft, setVariantDraft] = useState<VariantDraft>(() => defaultDraft(variantConfig));
+  const variantResolution = variantConfig
+    ? resolveVariant({ productKey, ...variantDraft })
+    : null;
+  const variantSelection = variantResolution?.selection ?? null;
+  const variantReady = !variantConfig || Boolean(variantSelection);
+
+  const label = variantSelection
+    ? variantLabel(variantSelection)
+    : `GCSE ${card.subject} (${product?.board ?? "AQA-style"}), Revizo Practice Paper`;
+  const variantPayload = variantSelection
+    ? {
+        boardStyle: variantSelection.boardStyle,
+        tier: variantSelection.tier ?? undefined,
+        paperId: variantSelection.paperId,
+      }
+    : undefined;
+
 
   const doDownload = async () => {
     try {

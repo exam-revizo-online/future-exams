@@ -140,6 +140,57 @@ export type Database = {
         }
         Relationships: []
       }
+      bundle_configurations: {
+        Row: {
+          bundle_id: string | null
+          completed: boolean
+          config: Json
+          created_at: string
+          guest_id: string | null
+          id: string
+          purchase_id: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          bundle_id?: string | null
+          completed?: boolean
+          config?: Json
+          created_at?: string
+          guest_id?: string | null
+          id?: string
+          purchase_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          bundle_id?: string | null
+          completed?: boolean
+          config?: Json
+          created_at?: string
+          guest_id?: string | null
+          id?: string
+          purchase_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bundle_configurations_bundle_id_fkey"
+            columns: ["bundle_id"]
+            isOneToOne: false
+            referencedRelation: "bundles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bundle_configurations_purchase_id_fkey"
+            columns: ["purchase_id"]
+            isOneToOne: false
+            referencedRelation: "purchases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bundle_items: {
         Row: {
           bundle_id: string
@@ -643,6 +694,68 @@ export type Database = {
         }
         Relationships: []
       }
+      entitlement_variants: {
+        Row: {
+          board_style: string
+          created_at: string
+          guest_id: string | null
+          id: string
+          paper_id: string
+          paper_label: string
+          product_key: string
+          purchase_id: string | null
+          selected_at: string
+          source: string
+          subject: string
+          tier: string | null
+          updated_at: string
+          user_id: string | null
+          variant_id: string
+        }
+        Insert: {
+          board_style: string
+          created_at?: string
+          guest_id?: string | null
+          id?: string
+          paper_id: string
+          paper_label: string
+          product_key: string
+          purchase_id?: string | null
+          selected_at?: string
+          source?: string
+          subject: string
+          tier?: string | null
+          updated_at?: string
+          user_id?: string | null
+          variant_id: string
+        }
+        Update: {
+          board_style?: string
+          created_at?: string
+          guest_id?: string | null
+          id?: string
+          paper_id?: string
+          paper_label?: string
+          product_key?: string
+          purchase_id?: string | null
+          selected_at?: string
+          source?: string
+          subject?: string
+          tier?: string | null
+          updated_at?: string
+          user_id?: string | null
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entitlement_variants_purchase_id_fkey"
+            columns: ["purchase_id"]
+            isOneToOne: false
+            referencedRelation: "purchases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_boards: {
         Row: {
           created_at: string
@@ -844,6 +957,63 @@ export type Database = {
           subject?: string | null
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      paper_variants: {
+        Row: {
+          academic_year: string
+          active: boolean
+          board_style: string
+          coming_soon: boolean
+          created_at: string
+          id: string
+          library_key: string
+          paper_id: string
+          paper_label: string
+          product_key: string
+          subject: string
+          tier: string | null
+          time_allowed: string
+          total_marks: number
+          updated_at: string
+          variant_id: string
+        }
+        Insert: {
+          academic_year?: string
+          active?: boolean
+          board_style: string
+          coming_soon?: boolean
+          created_at?: string
+          id?: string
+          library_key: string
+          paper_id: string
+          paper_label: string
+          product_key: string
+          subject: string
+          tier?: string | null
+          time_allowed?: string
+          total_marks?: number
+          updated_at?: string
+          variant_id: string
+        }
+        Update: {
+          academic_year?: string
+          active?: boolean
+          board_style?: string
+          coming_soon?: boolean
+          created_at?: string
+          id?: string
+          library_key?: string
+          paper_id?: string
+          paper_label?: string
+          product_key?: string
+          subject?: string
+          tier?: string | null
+          time_allowed?: string
+          total_marks?: number
+          updated_at?: string
+          variant_id?: string
         }
         Relationships: []
       }
@@ -1234,6 +1404,66 @@ export type Database = {
           subject?: string
           topic?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      question_bank: {
+        Row: {
+          assessment_objective: string | null
+          board_style: string
+          command_word: string | null
+          content_hash: string
+          created_at: string
+          diagram_required: boolean
+          difficulty: number
+          id: string
+          marks: number
+          paper_id: string
+          product_key: string
+          question_number: string
+          question_type: string | null
+          subject: string
+          tier: string | null
+          topic: string | null
+          variant_id: string
+        }
+        Insert: {
+          assessment_objective?: string | null
+          board_style: string
+          command_word?: string | null
+          content_hash: string
+          created_at?: string
+          diagram_required?: boolean
+          difficulty?: number
+          id?: string
+          marks?: number
+          paper_id: string
+          product_key: string
+          question_number: string
+          question_type?: string | null
+          subject: string
+          tier?: string | null
+          topic?: string | null
+          variant_id: string
+        }
+        Update: {
+          assessment_objective?: string | null
+          board_style?: string
+          command_word?: string | null
+          content_hash?: string
+          created_at?: string
+          diagram_required?: boolean
+          difficulty?: number
+          id?: string
+          marks?: number
+          paper_id?: string
+          product_key?: string
+          question_number?: string
+          question_type?: string | null
+          subject?: string
+          tier?: string | null
+          topic?: string | null
+          variant_id?: string
         }
         Relationships: []
       }
