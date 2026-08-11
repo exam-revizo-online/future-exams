@@ -52,7 +52,19 @@ export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST"
       return { error: PE_UNAVAILABLE_MESSAGE };
     }
 
+    // Guests get the same server-side variant validation as signed-in buyers.
+    const { validateSelection } = await import("@/lib/variants/variants.server");
+    const { variantLabel, variantId } = await import("@/lib/variants/catalogue");
+    let selection: Awaited<ReturnType<typeof validateSelection>> = null;
+    try {
+      selection = validateSelection(data.productKey, data.variant ?? null);
+    } catch (e) {
+      return { error: (e as Error).message };
+    }
+    const paperLabel = selection ? variantLabel(selection) : data.paperLabel;
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
 
 
     // Enforce guest limit
