@@ -90,9 +90,20 @@ export const listBundleItems = createServerFn({ method: "GET" })
     })) as BundleItemRow[];
   });
 
+/** One configured subject inside a bundle. */
+const bundleVariantSchema = z.object({
+  productKey: z.string().min(1).max(120),
+  boardStyle: z.string().min(1).max(64),
+  tier: z.enum(["Foundation", "Higher"]).nullable().optional(),
+  paperId: z.string().min(1).max(64),
+});
+
 const checkoutSchema = z.object({
   slug: z.string().min(1).max(64).regex(/^[a-z0-9-]+$/),
+  /** Buyer's per-subject board / tier / paper configuration. */
+  variants: z.array(bundleVariantSchema).max(40).optional(),
 });
+
 
 function getSiteOrigin(referer: string | null) {
   if (referer) { try { return new URL(referer).origin; } catch { /* ignore */ } }
@@ -162,6 +173,23 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
       return { error: "This bundle is coming soon and can't be purchased yet." };
     }
 
+    // Re-validate every configured subject server-side. The client's picker is
+    // convenience only; an unavailable board/tier/paper combination must never
+    // reach Stripe.
+    const { validateSelection } = await import("@/lib/variants/variants.server");
+    const validated: Array<{ productKey: string; selection: ReturnType<typeof validateSelection> }> = [];
+    for (const v of data.variants ?? []) {
+      const selection = validateSelection(v.productKey, {
+        boardStyle: v.boardStyle,
+        tier: v.tier ?? null,
+        paperId: v.paperId,
+      });
+      if (!selection) {
+        return { error: `That combination isn't available yet for ${v.productKey}. Please pick another paper.` };
+      }
+      validated.push({ productKey: v.productKey, selection });
+    }
+
     try {
       const stripeMode = resolveCheckoutEnv();
       const stripe = createStripeClient(stripeMode);
@@ -172,6 +200,7 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
       if (!price || !price.active) {
         return { error: "This bundle is currently unavailable." };
       }
+
 
       const { data: purchase, error: pErr } = await supabaseAdmin
         .from("purchases")
@@ -186,6 +215,20 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
         .select("id")
         .single();
       if (pErr || !purchase) return { error: pErr?.message ?? "Could not create purchase record" };
+
+      // Persist the exact configured version for every subject in the bundle so
+      // downloads and generation later use the version that was bought.
+      if (validated.length) {
+        const { recordEntitlementVariant } = await import("@/lib/variants/variants.server");
+        for (const v of validated) {
+          await recordEntitlementVariant({
+            selection: v.selection!,
+            userId: context.userId as string,
+            purchaseId: purchase.id,
+            source: "bundle",
+          });
+        }
+      }
 
       const request = getRequest();
       const origin = getSiteOrigin(request?.headers.get("referer") ?? null);
@@ -203,12 +246,18 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
           bundle_slug: bundle.slug,
           bundle_name: bundle.title,
           paper_label: bundle.title,
+          // Stripe metadata values cap at 500 chars, so store a compact summary.
+          bundle_variants: validated
+            .map((v) => `${v.productKey}:${v.selection!.boardStyle}${v.selection!.tier ? `/${v.selection!.tier}` : ""}/${v.selection!.paperId}`)
+            .join(",")
+            .slice(0, 480),
         },
         payment_intent_data: {
           description: bundle.title,
           metadata: { purchase_id: purchase.id, userId: context.userId, bundle_id: bundle.id },
         },
       });
+
 
       if (!session.url || !session.url.startsWith("https://checkout.stripe.com/")) {
         return { error: "Stripe did not return a valid checkout URL." };

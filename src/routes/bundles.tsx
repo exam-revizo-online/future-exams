@@ -278,22 +278,34 @@ function BundleCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: () =
   );
 }
 
+/**
+ * Bundle purchase = configure every subject (board style / tier / paper) with the
+ * same variant system used for individual papers, review, then Stripe. There is
+ * no generic "confirm purchase" shortcut.
+ */
 function BuyBundleDialog({ bundle, onClose }: { bundle: BundleRow | null; onClose: () => void }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const buy = useServerFn(createBundleCheckout);
-  const [agreed, setAgreed] = useState(false);
+  const loadItems = useServerFn(listBundleItems);
   const [loading, setLoading] = useState(false);
 
-  const onConfirm = async () => {
+  const { data: items } = useQuery({
+    queryKey: ["bundle-items", bundle?.slug],
+    queryFn: () => loadItems({ data: { slug: bundle!.slug } }),
+    enabled: !!bundle,
+  });
+
+  const subjects = useMemo(
+    () => bundleSubjects((items ?? []).filter((i) => !i.coming_soon).map((i) => i.product_key)),
+    [items],
+  );
+
+  const startCheckout = async (variants: BundleVariantPayload[]) => {
     if (!bundle) return;
     if (!user) {
       toast.info("Please sign in to purchase a bundle.");
       navigate({ to: "/sign-in" });
-      return;
-    }
-    if (!agreed) {
-      toast.error("Please confirm the non-refundable digital policy.");
       return;
     }
     const env = getCheckoutEnvironment();
@@ -303,15 +315,13 @@ function BuyBundleDialog({ bundle, onClose }: { bundle: BundleRow | null; onClos
     }
     setLoading(true);
     try {
-      const res = await buy({ data: { slug: bundle.slug } });
+      const res = await buy({ data: { slug: bundle.slug, variants } });
       if ("error" in res && res.error) {
         toast.error(res.error);
         setLoading(false);
         return;
       }
-      if ("url" in res && res.url) {
-        window.location.href = res.url;
-      }
+      if ("url" in res && res.url) window.location.href = res.url;
     } catch (e) {
       toast.error((e as Error).message);
       setLoading(false);
@@ -319,35 +329,66 @@ function BuyBundleDialog({ bundle, onClose }: { bundle: BundleRow | null; onClos
   };
 
   return (
-    <Dialog open={!!bundle} onOpenChange={(open) => { if (!open) { setAgreed(false); onClose(); } }}>
-      <DialogContent className="max-w-md glass-strong border-border/60">
+    <Dialog
+      open={!!bundle}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="max-w-lg glass-strong border-border/60 max-h-[90vh] overflow-y-auto">
         {bundle && (
           <>
             <DialogHeader>
-              <DialogTitle className="text-xl">{bundle.title}</DialogTitle>
+              <DialogTitle className="text-xl">Configure your {bundle.title}</DialogTitle>
               <DialogDescription>{bundle.short_description}</DialogDescription>
             </DialogHeader>
             <div className="flex items-baseline gap-2">
               <div className="text-4xl font-semibold text-gradient">{formatPence(bundle.price_pence)}</div>
               {bundle.list_price_pence && bundle.list_price_pence > bundle.price_pence && (
-                <span className="text-sm text-muted-foreground line-through">{formatPence(bundle.list_price_pence)}</span>
+                <span className="text-sm text-muted-foreground line-through">
+                  {formatPence(bundle.list_price_pence)}
+                </span>
               )}
             </div>
             <PeNotice slug={bundle.slug} />
-            <div className="flex items-start gap-2">
 
-              <Checkbox id="agree-bundle-buy" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} className="mt-0.5" />
-              <Label htmlFor="agree-bundle-buy" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
-                I understand that digital products are non-refundable once accessed or delivered, except where required by law.
-              </Label>
-            </div>
-            <Button onClick={onConfirm} disabled={loading} className="w-full bg-brand-gradient border-0 glow-blue">
-              {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
-              {loading ? "Opening checkout…" : "Continue to secure checkout"}
-            </Button>
+            {!items ? (
+              <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" /> Loading subjects…
+              </div>
+            ) : subjects.length === 0 ? (
+              // Nothing configurable in this bundle: go straight to review + checkout.
+              <div className="space-y-4">
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  This bundle has no per-subject options. Digital purchases are non-refundable once accessed or
+                  delivered, except where required by law.
+                </p>
+                <Button
+                  onClick={() => startCheckout([])}
+                  disabled={loading}
+                  className="w-full bg-brand-gradient border-0 glow-blue"
+                >
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <ShieldCheck className="h-4 w-4 mr-2" />
+                  )}
+                  {loading ? "Opening checkout…" : "Continue to secure checkout"}
+                </Button>
+              </div>
+            ) : (
+              <BundleConfigurator
+                subjects={subjects}
+                submitting={loading}
+                onCancel={onClose}
+                onConfirm={startCheckout}
+                confirmLabel={`Buy for ${formatPence(bundle.price_pence)}`}
+              />
+            )}
           </>
         )}
       </DialogContent>
     </Dialog>
   );
 }
+
