@@ -33,7 +33,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePaperDownload } from "@/hooks/use-paper-download";
 import { listMyPurchases } from "@/lib/my-purchases.functions";
 import { getMyOwnedPapers, type OwnedPapers } from "@/lib/predicted-paper.functions";
-import { PassActions, PassStatusLine } from "@/components/revizo/RevizoPassCard";
+import { PassActions, PassSelectionPrompt, PassStatusLine } from "@/components/revizo/RevizoPassCard";
 import { reconcileMyPendingPurchases } from "@/lib/orders.functions";
 import { listMyBundleUnlocks, getBundleItemDownloadUrl, type BundleUnlock } from "@/lib/bundle-access.functions";
 import { type SubjectBreakdown } from "@/lib/readiness";
