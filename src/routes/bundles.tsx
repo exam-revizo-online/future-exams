@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, ShieldCheck, ShoppingCart, Loader2, Sparkles, Clock, Lock, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
@@ -10,7 +10,19 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { listBundles, createBundleCheckout, claimBundleFree, type BundleRow } from "@/lib/bundles.functions";
+import {
+  BundleConfigurator,
+  bundleSubjects,
+  type BundleVariantPayload,
+} from "@/components/revizo/BundleConfigurator";
+import {
+  listBundles,
+  listBundleItems,
+  createBundleCheckout,
+  claimBundleFree,
+  type BundleRow,
+} from "@/lib/bundles.functions";
+
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { useAuth } from "@/hooks/use-auth";
 import { getBundleCover, ultimateBundleCover, ULTIMATE_BUNDLE_SLUG, formatPence, daysUntil } from "@/lib/bundle-covers";
