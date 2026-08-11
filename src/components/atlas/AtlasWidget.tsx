@@ -277,11 +277,14 @@ export function AtlasWidget() {
     setAiThinking(true);
 
 
-    // Natural thinking delay based on message complexity.
-    const len = content.length;
-    const base = len < 40 ? 1000 : len < 140 ? 2000 : 3000;
-    const jitter = Math.random() * (len < 40 ? 1000 : len < 140 ? 2000 : 3000);
-    await new Promise((r) => setTimeout(r, base + jitter));
+    // Natural thinking delay based on message complexity (skipped when files
+    // are attached — reading them already takes a moment).
+    if (!attachments.length) {
+      const len = content.length;
+      const base = len < 40 ? 1000 : len < 140 ? 2000 : 3000;
+      const jitter = Math.random() * (len < 40 ? 1000 : len < 140 ? 2000 : 3000);
+      await new Promise((r) => setTimeout(r, base + jitter));
+    }
 
     setAiThinking(false);
     setAiStreaming(true);
@@ -301,29 +304,32 @@ export function AtlasWidget() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "x-atlas-guest": getAtlasGuestOwnerId(),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           content,
-          conversationId: aiConvId,
-          history: user ? undefined : historyPayload,
+          mode,
+          conversationId: mode === "ai" ? aiConvId : null,
+          history: user && mode === "ai" ? undefined : historyPayload,
+          attachments: attachments.length ? attachments : undefined,
         }),
       });
 
       if (!res.ok || !res.body) {
         const msg = await res.text().catch(() => "");
-        setAiMsgs((m) => [...m, { id: uid(), role: "assistant", content: msg || "Atlas is offline. Try again in a moment." }]);
+        setMsgs((m) => [...m, { id: uid(), role: "assistant", content: msg || "Atlas is offline. Try again in a moment." }]);
         return;
       }
 
       // Count the guest message.
-      if (!user) {
+      if (mode === "ai" && !user) {
         const next = incrementGuestAiCount();
         if (next >= ATLAS_GUEST_AI_LIMIT) setGuestBlocked(true);
       }
 
       const assistantId = uid();
-      setAiMsgs((m) => [...m, { id: assistantId, role: "assistant", content: "" }]);
+      setMsgs((m) => [...m, { id: assistantId, role: "assistant", content: "" }]);
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -340,9 +346,9 @@ export function AtlasWidget() {
           try {
             const evt = JSON.parse(raw);
             if (evt.type === "meta" && evt.conversationId) {
-              setAiConvId(evt.conversationId);
+              if (mode === "ai") setAiConvId(evt.conversationId);
             } else if (evt.type === "delta" && typeof evt.text === "string") {
-              setAiMsgs((m) => m.map((x) => (x.id === assistantId ? { ...x, content: x.content + evt.text } : x)));
+              setMsgs((m) => m.map((x) => (x.id === assistantId ? { ...x, content: x.content + evt.text } : x)));
             }
           } catch {
             // ignore
@@ -351,11 +357,13 @@ export function AtlasWidget() {
       }
     } catch (e) {
       console.error("[atlas] chat error", e);
-      setAiMsgs((m) => [...m, { id: uid(), role: "assistant", content: "Something went wrong. Please try again." }]);
+      setMsgs((m) => [...m, { id: uid(), role: "assistant", content: "Something went wrong. Please try again." }]);
     } finally {
+      setAiThinking(false);
       setAiStreaming(false);
     }
   }
+
 
   function sendSupport() {
     const content = input.trim();
