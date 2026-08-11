@@ -10,6 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { getBundleBySlug, listBundleItems, createBundleCheckout, claimBundleFree } from "@/lib/bundles.functions";
+import {
+  BundleConfigurator,
+  bundleSubjects,
+  type BundleVariantPayload,
+} from "@/components/revizo/BundleConfigurator";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { getBundleCover, formatPence, daysUntil } from "@/lib/bundle-covers";
 import { useAuth } from "@/hooks/use-auth";
@@ -327,6 +333,44 @@ function BundleDetailPage() {
           </aside>
         </div>
       </main>
+
+      {/* Configure every subject before checkout — same flow as single papers. */}
+      <Dialog open={configuring} onOpenChange={(o) => !o && setConfiguring(false)}>
+        <DialogContent className="max-w-lg glass-strong border-border/60 max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl">Configure your {bundle.title}</DialogTitle>
+            <DialogDescription>
+              Choose the exam board style, tier and paper for each subject. You can change any of them before
+              checkout.
+            </DialogDescription>
+          </DialogHeader>
+          {subjects.length === 0 ? (
+            <div className="space-y-4">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                This bundle has no per-subject options. Digital purchases are non-refundable once accessed or
+                delivered, except where required by law.
+              </p>
+              <Button
+                onClick={() => startCheckout([])}
+                disabled={loading}
+                className="w-full bg-brand-gradient border-0 glow-blue"
+              >
+                {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
+                {loading ? "Opening checkout…" : "Continue to secure checkout"}
+              </Button>
+            </div>
+          ) : (
+            <BundleConfigurator
+              subjects={subjects}
+              submitting={loading}
+              onCancel={() => setConfiguring(false)}
+              onConfirm={startCheckout}
+              confirmLabel="Continue to checkout"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
       <Footer />
     </div>
   );
