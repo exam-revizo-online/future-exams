@@ -14,6 +14,7 @@ import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { GradeVerdict } from "@/components/revizo/GradeVerdict";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
+import { BackToSchoolCountdown } from "@/components/revizo/BackToSchoolCountdown";
 import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
 import { PriorityAccessCard } from "@/components/revizo/PriorityAccessCard";
 import { TodayRevision } from "@/components/revizo/TodayRevision";
@@ -571,8 +572,12 @@ function Dashboard() {
                 <QuickAction to="/exam-progress" icon={ListChecks} label="Full progress" />
                 <QuickAction to="/grade-boundaries" icon={Ruler} label="Grade boundaries" />
               </div>
-              <ExamCountdownCard exam={nextExam} examCount={exams.length} loading={examLoading} />
+              <div className="grid grid-cols-1 gap-4 content-start">
+                <ExamCountdownCard exam={nextExam} examCount={exams.length} loading={examLoading} />
+                <BackToSchoolCountdown />
+              </div>
             </section>
+
 
             {/* ── Condensed progress summary (shared source) ────── */}
             <section>
