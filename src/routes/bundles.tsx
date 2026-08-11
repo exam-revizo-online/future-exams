@@ -334,11 +334,7 @@ function BundleCard({
             loading="lazy"
           />
         )}
-        {bundle.coming_soon ? (
-          <span className="absolute top-2 left-2 md:top-3 md:left-3 inline-flex items-center gap-1 rounded-full bg-background/85 backdrop-blur border border-border/60 px-2 py-0.5 text-[9px] md:text-[10px] font-bold uppercase tracking-wider">
-            <Clock className="h-2.5 w-2.5" /> Coming soon
-          </span>
-        ) : bundle.badge ? (
+        {bundle.badge ? (
           <span className="absolute top-2 left-2 md:top-3 md:left-3 rounded-full bg-brand-gradient px-2 py-0.5 text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
             {bundle.badge}
           </span>
