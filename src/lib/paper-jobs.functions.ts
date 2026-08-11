@@ -51,7 +51,7 @@ async function stepFor(purchase: { id: string; paper_label: string | null; notes
     return { ready: true, url: await gen.createSignedUrl(purchase.pdf_path, fileName) };
   }
 
-  const spec = gen.specFromLabel(label, purchase.notes);
+  const spec = await gen.specForPurchase(purchase);
   let job = await gen.ensurePaperJob(spec);
   if (job.status !== "completed" && advance) job = await gen.advancePaperJob(job.jobId);
 

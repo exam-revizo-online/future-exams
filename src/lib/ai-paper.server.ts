@@ -577,7 +577,12 @@ export async function generateQuestionsStage(opts: PaperStageOpts): Promise<Pape
     SYSTEM_PROMPT_PAPER,
     `Write the QUESTION PAPER part of a premium Revizo Practice Paper for: ${opts.paperLabel}.
 Subject: ${opts.subject}. Style: ${opts.examBoardStyle}-style.${opts.tier ? ` Tier: ${opts.tier}.` : ""}${opts.timeAllowed ? ` Time: ${opts.timeAllowed}.` : ""}
-Context: ${opts.notes ?? "Standard higher-tier exam."}
+Target total: ${opts.totalMarks ?? 80} marks.
+
+BOARD/TIER BLUEPRINT (HIGHEST PRIORITY — numbering, structure, command words, scaffolding and difficulty MUST match it exactly):
+${opts.notes ?? "Standard higher-tier exam."}
+
+Write entirely original questions: never reproduce or lightly reword a real past-paper question.
 
 SUBJECT-SPECIFIC BRIEF (MUST FOLLOW EXACTLY):
 ${brief}

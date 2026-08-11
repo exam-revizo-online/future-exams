@@ -17,7 +17,14 @@ import type { PaperDraft, PaperStageOpts } from "@/lib/ai-paper.server";
 const BUCKET = "predicted-papers";
 export const TOTAL_STAGES = 4;
 
-export type PaperSpec = PaperStageOpts & { libraryKey: string };
+export type PaperSpec = PaperStageOpts & {
+  libraryKey: string;
+  /** Present when the buyer chose an exam-board / tier version. */
+  variantId?: string;
+  productKey?: string;
+  boardStyle?: string;
+  paperId?: string;
+};
 
 export type JobView = {
   jobId: string;
@@ -63,6 +70,39 @@ export function specFromLabel(label: string, notes?: string | null): PaperSpec {
     totalMarks: aLevel ? 100 : 80,
     notes: notes ?? undefined,
   };
+}
+
+/**
+ * Generation spec for a purchase.
+ *
+ * When the buyer picked a board style and tier, that exact version drives the
+ * spec (its own library key, blueprint brief, mark total and timing) so each
+ * variant generates a genuinely different paper. Older purchases with no stored
+ * version fall back to parsing the paper label.
+ */
+export async function specForPurchase(purchase: {
+  id: string;
+  paper_label: string | null;
+  notes: string | null;
+}): Promise<PaperSpec> {
+  const label = purchase.paper_label ?? "Revizo Practice Paper";
+  try {
+    const { getPurchaseVariant, specFromSelection } = await import("@/lib/variants/variants.server");
+    const stored = await getPurchaseVariant(purchase.id);
+    if (stored) {
+      const spec = specFromSelection(stored);
+      return {
+        ...spec,
+        productKey: stored.productKey,
+        boardStyle: stored.boardStyle,
+        paperId: stored.paperId,
+        notes: [spec.notes, purchase.notes].filter(Boolean).join("\n\n"),
+      };
+    }
+  } catch (e) {
+    console.warn("[paper-jobs] variant_spec_skipped", (e as Error)?.message);
+  }
+  return specFromLabel(label, purchase.notes);
 }
 
 function view(row: {
@@ -171,6 +211,41 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
       nextDraft = { ...draft, ...(await ai.generateQuestionsStage(spec)) };
     } else if (job.stage === 1) {
       nextDraft = { ...draft, ...(await ai.generateMarkSchemeStage({ ...spec, questions: draft.questions ?? "" })) };
+      // Questions are final at this point, so this is where originality and
+      // mark totals are checked and fingerprinted against sibling variants.
+      if (spec.variantId && spec.productKey && nextDraft.questions) {
+        const { validateAndRecordQuestions } = await import("@/lib/variants/variants.server");
+        const result = await validateAndRecordQuestions({
+          variantId: spec.variantId,
+          productKey: spec.productKey,
+          subject: spec.subject,
+          boardStyle: spec.boardStyle ?? spec.examBoardStyle,
+          tier: spec.tier ?? null,
+          paperId: spec.paperId ?? spec.libraryKey,
+          expectedMarks: spec.totalMarks ?? 80,
+          questions: nextDraft.questions,
+        });
+        if (!result.ok) {
+          console.warn("[paper-jobs] variant_quality", { jobId, problems: result.problems });
+          // One rewrite attempt: clear the questions and go back to stage 0.
+          if ((job.attempts ?? 0) < 1) {
+            const { data: reset } = await supabaseAdmin
+              .from("paper_jobs")
+              .update({
+                stage: 0,
+                draft: {} as unknown as Json,
+                status: "queued",
+                attempts: (job.attempts ?? 0) + 1,
+                error: null,
+                updated_at: new Date().toISOString(),
+              })
+              .eq("id", jobId)
+              .select(JOB_COLS)
+              .single();
+            if (reset) return view(reset);
+          }
+        }
+      }
     } else if (job.stage === 2) {
       nextDraft = { ...draft, ...(await ai.generateStudyStage({ ...spec, questions: draft.questions ?? "" })) };
     } else {
