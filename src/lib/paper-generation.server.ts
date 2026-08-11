@@ -211,6 +211,41 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
       nextDraft = { ...draft, ...(await ai.generateQuestionsStage(spec)) };
     } else if (job.stage === 1) {
       nextDraft = { ...draft, ...(await ai.generateMarkSchemeStage({ ...spec, questions: draft.questions ?? "" })) };
+      // Questions are final at this point, so this is where originality and
+      // mark totals are checked and fingerprinted against sibling variants.
+      if (spec.variantId && spec.productKey && nextDraft.questions) {
+        const { validateAndRecordQuestions } = await import("@/lib/variants/variants.server");
+        const result = await validateAndRecordQuestions({
+          variantId: spec.variantId,
+          productKey: spec.productKey,
+          subject: spec.subject,
+          boardStyle: spec.boardStyle ?? spec.examBoardStyle,
+          tier: spec.tier ?? null,
+          paperId: spec.paperId ?? spec.libraryKey,
+          expectedMarks: spec.totalMarks ?? 80,
+          questions: nextDraft.questions,
+        });
+        if (!result.ok) {
+          console.warn("[paper-jobs] variant_quality", { jobId, problems: result.problems });
+          // One rewrite attempt: clear the questions and go back to stage 0.
+          if ((job.attempts ?? 0) < 1) {
+            const { data: reset } = await supabaseAdmin
+              .from("paper_jobs")
+              .update({
+                stage: 0,
+                draft: {} as unknown as Json,
+                status: "queued",
+                attempts: (job.attempts ?? 0) + 1,
+                error: null,
+                updated_at: new Date().toISOString(),
+              })
+              .eq("id", jobId)
+              .select(JOB_COLS)
+              .single();
+            if (reset) return view(reset);
+          }
+        }
+      }
     } else if (job.stage === 2) {
       nextDraft = { ...draft, ...(await ai.generateStudyStage({ ...spec, questions: draft.questions ?? "" })) };
     } else {
