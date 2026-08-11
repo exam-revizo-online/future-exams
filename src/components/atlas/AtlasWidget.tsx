@@ -252,22 +252,30 @@ export function AtlasWidget() {
 
 
   const supportAwaitingCategory = tab === "support" && supportMsgs.length === 0 && !escalationSuccess;
-  const canSend = input.trim().length > 0 && !aiStreaming && (tab !== "ai" || !guestBlocked) && !supportAwaitingCategory;
+  const hasReadyAttachment = attach.ready.length > 0;
+  const canSend =
+    (input.trim().length > 0 || hasReadyAttachment) &&
+    !attach.uploading &&
+    !aiStreaming &&
+    (tab !== "ai" || !guestBlocked) &&
+    !supportAwaitingCategory;
 
-
-  async function sendAi() {
-    const content = input.trim();
+  async function sendAi(mode: Tab = "ai", attachments: AtlasAttachment[] = [], text?: string) {
+    const content = (text ?? input.trim()) || (attachments.length ? "Please take a look at what I've attached." : "");
     if (!content) return;
-    if (!user && getGuestAiCount() >= ATLAS_GUEST_AI_LIMIT) {
+    if (mode === "ai" && !user && getGuestAiCount() >= ATLAS_GUEST_AI_LIMIT) {
       setGuestBlocked(true);
       return;
     }
 
-    const userMsg: Msg = { id: uid(), role: "user", content };
-    const nextMsgs = [...aiMsgs, userMsg];
-    setAiMsgs(nextMsgs);
+    const setMsgs = mode === "ai" ? setAiMsgs : setSupportMsgs;
+    const priorMsgs = mode === "ai" ? aiMsgs : supportMsgs;
+    const userMsg: Msg = { id: uid(), role: "user", content, ...(attachments.length ? { attachments } : {}) };
+    const nextMsgs = [...priorMsgs, userMsg];
+    setMsgs(nextMsgs);
     setInput("");
     setAiThinking(true);
+
 
     // Natural thinking delay based on message complexity.
     const len = content.length;
