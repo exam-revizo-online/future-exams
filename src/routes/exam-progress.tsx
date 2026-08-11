@@ -125,7 +125,7 @@ function ExamProgressPage() {
         <Card className="p-6 sm:p-8 border-primary/25 bg-gradient-to-br from-primary/10 via-card/60 to-card/30">
           <div className="grid gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
             <div className="flex items-center gap-5">
-              {loading && !hasData ? (
+              {user && loading && !hasData ? (
                 <div className="h-[168px] w-[168px] grid place-items-center rounded-full border border-border/60">
                   <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
                 </div>
