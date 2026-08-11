@@ -192,7 +192,7 @@ function ExamProgressPage() {
                   <div>
                     <p className="font-medium">{e.subject} · <span className="text-muted-foreground">{e.paperName}</span></p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {e.board} {e.qualification} · {e.paperCode} · {new Date(e.date).toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
+                      {e.board} {e.qualification} · {e.paperCode} · {new Date(e.date).toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric", timeZone: "Europe/London" })}
                     </p>
                   </div>
                   <div className="tabular-nums text-sm text-muted-foreground">

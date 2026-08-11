@@ -6,6 +6,8 @@ import { useUpcomingExams } from "@/hooks/use-upcoming-exams";
 import { getMyStreak } from "@/lib/streak.functions";
 import { listMyStudySessions, type StudySessionRow } from "@/lib/study-log.functions";
 import { computeReadiness, subjectBreakdowns, type ReadinessResult, type SubjectBreakdown } from "@/lib/readiness";
+import { withTimeout } from "@/lib/with-timeout";
+
 
 /**
  * SINGLE SOURCE OF TRUTH for progress stats.
@@ -55,7 +57,12 @@ export function useProgressSummary(): ProgressSummary {
     }
     setLoading(true);
     try {
-      const [ss, st] = await Promise.all([fetchSessions(), fetchStreak()]);
+      const [ss, st] = await withTimeout(
+        Promise.all([fetchSessions(), fetchStreak()]),
+        20_000,
+        "Your progress",
+      );
+
       setSessions((ss ?? []) as StudySessionRow[]);
       setStreak({
         current: st?.current ?? 0,

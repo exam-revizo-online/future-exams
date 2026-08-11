@@ -96,7 +96,7 @@ function TimetablePage() {
                 {list.map((e) => (
                   <tr key={e.id} className="border-t border-border/60">
                     <td className="p-3">
-                      {new Date(e.date).toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
+                      {new Date(e.date).toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric", timeZone: "Europe/London" })}
                       <div className="text-xs text-muted-foreground">{new Date(e.date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" })}</div>
                     </td>
                     <td className="p-3 font-medium">{e.subject}<div className="text-xs text-muted-foreground">{e.qualification}</div></td>

@@ -6,13 +6,16 @@ import { listBundles } from "@/lib/bundles.functions";
 import { ULTIMATE_BUNDLE_SLUG, formatPence } from "@/lib/bundle-covers";
 
 function useTimeLeft(iso: string | null | undefined) {
-  const [now, setNow] = useState(() => Date.now());
+  // SSR-safe: `now` stays null until after mount so the server HTML and the
+  // first client render agree (a Date.now() seed hydration-mismatches).
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     if (!iso) return;
+    setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [iso]);
-  if (!iso) return null;
+  if (!iso || now === null) return null;
   const ms = new Date(iso).getTime() - now;
   if (Number.isNaN(ms) || ms <= 0) return null;
   const total = Math.floor(ms / 1000);
@@ -23,6 +26,7 @@ function useTimeLeft(iso: string | null | undefined) {
     secs: total % 60,
   };
 }
+
 
 /**
  * Site-wide promo strip for the Ultimate GCSE Bundle sale, shown above the

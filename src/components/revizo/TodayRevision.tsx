@@ -16,7 +16,7 @@ import type { RevisionIntel } from "@/hooks/use-revision-intel";
  * diagnostic instead of inventing a percentage.
  */
 export function TodayRevision({ intel }: { intel: RevisionIntel }) {
-  const { today, insights, loading, overallMastery, estimatedGrade, progress, openMistakes, topics } = intel;
+  const { today, insights, loading, error, refresh, overallMastery, estimatedGrade, progress, openMistakes, topics } = intel;
 
   if (loading) {
     return (
@@ -25,6 +25,19 @@ export function TodayRevision({ intel }: { intel: RevisionIntel }) {
       </div>
     );
   }
+
+  if (error) {
+    return (
+      <div className="rounded-3xl border border-destructive/40 bg-destructive/5 p-6 space-y-3">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <AlertTriangle className="h-4 w-4 text-destructive" /> We couldn&apos;t load your revision plan
+        </p>
+        <p className="text-xs text-muted-foreground">{error}</p>
+        <Button size="sm" variant="outline" onClick={() => { void refresh(); }}>Try again</Button>
+      </div>
+    );
+  }
+
 
   const t = today.topic;
   const sessionSearch = t ? { subject: t.subject, ...(t.topic ? { topic: t.topic } : {}) } : {};
