@@ -13,6 +13,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useUpcomingExams } from "@/hooks/use-upcoming-exams";
 import { useProgressSummary } from "@/hooks/use-progress-summary";
 import { ReadinessRing, readinessState } from "@/components/revizo/ReadinessRing";
+import { PageHero } from "@/components/revizo/PageHero";
+
 
 export const Route = createFileRoute("/exam-progress")({
   head: () => ({
@@ -95,19 +97,20 @@ function ExamProgressPage() {
     <div className="min-h-dvh bg-background text-foreground relative overflow-hidden">
       <div className="aurora" aria-hidden />
       <Navbar />
-      <main id="main-content" className="container-app pt-28 pb-24 relative space-y-4">
-        <header className="max-w-2xl">
-          <p className="hairline text-sm text-muted-foreground mb-4">Progress</p>
-          <h1 className="text-h1 font-serif tracking-[-0.01em]">Exam Progress</h1>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Automatic readiness, calculated from your revision log, not guessed.
-          </p>
-          {!user && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              <Link to="/sign-in" className="text-primary hover:underline">Sign in</Link> to see your personalised score.
-            </p>
-          )}
-        </header>
+      <main id="main-content" className="relative mx-auto max-w-6xl px-4 md:px-6 pt-28 pb-24 space-y-4">
+        <PageHero
+          eyebrow="Progress"
+          title="Exam Progress"
+          description="Automatic readiness, calculated from your revision log, not guessed."
+          note={
+            !user ? (
+              <>
+                <Link to="/sign-in" className="font-medium text-primary hover:underline">Sign in</Link> to see your personalised score.
+              </>
+            ) : undefined
+          }
+        />
+
 
         {error && (
           <Card className="p-5 border-destructive/40 bg-destructive/5">
