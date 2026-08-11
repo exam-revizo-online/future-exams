@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Crown } from "lucide-react";
 import { PageHero } from "@/components/revizo/PageHero";
 import { PassStatusLine, PassSelectionPrompt } from "@/components/revizo/RevizoPassCard";
 import { PassSubjectPicker } from "@/components/revizo/PassSubjectPicker";
@@ -32,7 +31,8 @@ export const Route = createFileRoute("/pass")({
 });
 
 function PassPage() {
-  const { isSignedIn } = useAuth();
+  const { user } = useAuth();
+  const isSignedIn = !!user;
   const [pass, setPass] = useState<PassState | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -68,7 +68,6 @@ function PassPage() {
     <div className="container mx-auto px-4 pb-20">
       <PageHero
         eyebrow="Revizo Pass"
-        eyebrowIcon={Crown}
         title="Pay for the subjects you actually study"
         description="Four tiers, one price a month. Every tier includes full practice papers, mark schemes, examiner-style feedback and the whole Revizo revision toolkit for the subjects it covers."
       />
