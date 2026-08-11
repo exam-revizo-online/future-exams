@@ -72,6 +72,39 @@ export function specFromLabel(label: string, notes?: string | null): PaperSpec {
   };
 }
 
+/**
+ * Generation spec for a purchase.
+ *
+ * When the buyer picked a board style and tier, that exact version drives the
+ * spec (its own library key, blueprint brief, mark total and timing) so each
+ * variant generates a genuinely different paper. Older purchases with no stored
+ * version fall back to parsing the paper label.
+ */
+export async function specForPurchase(purchase: {
+  id: string;
+  paper_label: string | null;
+  notes: string | null;
+}): Promise<PaperSpec> {
+  const label = purchase.paper_label ?? "Revizo Practice Paper";
+  try {
+    const { getPurchaseVariant, specFromSelection } = await import("@/lib/variants/variants.server");
+    const stored = await getPurchaseVariant(purchase.id);
+    if (stored) {
+      const spec = specFromSelection(stored);
+      return {
+        ...spec,
+        productKey: stored.productKey,
+        boardStyle: stored.boardStyle,
+        paperId: stored.paperId,
+        notes: [spec.notes, purchase.notes].filter(Boolean).join("\n\n"),
+      };
+    }
+  } catch (e) {
+    console.warn("[paper-jobs] variant_spec_skipped", (e as Error)?.message);
+  }
+  return specFromLabel(label, purchase.notes);
+}
+
 function view(row: {
   id: string;
   status: string;
