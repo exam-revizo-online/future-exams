@@ -10,6 +10,8 @@ import { STREAK_RANKS, getCurrentRank, getNextRank, getRankProgress } from "@/li
 import { StudyLogSheet } from "@/components/revizo/StudyLogSheet";
 import { useProfile } from "@/hooks/use-profile";
 import { useProgressSummary } from "@/hooks/use-progress-summary";
+import { ReadinessRing, readinessState } from "@/components/revizo/ReadinessRing";
+import type { StudySessionRow } from "@/lib/study-log.functions";
 
 export const Route = createFileRoute("/revision-tracker")({
   head: () => ({
@@ -28,6 +30,17 @@ export const Route = createFileRoute("/revision-tracker")({
 function daysAgoISO(n: number) {
   const d = new Date(); d.setDate(d.getDate() - n);
   return d.toISOString().slice(0, 10);
+}
+
+function MiniStat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-border/60 bg-secondary/30 px-3 py-2">
+      <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+        {icon} {label}
+      </div>
+      <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>
+    </div>
+  );
 }
 
 function RankBadge({ days }: { days: number }) {
@@ -55,6 +68,7 @@ function RankBadge({ days }: { days: number }) {
 function RevisionTrackerPage() {
   const { user } = useAuth();
   const [logOpen, setLogOpen] = useState(false);
+  const [activeDay, setActiveDay] = useState(6);
 
   // Shared source of truth, identical to the Dashboard and Exam Progress.
   const { profile } = useProfile();
@@ -63,6 +77,39 @@ function RevisionTrackerPage() {
     sessions, readiness, weekMinutes, totalMinutes, refresh,
     streak: { current, longest },
   } = summary;
+
+  /** Last 7 days, oldest first, with the sessions logged on each day. */
+  const week = useMemo(() => {
+    const byDay = new Map<string, StudySessionRow[]>();
+    for (const s of sessions) {
+      const iso = s.created_at.slice(0, 10);
+      const arr = byDay.get(iso) ?? [];
+      arr.push(s);
+      byDay.set(iso, arr);
+    }
+    const todayISO = new Date().toISOString().slice(0, 10);
+    const out: {
+      iso: string; dayShort: string; label: string; mins: number;
+      isToday: boolean; sessions: StudySessionRow[];
+    }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const iso = daysAgoISO(i);
+      const day = byDay.get(iso) ?? [];
+      const d = new Date(`${iso}T12:00:00Z`);
+      out.push({
+        iso,
+        dayShort: d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "Europe/London" }),
+        label: d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "Europe/London" }),
+        mins: day.reduce((a, s) => a + s.minutes, 0),
+        isToday: iso === todayISO,
+        sessions: day,
+      });
+    }
+    return out;
+  }, [sessions]);
+
+  const todayMinutes = week[6]?.mins ?? 0;
+  const loggedToday = week[6]?.sessions[0] ?? null;
 
   const heatmap = useMemo(() => {
     const map = new Map<string, number>();
@@ -116,51 +163,130 @@ function RevisionTrackerPage() {
           )}
         </header>
 
-        <div className="mt-8">
-          <Button size="lg" onClick={() => setLogOpen(true)} className="bg-brand-gradient border-0 gap-2" disabled={!user}>
-            <Plus className="h-4 w-4" /> Log a study session
-          </Button>
-        </div>
+        {/* ── TODAY ───────────────────────────────────────────────── */}
+        <Card className="mt-8 p-6 sm:p-8 border-primary/25 bg-gradient-to-br from-primary/10 via-card/60 to-card/30">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            <div className="min-w-0">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-primary/90">Today</p>
+              <h2 className="mt-1.5 text-2xl font-semibold">
+                {todayMinutes > 0
+                  ? `${todayMinutes} minutes logged today`
+                  : "Nothing logged yet today"}
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-foreground max-w-prose">
+                {todayMinutes > 0
+                  ? loggedToday
+                    ? `Streak safe. Last session: ${loggedToday.subject} · ${loggedToday.topic}.`
+                    : "Streak safe for today."
+                  : "One 20 minute guided session keeps your streak alive and updates every score on Revizo."}
+              </p>
 
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          <Card className="p-6">
-            <div className="flex items-center gap-2 text-muted-foreground text-sm">
-              <Flame className="h-4 w-4 text-orange-400" /> Current streak
-            </div>
-            <p className="mt-2 text-4xl font-semibold">{current}<span className="text-lg text-muted-foreground"> days</span></p>
-          </Card>
-          <Card className="p-6">
-            <div className="flex items-center gap-2 text-muted-foreground text-sm">
-              <Trophy className="h-4 w-4 text-amber-400" /> Longest streak
-            </div>
-            <p className="mt-2 text-4xl font-semibold">{longest}<span className="text-lg text-muted-foreground"> days</span></p>
-          </Card>
-          <Card className="p-6">
-            <div className="flex items-center gap-2 text-muted-foreground text-sm">
-              <Calendar className="h-4 w-4 text-primary" /> This week
-            </div>
-            <p className="mt-2 text-4xl font-semibold">
-              {Math.floor(weekMinutes / 60)}h <span className="text-2xl">{weekMinutes % 60}m</span>
-            </p>
-          </Card>
-        </div>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <Button onClick={() => setLogOpen(true)} className="bg-brand-gradient border-0 gap-2" disabled={!user}>
+                  <Plus className="h-4 w-4" /> {todayMinutes > 0 ? "Log another session" : "Log today's session"}
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/exam-progress">See exam progress</Link>
+                </Button>
+              </div>
 
-        <Card className="mt-4 p-6">
-          <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <Sparkles className="h-4 w-4 text-primary" /> Exam readiness
+              <div className="mt-5 grid grid-cols-3 gap-2 max-w-md">
+                <MiniStat icon={<Flame className="h-3.5 w-3.5 text-orange-400" />} label="Streak" value={`${current}d`} />
+                <MiniStat icon={<Trophy className="h-3.5 w-3.5 text-amber-400" />} label="Best" value={`${longest}d`} />
+                <MiniStat
+                  icon={<Calendar className="h-3.5 w-3.5 text-primary" />}
+                  label="This week"
+                  value={`${Math.floor(weekMinutes / 60)}h ${weekMinutes % 60}m`}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center gap-2">
+              <ReadinessRing score={readiness.score} label={readinessState(readiness.score).text} sublabel="Readiness" />
+              <p className="text-xs text-muted-foreground text-center">
+                Grade {readiness.grade} · confidence {readiness.confidence}
+              </p>
+            </div>
           </div>
-          <div className="mt-2 flex items-baseline gap-3">
-            <p className="text-5xl font-semibold">{readiness.score}%</p>
-            <span className="text-sm text-muted-foreground">Estimated grade <span className="text-foreground font-medium">{readiness.grade}</span> · confidence {readiness.confidence}</span>
-          </div>
-          <div className="mt-3 h-2 rounded-full bg-muted overflow-hidden">
-            <div className="h-full bg-primary transition-all" style={{ width: `${readiness.score}%` }} />
-          </div>
+
           {readiness.reasons.length > 0 && (
-            <ul className="mt-4 space-y-1 text-sm text-muted-foreground">
-              {readiness.reasons.map((r, i) => <li key={i}>· {r}</li>)}
+            <ul className="mt-6 grid gap-1.5 text-sm text-muted-foreground sm:grid-cols-2">
+              {readiness.reasons.slice(0, 4).map((r, i) => (
+                <li key={i} className="flex gap-2"><span className="text-primary">·</span><span>{r}</span></li>
+              ))}
             </ul>
           )}
+        </Card>
+
+        {/* ── This week ───────────────────────────────────────────── */}
+        <Card className="mt-4 p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-semibold">This week</h2>
+              <p className="text-sm text-muted-foreground">
+                {weekMinutes > 0
+                  ? `${Math.floor(weekMinutes / 60)}h ${weekMinutes % 60}m across ${week.filter((d) => d.mins > 0).length} day${week.filter((d) => d.mins > 0).length === 1 ? "" : "s"}.`
+                  : "No sessions logged this week yet."}
+              </p>
+            </div>
+            <Sparkles className="h-5 w-5 text-muted-foreground shrink-0" />
+          </div>
+
+          {/* Desktop: full week side by side */}
+          <div className="mt-5 hidden sm:grid grid-cols-7 gap-2">
+            {week.map((d) => (
+              <div
+                key={d.iso}
+                className={`rounded-2xl border p-3 text-center ${
+                  d.isToday ? "border-primary/50 bg-primary/10" : "border-border/60 bg-secondary/20"
+                }`}
+              >
+                <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{d.dayShort}</p>
+                <p className="mt-1 text-lg font-semibold tabular-nums">{d.mins}</p>
+                <p className="text-[10px] text-muted-foreground">mins</p>
+                <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
+                  <div className="h-full bg-primary" style={{ width: `${Math.min(100, (d.mins / 90) * 100)}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Mobile: day tabs */}
+          <div className="mt-5 sm:hidden">
+            <div className="grid grid-cols-7 gap-1">
+              {week.map((d, i) => (
+                <button
+                  key={d.iso}
+                  type="button"
+                  onClick={() => setActiveDay(i)}
+                  className={`rounded-xl border py-2 text-center text-[11px] ${
+                    i === activeDay ? "border-primary/60 bg-primary/15 text-foreground" : "border-border/60 text-muted-foreground"
+                  }`}
+                >
+                  {d.dayShort[0]}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 rounded-2xl border border-border/60 bg-secondary/20 p-4">
+              <p className="text-sm font-medium">
+                {week[activeDay]?.label}
+                {week[activeDay]?.isToday ? " · today" : ""}
+              </p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">
+                {week[activeDay]?.mins ?? 0}
+                <span className="text-sm text-muted-foreground"> mins</span>
+              </p>
+              {(week[activeDay]?.sessions.length ?? 0) === 0 ? (
+                <p className="mt-2 text-xs text-muted-foreground">No session logged on this day.</p>
+              ) : (
+                <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                  {week[activeDay]!.sessions.map((s) => (
+                    <li key={s.id}>· {s.subject}: {s.topic} ({s.minutes}m)</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
         </Card>
 
         <Card className="mt-4 p-6">
