@@ -601,7 +601,7 @@ export function AtlasWidget() {
 
             {activeMsgs.map((m) => (
               <div key={m.id} className="animate-fade-in">
-                <MessageBubble msg={m} />
+                <MessageBubble msg={m} previews={previews} />
               </div>
             ))}
 
