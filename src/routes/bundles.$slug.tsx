@@ -105,10 +105,14 @@ function BundleDetailPage() {
   const buy = useServerFn(createBundleCheckout);
   const claimFree = useServerFn(claimBundleFree);
   const { isAdmin } = useAdminStatus();
-  const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [configuring, setConfiguring] = useState(false);
 
   if (!bundle) return null;
+
+  // Configurable subjects in this bundle, driven by the same catalogue the
+  // individual Practice Paper pages use.
+  const subjects = bundleSubjects(items.filter((i) => !i.coming_soon).map((i) => i.product_key));
 
   const onBuy = async () => {
     // Admins get complimentary access to every bundle: no checkout, no charge.
@@ -130,10 +134,11 @@ function BundleDetailPage() {
       navigate({ to: "/sign-in" });
       return;
     }
-    if (!agreed) {
-      toast.error("Please confirm you understand the non-refundable digital policy.");
-      return;
-    }
+    // Never go straight to Stripe: configure board / tier / paper per subject first.
+    setConfiguring(true);
+  };
+
+  const startCheckout = async (variants: BundleVariantPayload[]) => {
     const env = getCheckoutEnvironment();
     if (!env) {
       toast.error("Payments aren't configured for this build yet.");
@@ -141,7 +146,7 @@ function BundleDetailPage() {
     }
     setLoading(true);
     try {
-      const res = await buy({ data: { slug: bundle.slug } });
+      const res = await buy({ data: { slug: bundle.slug, variants } });
       if ("error" in res && res.error) {
         toast.error(res.error);
         setLoading(false);
@@ -155,6 +160,7 @@ function BundleDetailPage() {
       setLoading(false);
     }
   };
+
 
   return (
     <div className="min-h-screen bg-background text-foreground">
