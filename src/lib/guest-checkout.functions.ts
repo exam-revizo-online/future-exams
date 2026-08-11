@@ -105,7 +105,7 @@ export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST"
           guest_email: data.email ?? null,
           amount_pence: stripePrice.unit_amount ?? 0,
           status: "pending",
-          paper_label: data.paperLabel,
+          paper_label: paperLabel,
           notes: data.productKey,
         })
         .select("id")
@@ -116,6 +116,16 @@ export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST"
 
       const request = getRequest();
       const siteOrigin = getSiteOrigin(request?.headers.get("referer") ?? null);
+
+      const variantMeta: Record<string, string> = selection
+        ? {
+            variant_id: variantId(selection),
+            board_style: selection.boardStyle,
+            paper_id: selection.paperId,
+            paper_variant_label: selection.paperLabel,
+            ...(selection.tier ? { tier: selection.tier } : {}),
+          }
+        : {};
 
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
@@ -128,13 +138,15 @@ export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST"
           purchase_id: purchase.id,
           guest_id: data.guestId,
           product_key: data.productKey,
-          paper_label: data.paperLabel,
+          paper_label: paperLabel,
+          ...variantMeta,
         },
         payment_intent_data: {
-          description: product.name || data.paperLabel,
+          description: product.name || paperLabel,
           metadata: { purchase_id: purchase.id, guest_id: data.guestId },
         },
       });
+
 
       if (!session.url || !session.url.startsWith("https://checkout.stripe.com/")) {
         return { error: "Stripe did not return a valid checkout URL." };
