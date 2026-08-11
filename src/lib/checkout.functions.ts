@@ -390,14 +390,26 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
       };
     }
 
-    // 4) Mark paid (idempotent, webhook may have raced us)
+    // 4) Mark paid AND grant access (idempotent, webhook may have raced us).
+    //    Ownership was already checked above, so the update must not re-filter
+    //    on user_id: for an admin verifying another student's session that
+    //    filter matched 0 rows and the purchase silently stayed "pending".
+    //    Writing unlock_status/access_granted_at here keeps this path
+    //    consistent with the webhook and order reconciliation.
+    const nowISO = new Date().toISOString();
     const { error: updErr } = await supabaseAdmin
       .from("purchases")
-      .update({ status: "paid", stripe_session_id: session.id })
-      .eq("id", purchase.id)
-      .eq("user_id", userId);
+      .update({
+        status: "paid",
+        stripe_session_id: session.id,
+        unlock_status: "unlocked",
+        access_granted_at: nowISO,
+        updated_at: nowISO,
+      })
+      .eq("id", purchase.id);
 
     if (updErr) return { error: updErr.message };
+
 
     // 5) Send branded confirmation email (best-effort, never blocks unlock)
     let emailStatus: "sent" | "failed" | "unavailable" = "unavailable";
