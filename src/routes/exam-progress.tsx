@@ -97,7 +97,7 @@ function ExamProgressPage() {
     <div className="min-h-dvh bg-background text-foreground relative overflow-hidden">
       <div className="aurora" aria-hidden />
       <Navbar />
-      <main id="main-content" className="container-app pt-28 pb-24 relative space-y-4">
+      <main id="main-content" className="relative mx-auto max-w-6xl px-4 md:px-6 pt-28 pb-24 space-y-4">
         <PageHero
           eyebrow="Progress"
           title="Exam Progress"
