@@ -211,6 +211,31 @@ export const verifyGuestCheckoutSession = createServerFn({ method: "POST" })
         .eq("id", row.id);
 
 
+      // Record which version the guest bought (metadata is ours, but still
+      // re-validated) so generation and the email describe the right paper.
+      let guestVariant: { boardStyle: string; tier: string | null; paperLabel: string } | null = null;
+      if (meta['product_key'] && meta['board_style'] && meta['paper_id']) {
+        try {
+          const { validateSelection, recordEntitlementVariant } = await import("@/lib/variants/variants.server");
+          const sel = validateSelection(meta['product_key'], {
+            boardStyle: meta['board_style'],
+            tier: meta['tier'] ?? null,
+            paperId: meta['paper_id'],
+          });
+          if (sel) {
+            await recordEntitlementVariant({
+              selection: sel,
+              guestId: data.guestId,
+              purchaseId: row.id,
+              source: "purchase",
+            });
+            guestVariant = { boardStyle: sel.boardStyle, tier: sel.tier, paperLabel: sel.paperLabel };
+          }
+        } catch (e) {
+          console.error("[guest checkout] variant_record_failed", (e as Error).message);
+        }
+      }
+
       // Email the guest their paper + mark scheme download link.
       const guestEmail =
         session.customer_details?.email ||
@@ -231,8 +256,13 @@ export const verifyGuestCheckoutSession = createServerFn({ method: "POST" })
               recipient: guestEmail,
               paperLabel: row.paper_label ?? "Revizo Practice Paper",
               downloadUrl,
+              boardStyle: guestVariant?.boardStyle ?? null,
+              tier: guestVariant?.tier ?? null,
+              paperName: guestVariant?.paperLabel ?? null,
+              accessType: "Permanent — yours to keep",
             },
           });
+
           await supabaseAdmin.from("purchases").update({ confirmation_email_sent: true }).eq("id", row.id);
         } catch (e) {
           console.error("[guest checkout] confirmation email failed", e);
