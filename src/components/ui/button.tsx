@@ -9,7 +9,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow hover:bg-primary/90 hover:-translate-y-px",
+        default:
+          "btn-premium bg-brand-gradient text-primary-foreground shadow-[0_10px_30px_-12px_oklch(0.6_0.24_272/0.6)] ring-1 ring-[oklch(0.8_0.14_285/0.28)] border-0 hover:-translate-y-px",
         premium:
           "btn-premium bg-brand-gradient text-primary-foreground shadow-[0_12px_36px_-10px_oklch(0.6_0.24_272/0.75)] ring-1 ring-[oklch(0.8_0.14_285/0.35)] border-0",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
