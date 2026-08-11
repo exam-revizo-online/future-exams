@@ -49,7 +49,7 @@ function getCheckoutEnvironment() {
   return null;
 }
 
-export const Route = createFileRoute("/predicted")({
+export const Route = createFileRoute("/predicted/")({
   head: () => ({
     meta: [
       { title: "GCSE Practice Papers, Revizo" },
