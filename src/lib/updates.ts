@@ -18,6 +18,21 @@ export type UpdateEntry = {
 // Newest first
 export const UPDATES: UpdateEntry[] = [
   {
+    id: "back-to-school-2026-countdown",
+    title: "Back to School 2026 countdown",
+    date: "11 August 2026",
+    status: "New",
+    summary:
+      "The countdown area now includes a live Back to School 2026 timer alongside your exam and results countdowns, using Tuesday 1 September 2026 as the general UK reference date.",
+    features: [
+      { icon: "\u{1F392}", title: "New Back to School 2026 card counting down in days, hours, minutes and seconds", tag: "New" },
+      { icon: "\u23F1\uFE0F", title: "Ticks in real time and never shows negative numbers", tag: "New" },
+      { icon: "\u{1F4C5}", title: "Once 1 September 2026 passes the timer hides itself and the event stays listed", tag: "New" },
+      { icon: "\u2139\uFE0F", title: "Clear note that exact return dates vary by school, college and sixth form", tag: "New" },
+      { icon: "\u{1F4F1}", title: "Fully responsive on phones, tablets, laptops and desktops", tag: "New" },
+    ],
+  },
+  {
     id: "dashboard-tutors-2026-07-29",
     title: "Dashboard rebuild, guest checkout and a proper tutors page",
     date: "29 July 2026",

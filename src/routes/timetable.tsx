@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CalendarDays, Archive, Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Navbar } from "@/components/revizo/Navbar";
+import { BackToSchoolCountdown } from "@/components/revizo/BackToSchoolCountdown";
 import { Footer } from "@/components/revizo/Footer";
 import { type Exam } from "@/lib/exam-data";
 import { getResultsDayExams } from "@/lib/season-countdown";
@@ -59,6 +60,8 @@ function TimetablePage() {
             <p className="text-muted-foreground text-sm">All times shown in UK/London time. Past exams are automatically archived.</p>
           </div>
         </div>
+
+        <BackToSchoolCountdown className="mt-6 max-w-md" />
 
         <div className="mt-6 inline-flex glass rounded-full p-1">
           {(["upcoming", "archived"] as const).map((t) => (
