@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Navbar } from "@/components/revizo/Navbar";
+import { Footer } from "@/components/revizo/Footer";
 import { PageHero } from "@/components/revizo/PageHero";
 import { PassStatusLine, PassSelectionPrompt } from "@/components/revizo/RevizoPassCard";
 import { PassSubjectPicker } from "@/components/revizo/PassSubjectPicker";
@@ -65,7 +67,9 @@ function PassPage() {
       .catch(() => {});
 
   return (
-    <div className="container mx-auto px-4 pb-20">
+    <div className="min-h-dvh bg-background text-foreground">
+      <Navbar />
+      <main id="main-content" className="pt-24 pb-20 mx-auto max-w-7xl px-4 md:px-6">
       <PageHero
         eyebrow="Revizo Pass"
         title="Pay for the subjects you actually study"
@@ -127,6 +131,8 @@ function PassPage() {
           onSaved={reload}
         />
       )}
+      </main>
+      <Footer />
     </div>
   );
 }
