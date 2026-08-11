@@ -7,7 +7,15 @@
  * dropdowns. Ends on a review screen that must be valid before checkout.
  */
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, CircleDot, Circle, Loader2, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CircleDot,
+  Circle,
+  Loader2,
+  ShieldCheck,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { VariantConfigurator, type VariantDraft } from "@/components/revizo/VariantConfigurator";
@@ -79,7 +87,13 @@ interface Props {
   confirmLabel?: string;
 }
 
-export function BundleConfigurator({ subjects, onConfirm, onCancel, submitting, confirmLabel = "Continue to checkout" }: Props) {
+export function BundleConfigurator({
+  subjects,
+  onConfirm,
+  onCancel,
+  submitting,
+  confirmLabel = "Continue to checkout",
+}: Props) {
   const [drafts, setDrafts] = useState<Record<string, VariantDraft>>(() => initialDrafts(subjects));
   // `index === subjects.length` is the review step.
   const [index, setIndex] = useState(0);
@@ -168,7 +182,12 @@ export function BundleConfigurator({ subjects, onConfirm, onCancel, submitting, 
                         : "Not configured yet"}
                     </p>
                   </div>
-                  <Button variant="ghost" size="sm" className="shrink-0 text-xs" onClick={() => setIndex(i)}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="shrink-0 text-xs"
+                    onClick={() => setIndex(i)}
+                  >
                     Edit
                   </Button>
                 </li>
@@ -177,8 +196,8 @@ export function BundleConfigurator({ subjects, onConfirm, onCancel, submitting, 
           </ul>
           <p className="flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
             <ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-success" />
-            Digital purchases are non-refundable once the papers have been accessed or delivered, except where
-            required by law.
+            Digital purchases are non-refundable once the papers have been accessed or delivered,
+            except where required by law.
           </p>
         </div>
       ) : (

@@ -2,25 +2,51 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate, notFound } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Loader2, ShieldCheck, Sparkles, Users, FileText, ArrowLeft, Clock, Lock, AlertTriangle } from "lucide-react";
+import {
+  Check,
+  Loader2,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  FileText,
+  ArrowLeft,
+  Clock,
+  Lock,
+  AlertTriangle,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { getBundleBySlug, listBundleItems, createBundleCheckout, claimBundleFree } from "@/lib/bundles.functions";
+import {
+  getBundleBySlug,
+  listBundleItems,
+  createBundleCheckout,
+  claimBundleFree,
+} from "@/lib/bundles.functions";
 import {
   BundleConfigurator,
   bundleSubjects,
   type BundleVariantPayload,
 } from "@/components/revizo/BundleConfigurator";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { getBundleCover, formatPence, daysUntil } from "@/lib/bundle-covers";
 import { useAuth } from "@/hooks/use-auth";
-import { bundleIncludesPe, PE_PRE_PURCHASE_NOTICE, PE_UNAVAILABLE_MESSAGE, isPePaper } from "@/lib/pe-availability";
-
+import {
+  bundleIncludesPe,
+  PE_PRE_PURCHASE_NOTICE,
+  PE_UNAVAILABLE_MESSAGE,
+  isPePaper,
+} from "@/lib/pe-availability";
 
 function getCheckoutEnvironment() {
   const t = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
@@ -43,7 +69,9 @@ const bundleItemsQuery = (slug: string) =>
 
 export const Route = createFileRoute("/bundles/$slug")({
   head: ({ params, loaderData }) => {
-    const b = loaderData as { title?: string; short_description?: string; price_cents?: number } | undefined;
+    const b = loaderData as
+      | { title?: string; short_description?: string; price_cents?: number }
+      | undefined;
     const title = b?.title ?? "Bundle";
     const desc = b?.short_description ?? "Premium GCSE revision bundle from Revizo.";
     const url = `https://examrevizo.online/bundles/${params.slug}`;
@@ -58,18 +86,30 @@ export const Route = createFileRoute("/bundles/$slug")({
         { property: "og:url", content: url },
       ],
       links: [{ rel: "canonical", href: url }],
-      scripts: [{
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Product",
-          name: title,
-          description: desc,
-          url,
-          brand: { "@type": "Brand", name: "Revizo" },
-          ...(priceGbp ? { offers: { "@type": "Offer", price: priceGbp, priceCurrency: "GBP", url, availability: "https://schema.org/InStock" } } : {}),
-        }),
-      }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: title,
+            description: desc,
+            url,
+            brand: { "@type": "Brand", name: "Revizo" },
+            ...(priceGbp
+              ? {
+                  offers: {
+                    "@type": "Offer",
+                    price: priceGbp,
+                    priceCurrency: "GBP",
+                    url,
+                    availability: "https://schema.org/InStock",
+                  },
+                }
+              : {}),
+          }),
+        },
+      ],
     };
   },
   loader: async ({ context, params }) => {
@@ -126,7 +166,11 @@ function BundleDetailPage() {
       setLoading(true);
       try {
         const res = await claimFree({ data: { slug: bundle.slug } });
-        if ("error" in res && res.error) { toast.error(res.error); setLoading(false); return; }
+        if ("error" in res && res.error) {
+          toast.error(res.error);
+          setLoading(false);
+          return;
+        }
         toast.success(`${bundle.title} unlocked, admin access.`);
         navigate({ to: "/dashboard" });
       } catch (e) {
@@ -167,12 +211,14 @@ function BundleDetailPage() {
     }
   };
 
-
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <main className="pt-28 pb-20 mx-auto max-w-5xl px-4 md:px-6">
-        <Link to="/bundles" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <Link
+          to="/bundles"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
           <ArrowLeft className="h-4 w-4" /> All bundles
         </Link>
 
@@ -199,64 +245,92 @@ function BundleDetailPage() {
                   <Clock className="h-3 w-3" /> Coming soon
                 </span>
               )}
-              <h1 className="text-3xl md:text-4xl font-semibold mt-3 tracking-tight">{bundle.title}</h1>
+              <h1 className="text-3xl md:text-4xl font-semibold mt-3 tracking-tight">
+                {bundle.title}
+              </h1>
               <p className="text-muted-foreground mt-3">{bundle.long_description}</p>
               <BundleDetailSummary bundle={bundle} items={items} />
             </div>
 
             <section className="glass rounded-3xl p-6 md:p-8">
-              <h2 className="font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4 text-accent" /> What's included</h2>
+              <h2 className="font-semibold flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-accent" /> What's included
+              </h2>
               <ul className="mt-4 grid sm:grid-cols-2 gap-2">
                 {bundle.included_items.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm glass-strong rounded-xl p-3">
+                  <li
+                    key={item}
+                    className="flex items-start gap-2 text-sm glass-strong rounded-xl p-3"
+                  >
                     <Check className="h-4 w-4 mt-0.5 text-success shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
               <p className="text-xs text-muted-foreground mt-4">
-                After purchase, every paper, mark scheme and resource above appears in your dashboard with its own download button.
+                After purchase, every paper, mark scheme and resource above appears in your
+                dashboard with its own download button.
               </p>
             </section>
 
             {items.length > 0 && (
               <section className="glass rounded-3xl p-6 md:p-8">
-                <h2 className="font-semibold flex items-center gap-2"><FileText className="h-4 w-4 text-primary" /> Papers & resources in this bundle</h2>
+                <h2 className="font-semibold flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-primary" /> Papers & resources in this bundle
+                </h2>
                 <ul className="mt-4 space-y-2">
                   {items.map((item) => (
-                    <li key={item.id} className="flex items-start gap-2 text-sm glass-strong rounded-xl p-3">
-                      {item.coming_soon
-                        ? <Clock className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                        : <Check className="h-4 w-4 mt-0.5 text-success shrink-0" />}
+                    <li
+                      key={item.id}
+                      className="flex items-start gap-2 text-sm glass-strong rounded-xl p-3"
+                    >
+                      {item.coming_soon ? (
+                        <Clock className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                      ) : (
+                        <Check className="h-4 w-4 mt-0.5 text-success shrink-0" />
+                      )}
                       <span className="min-w-0">
-                        <span className={item.coming_soon ? "text-muted-foreground" : ""}>{item.title}</span>
+                        <span className={item.coming_soon ? "text-muted-foreground" : ""}>
+                          {item.title}
+                        </span>
                         {item.coming_soon && (
                           <span className="ml-2 inline-flex items-center rounded-full border border-border/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                             Coming soon
                           </span>
                         )}
                         {isPePaper(item.title) || isPePaper(item.subject) ? (
-                          <span className="block text-xs text-warning">{PE_UNAVAILABLE_MESSAGE}</span>
+                          <span className="block text-xs text-warning">
+                            {PE_UNAVAILABLE_MESSAGE}
+                          </span>
                         ) : null}
-                        {item.subject && <span className="block text-xs text-muted-foreground">{item.subject}{item.exam_board ? ` · ${item.exam_board}-style` : ""}</span>}
-
+                        {item.subject && (
+                          <span className="block text-xs text-muted-foreground">
+                            {item.subject}
+                            {item.exam_board ? ` · ${item.exam_board}-style` : ""}
+                          </span>
+                        )}
                       </span>
                     </li>
                   ))}
                 </ul>
                 <p className="text-xs text-muted-foreground mt-4">
-                  Items marked coming soon are added to this bundle automatically at no extra cost as soon as they're released.
+                  Items marked coming soon are added to this bundle automatically at no extra cost
+                  as soon as they're released.
                 </p>
               </section>
             )}
 
             <section className="glass rounded-3xl p-6 md:p-8">
-              <h2 className="font-semibold flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> Who it's for</h2>
+              <h2 className="font-semibold flex items-center gap-2">
+                <Users className="h-4 w-4 text-primary" /> Who it's for
+              </h2>
               <p className="text-sm text-muted-foreground mt-3">{bundle.who_for}</p>
             </section>
 
             <section className="glass rounded-3xl p-6 md:p-8">
-              <h2 className="font-semibold flex items-center gap-2"><FileText className="h-4 w-4 text-primary" /> Preview</h2>
+              <h2 className="font-semibold flex items-center gap-2">
+                <FileText className="h-4 w-4 text-primary" /> Preview
+              </h2>
               <div className="mt-4 glass-strong rounded-2xl p-6 text-center">
                 <div className="mx-auto h-32 w-24 rounded-lg bg-gradient-to-br from-primary/30 to-accent/30 border border-border/60 flex items-center justify-center">
                   <FileText className="h-8 w-8 text-muted-foreground" />
@@ -271,7 +345,11 @@ function BundleDetailPage() {
             <section className="glass-strong rounded-2xl p-4 flex items-start gap-3">
               <ShieldCheck className="h-5 w-5 text-warning shrink-0 mt-0.5" />
               <p className="text-sm text-muted-foreground">
-                <strong className="text-foreground">Refund policy.</strong> All digital purchases are non-refundable once the paper, bundle, download or paid content has been accessed or delivered, except where required by law. Refunds may only be considered for duplicate payments, technical delivery failures, or cases where the purchased product was not provided.
+                <strong className="text-foreground">Refund policy.</strong> All digital purchases
+                are non-refundable once the paper, bundle, download or paid content has been
+                accessed or delivered, except where required by law. Refunds may only be considered
+                for duplicate payments, technical delivery failures, or cases where the purchased
+                product was not provided.
               </p>
             </section>
           </div>
@@ -281,12 +359,18 @@ function BundleDetailPage() {
             <div className="glass rounded-3xl p-6 lg:sticky lg:top-24">
               <div className="text-xs text-muted-foreground">One-off price</div>
               <div className="mt-1 flex items-baseline gap-2 flex-wrap">
-                <span className="text-4xl font-semibold text-gradient">{formatPence(bundle.price_pence)}</span>
+                <span className="text-4xl font-semibold text-gradient">
+                  {formatPence(bundle.price_pence)}
+                </span>
                 {bundle.list_price_pence && bundle.list_price_pence > bundle.price_pence && (
-                  <span className="text-base text-muted-foreground line-through">{formatPence(bundle.list_price_pence)}</span>
+                  <span className="text-base text-muted-foreground line-through">
+                    {formatPence(bundle.list_price_pence)}
+                  </span>
                 )}
               </div>
-              {bundle.list_price_pence && bundle.list_price_pence > bundle.price_pence && daysUntil(bundle.sale_ends_at) ? (
+              {bundle.list_price_pence &&
+              bundle.list_price_pence > bundle.price_pence &&
+              daysUntil(bundle.sale_ends_at) ? (
                 <div className="mt-2 flex flex-wrap gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success/15 px-2.5 py-0.5 text-[11px] font-semibold text-success">
                     Save {formatPence(bundle.list_price_pence - bundle.price_pence)}
@@ -296,18 +380,20 @@ function BundleDetailPage() {
                   </span>
                 </div>
               ) : null}
-              <p className="text-xs text-muted-foreground mt-2">Instant PDF download · Linked to your Revizo account</p>
+              <p className="text-xs text-muted-foreground mt-2">
+                Instant PDF download · Linked to your Revizo account
+              </p>
 
               {bundleIncludesPe(bundle.slug) && (
                 <p className="mt-3 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                   <span>
-                    Please note: {PE_PRE_PURCHASE_NOTICE} Every other paper in this bundle is ready to download now, and PE
-                    is added automatically at no extra cost when it's released.
+                    Please note: {PE_PRE_PURCHASE_NOTICE} Every other paper in this bundle is ready
+                    to download now, and PE is added automatically at no extra cost when it's
+                    released.
                   </span>
                 </p>
               )}
-
 
               {bundle.coming_soon ? (
                 <>
@@ -315,16 +401,26 @@ function BundleDetailPage() {
                     <Lock className="h-4 w-4 mr-2" /> Coming soon
                   </Button>
                   <p className="text-[11px] text-muted-foreground mt-3 text-center">
-                    This bundle isn't on sale yet. It'll be available as soon as the papers are released.
+                    This bundle isn't on sale yet. It'll be available as soon as the papers are
+                    released.
                   </p>
                 </>
               ) : (
-                <Button onClick={onBuy} disabled={loading} className="mt-5 w-full bg-brand-gradient border-0 hover:opacity-90 glow-blue">
+                <Button
+                  onClick={onBuy}
+                  disabled={loading}
+                  className="mt-5 w-full bg-brand-gradient border-0 hover:opacity-90 glow-blue"
+                >
                   {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-                  {loading ? (isAdmin ? "Unlocking…" : "Opening checkout…") : isAdmin ? "Unlock free (admin)" : "Configure & buy"}
+                  {loading
+                    ? isAdmin
+                      ? "Unlocking…"
+                      : "Opening checkout…"
+                    : isAdmin
+                      ? "Unlock free (admin)"
+                      : "Configure & buy"}
                 </Button>
               )}
-
 
               <p className="text-[11px] text-muted-foreground mt-3 text-center flex items-center justify-center gap-1">
                 <ShieldCheck className="h-3 w-3" /> Secure UK checkout via Stripe
@@ -340,22 +436,26 @@ function BundleDetailPage() {
           <DialogHeader>
             <DialogTitle className="text-xl">Configure your {bundle.title}</DialogTitle>
             <DialogDescription>
-              Choose the exam board style, tier and paper for each subject. You can change any of them before
-              checkout.
+              Choose the exam board style, tier and paper for each subject. You can change any of
+              them before checkout.
             </DialogDescription>
           </DialogHeader>
           {subjects.length === 0 ? (
             <div className="space-y-4">
               <p className="text-xs text-muted-foreground leading-relaxed">
-                This bundle has no per-subject options. Digital purchases are non-refundable once accessed or
-                delivered, except where required by law.
+                This bundle has no per-subject options. Digital purchases are non-refundable once
+                accessed or delivered, except where required by law.
               </p>
               <Button
                 onClick={() => startCheckout([])}
                 disabled={loading}
                 className="w-full bg-brand-gradient border-0 glow-blue"
               >
-                {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
+                {loading ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <ShieldCheck className="h-4 w-4 mr-2" />
+                )}
                 {loading ? "Opening checkout…" : "Continue to secure checkout"}
               </Button>
             </div>
@@ -385,7 +485,12 @@ function BundleDetailSummary({
   items,
 }: {
   bundle: { title: string; short_description: string; who_for: string };
-  items: Array<{ kind: string; subject: string | null; exam_board: string | null; coming_soon: boolean }>;
+  items: Array<{
+    kind: string;
+    subject: string | null;
+    exam_board: string | null;
+    coming_soon: boolean;
+  }>;
 }) {
   const subjects = Array.from(new Set(items.map((i) => i.subject).filter(Boolean))) as string[];
   const boards = Array.from(new Set(items.map((i) => i.exam_board).filter(Boolean))) as string[];
@@ -408,7 +513,10 @@ function BundleDetailSummary({
       {stats.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {stats.map((s) => (
-            <span key={s} className="rounded-full border border-border/60 bg-background/60 px-3 py-1 text-[11px] font-semibold">
+            <span
+              key={s}
+              className="rounded-full border border-border/60 bg-background/60 px-3 py-1 text-[11px] font-semibold"
+            >
               {s}
             </span>
           ))}
@@ -417,8 +525,8 @@ function BundleDetailSummary({
 
       {subjects.length > 0 && (
         <p className="text-sm text-muted-foreground">
-          <strong className="text-foreground">Subjects in {bundle.title}:</strong> {subjects.join(", ")}.
-          {boards.length > 0 && ` Written in ${boards.join(", ")} style.`}
+          <strong className="text-foreground">Subjects in {bundle.title}:</strong>{" "}
+          {subjects.join(", ")}.{boards.length > 0 && ` Written in ${boards.join(", ")} style.`}
         </p>
       )}
 
@@ -427,9 +535,11 @@ function BundleDetailSummary({
       </p>
 
       <p className="text-sm text-muted-foreground">
-        Every paper is timed like the real thing, with its own mark scheme so you can grade yourself honestly.
-        Downloads appear in your dashboard the moment you unlock the bundle, on any device, with lifetime access.
-        {upcoming > 0 && ` ${upcoming} item${upcoming === 1 ? " is" : "s are"} still in production and will be added to this bundle free of charge.`}
+        Every paper is timed like the real thing, with its own mark scheme so you can grade yourself
+        honestly. Downloads appear in your dashboard the moment you unlock the bundle, on any
+        device, with lifetime access.
+        {upcoming > 0 &&
+          ` ${upcoming} item${upcoming === 1 ? " is" : "s are"} still in production and will be added to this bundle free of charge.`}
       </p>
     </div>
   );

@@ -2,14 +2,29 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ShieldCheck, ShoppingCart, Loader2, Sparkles, Clock, Lock, AlertTriangle } from "lucide-react";
+import {
+  Check,
+  ShieldCheck,
+  ShoppingCart,
+  Loader2,
+  Sparkles,
+  Clock,
+  Lock,
+  AlertTriangle,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import {
   BundleConfigurator,
   bundleSubjects,
@@ -25,7 +40,13 @@ import {
 
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { useAuth } from "@/hooks/use-auth";
-import { getBundleCover, ultimateBundleCover, ULTIMATE_BUNDLE_SLUG, formatPence, daysUntil } from "@/lib/bundle-covers";
+import {
+  getBundleCover,
+  ultimateBundleCover,
+  ULTIMATE_BUNDLE_SLUG,
+  formatPence,
+  daysUntil,
+} from "@/lib/bundle-covers";
 import { bundleIncludesPe, PE_PRE_PURCHASE_NOTICE } from "@/lib/pe-availability";
 import { RevizoPassCard } from "@/components/revizo/RevizoPassCard";
 import { getMyOwnedPapers, type OwnedPapers } from "@/lib/predicted-paper.functions";
@@ -34,13 +55,17 @@ import { getMyOwnedPapers, type OwnedPapers } from "@/lib/predicted-paper.functi
 function PeNotice({ slug, className = "" }: { slug: string; className?: string }) {
   if (!bundleIncludesPe(slug)) return null;
   return (
-    <p className={`flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning ${className}`}>
+    <p
+      className={`flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning ${className}`}
+    >
       <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-      <span>Please note: {PE_PRE_PURCHASE_NOTICE} It's added automatically at no extra cost once released.</span>
+      <span>
+        Please note: {PE_PRE_PURCHASE_NOTICE} It's added automatically at no extra cost once
+        released.
+      </span>
     </p>
   );
 }
-
 
 function getCheckoutEnvironment() {
   const t = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
@@ -58,9 +83,17 @@ export const Route = createFileRoute("/bundles")({
   head: () => ({
     meta: [
       { title: "GCSE Practice Paper Bundles from £12.99, Revizo" },
-      { name: "description", content: "Save with Revizo GCSE bundles: Core, Science, Humanities, Languages, Business & Technology, Options, and the Ultimate GCSE Bundle with every paper and future update included." },
+      {
+        name: "description",
+        content:
+          "Save with Revizo GCSE bundles: Core, Science, Humanities, Languages, Business & Technology, Options, and the Ultimate GCSE Bundle with every paper and future update included.",
+      },
       { property: "og:title", content: "GCSE Practice Paper Bundles, Revizo" },
-      { property: "og:description", content: "Seven GCSE bundles with practice papers, mark schemes and revision extras. Instant download, lifetime access." },
+      {
+        property: "og:description",
+        content:
+          "Seven GCSE bundles with practice papers, mark schemes and revision extras. Instant download, lifetime access.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://examrevizo.online/bundles" },
       { property: "og:image", content: ultimateBundleCover },
@@ -95,27 +128,41 @@ function BundlesPage() {
 
   // Access state powers the Revizo Pass panel below the bundle grid.
   useEffect(() => {
-    if (!user) { setOwned(null); return; }
+    if (!user) {
+      setOwned(null);
+      return;
+    }
     let cancelled = false;
     void fetchOwned()
-      .then((res) => { if (!cancelled) setOwned(res); })
-      .catch(() => { if (!cancelled) setOwned(null); });
-    return () => { cancelled = true; };
+      .then((res) => {
+        if (!cancelled) setOwned(res);
+      })
+      .catch(() => {
+        if (!cancelled) setOwned(null);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [user, fetchOwned]);
 
   // Admins get complimentary access to every bundle: skip checkout entirely.
   const handleBuy = async (bundle: BundleRow) => {
-    if (!isAdmin) { setBuying(bundle); return; }
+    if (!isAdmin) {
+      setBuying(bundle);
+      return;
+    }
     try {
       const res = await claimFree({ data: { slug: bundle.slug } });
-      if ("error" in res && res.error) { toast.error(res.error); return; }
+      if ("error" in res && res.error) {
+        toast.error(res.error);
+        return;
+      }
       toast.success(`${bundle.title} unlocked, admin access.`);
       navigate({ to: "/dashboard" });
     } catch (e) {
       toast.error((e as Error).message);
     }
   };
-
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -129,17 +176,22 @@ function BundlesPage() {
             Everything you need. All in one place.
           </h1>
           <p className="mt-3 text-muted-foreground text-sm md:text-base">
-            Practice papers, separate mark schemes and revision extras, grouped into bundles that match how you actually
-            pick your GCSE subjects. New subjects and bundles are marked <strong className="text-foreground">coming soon</strong> and
-            are added to the Ultimate Bundle automatically.
+            Practice papers, separate mark schemes and revision extras, grouped into bundles that
+            match how you actually pick your GCSE subjects. New subjects and bundles are marked{" "}
+            <strong className="text-foreground">coming soon</strong> and are added to the Ultimate
+            Bundle automatically.
           </p>
         </section>
 
-        {ultimate && <UltimateCard bundle={ultimate} isAdmin={isAdmin} onBuy={() => handleBuy(ultimate)} />}
+        {ultimate && (
+          <UltimateCard bundle={ultimate} isAdmin={isAdmin} onBuy={() => handleBuy(ultimate)} />
+        )}
 
         <section className="mt-16">
           <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Subject bundles</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Pick the bundle that matches your options.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Pick the bundle that matches your options.
+          </p>
 
           <div className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
             {others.map((b) => (
@@ -152,7 +204,8 @@ function BundlesPage() {
 
         <p className="mt-10 text-[11px] text-muted-foreground flex items-start gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-          Secure UK checkout · Instant digital access · Digital products are non-refundable once accessed or delivered, except where required by law.
+          Secure UK checkout · Instant digital access · Digital products are non-refundable once
+          accessed or delivered, except where required by law.
         </p>
       </main>
       <BuyBundleDialog bundle={buying} onClose={() => setBuying(null)} />
@@ -163,7 +216,13 @@ function BundlesPage() {
 
 function SaleBadge({ bundle }: { bundle: BundleRow }) {
   const days = daysUntil(bundle.sale_ends_at);
-  if (!bundle.list_price_pence || bundle.list_price_pence <= bundle.price_pence || days === null || days === 0) return null;
+  if (
+    !bundle.list_price_pence ||
+    bundle.list_price_pence <= bundle.price_pence ||
+    days === null ||
+    days === 0
+  )
+    return null;
   const saving = bundle.list_price_pence - bundle.price_pence;
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -177,11 +236,22 @@ function SaleBadge({ bundle }: { bundle: BundleRow }) {
   );
 }
 
-function UltimateCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: () => void; isAdmin: boolean }) {
+function UltimateCard({
+  bundle,
+  onBuy,
+  isAdmin,
+}: {
+  bundle: BundleRow;
+  onBuy: () => void;
+  isAdmin: boolean;
+}) {
   const cover = getBundleCover(bundle.slug);
   return (
     <article className="mt-10 relative overflow-hidden rounded-[2rem] border border-primary/30 bg-gradient-to-br from-card via-background to-card shadow-[0_30px_80px_-30px_rgba(59,130,246,0.4)]">
-      <div className="absolute -top-32 -left-32 h-80 w-80 rounded-full bg-brand-gradient opacity-20 blur-3xl" aria-hidden />
+      <div
+        className="absolute -top-32 -left-32 h-80 w-80 rounded-full bg-brand-gradient opacity-20 blur-3xl"
+        aria-hidden
+      />
       <div className="relative grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div className="relative bg-black">
           {cover && (
@@ -201,12 +271,18 @@ function UltimateCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: ()
 
         <div className="p-6 md:p-10 flex flex-col">
           <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">{bundle.title}</h2>
-          <p className="mt-2 text-sm md:text-base text-muted-foreground max-w-lg">{bundle.long_description}</p>
+          <p className="mt-2 text-sm md:text-base text-muted-foreground max-w-lg">
+            {bundle.long_description}
+          </p>
 
           <div className="mt-5 flex items-baseline gap-3 flex-wrap">
-            <span className="text-5xl font-semibold text-gradient">{formatPence(bundle.price_pence)}</span>
+            <span className="text-5xl font-semibold text-gradient">
+              {formatPence(bundle.price_pence)}
+            </span>
             {bundle.list_price_pence && bundle.list_price_pence > bundle.price_pence && (
-              <span className="text-base text-muted-foreground line-through">{formatPence(bundle.list_price_pence)}</span>
+              <span className="text-base text-muted-foreground line-through">
+                {formatPence(bundle.list_price_pence)}
+              </span>
             )}
             <span className="text-xs text-muted-foreground">one-off · lifetime access</span>
           </div>
@@ -224,20 +300,28 @@ function UltimateCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: ()
           <PeNotice slug={bundle.slug} className="mt-6 max-w-lg" />
 
           <div className="mt-8 flex flex-wrap gap-3">
-
             <Button size="lg" onClick={onBuy} className="bg-brand-gradient border-0 glow-blue">
               <ShoppingCart className="h-4 w-4 mr-2" />
-              {isAdmin ? "Unlock free (admin)" : `Buy the Ultimate Bundle, ${formatPence(bundle.price_pence)}`}
+              {isAdmin
+                ? "Unlock free (admin)"
+                : `Buy the Ultimate Bundle, ${formatPence(bundle.price_pence)}`}
             </Button>
           </div>
-
         </div>
       </div>
     </article>
   );
 }
 
-function BundleCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: () => void; isAdmin: boolean }) {
+function BundleCard({
+  bundle,
+  onBuy,
+  isAdmin,
+}: {
+  bundle: BundleRow;
+  onBuy: () => void;
+  isAdmin: boolean;
+}) {
   const cover = getBundleCover(bundle.slug);
   return (
     <article className="group glass rounded-2xl md:rounded-3xl overflow-hidden border border-border/60 flex flex-col">
@@ -262,27 +346,49 @@ function BundleCard({ bundle, onBuy, isAdmin }: { bundle: BundleRow; onBuy: () =
       </Link>
 
       <div className="p-3 md:p-5 flex flex-col flex-1">
-        <h3 className="text-sm md:text-lg font-semibold tracking-tight leading-snug">{bundle.title}</h3>
-        <p className="mt-1 text-[11px] md:text-sm text-muted-foreground line-clamp-2">{bundle.short_description}</p>
+        <h3 className="text-sm md:text-lg font-semibold tracking-tight leading-snug">
+          {bundle.title}
+        </h3>
+        <p className="mt-1 text-[11px] md:text-sm text-muted-foreground line-clamp-2">
+          {bundle.short_description}
+        </p>
 
         <div className="mt-3 flex items-baseline gap-2">
-          <span className="text-lg md:text-2xl font-semibold text-gradient">{formatPence(bundle.price_pence)}</span>
+          <span className="text-lg md:text-2xl font-semibold text-gradient">
+            {formatPence(bundle.price_pence)}
+          </span>
           <span className="text-[10px] md:text-xs text-muted-foreground">one-off</span>
         </div>
 
         <div className="mt-3 md:mt-4 mt-auto flex flex-col gap-2">
           {bundle.coming_soon ? (
-            <Button disabled size="sm" variant="outline" className="w-full glass border-border/60 text-[11px] md:text-sm">
+            <Button
+              disabled
+              size="sm"
+              variant="outline"
+              className="w-full glass border-border/60 text-[11px] md:text-sm"
+            >
               <Lock className="h-3.5 w-3.5 mr-1.5" /> Coming soon
             </Button>
           ) : (
-            <Button size="sm" onClick={onBuy} className="w-full bg-brand-gradient border-0 text-[11px] md:text-sm">
+            <Button
+              size="sm"
+              onClick={onBuy}
+              className="w-full bg-brand-gradient border-0 text-[11px] md:text-sm"
+            >
               <ShoppingCart className="h-3.5 w-3.5 mr-1.5" /> {isAdmin ? "Unlock free" : "Buy now"}
             </Button>
           )}
 
-          <Button asChild size="sm" variant="ghost" className="w-full text-[11px] md:text-xs text-muted-foreground">
-            <Link to="/bundles/$slug" params={{ slug: bundle.slug }}>View details</Link>
+          <Button
+            asChild
+            size="sm"
+            variant="ghost"
+            className="w-full text-[11px] md:text-xs text-muted-foreground"
+          >
+            <Link to="/bundles/$slug" params={{ slug: bundle.slug }}>
+              View details
+            </Link>
           </Button>
         </div>
       </div>
@@ -355,7 +461,9 @@ function BuyBundleDialog({ bundle, onClose }: { bundle: BundleRow | null; onClos
               <DialogDescription>{bundle.short_description}</DialogDescription>
             </DialogHeader>
             <div className="flex items-baseline gap-2">
-              <div className="text-4xl font-semibold text-gradient">{formatPence(bundle.price_pence)}</div>
+              <div className="text-4xl font-semibold text-gradient">
+                {formatPence(bundle.price_pence)}
+              </div>
               {bundle.list_price_pence && bundle.list_price_pence > bundle.price_pence && (
                 <span className="text-sm text-muted-foreground line-through">
                   {formatPence(bundle.list_price_pence)}
@@ -372,8 +480,8 @@ function BuyBundleDialog({ bundle, onClose }: { bundle: BundleRow | null; onClos
               // Nothing configurable in this bundle: go straight to review + checkout.
               <div className="space-y-4">
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  This bundle has no per-subject options. Digital purchases are non-refundable once accessed or
-                  delivered, except where required by law.
+                  This bundle has no per-subject options. Digital purchases are non-refundable once
+                  accessed or delivered, except where required by law.
                 </p>
                 <Button
                   onClick={() => startCheckout([])}
@@ -403,4 +511,3 @@ function BuyBundleDialog({ bundle, onClose }: { bundle: BundleRow | null; onClos
     </Dialog>
   );
 }
-
