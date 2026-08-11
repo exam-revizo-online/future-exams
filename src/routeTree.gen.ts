@@ -21,7 +21,6 @@ import { Route as SecurityRouteImport } from './routes/security'
 import { Route as RevisionTrackerRouteImport } from './routes/revision-tracker'
 import { Route as ReactivateRouteImport } from './routes/reactivate'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
-import { Route as PredictedRouteImport } from './routes/predicted'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
 import { Route as PaperDemoRouteImport } from './routes/paper-demo'
 import { Route as McpRouteImport } from './routes/mcp'
@@ -35,6 +34,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignUpIndexRouteImport } from './routes/sign-up.index'
 import { Route as SignInIndexRouteImport } from './routes/sign-in.index'
+import { Route as PredictedIndexRouteImport } from './routes/predicted.index'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as PredictedProductKeyRouteImport } from './routes/predicted.$productKey'
@@ -136,11 +136,6 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PredictedRoute = PredictedRouteImport.update({
-  id: '/predicted',
-  path: '/predicted',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PastPapersRoute = PastPapersRouteImport.update({
   id: '/past-papers',
   path: '/past-papers',
@@ -205,6 +200,11 @@ const SignInIndexRoute = SignInIndexRouteImport.update({
   path: '/sign-in/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PredictedIndexRoute = PredictedIndexRouteImport.update({
+  id: '/predicted/',
+  path: '/predicted/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignUpSplatRoute = SignUpSplatRouteImport.update({
   id: '/sign-up/$',
   path: '/sign-up/$',
@@ -216,9 +216,9 @@ const SignInSplatRoute = SignInSplatRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const PredictedProductKeyRoute = PredictedProductKeyRouteImport.update({
-  id: '/$productKey',
-  path: '/$productKey',
-  getParentRoute: () => PredictedRoute,
+  id: '/predicted/$productKey',
+  path: '/predicted/$productKey',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const GuidesSlugRoute = GuidesSlugRouteImport.update({
   id: '/guides/$slug',
@@ -436,7 +436,6 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
-  '/predicted': typeof PredictedRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/revision-tracker': typeof RevisionTrackerRoute
@@ -463,6 +462,7 @@ export interface FileRoutesByFullPath {
   '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/predicted/': typeof PredictedIndexRoute
   '/sign-in/': typeof SignInIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -503,7 +503,6 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
-  '/predicted': typeof PredictedRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/revision-tracker': typeof RevisionTrackerRoute
@@ -529,6 +528,7 @@ export interface FileRoutesByTo {
   '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/predicted': typeof PredictedIndexRoute
   '/sign-in': typeof SignInIndexRoute
   '/sign-up': typeof SignUpIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -571,7 +571,6 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/paper-demo': typeof PaperDemoRoute
   '/past-papers': typeof PastPapersRoute
-  '/predicted': typeof PredictedRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
   '/revision-tracker': typeof RevisionTrackerRoute
@@ -598,6 +597,7 @@ export interface FileRoutesById {
   '/predicted/$productKey': typeof PredictedProductKeyRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/predicted/': typeof PredictedIndexRoute
   '/sign-in/': typeof SignInIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -640,7 +640,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/paper-demo'
     | '/past-papers'
-    | '/predicted'
     | '/privacy-policy'
     | '/reactivate'
     | '/revision-tracker'
@@ -667,6 +666,7 @@ export interface FileRouteTypes {
     | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/predicted/'
     | '/sign-in/'
     | '/sign-up/'
     | '/.mcp/invoke-tool/$tool'
@@ -707,7 +707,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/paper-demo'
     | '/past-papers'
-    | '/predicted'
     | '/privacy-policy'
     | '/reactivate'
     | '/revision-tracker'
@@ -733,6 +732,7 @@ export interface FileRouteTypes {
     | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/predicted'
     | '/sign-in'
     | '/sign-up'
     | '/.mcp/invoke-tool/$tool'
@@ -774,7 +774,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/paper-demo'
     | '/past-papers'
-    | '/predicted'
     | '/privacy-policy'
     | '/reactivate'
     | '/revision-tracker'
@@ -801,6 +800,7 @@ export interface FileRouteTypes {
     | '/predicted/$productKey'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/predicted/'
     | '/sign-in/'
     | '/sign-up/'
     | '/.mcp/invoke-tool/$tool'
@@ -843,7 +843,6 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   PaperDemoRoute: typeof PaperDemoRoute
   PastPapersRoute: typeof PastPapersRoute
-  PredictedRoute: typeof PredictedRouteWithChildren
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ReactivateRoute: typeof ReactivateRoute
   RevisionTrackerRoute: typeof RevisionTrackerRoute
@@ -861,8 +860,10 @@ export interface RootRouteChildren {
   DebugClerkEmailsRoute: typeof DebugClerkEmailsRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
+  PredictedProductKeyRoute: typeof PredictedProductKeyRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
+  PredictedIndexRoute: typeof PredictedIndexRoute
   SignInIndexRoute: typeof SignInIndexRoute
   SignUpIndexRoute: typeof SignUpIndexRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -967,13 +968,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/predicted': {
-      id: '/predicted'
-      path: '/predicted'
-      fullPath: '/predicted'
-      preLoaderRoute: typeof PredictedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/past-papers': {
       id: '/past-papers'
       path: '/past-papers'
@@ -1065,6 +1059,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/predicted/': {
+      id: '/predicted/'
+      path: '/predicted'
+      fullPath: '/predicted/'
+      preLoaderRoute: typeof PredictedIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-up/$': {
       id: '/sign-up/$'
       path: '/sign-up/$'
@@ -1081,10 +1082,10 @@ declare module '@tanstack/react-router' {
     }
     '/predicted/$productKey': {
       id: '/predicted/$productKey'
-      path: '/$productKey'
+      path: '/predicted/$productKey'
       fullPath: '/predicted/$productKey'
       preLoaderRoute: typeof PredictedProductKeyRouteImport
-      parentRoute: typeof PredictedRoute
+      parentRoute: typeof rootRouteImport
     }
     '/guides/$slug': {
       id: '/guides/$slug'
@@ -1416,18 +1417,6 @@ const BundlesRouteChildren: BundlesRouteChildren = {
 const BundlesRouteWithChildren =
   BundlesRoute._addFileChildren(BundlesRouteChildren)
 
-interface PredictedRouteChildren {
-  PredictedProductKeyRoute: typeof PredictedProductKeyRoute
-}
-
-const PredictedRouteChildren: PredictedRouteChildren = {
-  PredictedProductKeyRoute: PredictedProductKeyRoute,
-}
-
-const PredictedRouteWithChildren = PredictedRoute._addFileChildren(
-  PredictedRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
@@ -1440,7 +1429,6 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   PaperDemoRoute: PaperDemoRoute,
   PastPapersRoute: PastPapersRoute,
-  PredictedRoute: PredictedRouteWithChildren,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ReactivateRoute: ReactivateRoute,
   RevisionTrackerRoute: RevisionTrackerRoute,
@@ -1459,8 +1447,10 @@ const rootRouteChildren: RootRouteChildren = {
   DebugClerkEmailsRoute: DebugClerkEmailsRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   GuidesSlugRoute: GuidesSlugRoute,
+  PredictedProductKeyRoute: PredictedProductKeyRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,
+  PredictedIndexRoute: PredictedIndexRoute,
   SignInIndexRoute: SignInIndexRoute,
   SignUpIndexRoute: SignUpIndexRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
