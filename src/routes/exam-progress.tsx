@@ -13,6 +13,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useUpcomingExams } from "@/hooks/use-upcoming-exams";
 import { useProgressSummary } from "@/hooks/use-progress-summary";
 import { ReadinessRing, readinessState } from "@/components/revizo/ReadinessRing";
+import { PageHero } from "@/components/revizo/PageHero";
+
 
 export const Route = createFileRoute("/exam-progress")({
   head: () => ({
