@@ -54,6 +54,7 @@ import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/em
 import { Route as ApiEduowlTtsRouteImport } from './routes/api/eduowl/tts'
 import { Route as ApiEduowlStreamRouteImport } from './routes/api/eduowl/stream'
 import { Route as ApiAtlasChatRouteImport } from './routes/api/atlas/chat'
+import { Route as ApiAtlasAttachmentRouteImport } from './routes/api/atlas/attachment'
 import { Route as AuthenticatedReviseSessionRouteImport } from './routes/_authenticated/revise.session'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAdminSupportTicketsRouteImport } from './routes/_authenticated/admin/support-tickets'
@@ -301,6 +302,11 @@ const ApiAtlasChatRoute = ApiAtlasChatRouteImport.update({
   path: '/api/atlas/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAtlasAttachmentRoute = ApiAtlasAttachmentRouteImport.update({
+  id: '/api/atlas/attachment',
+  path: '/api/atlas/attachment',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedReviseSessionRoute =
   AuthenticatedReviseSessionRouteImport.update({
     id: '/revise/session',
@@ -471,6 +477,7 @@ export interface FileRoutesByFullPath {
   '/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/revise/session': typeof AuthenticatedReviseSessionRoute
+  '/api/atlas/attachment': typeof ApiAtlasAttachmentRoute
   '/api/atlas/chat': typeof ApiAtlasChatRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
@@ -536,6 +543,7 @@ export interface FileRoutesByTo {
   '/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/revise/session': typeof AuthenticatedReviseSessionRoute
+  '/api/atlas/attachment': typeof ApiAtlasAttachmentRoute
   '/api/atlas/chat': typeof ApiAtlasChatRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
@@ -604,6 +612,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/support-tickets': typeof AuthenticatedAdminSupportTicketsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/revise/session': typeof AuthenticatedReviseSessionRoute
+  '/api/atlas/attachment': typeof ApiAtlasAttachmentRoute
   '/api/atlas/chat': typeof ApiAtlasChatRoute
   '/api/eduowl/stream': typeof ApiEduowlStreamRoute
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
@@ -672,6 +681,7 @@ export interface FileRouteTypes {
     | '/admin/support-tickets'
     | '/admin/users'
     | '/revise/session'
+    | '/api/atlas/attachment'
     | '/api/atlas/chat'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
@@ -737,6 +747,7 @@ export interface FileRouteTypes {
     | '/admin/support-tickets'
     | '/admin/users'
     | '/revise/session'
+    | '/api/atlas/attachment'
     | '/api/atlas/chat'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
@@ -804,6 +815,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/support-tickets'
     | '/_authenticated/admin/users'
     | '/_authenticated/revise/session'
+    | '/api/atlas/attachment'
     | '/api/atlas/chat'
     | '/api/eduowl/stream'
     | '/api/eduowl/tts'
@@ -854,6 +866,7 @@ export interface RootRouteChildren {
   SignInIndexRoute: typeof SignInIndexRoute
   SignUpIndexRoute: typeof SignUpIndexRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiAtlasAttachmentRoute: typeof ApiAtlasAttachmentRoute
   ApiAtlasChatRoute: typeof ApiAtlasChatRoute
   ApiEduowlStreamRoute: typeof ApiEduowlStreamRoute
   ApiEduowlTtsRoute: typeof ApiEduowlTtsRoute
@@ -1185,6 +1198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAtlasChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/atlas/attachment': {
+      id: '/api/atlas/attachment'
+      path: '/api/atlas/attachment'
+      fullPath: '/api/atlas/attachment'
+      preLoaderRoute: typeof ApiAtlasAttachmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/revise/session': {
       id: '/_authenticated/revise/session'
       path: '/revise/session'
@@ -1444,6 +1464,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInIndexRoute: SignInIndexRoute,
   SignUpIndexRoute: SignUpIndexRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiAtlasAttachmentRoute: ApiAtlasAttachmentRoute,
   ApiAtlasChatRoute: ApiAtlasChatRoute,
   ApiEduowlStreamRoute: ApiEduowlStreamRoute,
   ApiEduowlTtsRoute: ApiEduowlTtsRoute,

@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { useServerFn } from "@tanstack/react-start";
-import { X, Send, Loader2, Sparkles, LifeBuoy, MessageSquarePlus, ChevronRight } from "lucide-react";
+import { X, Send, Loader2, Sparkles, LifeBuoy, MessageSquarePlus, ChevronRight, Paperclip, Camera } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { AtlasIcon } from "./AtlasIcon";
+import { AtlasAttachmentTray, AtlasMessageAttachments } from "./AtlasAttachmentTray";
+import { useAtlasAttachments } from "./useAtlasAttachments";
 import { useAuth } from "@/hooks/use-auth";
+import { ATLAS_ACCEPT_ATTR, ATLAS_MAX_ATTACHMENTS, type AtlasAttachment, getAtlasGuestOwnerId } from "@/lib/atlas/attachments";
 import { ATLAS_GUEST_AI_LIMIT, getGuestAiCount, guestRemaining, incrementGuestAiCount } from "@/lib/atlas/guest-limit";
 import { ATLAS_OPEN_EVENT, type AtlasOpenDetail } from "@/lib/atlas/open-atlas";
 import { escalateSupportTicket } from "@/lib/support-tickets.functions";
@@ -14,11 +17,12 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 type Role = "user" | "assistant";
-type Msg = { role: Role; content: string; id: string };
+type Msg = { role: Role; content: string; id: string; attachments?: AtlasAttachment[] };
 type Tab = "ai" | "support";
 
 const AI_STORAGE = "atlas.ai.msgs";
 const SUPPORT_STORAGE = "atlas.support.msgs";
+
 
 const QUICK_PROMPTS = [
   { label: "Recommend a practice paper", sub: "Find the best paper for you", prompt: "Which Revizo practice paper should I try next? I want targeted GCSE revision." },
@@ -151,8 +155,43 @@ export function AtlasWidget() {
   const [input, setInput] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const [dragOver, setDragOver] = useState(false);
+  /** Local blob previews so sent images render instantly without public URLs. */
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+
+  const getAttachToken = useCallback(async () => {
+    if (!user || !isLoaded) return null;
+    try {
+      return await getToken();
+    } catch {
+      return null;
+    }
+  }, [user, isLoaded, getToken]);
+
+  const attach = useAtlasAttachments(getAttachToken);
+
+  /** Consumes ready uploads, recording local previews for sent image bubbles. */
+  const takeAttachments = useCallback((): AtlasAttachment[] => {
+    const ready = attach.ready;
+    if (ready.length) {
+      const map: Record<string, string> = {};
+      for (const item of attach.items) {
+        if (item.uploaded && item.previewUrl) map[item.uploaded.path] = item.previewUrl;
+      }
+      if (Object.keys(map).length) setPreviews((p) => ({ ...p, ...map }));
+    }
+    // Keep the object URLs alive for the message bubble; drop the tray items.
+    attach.items.forEach((i) => {
+      if (i.status !== "ready") attach.remove(i.id);
+    });
+    attach.clearKeepPreviews();
+    return ready;
+  }, [attach]);
 
   const escalate = useServerFn(escalateSupportTicket);
+
 
   // Guest limit check
   useEffect(() => {
@@ -213,28 +252,39 @@ export function AtlasWidget() {
 
 
   const supportAwaitingCategory = tab === "support" && supportMsgs.length === 0 && !escalationSuccess;
-  const canSend = input.trim().length > 0 && !aiStreaming && (tab !== "ai" || !guestBlocked) && !supportAwaitingCategory;
+  const hasReadyAttachment = attach.ready.length > 0;
+  const canSend =
+    (input.trim().length > 0 || hasReadyAttachment) &&
+    !attach.uploading &&
+    !aiStreaming &&
+    (tab !== "ai" || !guestBlocked) &&
+    !supportAwaitingCategory;
 
-
-  async function sendAi() {
-    const content = input.trim();
+  async function sendAi(mode: Tab = "ai", attachments: AtlasAttachment[] = [], text?: string) {
+    const content = (text ?? input.trim()) || (attachments.length ? "Please take a look at what I've attached." : "");
     if (!content) return;
-    if (!user && getGuestAiCount() >= ATLAS_GUEST_AI_LIMIT) {
+    if (mode === "ai" && !user && getGuestAiCount() >= ATLAS_GUEST_AI_LIMIT) {
       setGuestBlocked(true);
       return;
     }
 
-    const userMsg: Msg = { id: uid(), role: "user", content };
-    const nextMsgs = [...aiMsgs, userMsg];
-    setAiMsgs(nextMsgs);
+    const setMsgs = mode === "ai" ? setAiMsgs : setSupportMsgs;
+    const priorMsgs = mode === "ai" ? aiMsgs : supportMsgs;
+    const userMsg: Msg = { id: uid(), role: "user", content, ...(attachments.length ? { attachments } : {}) };
+    const nextMsgs = [...priorMsgs, userMsg];
+    setMsgs(nextMsgs);
     setInput("");
     setAiThinking(true);
 
-    // Natural thinking delay based on message complexity.
-    const len = content.length;
-    const base = len < 40 ? 1000 : len < 140 ? 2000 : 3000;
-    const jitter = Math.random() * (len < 40 ? 1000 : len < 140 ? 2000 : 3000);
-    await new Promise((r) => setTimeout(r, base + jitter));
+
+    // Natural thinking delay based on message complexity (skipped when files
+    // are attached — reading them already takes a moment).
+    if (!attachments.length) {
+      const len = content.length;
+      const base = len < 40 ? 1000 : len < 140 ? 2000 : 3000;
+      const jitter = Math.random() * (len < 40 ? 1000 : len < 140 ? 2000 : 3000);
+      await new Promise((r) => setTimeout(r, base + jitter));
+    }
 
     setAiThinking(false);
     setAiStreaming(true);
@@ -254,29 +304,32 @@ export function AtlasWidget() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "x-atlas-guest": getAtlasGuestOwnerId(),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           content,
-          conversationId: aiConvId,
-          history: user ? undefined : historyPayload,
+          mode,
+          conversationId: mode === "ai" ? aiConvId : null,
+          history: user && mode === "ai" ? undefined : historyPayload,
+          attachments: attachments.length ? attachments : undefined,
         }),
       });
 
       if (!res.ok || !res.body) {
         const msg = await res.text().catch(() => "");
-        setAiMsgs((m) => [...m, { id: uid(), role: "assistant", content: msg || "Atlas is offline. Try again in a moment." }]);
+        setMsgs((m) => [...m, { id: uid(), role: "assistant", content: msg || "Atlas is offline. Try again in a moment." }]);
         return;
       }
 
       // Count the guest message.
-      if (!user) {
+      if (mode === "ai" && !user) {
         const next = incrementGuestAiCount();
         if (next >= ATLAS_GUEST_AI_LIMIT) setGuestBlocked(true);
       }
 
       const assistantId = uid();
-      setAiMsgs((m) => [...m, { id: assistantId, role: "assistant", content: "" }]);
+      setMsgs((m) => [...m, { id: assistantId, role: "assistant", content: "" }]);
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -293,9 +346,9 @@ export function AtlasWidget() {
           try {
             const evt = JSON.parse(raw);
             if (evt.type === "meta" && evt.conversationId) {
-              setAiConvId(evt.conversationId);
+              if (mode === "ai") setAiConvId(evt.conversationId);
             } else if (evt.type === "delta" && typeof evt.text === "string") {
-              setAiMsgs((m) => m.map((x) => (x.id === assistantId ? { ...x, content: x.content + evt.text } : x)));
+              setMsgs((m) => m.map((x) => (x.id === assistantId ? { ...x, content: x.content + evt.text } : x)));
             }
           } catch {
             // ignore
@@ -304,11 +357,13 @@ export function AtlasWidget() {
       }
     } catch (e) {
       console.error("[atlas] chat error", e);
-      setAiMsgs((m) => [...m, { id: uid(), role: "assistant", content: "Something went wrong. Please try again." }]);
+      setMsgs((m) => [...m, { id: uid(), role: "assistant", content: "Something went wrong. Please try again." }]);
     } finally {
+      setAiThinking(false);
       setAiStreaming(false);
     }
   }
+
 
   function sendSupport() {
     const content = input.trim();
@@ -359,9 +414,19 @@ export function AtlasWidget() {
   }
 
   function handleSend() {
-    if (tab === "ai") void sendAi();
-    else sendSupport();
+    if (!canSend) return;
+    const attachments = takeAttachments();
+    if (tab === "ai") {
+      void sendAi("ai", attachments);
+    } else if (attachments.length) {
+      // Attachments go to the model so Atlas reads the screenshot/document
+      // instead of asking the student to describe it.
+      void sendAi("support", attachments);
+    } else {
+      sendSupport();
+    }
   }
+
 
   function newChat() {
     if (tab === "ai") {
@@ -374,6 +439,8 @@ export function AtlasWidget() {
       setFeedback({ rating: 0, comment: "", submitted: false });
     }
     setInput("");
+    attach.clear();
+
     setTimeout(() => inputRef.current?.focus(), 40);
   }
 
@@ -534,7 +601,7 @@ export function AtlasWidget() {
 
             {activeMsgs.map((m) => (
               <div key={m.id} className="animate-fade-in">
-                <MessageBubble msg={m} />
+                <MessageBubble msg={m} previews={previews} />
               </div>
             ))}
 
@@ -663,13 +730,83 @@ export function AtlasWidget() {
 
           {/* Composer */}
           {!showEscalate && !supportAwaitingCategory && (
-            <div className="border-t border-border/60 px-3 py-3">
-              <div className="flex items-end gap-2 rounded-2xl border border-border/60 bg-background/80 px-3 py-2 focus-within:border-primary/60">
+            <div
+              className="relative border-t border-border/60 px-3 py-3"
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOver(false);
+                if (e.dataTransfer.files?.length) attach.addFiles(e.dataTransfer.files);
+              }}
+            >
+              {dragOver && (
+                <div className="pointer-events-none absolute inset-2 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-primary/60 bg-primary/10 text-xs font-semibold text-primary">
+                  Drop files to attach
+                </div>
+              )}
+
+              <AtlasAttachmentTray items={attach.items} onRemove={attach.remove} />
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                accept={ATLAS_ACCEPT_ATTR}
+                className="hidden"
+                onChange={(e) => {
+                  if (e.target.files?.length) attach.addFiles(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={(e) => {
+                  if (e.target.files?.length) attach.addFiles(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+
+              <div className="flex items-end gap-1.5 rounded-2xl border border-border/60 bg-background/80 px-2 py-2 focus-within:border-primary/60">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={tab === "ai" && guestBlocked}
+                  aria-label="Attach files or photos"
+                  title="Attach files, photos or documents"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground disabled:opacity-40"
+                >
+                  <Paperclip className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  disabled={tab === "ai" && guestBlocked}
+                  aria-label="Take a photo"
+                  title="Take a photo"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground disabled:opacity-40 sm:hidden"
+                >
+                  <Camera className="h-4 w-4" />
+                </button>
                 <textarea
                   ref={inputRef}
                   rows={1}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  onPaste={(e) => {
+                    const files = Array.from(e.clipboardData?.files ?? []);
+                    if (files.length) {
+                      e.preventDefault();
+                      attach.addFiles(files);
+                    }
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
@@ -687,18 +824,21 @@ export function AtlasWidget() {
                   aria-label="Send"
                   className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-[hsl(285_85%_60%)] text-primary-foreground shadow transition disabled:opacity-40"
                 >
-                  {aiStreaming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  {aiStreaming || attach.uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 </button>
               </div>
               <p className="mt-2 text-center text-[10px] text-muted-foreground">
-                {tab === "ai"
-                  ? user
-                    ? "Atlas can make mistakes. Please double-check important information."
-                    : `${remaining} free messages left · Sign in for unlimited chats`
-                  : "Support chat is free and unlimited, for guests and members alike."}
+                {attach.uploading
+                  ? "Uploading your attachment…"
+                  : tab === "ai"
+                    ? user
+                      ? `Attach up to ${ATLAS_MAX_ATTACHMENTS} images, PDFs or notes · Atlas can make mistakes.`
+                      : `${remaining} free messages left · Sign in for unlimited chats`
+                    : "Attach a screenshot and Atlas will read it — support chat is free and unlimited."}
               </p>
             </div>
           )}
+
         </div>
       )}
     </>
@@ -723,7 +863,7 @@ function TabButton({ active, onClick, icon, label }: { active: boolean; onClick:
   );
 }
 
-function MessageBubble({ msg }: { msg: Msg }) {
+function MessageBubble({ msg, previews }: { msg: Msg; previews?: Record<string, string> }) {
   const isUser = msg.role === "user";
   return (
     <div className={cn("flex", isUser ? "justify-end" : "justify-start")}>
@@ -747,10 +887,15 @@ function MessageBubble({ msg }: { msg: Msg }) {
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content || "…"}</ReactMarkdown>
           </div>
         )}
+        {msg.attachments?.length ? (
+          <AtlasMessageAttachments attachments={msg.attachments} previews={previews} isUser={isUser} />
+        ) : null}
       </div>
     </div>
   );
 }
+
+
 
 function AiEmptyState({ onQuick, signedIn, remaining }: { onQuick: (prompt: string) => void; signedIn: boolean; remaining: number }) {
   return (

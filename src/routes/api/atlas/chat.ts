@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { verifyClerkSessionToken } from "@/integrations/clerk/server-auth.server";
+import { ATLAS_MAX_ATTACHMENTS, ATLAS_MAX_FILE_BYTES } from "@/lib/atlas/attachments";
+import { atlasOwnerKey, buildAtlasAttachmentBlocks, type ModelContentBlock } from "@/lib/atlas/attachments.server";
 import { prepareEduOwlTurn, finalizeEduOwlTurn, EDUOWL_SYSTEM_PROMPT } from "@/lib/eduowl-core.server";
 
 /**
@@ -19,15 +21,32 @@ const HistoryItem = z.object({
   content: z.string().max(4000),
 });
 
+const AttachmentItem = z.object({
+  path: z.string().min(1).max(400),
+  name: z.string().min(1).max(200),
+  type: z.string().min(1).max(120),
+  size: z.number().int().nonnegative().max(ATLAS_MAX_FILE_BYTES),
+  kind: z.enum(["image", "pdf", "text", "doc"]),
+});
+
 const BodySchema = z.object({
   conversationId: z.string().uuid().optional().nullable(),
   content: z.string().trim().min(1).max(4000),
   history: z.array(HistoryItem).max(20).optional(),
+  attachments: z.array(AttachmentItem).max(ATLAS_MAX_ATTACHMENTS).optional(),
+  mode: z.enum(["ai", "support"]).optional(),
 });
 
 const ATLAS_SYSTEM_GUEST = `${EDUOWL_SYSTEM_PROMPT}
 
 You are speaking to a signed-out visitor. Keep replies helpful and concise. If they ask something that requires their account (owned papers, personal timetable, streak, purchases), gently encourage them to create a free Revizo account. Sign yourself as "Atlas" — never mention EduOwl.`;
+
+const ATLAS_SYSTEM_SUPPORT = `${EDUOWL_SYSTEM_PROMPT}
+
+You are handling a Revizo SUPPORT conversation. Lead with the fix in clear numbered steps.
+When the student has attached a screenshot, PDF or document, READ IT and use what it shows. Never ask them to describe something that is already visible in the attachment, and never ask for information the attachment already contains. Name what you can see (error text, order reference, subject, paper title) so they know you looked.
+If you genuinely cannot resolve it, tell them to tap "Escalate to our team" below and that a real person replies within 1–5 hours.`;
+
 
 // Simple in-memory per-IP rate limit: 20 guest messages / 10 min per IP.
 const GUEST_WINDOW_MS = 10 * 60_000;
@@ -75,11 +94,13 @@ export const Route = createFileRoute("/api/atlas/chat")({
           return new Response("Invalid request", { status: 400 });
         }
 
-        // Build messages depending on identity.
-        let messages: Array<{ role: "system" | "user" | "assistant"; content: string }>;
+        // Build messages depending on identity + mode.
+        type ChatMessage = { role: "system" | "user" | "assistant"; content: string | ModelContentBlock[] };
+        let messages: ChatMessage[];
         let persistedConversationId: string | null = null;
+        const isSupport = body.mode === "support";
 
-        if (userId) {
+        if (userId && !isSupport) {
           try {
             const prep = await prepareEduOwlTurn({
               userId,
@@ -92,33 +113,71 @@ export const Route = createFileRoute("/api/atlas/chat")({
             return new Response(e instanceof Error ? e.message : "Failed to prepare", { status: 400 });
           }
         } else {
-          const ip = (() => {
-            try {
-              return getRequestIP({ xForwardedFor: true }) ?? "unknown";
-            } catch {
-              return "unknown";
+          if (!userId) {
+            const ip = (() => {
+              try {
+                return getRequestIP({ xForwardedFor: true }) ?? "unknown";
+              } catch {
+                return "unknown";
+              }
+            })();
+            if (!checkGuestRate(ip)) {
+              return new Response("Atlas is taking a quick breather. Please try again in a few minutes.", { status: 429 });
             }
-          })();
-          if (!checkGuestRate(ip)) {
-            return new Response("Atlas is taking a quick breather. Please try again in a few minutes.", { status: 429 });
           }
           const history = (body.history ?? []).map((m) => ({ role: m.role, content: m.content }));
           messages = [
-            { role: "system", content: ATLAS_SYSTEM_GUEST },
+            { role: "system", content: isSupport ? ATLAS_SYSTEM_SUPPORT : ATLAS_SYSTEM_GUEST },
             ...history,
             { role: "user", content: body.content },
           ];
         }
 
-        const upstream = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: "google/gemini-2.5-flash",
-            messages,
-            stream: true,
-          }),
-        });
+        // Attach the student's files to the final user message so Atlas can
+        // actually read them. Ownership is re-validated against the storage
+        // prefix, so one user can never reference another user's attachment.
+        let attachmentBlocks: ModelContentBlock[] = [];
+        if (body.attachments?.length) {
+          const ownerKey = atlasOwnerKey(userId, request.headers.get("x-atlas-guest"));
+          if (ownerKey) {
+            try {
+              const { blocks, notes } = await buildAtlasAttachmentBlocks(ownerKey, body.attachments);
+              attachmentBlocks = blocks;
+              if (notes.length) {
+                messages.splice(1, 0, { role: "system", content: notes.join("\n") });
+              }
+            } catch (e) {
+              console.error("[atlas-chat] attachment error", e);
+            }
+          }
+        }
+
+        if (attachmentBlocks.length) {
+          const last = messages[messages.length - 1]!;
+          const baseText = typeof last.content === "string" ? last.content : body.content;
+          last.content = [{ type: "text", text: baseText }, ...attachmentBlocks];
+        }
+
+        async function callGateway(msgs: ChatMessage[]) {
+          return fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ model: "google/gemini-2.5-flash", messages: msgs, stream: true }),
+          });
+        }
+
+        let upstream = await callGateway(messages);
+        // If the provider rejects a document block, retry without file blocks so
+        // the student still gets an answer instead of an error.
+        if (upstream.status === 400 && attachmentBlocks.some((b) => b.type === "file")) {
+          const stripped = messages.map((m) =>
+            Array.isArray(m.content)
+              ? { ...m, content: m.content.filter((b) => b.type !== "file") as ModelContentBlock[] }
+              : m,
+          );
+          upstream = await callGateway(stripped);
+        }
+
 
         if (upstream.status === 429) return new Response("Atlas is rate limited. Try again shortly.", { status: 429 });
         if (upstream.status === 402) return new Response("Atlas credits are exhausted right now.", { status: 402 });
