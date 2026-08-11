@@ -619,7 +619,10 @@ function PaperCard({
           {entry.card.subject}
         </h3>
         <p className="text-[11px] uppercase tracking-wide text-muted-foreground mt-0.5">
-          Practice Paper · {entry.product.board}
+          Practice Paper
+        </p>
+        <p className="text-[10px] text-muted-foreground mt-0.5">
+          Other exam board styles available
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
           <div className="rounded-lg bg-muted/50 px-2 py-1.5">
