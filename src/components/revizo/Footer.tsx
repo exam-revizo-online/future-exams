@@ -23,6 +23,7 @@ export function Footer() {
             <li><ProtectedLink to="/exam-progress" className="hover:text-foreground">Exam Progress</ProtectedLink></li>
             <li><ProtectedLink to="/predicted" className="hover:text-foreground">Practice Papers</ProtectedLink></li>
             <li><Link to="/bundles" className="hover:text-foreground">Bundles</Link></li>
+            <li><Link to="/pass" className="hover:text-foreground">Revizo Pass</Link></li>
             <li><Link to="/tutors" className="hover:text-foreground">Tutors</Link></li>
 
           </ul>
