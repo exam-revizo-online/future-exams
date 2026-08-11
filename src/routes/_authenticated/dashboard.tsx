@@ -494,14 +494,19 @@ function Dashboard() {
         </header>
 
         {/* ── Seasonal campaign + priority access ────────────────── */}
+        {/* ── TODAY: what to revise right now ───────────────────── */}
+        <TodayRevision intel={intel} />
+
+        {/* ── Seasonal campaign + priority access ────────────────── */}
         <SeasonalPromo />
         <PriorityAccessCard />
 
 
-        {/* ── HERO: the core recommendation ─────────────────────── */}
+        {/* ── Grade verdict (same shared summary) ────────────────── */}
         <section className="animate-in fade-in slide-in-from-bottom-3 duration-700">
           <GradeVerdict summary={summary} />
         </section>
+
 
         {/* ── First-run view ────────────────────────────────────── */}
         {isNewUser ? (
