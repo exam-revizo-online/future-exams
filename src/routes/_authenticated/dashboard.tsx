@@ -747,27 +747,33 @@ function Dashboard() {
         )}
 
         {/* ── Revizo Pass ───────────────────────────────────── */}
-        <section className="rounded-2xl border border-primary/25 bg-card/40 p-5 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-center gap-4">
-          <div className="min-w-0">
-            <h2 className="font-semibold text-sm flex items-center gap-2">
-              <Crown className="h-3.5 w-3.5 text-primary" /> Revizo Pass
-            </h2>
-            <p className="mt-1 text-xs"><PassStatusLine pass={owned?.pass} /></p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              {owned?.isAdmin
-                ? "Admin account, every paper and bundle is unlocked."
-                : owned?.pass?.active
-                  ? "Every subject is unlocked while your Pass is active. Papers you bought outright stay yours forever."
-                  : "Unlock every subject for a monthly fee instead of buying papers one at a time. Cancel any time."}
-            </p>
+        <section className="rounded-2xl border border-primary/25 bg-card/40 p-5 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-center gap-4">
+            <div className="min-w-0">
+              <h2 className="font-semibold text-sm flex items-center gap-2">
+                <Crown className="h-3.5 w-3.5 text-primary" /> Revizo Pass
+              </h2>
+              <p className="mt-1 text-xs"><PassStatusLine pass={owned?.pass} /></p>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                {owned?.isAdmin
+                  ? "Admin account, every paper and bundle is unlocked."
+                  : owned?.pass?.active
+                    ? owned.pass.subjectCap === null
+                      ? "Every subject is unlocked while your Pass is active. Papers you bought outright stay yours forever."
+                      : `Your Pass covers ${owned.pass.subjectCap} subjects of your choice. Papers you bought outright stay yours forever.`
+                    : "Choose a tier for the number of subjects you study, instead of buying papers one at a time. Cancel any time."}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <PassActions pass={owned?.pass} isAdmin={owned?.isAdmin} compact />
+              <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
+                <Link to="/pass">Compare tiers</Link>
+              </Button>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <PassActions pass={owned?.pass} isAdmin={owned?.isAdmin} compact />
-            <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
-              <Link to="/predicted">Browse papers</Link>
-            </Button>
-          </div>
+          <PassSelectionPrompt pass={owned?.pass} />
         </section>
+
 
         {/* ── Account footer ──────────────────────────────────── */}
         <section className="rounded-2xl border border-border/50 bg-card/30 p-5 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-center gap-4">
