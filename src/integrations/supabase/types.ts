@@ -1017,6 +1017,66 @@ export type Database = {
         }
         Relationships: []
       }
+      pass_subject_selections: {
+        Row: {
+          created_at: string
+          id: string
+          plan_key: string
+          product_key: string
+          selected_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          plan_key: string
+          product_key: string
+          selected_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          plan_key?: string
+          product_key?: string
+          selected_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pass_waitlist: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          notified_at: string | null
+          plan_key: string
+          source: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          notified_at?: string | null
+          plan_key?: string
+          source?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          notified_at?: string | null
+          plan_key?: string
+          source?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       past_papers: {
         Row: {
           created_at: string
@@ -1588,6 +1648,7 @@ export type Database = {
           current_period_start: string | null
           environment: string
           id: string
+          legacy_all_access: boolean
           plan_key: string
           price_id: string | null
           status: string
@@ -1603,6 +1664,7 @@ export type Database = {
           current_period_start?: string | null
           environment?: string
           id?: string
+          legacy_all_access?: boolean
           plan_key?: string
           price_id?: string | null
           status?: string
@@ -1618,6 +1680,7 @@ export type Database = {
           current_period_start?: string | null
           environment?: string
           id?: string
+          legacy_all_access?: boolean
           plan_key?: string
           price_id?: string | null
           status?: string
