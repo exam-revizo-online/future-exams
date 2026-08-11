@@ -68,3 +68,21 @@ export function playRejectSound() {
     { freq: 165, start: 0.08, dur: 0.18, type: "triangle", gain: 0.7 },
   ], 0.2);
 }
+
+/** Soft tick as the onboarding tour advances a step. */
+export function playStepAdvance() {
+  play([
+    { freq: 740, start: 0, dur: 0.07, type: "sine", gain: 0.6 },
+  ], 0.16);
+}
+
+/** Celebration arpeggio for finishing the dashboard tour / a milestone. */
+export function playTourComplete() {
+  play([
+    { freq: 523.25, start: 0, dur: 0.28, type: "sine", gain: 1 },     // C5
+    { freq: 659.25, start: 0.1, dur: 0.28, type: "sine", gain: 0.95 }, // E5
+    { freq: 783.99, start: 0.2, dur: 0.3, type: "sine", gain: 0.9 },   // G5
+    { freq: 1046.5, start: 0.3, dur: 0.5, type: "sine", gain: 0.85 },  // C6
+    { freq: 1318.5, start: 0.42, dur: 0.45, type: "triangle", gain: 0.4 },
+  ], 0.24);
+}
