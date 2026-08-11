@@ -863,7 +863,7 @@ function TabButton({ active, onClick, icon, label }: { active: boolean; onClick:
   );
 }
 
-function MessageBubble({ msg }: { msg: Msg }) {
+function MessageBubble({ msg, previews }: { msg: Msg; previews?: Record<string, string> }) {
   const isUser = msg.role === "user";
   return (
     <div className={cn("flex", isUser ? "justify-end" : "justify-start")}>
@@ -887,7 +887,14 @@ function MessageBubble({ msg }: { msg: Msg }) {
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content || "…"}</ReactMarkdown>
           </div>
         )}
+        {msg.attachments?.length ? (
+          <AtlasMessageAttachments attachments={msg.attachments} previews={previews} isUser={isUser} />
+        ) : null}
       </div>
+    </div>
+  );
+}
+
     </div>
   );
 }
