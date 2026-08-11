@@ -398,7 +398,11 @@ function Dashboard() {
   // One shared source of truth for exams and for progress stats, so the
   // dashboard can never disagree with /exam-progress or /revision-tracker.
   const { exams, nextExam, loading: examLoading } = useUpcomingExams();
-  const summary = useProgressSummary();
+  // Revision intelligence (mastery, mistakes, today's plan) wraps the same
+  // progress summary, so both surfaces read identical numbers.
+  const intel = useRevisionIntel();
+  const summary = intel.progress;
+
   const { sessionCount, hasData, loading: summaryLoading } = summary;
   const name = profile?.display_name || profile?.username || user?.email?.split("@")[0] || "there";
 
