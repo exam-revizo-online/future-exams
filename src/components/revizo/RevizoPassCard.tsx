@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { createPassCheckout, createPassPortalSession } from "@/lib/pass.functions";
 import { REVIZO_PASS_INCLUDES, REVIZO_PASS_PENCE } from "@/lib/pass-plan";
-import type { PassState } from "@/lib/entitlements.server";
+import type { PassState } from "@/lib/pass-plan";
 import { useAuth } from "@/hooks/use-auth";
 
 const price = `£${(REVIZO_PASS_PENCE / 100).toFixed(2)}`;

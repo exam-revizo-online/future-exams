@@ -5,7 +5,8 @@ import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth"
 // Every published GCSE product key, derived from the storefront so admins,
 // Pass members and bundle owners pick up new subjects with no code change.
 import { gcseStorefront } from "@/lib/exam-data";
-import type { EntitlementSource, PassState } from "@/lib/entitlements.server";
+import type { EntitlementSource } from "@/lib/entitlements.server";
+import type { PassState } from "@/lib/pass-plan";
 
 const ALL_GCSE_PRODUCT_KEYS = gcseStorefront.map((c) => c.productKey);
 

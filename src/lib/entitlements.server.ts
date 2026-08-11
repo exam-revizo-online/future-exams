@@ -16,19 +16,8 @@ export { REVIZO_PASS_PRICE_ID, REVIZO_PASS_PENCE } from "@/lib/pass-plan";
 /** Where a user's access to a product key comes from. */
 export type EntitlementSource = "admin" | "pass" | "ultimate" | "bundle" | "purchase";
 
-/** Lifecycle of a Revizo Pass subscription, as far as access is concerned. */
-export type PassStatus = "none" | "active" | "cancelling" | "past_due" | "expired";
-
-export interface PassState {
-  status: PassStatus;
-  /** True while the member should receive subscription content. */
-  active: boolean;
-  /** End of the paid period: next billing date, or the date access stops. */
-  currentPeriodEnd: string | null;
-  cancelAtPeriodEnd: boolean;
-  /** True when there is a Stripe subscription that can be managed in the portal. */
-  manageable: boolean;
-}
+export type { PassStatus, PassState } from "@/lib/pass-plan";
+import type { PassState } from "@/lib/pass-plan";
 
 export interface EntitlementState {
   isAdmin: boolean;
