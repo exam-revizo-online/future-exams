@@ -414,9 +414,19 @@ export function AtlasWidget() {
   }
 
   function handleSend() {
-    if (tab === "ai") void sendAi();
-    else sendSupport();
+    if (!canSend) return;
+    const attachments = takeAttachments();
+    if (tab === "ai") {
+      void sendAi("ai", attachments);
+    } else if (attachments.length) {
+      // Attachments go to the model so Atlas reads the screenshot/document
+      // instead of asking the student to describe it.
+      void sendAi("support", attachments);
+    } else {
+      sendSupport();
+    }
   }
+
 
   function newChat() {
     if (tab === "ai") {
