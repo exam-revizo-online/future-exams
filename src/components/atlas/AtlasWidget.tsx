@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { useServerFn } from "@tanstack/react-start";
-import { X, Send, Loader2, Sparkles, LifeBuoy, MessageSquarePlus, ChevronRight } from "lucide-react";
+import { X, Send, Loader2, Sparkles, LifeBuoy, MessageSquarePlus, ChevronRight, Paperclip, Camera } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { AtlasIcon } from "./AtlasIcon";
+import { AtlasAttachmentTray, AtlasMessageAttachments } from "./AtlasAttachmentTray";
+import { useAtlasAttachments } from "./useAtlasAttachments";
 import { useAuth } from "@/hooks/use-auth";
+import { ATLAS_ACCEPT_ATTR, ATLAS_MAX_ATTACHMENTS, type AtlasAttachment, getAtlasGuestOwnerId } from "@/lib/atlas/attachments";
 import { ATLAS_GUEST_AI_LIMIT, getGuestAiCount, guestRemaining, incrementGuestAiCount } from "@/lib/atlas/guest-limit";
 import { ATLAS_OPEN_EVENT, type AtlasOpenDetail } from "@/lib/atlas/open-atlas";
 import { escalateSupportTicket } from "@/lib/support-tickets.functions";
@@ -14,11 +17,12 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 type Role = "user" | "assistant";
-type Msg = { role: Role; content: string; id: string };
+type Msg = { role: Role; content: string; id: string; attachments?: AtlasAttachment[] };
 type Tab = "ai" | "support";
 
 const AI_STORAGE = "atlas.ai.msgs";
 const SUPPORT_STORAGE = "atlas.support.msgs";
+
 
 const QUICK_PROMPTS = [
   { label: "Recommend a practice paper", sub: "Find the best paper for you", prompt: "Which Revizo practice paper should I try next? I want targeted GCSE revision." },
