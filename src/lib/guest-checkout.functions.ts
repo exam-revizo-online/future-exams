@@ -38,7 +38,14 @@ export const getGuestPurchaseCount = createServerFn({ method: "POST" })
 export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => createSchema.parse(input))
   .handler(async ({ data }) => {
+    // Same guard as the signed-in path: never charge for an undeliverable paper.
+    const { isPePaper, PE_UNAVAILABLE_MESSAGE } = await import("@/lib/pe-availability");
+    if (isPePaper(data.productKey) || isPePaper(data.paperLabel)) {
+      return { error: PE_UNAVAILABLE_MESSAGE };
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
 
     // Enforce guest limit
     const { count } = await supabaseAdmin
