@@ -16,6 +16,9 @@ import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
 import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
 import { PriorityAccessCard } from "@/components/revizo/PriorityAccessCard";
+import { TodayRevision } from "@/components/revizo/TodayRevision";
+import { useRevisionIntel } from "@/hooks/use-revision-intel";
+
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
@@ -395,7 +398,11 @@ function Dashboard() {
   // One shared source of truth for exams and for progress stats, so the
   // dashboard can never disagree with /exam-progress or /revision-tracker.
   const { exams, nextExam, loading: examLoading } = useUpcomingExams();
-  const summary = useProgressSummary();
+  // Revision intelligence (mastery, mistakes, today's plan) wraps the same
+  // progress summary, so both surfaces read identical numbers.
+  const intel = useRevisionIntel();
+  const summary = intel.progress;
+
   const { sessionCount, hasData, loading: summaryLoading } = summary;
   const name = profile?.display_name || profile?.username || user?.email?.split("@")[0] || "there";
 
@@ -494,14 +501,19 @@ function Dashboard() {
         </header>
 
         {/* ── Seasonal campaign + priority access ────────────────── */}
+        {/* ── TODAY: what to revise right now ───────────────────── */}
+        <TodayRevision intel={intel} />
+
+        {/* ── Seasonal campaign + priority access ────────────────── */}
         <SeasonalPromo />
         <PriorityAccessCard />
 
 
-        {/* ── HERO: the core recommendation ─────────────────────── */}
+        {/* ── Grade verdict (same shared summary) ────────────────── */}
         <section className="animate-in fade-in slide-in-from-bottom-3 duration-700">
           <GradeVerdict summary={summary} />
         </section>
+
 
         {/* ── First-run view ────────────────────────────────────── */}
         {isNewUser ? (
