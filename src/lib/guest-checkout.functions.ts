@@ -13,7 +13,15 @@ const createSchema = z.object({
   paperLabel: z.string().min(1).max(200),
   guestId: guestIdSchema,
   email: z.string().email().max(200).optional(),
+  variant: z
+    .object({
+      boardStyle: z.string().min(2).max(40).optional(),
+      tier: z.string().min(4).max(20).optional(),
+      paperId: z.string().min(1).max(40).optional(),
+    })
+    .optional(),
 });
+
 
 function getSiteOrigin(requestReferer: string | null) {
   if (requestReferer) {
