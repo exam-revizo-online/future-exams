@@ -166,5 +166,5 @@ export function useAtlasAttachments(getToken: () => Promise<string | null>) {
 
   const ready = items.filter((i) => i.status === "ready" && i.uploaded).map((i) => i.uploaded!) as AtlasAttachment[];
 
-  return { items, addFiles, remove, clear, uploading, ready };
+  return { items, addFiles, remove, clear, clearKeepPreviews, uploading, ready };
 }
