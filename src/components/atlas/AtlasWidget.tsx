@@ -895,9 +895,7 @@ function MessageBubble({ msg, previews }: { msg: Msg; previews?: Record<string, 
   );
 }
 
-    </div>
-  );
-}
+
 
 function AiEmptyState({ onQuick, signedIn, remaining }: { onQuick: (prompt: string) => void; signedIn: boolean; remaining: number }) {
   return (
