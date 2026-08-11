@@ -74,7 +74,6 @@ export const Route = createFileRoute("/predicted/$productKey")({
   },
   loader: ({ params }) => {
     const card = gcseStorefront.find((c) => c.productKey === params.productKey);
-    console.log("[dbg loader]", JSON.stringify(params), gcseStorefront.length, !!card);
     if (!card) throw notFound();
     return null;
   },
