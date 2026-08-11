@@ -8,6 +8,8 @@ import { Flame, Trophy, Calendar, Plus, Sparkles, BookOpen } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth";
 import { STREAK_RANKS, getCurrentRank, getNextRank, getRankProgress } from "@/lib/streak-ranks";
 import { StudyLogSheet } from "@/components/revizo/StudyLogSheet";
+import { PageHero } from "@/components/revizo/PageHero";
+
 import { useProfile } from "@/hooks/use-profile";
 import { useProgressSummary } from "@/hooks/use-progress-summary";
 import { ReadinessRing, readinessState } from "@/components/revizo/ReadinessRing";
