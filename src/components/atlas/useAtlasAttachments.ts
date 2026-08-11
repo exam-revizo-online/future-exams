@@ -155,7 +155,15 @@ export function useAtlasAttachments(getToken: () => Promise<string | null>) {
     });
   }, []);
 
+  /** Clears the tray but keeps object URLs alive for already-sent bubbles. */
+  const clearKeepPreviews = useCallback(() => {
+    Object.values(timers.current).forEach(clearInterval);
+    timers.current = {};
+    setItems([]);
+  }, []);
+
   const uploading = items.some((i) => i.status === "uploading");
+
   const ready = items.filter((i) => i.status === "ready" && i.uploaded).map((i) => i.uploaded!) as AtlasAttachment[];
 
   return { items, addFiles, remove, clear, uploading, ready };
