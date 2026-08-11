@@ -16,6 +16,9 @@ import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
 import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
 import { PriorityAccessCard } from "@/components/revizo/PriorityAccessCard";
+import { TodayRevision } from "@/components/revizo/TodayRevision";
+import { useRevisionIntel } from "@/hooks/use-revision-intel";
+
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
