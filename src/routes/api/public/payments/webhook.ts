@@ -38,11 +38,21 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
             const session = event.data.object;
             const purchaseId = session?.metadata?.purchase_id || session?.client_reference_id;
             if (purchaseId) {
+              // Grant access in the same write as the status, so a purchase
+              // confirmed by webhook is never left locked.
+              const nowISO = new Date().toISOString();
               await supabase
                 .from("purchases")
-                .update({ status: "paid", stripe_session_id: session.id })
+                .update({
+                  status: "paid",
+                  stripe_session_id: session.id,
+                  unlock_status: "unlocked",
+                  access_granted_at: nowISO,
+                  updated_at: nowISO,
+                })
                 .eq("id", purchaseId);
             }
+
           } else if (
             event.type === "checkout.session.expired" ||
             event.type === "checkout.session.async_payment_failed"
