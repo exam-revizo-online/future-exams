@@ -22,6 +22,7 @@ import { Route as RevisionTrackerRouteImport } from './routes/revision-tracker'
 import { Route as ReactivateRouteImport } from './routes/reactivate'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PastPapersRouteImport } from './routes/past-papers'
+import { Route as PassRouteImport } from './routes/pass'
 import { Route as PaperDemoRouteImport } from './routes/paper-demo'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as GradeBoundariesRouteImport } from './routes/grade-boundaries'
@@ -139,6 +140,11 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
 const PastPapersRoute = PastPapersRouteImport.update({
   id: '/past-papers',
   path: '/past-papers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PassRoute = PassRouteImport.update({
+  id: '/pass',
+  path: '/pass',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PaperDemoRoute = PaperDemoRouteImport.update({
@@ -435,6 +441,7 @@ export interface FileRoutesByFullPath {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/mcp': typeof McpRoute
   '/paper-demo': typeof PaperDemoRoute
+  '/pass': typeof PassRoute
   '/past-papers': typeof PastPapersRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
@@ -502,6 +509,7 @@ export interface FileRoutesByTo {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/mcp': typeof McpRoute
   '/paper-demo': typeof PaperDemoRoute
+  '/pass': typeof PassRoute
   '/past-papers': typeof PastPapersRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
@@ -570,6 +578,7 @@ export interface FileRoutesById {
   '/grade-boundaries': typeof GradeBoundariesRoute
   '/mcp': typeof McpRoute
   '/paper-demo': typeof PaperDemoRoute
+  '/pass': typeof PassRoute
   '/past-papers': typeof PastPapersRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/reactivate': typeof ReactivateRoute
@@ -639,6 +648,7 @@ export interface FileRouteTypes {
     | '/grade-boundaries'
     | '/mcp'
     | '/paper-demo'
+    | '/pass'
     | '/past-papers'
     | '/privacy-policy'
     | '/reactivate'
@@ -706,6 +716,7 @@ export interface FileRouteTypes {
     | '/grade-boundaries'
     | '/mcp'
     | '/paper-demo'
+    | '/pass'
     | '/past-papers'
     | '/privacy-policy'
     | '/reactivate'
@@ -773,6 +784,7 @@ export interface FileRouteTypes {
     | '/grade-boundaries'
     | '/mcp'
     | '/paper-demo'
+    | '/pass'
     | '/past-papers'
     | '/privacy-policy'
     | '/reactivate'
@@ -842,6 +854,7 @@ export interface RootRouteChildren {
   GradeBoundariesRoute: typeof GradeBoundariesRoute
   McpRoute: typeof McpRoute
   PaperDemoRoute: typeof PaperDemoRoute
+  PassRoute: typeof PassRoute
   PastPapersRoute: typeof PastPapersRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ReactivateRoute: typeof ReactivateRoute
@@ -973,6 +986,13 @@ declare module '@tanstack/react-router' {
       path: '/past-papers'
       fullPath: '/past-papers'
       preLoaderRoute: typeof PastPapersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pass': {
+      id: '/pass'
+      path: '/pass'
+      fullPath: '/pass'
+      preLoaderRoute: typeof PassRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/paper-demo': {
@@ -1428,6 +1448,7 @@ const rootRouteChildren: RootRouteChildren = {
   GradeBoundariesRoute: GradeBoundariesRoute,
   McpRoute: McpRoute,
   PaperDemoRoute: PaperDemoRoute,
+  PassRoute: PassRoute,
   PastPapersRoute: PastPapersRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ReactivateRoute: ReactivateRoute,
