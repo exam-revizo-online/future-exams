@@ -262,18 +262,37 @@ function ProductPage() {
             <div className="mt-6 grid grid-cols-3 gap-3 text-sm">
               <Stat label="Questions" value={String(card.questions)} />
               <Stat label="Marks" value={String(card.marks)} />
-              <Stat label="Board" value={product?.board ?? "AQA-style"} />
+              <Stat label="Board" value={variantSelection?.boardStyle ?? product?.board ?? "AQA-style"} />
             </div>
 
-            <div className="mt-6 glass rounded-2xl p-5">
-              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">What's included</div>
-              <ul className="mt-3 space-y-2 text-sm">
-                <li className="flex items-start gap-2"><FileText className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Complete Question Paper (PDF)</li>
-                <li className="flex items-start gap-2"><FileText className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Separate Mark Scheme (PDF)</li>
-                <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> Instant download after purchase</li>
-                <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> Permanent re-download from your dashboard</li>
-              </ul>
-            </div>
+            {/* Board style / tier / paper picker — only for variant subjects */}
+            {variantConfig && !isOwned && (
+              <div className="mt-6 glass rounded-2xl p-5">
+                <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  Choose your version
+                </div>
+                <div className="mt-4">
+                  <VariantConfigurator
+                    config={variantConfig}
+                    draft={variantDraft}
+                    onChange={setVariantDraft}
+                  />
+                </div>
+              </div>
+            )}
+
+            {!variantConfig && (
+              <div className="mt-6 glass rounded-2xl p-5">
+                <div className="text-[11px] uppercase tracking-wide text-muted-foreground">What's included</div>
+                <ul className="mt-3 space-y-2 text-sm">
+                  <li className="flex items-start gap-2"><FileText className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Complete Question Paper (PDF)</li>
+                  <li className="flex items-start gap-2"><FileText className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Separate Mark Scheme (PDF)</li>
+                  <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> Instant download after purchase</li>
+                  <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> Permanent re-download from your dashboard</li>
+                </ul>
+              </div>
+            )}
+
 
             {ownership === "bundle" && (
               <p className="mt-4 text-sm text-primary inline-flex items-center gap-1.5">
