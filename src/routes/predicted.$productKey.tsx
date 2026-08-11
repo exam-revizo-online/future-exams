@@ -351,11 +351,14 @@ function ProductPage() {
 
             <div className="mt-5 flex flex-wrap gap-2">
               {isOwned ? (
-                <Button onClick={doDownload} size="lg" disabled={dlLoading} className="bg-brand-gradient border-0 glow-blue">
+                <Button onClick={doDownload} size="lg" disabled={dlLoading || !variantReady} className="bg-brand-gradient border-0 glow-blue">
                   {dlLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
-                  Download Question Paper
+                  {variantSelection
+                    ? `Open ${variantSelection.paperLabel} · ${variantSelection.boardStyle}`
+                    : "Download Question Paper"}
                 </Button>
               ) : (
+
                 <Button onClick={() => { setBuying(true); setAgreed(false); }} size="lg" className="bg-brand-gradient border-0 glow-blue">
                   <ShoppingCart className="h-4 w-4 mr-2" /> Buy for £{(price / 100).toFixed(2)}
                 </Button>
