@@ -431,7 +431,7 @@ function ProductPage() {
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setBuying(false)}>Cancel</Button>
-            <Button onClick={onBuy} disabled={loading || !agreed} className="bg-brand-gradient border-0">
+            <Button onClick={onBuy} disabled={loading || !agreed || !variantReady} className="bg-brand-gradient border-0">
               {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Redirecting…</> : "Continue to secure checkout"}
             </Button>
           </DialogFooter>
