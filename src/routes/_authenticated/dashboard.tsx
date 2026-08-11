@@ -571,8 +571,12 @@ function Dashboard() {
                 <QuickAction to="/exam-progress" icon={ListChecks} label="Full progress" />
                 <QuickAction to="/grade-boundaries" icon={Ruler} label="Grade boundaries" />
               </div>
-              <ExamCountdownCard exam={nextExam} examCount={exams.length} loading={examLoading} />
+              <div className="grid grid-cols-1 gap-4 content-start">
+                <ExamCountdownCard exam={nextExam} examCount={exams.length} loading={examLoading} />
+                <BackToSchoolCountdown />
+              </div>
             </section>
+
 
             {/* ── Condensed progress summary (shared source) ────── */}
             <section>
