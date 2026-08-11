@@ -114,9 +114,13 @@ function ProductPage() {
     fetchOwned().then(setOwned).catch(() => {});
   }, [authLoading, user, fetchOwned]);
 
-  const ownership: "individual" | "bundle" | "admin" | "none" = !owned ? "none"
+  // Permanent ownership is surfaced ahead of Revizo Pass so students can see
+  // what stays theirs if the subscription ever lapses.
+  const ownership: "individual" | "bundle" | "admin" | "pass" | "none" = !owned ? "none"
     : owned.isAdmin ? "admin"
-    : owned.bundleOwned && owned.fullPackKeys.includes(productKey) ? "bundle"
+    : owned.sources?.[productKey] === "purchase" ? "individual"
+    : owned.sources?.[productKey] === "bundle" || owned.sources?.[productKey] === "ultimate" ? "bundle"
+    : owned.pass?.active ? "pass"
     : owned.ownedProductKeys[productKey] ? "individual"
     : "none";
   const isOwned = ownership !== "none";
@@ -136,7 +140,8 @@ function ProductPage() {
         return;
       }
       let res: { url: string } | null = null;
-      if (ownership === "admin") res = await withTimeout(getAdminUrl({ data: { productKey } }));
+      // Admin and Pass access read the shared master file, gated server-side.
+      if (ownership === "admin" || ownership === "pass") res = await withTimeout(getAdminUrl({ data: { productKey } }));
       else if (ownership === "bundle" && owned?.bundlePurchaseId) {
         // Bundle downloads go through the bundle route (per-item), so send them there.
         navigate({ to: "/dashboard" });
@@ -231,6 +236,11 @@ function ProductPage() {
                 <Package className="h-4 w-4" /> Included in your Revizo GCSE Full Pack
               </p>
             )}
+            {ownership === "pass" && (
+              <p className="mt-4 text-sm text-primary inline-flex items-center gap-1.5">
+                <Crown className="h-4 w-4" /> Unlocked by your Revizo Pass
+              </p>
+            )}
             {ownership === "admin" && (
               <p className="mt-4 text-sm text-primary inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4" /> Admin access, all papers unlocked
@@ -239,7 +249,9 @@ function ProductPage() {
 
             <div className="mt-6 flex flex-wrap items-baseline gap-3">
               {isOwned ? (
-                <span className="text-2xl font-semibold text-success">Owned</span>
+                <span className="text-2xl font-semibold text-success">
+                  {ownership === "pass" ? "Unlocked" : "Owned"}
+                </span>
               ) : (
                 <>
                   <span className="text-4xl font-semibold text-gradient">£{(price / 100).toFixed(2)}</span>
