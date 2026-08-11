@@ -321,15 +321,19 @@ function RevisionTrackerPage() {
             <h2 className="text-xl font-semibold">Last 8 weeks</h2>
             <p className="text-sm text-muted-foreground">Total logged: {Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</p>
           </div>
-          <div className="mt-4 grid grid-flow-col grid-rows-7 gap-1.5" style={{ gridAutoColumns: "minmax(0, 1fr)" }}>
-            {heatmap.map((d) => (
-              <div
-                key={d.iso}
-                title={`${d.iso}, ${d.mins}m`}
-                className={`aspect-square rounded-[4px] ${shade(d.mins)}`}
-              />
-            ))}
+          {/* Fixed-size cells: a 1fr grid stretched them into huge blank blocks. */}
+          <div className="mt-4 overflow-x-auto pb-1">
+            <div className="grid w-max grid-flow-col grid-rows-7 gap-[3px]">
+              {heatmap.map((d) => (
+                <div
+                  key={d.iso}
+                  title={`${d.iso}, ${d.mins}m`}
+                  className={`h-3.5 w-3.5 rounded-[3px] ${shade(d.mins)}`}
+                />
+              ))}
+            </div>
           </div>
+
           <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
             <span>Less</span>
             <span className="h-3 w-3 rounded-[3px] bg-muted/40" />
