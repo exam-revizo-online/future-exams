@@ -6,7 +6,7 @@ import {
   Calendar, Download, GraduationCap,
   ListChecks, LogOut, Settings, Sparkles, Play,
   Lock, ShieldCheck, Loader2, MessageCircle, Timer, Ruler, Layers,
-  ArrowRight, CheckCircle2, Package, FileText, ChevronDown, ChevronUp, Flame, Target, AlertCircle, Share2,
+  ArrowRight, CheckCircle2, Package, FileText, ChevronDown, ChevronUp, Flame, Target, AlertCircle, Share2, Crown,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/revizo/Navbar";
@@ -31,6 +31,8 @@ import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integration
 import { supabase } from "@/integrations/supabase/client";
 import { usePaperDownload } from "@/hooks/use-paper-download";
 import { listMyPurchases } from "@/lib/my-purchases.functions";
+import { getMyOwnedPapers, type OwnedPapers } from "@/lib/predicted-paper.functions";
+import { PassActions, PassStatusLine } from "@/components/revizo/RevizoPassCard";
 import { reconcileMyPendingPurchases } from "@/lib/orders.functions";
 import { listMyBundleUnlocks, getBundleItemDownloadUrl, type BundleUnlock } from "@/lib/bundle-access.functions";
 import { type SubjectBreakdown } from "@/lib/readiness";
@@ -417,6 +419,19 @@ function Dashboard() {
   const [unlocks, setUnlocks] = useState<BundleUnlock[]>([]);
   const [loadingUnlocks, setLoadingUnlocks] = useState(true);
   const [unlocksError, setUnlocksError] = useState<string | null>(null);
+  const fetchOwned = useServerFn(getMyOwnedPapers);
+  const [owned, setOwned] = useState<OwnedPapers | null>(null);
+
+  // Entitlements drive the Revizo Pass card: status, renewal date and whether
+  // subject access currently comes from the subscription.
+  useEffect(() => {
+    if (!user) return;
+    let cancel = false;
+    void fetchOwned()
+      .then((d) => { if (!cancel) setOwned(d); })
+      .catch(() => { if (!cancel) setOwned(null); });
+    return () => { cancel = true; };
+  }, [user?.id, fetchOwned]);
 
   useEffect(() => {
     if (!user) return;
@@ -726,6 +741,29 @@ function Dashboard() {
             </SecondaryCard>
           </section>
         )}
+
+        {/* ── Revizo Pass ───────────────────────────────────── */}
+        <section className="rounded-2xl border border-primary/25 bg-card/40 p-5 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-center gap-4">
+          <div className="min-w-0">
+            <h2 className="font-semibold text-sm flex items-center gap-2">
+              <Crown className="h-3.5 w-3.5 text-primary" /> Revizo Pass
+            </h2>
+            <p className="mt-1 text-xs"><PassStatusLine pass={owned?.pass} /></p>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {owned?.isAdmin
+                ? "Admin account, every paper and bundle is unlocked."
+                : owned?.pass?.active
+                  ? "Every subject is unlocked while your Pass is active. Papers you bought outright stay yours forever."
+                  : "Unlock every subject for a monthly fee instead of buying papers one at a time. Cancel any time."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <PassActions pass={owned?.pass} isAdmin={owned?.isAdmin} compact />
+            <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
+              <Link to="/predicted">Browse papers</Link>
+            </Button>
+          </div>
+        </section>
 
         {/* ── Account footer ──────────────────────────────────── */}
         <section className="rounded-2xl border border-border/50 bg-card/30 p-5 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-center gap-4">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -15,6 +15,8 @@ import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { useAuth } from "@/hooks/use-auth";
 import { getBundleCover, ultimateBundleCover, ULTIMATE_BUNDLE_SLUG, formatPence, daysUntil } from "@/lib/bundle-covers";
 import { bundleIncludesPe, PE_PRE_PURCHASE_NOTICE } from "@/lib/pe-availability";
+import { RevizoPassCard } from "@/components/revizo/RevizoPassCard";
+import { getMyOwnedPapers, type OwnedPapers } from "@/lib/predicted-paper.functions";
 
 /** Pre-purchase warning that the PE paper hasn't been released yet. */
 function PeNotice({ slug, className = "" }: { slug: string; className?: string }) {
@@ -75,6 +77,19 @@ function BundlesPage() {
   const { isAdmin } = useAdminStatus();
   const claimFree = useServerFn(claimBundleFree);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const fetchOwned = useServerFn(getMyOwnedPapers);
+  const [owned, setOwned] = useState<OwnedPapers | null>(null);
+
+  // Access state powers the Revizo Pass panel below the bundle grid.
+  useEffect(() => {
+    if (!user) { setOwned(null); return; }
+    let cancelled = false;
+    void fetchOwned()
+      .then((res) => { if (!cancelled) setOwned(res); })
+      .catch(() => { if (!cancelled) setOwned(null); });
+    return () => { cancelled = true; };
+  }, [user, fetchOwned]);
 
   // Admins get complimentary access to every bundle: skip checkout entirely.
   const handleBuy = async (bundle: BundleRow) => {
@@ -120,6 +135,8 @@ function BundlesPage() {
             ))}
           </div>
         </section>
+
+        <RevizoPassCard pass={owned?.pass} isAdmin={owned?.isAdmin} />
 
         <p className="mt-10 text-[11px] text-muted-foreground flex items-start gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 mt-0.5" />
