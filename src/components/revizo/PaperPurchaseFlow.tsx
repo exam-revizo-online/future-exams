@@ -327,6 +327,9 @@ export function PaperPurchaseFlow({
               </div>
             </div>
 
+            <WelcomeOfferPrice kind="paper" amountPence={price} enabled={!!user} />
+
+
             {!user && !authLoading && (
               <div className="space-y-1.5">
                 <Label htmlFor="flow-email" className="text-xs">
