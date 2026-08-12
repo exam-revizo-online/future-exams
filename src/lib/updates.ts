@@ -18,6 +18,22 @@ export type UpdateEntry = {
 // Newest first
 export const UPDATES: UpdateEntry[] = [
   {
+    id: "new-student-welcome-offer-2026-08-12",
+    title: "New Student Welcome Offer",
+    date: "12 August 2026",
+    status: "New",
+    summary:
+      "Brand-new Revizo accounts get 15% off their first Practice Paper and 10% off their first bundle for 7 days, applied automatically at checkout with a free subject Revision Checklist thrown in.",
+    features: [
+      { icon: "\u{1F381}", title: "15% off your first Practice Paper and 10% off your first bundle", tag: "New" },
+      { icon: "\u23F3", title: "7-day window with a live countdown on your dashboard", tag: "New" },
+      { icon: "\u2705", title: "Applied automatically at checkout — WELCOME15 works as a backup code", tag: "New" },
+      { icon: "\u{1F4DD}", title: "Free subject Revision Checklist unlocked with your first order", tag: "New" },
+      { icon: "\u{1F512}", title: "Eligibility and pricing decided server-side, so totals always match the charge", tag: "New" },
+    ],
+  },
+  {
+
     id: "back-to-school-2026-countdown",
     title: "Back to School 2026 countdown",
     date: "11 August 2026",
