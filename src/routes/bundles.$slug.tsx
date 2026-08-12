@@ -40,6 +40,8 @@ import {
 } from "@/components/ui/dialog";
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { getBundleCover, formatPence, daysUntil } from "@/lib/bundle-covers";
+import { WelcomeOfferPrice } from "@/components/revizo/WelcomeOfferBanner";
+
 import { useAuth } from "@/hooks/use-auth";
 import {
   bundleIncludesPe,
