@@ -518,11 +518,14 @@ function Dashboard() {
           </div>
         </header>
 
-        {/* ── Seasonal campaign + priority access ────────────────── */}
+        {/* ── New Student Offer ──────────────────────────────────── */}
+        <WelcomeOfferBanner />
+
         {/* ── TODAY: what to revise right now ───────────────────── */}
         <div data-tour="today">
           <TodayRevision intel={intel} />
         </div>
+
 
         {/* ── Seasonal campaign + priority access ────────────────── */}
         <SeasonalPromo />
