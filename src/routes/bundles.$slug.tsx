@@ -40,6 +40,8 @@ import {
 } from "@/components/ui/dialog";
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { getBundleCover, formatPence, daysUntil } from "@/lib/bundle-covers";
+import { WelcomeOfferPrice } from "@/components/revizo/WelcomeOfferBanner";
+
 import { useAuth } from "@/hooks/use-auth";
 import {
   bundleIncludesPe,
@@ -383,6 +385,15 @@ function BundleDetailPage() {
               <p className="text-xs text-muted-foreground mt-2">
                 Instant PDF download · Linked to your Revizo account
               </p>
+
+              <div className="mt-4">
+                <WelcomeOfferPrice
+                  kind="bundle"
+                  amountPence={bundle.price_pence}
+                  slug={bundle.slug}
+                />
+              </div>
+
 
               {bundleIncludesPe(bundle.slug) && (
                 <p className="mt-3 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning">

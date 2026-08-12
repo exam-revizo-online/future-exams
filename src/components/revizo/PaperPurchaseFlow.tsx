@@ -37,6 +37,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { VariantConfigurator, type VariantDraft } from "@/components/revizo/VariantConfigurator";
+import { WelcomeOfferPrice } from "@/components/revizo/WelcomeOfferBanner";
+
 import {
   defaultSelection,
   resolveVariant,
@@ -326,6 +328,9 @@ export function PaperPurchaseFlow({
                 £{(price / 100).toFixed(2)}
               </div>
             </div>
+
+            <WelcomeOfferPrice kind="paper" amountPence={price} enabled={!!user} />
+
 
             {!user && !authLoading && (
               <div className="space-y-1.5">

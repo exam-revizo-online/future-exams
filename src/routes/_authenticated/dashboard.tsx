@@ -16,6 +16,8 @@ import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
 import { BackToSchoolCountdown } from "@/components/revizo/BackToSchoolCountdown";
 import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
+import { WelcomeOfferBanner } from "@/components/revizo/WelcomeOfferBanner";
+
 import { PriorityAccessCard } from "@/components/revizo/PriorityAccessCard";
 import { TodayRevision } from "@/components/revizo/TodayRevision";
 import { OnboardingTour } from "@/components/revizo/OnboardingTour";
@@ -518,11 +520,14 @@ function Dashboard() {
           </div>
         </header>
 
-        {/* ── Seasonal campaign + priority access ────────────────── */}
+        {/* ── New Student Offer ──────────────────────────────────── */}
+        <WelcomeOfferBanner />
+
         {/* ── TODAY: what to revise right now ───────────────────── */}
         <div data-tour="today">
           <TodayRevision intel={intel} />
         </div>
+
 
         {/* ── Seasonal campaign + priority access ────────────────── */}
         <SeasonalPromo />
