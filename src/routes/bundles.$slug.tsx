@@ -384,6 +384,15 @@ function BundleDetailPage() {
                 Instant PDF download · Linked to your Revizo account
               </p>
 
+              <div className="mt-4">
+                <WelcomeOfferPrice
+                  kind="bundle"
+                  amountPence={bundle.price_pence}
+                  slug={bundle.slug}
+                />
+              </div>
+
+
               {bundleIncludesPe(bundle.slug) && (
                 <p className="mt-3 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
