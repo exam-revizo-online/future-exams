@@ -16,6 +16,8 @@ import { StreakMissions } from "@/components/revizo/StreakMissions";
 import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
 import { BackToSchoolCountdown } from "@/components/revizo/BackToSchoolCountdown";
 import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
+import { WelcomeOfferBanner } from "@/components/revizo/WelcomeOfferBanner";
+
 import { PriorityAccessCard } from "@/components/revizo/PriorityAccessCard";
 import { TodayRevision } from "@/components/revizo/TodayRevision";
 import { OnboardingTour } from "@/components/revizo/OnboardingTour";
