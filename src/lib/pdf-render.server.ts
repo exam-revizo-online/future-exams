@@ -31,6 +31,19 @@ const SECTION_META: Record<RevizoSection["kind"], { title: string; accent: [numb
   free_text:           { title: "",                                 accent: [0.13, 0.40, 0.95] },
 };
 
+/** Which document is being produced from one generated draft. */
+export type PaperResource = "question" | "markscheme" | "combined";
+
+/**
+ * Mandatory independence notice. Printed inside every resource we produce so a
+ * loose page can never be mistaken for official exam-board material.
+ */
+export const INDEPENDENCE_DISCLAIMER =
+  "Independent Revizo practice material written in a familiar exam-board style. This is not an official examination paper and is not endorsed by any exam board.";
+
+/** Sections allowed in a question-paper-only document (no answers of any kind). */
+const QUESTION_ONLY_KINDS = new Set<RevizoSection["kind"]>(["instructions", "formulae", "questions"]);
+
 export interface RenderPaperOptions {
   // Cover
   title: string;             // e.g. "GCSE Mathematics, Practice Paper 1"
@@ -41,7 +54,14 @@ export interface RenderPaperOptions {
   timeAllowed?: string;      // e.g. "1 hour 30 minutes"
   totalMarks?: number;       // e.g. 80
   sections: RevizoSection[];
+  /**
+   * "question"   – questions only: no answers, mark scheme or study pages.
+   * "markscheme" – the matching mark scheme on its own, same numbering.
+   * "combined"   – legacy single booklet with everything (default).
+   */
+  resource?: PaperResource;
 }
+
 
 // A4 dimensions in PDF points (1pt = 1/72"). 595 x 842 = 210 x 297 mm.
 const PAGE_W = 595;
@@ -133,6 +153,25 @@ function paintSectionHeader(ctx: PaintCtx, kind: RevizoSection["kind"], titleOve
   ctx.page.drawText(sanitize(title), { x: MARGIN + 18, y: ctx.y - 25, size: 15, font: ctx.bold, color: rgb(0.08, 0.10, 0.18) });
   ctx.y -= 66;
 }
+
+/** Prints the independence notice in a bordered band, clearly readable. */
+function paintDisclaimerBlock(ctx: PaintCtx) {
+  const lines = wrap(INDEPENDENCE_DISCLAIMER, ctx.font, 9, MAX_W - 28);
+  const h = lines.length * 12 + 20;
+  ensureSpace(ctx, h + 18);
+  const top = ctx.y;
+  ctx.page.drawRectangle({
+    x: MARGIN, y: top - h, width: MAX_W, height: h,
+    color: rgb(1, 0.98, 0.94), borderColor: rgb(0.90, 0.78, 0.55), borderWidth: 0.6,
+  });
+  let ly = top - 16;
+  for (const line of lines) {
+    ctx.page.drawText(line, { x: MARGIN + 14, y: ly, size: 9, font: ctx.font, color: rgb(0.35, 0.28, 0.14) });
+    ly -= 12;
+  }
+  ctx.y -= h + 16;
+}
+
 
 function paintInlineInfoBlock(ctx: PaintCtx, kind: RevizoSection["kind"], body: string) {
   const meta = SECTION_META[kind];
@@ -349,13 +388,35 @@ async function paintOfficialCover(
 }
 
 export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Uint8Array> {
+  const resource: PaperResource = opts.resource ?? "combined";
+  // A question paper must never carry answers, mark schemes or study pages, and
+  // a mark scheme is only the scheme itself — same questions, same numbering.
+  const sections =
+    resource === "question"
+      ? opts.sections.filter((s) => QUESTION_ONLY_KINDS.has(s.kind))
+      : resource === "markscheme"
+        ? opts.sections.filter((s) => s.kind === "markscheme")
+        : opts.sections;
+
+  if (resource === "markscheme" && sections.length === 0) {
+    throw new Error("No mark scheme content available for this paper");
+  }
+  if (resource === "question" && !sections.some((s) => s.kind === "questions")) {
+    throw new Error("No question content available for this paper");
+  }
+
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
 
   // Page 1: the official uploaded Revizo subject cover. No generated fallback.
   const coverLookup = `${opts.subject} ${opts.title}`;
-  const coverPage = await paintOfficialCover(pdf, coverLookup, undefined, bold);
+  const coverPage = await paintOfficialCover(
+    pdf,
+    coverLookup,
+    resource === "markscheme" ? "MARK SCHEME" : undefined,
+    bold,
+  );
   if (!coverPage) {
     throw new Error(`No official Revizo front cover found for subject: ${opts.subject}`);
   }
@@ -371,15 +432,16 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
   // into the first Question Paper page so the paper begins immediately on page 2.
   const coverPages = new Set<PDFPage>([coverPage]);
   const leadInSections: RevizoSection[] = [];
-  for (const section of opts.sections) {
+  let disclaimerPrinted = false;
+  for (const section of sections) {
     if (section.kind === "instructions" || section.kind === "formulae") {
       leadInSections.push(section);
       continue;
     }
 
-    // Insert a matching cover before the mark scheme so it feels like a
-    // companion booklet rather than a continuation of the question paper.
-    if (section.kind === "markscheme") {
+    // In the combined booklet, insert a matching cover before the mark scheme so
+    // it reads as a companion booklet rather than a continuation.
+    if (section.kind === "markscheme" && resource === "combined") {
       const msCover = await paintOfficialCover(pdf, coverLookup, "MARK SCHEME", bold);
       if (msCover) {
         ctx.pages.push(msCover);
@@ -388,6 +450,10 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
     }
     const title = section.kind === "free_text" ? section.title : undefined;
     paintSectionHeader(ctx, section.kind, title);
+    if (!disclaimerPrinted) {
+      paintDisclaimerBlock(ctx);
+      disclaimerPrinted = true;
+    }
     if (section.kind === "questions") {
       for (const leadIn of leadInSections) {
         paintInlineInfoBlock(ctx, leadIn.kind, leadIn.body);
@@ -399,6 +465,10 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
 
   for (const leadIn of leadInSections) {
     paintSectionHeader(ctx, leadIn.kind);
+    if (!disclaimerPrinted) {
+      paintDisclaimerBlock(ctx);
+      disclaimerPrinted = true;
+    }
     paintBody(ctx, leadIn.body);
   }
 
@@ -413,4 +483,5 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
 
   return pdf.save();
 }
+
 

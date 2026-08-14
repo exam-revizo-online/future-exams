@@ -142,8 +142,11 @@ export async function ensurePaperJob(spec: PaperSpec): Promise<JobView> {
     .order("created_at", { ascending: false })
     .limit(5);
 
-  const done = existing?.find((j) => j.status === "completed" && j.pdf_path);
+  // Only a job that produced the separated question/mark-scheme pair counts as
+  // done; legacy combined-only jobs are regenerated so the pair really exists.
+  const done = existing?.find((j) => j.status === "completed" && j.pdf_path?.endsWith("-question.pdf"));
   if (done) return view(done);
+
 
   const live = existing?.find((j) => j.status === "queued" || j.status === "in_progress");
   if (live) {
@@ -249,22 +252,9 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
     } else if (job.stage === 2) {
       nextDraft = { ...draft, ...(await ai.generateStudyStage({ ...spec, questions: draft.questions ?? "" })) };
     } else {
-      const { renderRevizoPaperPdf } = await import("@/lib/pdf-render.server");
-      const pdf = await renderRevizoPaperPdf({
-        title: spec.paperLabel,
-        subject: spec.subject,
-        examBoardStyle: `${spec.examBoardStyle}-style`,
-        tier: spec.tier,
-        timeAllowed: spec.timeAllowed ?? "1 hour 30 minutes",
-        totalMarks: spec.totalMarks ?? 80,
-        sections: ai.draftToSections(draft),
-      });
-      pdfPath = `library/${spec.libraryKey}.pdf`;
-      const { error: upErr } = await supabaseAdmin.storage
-        .from(BUCKET)
-        .upload(pdfPath, pdf, { contentType: "application/pdf", upsert: true });
-      if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
+      pdfPath = await renderAndStorePair(spec, ai.draftToSections(draft));
     }
+
 
     const stage = job.stage + 1;
     const completed = stage >= job.total_stages;
@@ -303,6 +293,145 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
     throw e;
   }
 }
+
+/* ==================================================================
+   Paired resources: question paper, mark scheme and a ZIP of both.
+   The question paper never contains answers; the mark scheme is a
+   separate document written against the very same questions.
+   ================================================================== */
+
+/** Which document a caller wants. "both" is the paired ZIP. */
+export type PaperResourceKind = "question" | "markscheme" | "both";
+
+/** Permanent storage paths for one library key. */
+export function resourcePaths(libraryKey: string) {
+  return {
+    question: `library/${libraryKey}-question.pdf`,
+    markscheme: `library/${libraryKey}-markscheme.pdf`,
+    zip: `library/${libraryKey}.zip`,
+    /** Legacy single booklet produced before question/mark scheme were split. */
+    combined: `library/${libraryKey}.pdf`,
+  };
+}
+
+/** Recover the library key from any stored library path. */
+export function libraryKeyFromPath(pdfPath: string): string | null {
+  const m = pdfPath.match(/^library\/(.+?)(-question|-markscheme)?\.(pdf|zip)$/);
+  return m?.[1] ?? null;
+}
+
+const MIN_PDF_BYTES = 2000;
+
+/** True when a stored object exists and is big enough to be a real document. */
+async function storedObject(path: string): Promise<{ name: string; size: number } | null> {
+  const folder = path.slice(0, path.lastIndexOf("/"));
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  const { data } = await supabaseAdmin.storage.from(BUCKET).list(folder, { search: name, limit: 100 });
+  const found = data?.find((f) => f.name === name);
+  if (!found) return null;
+  const size = (found.metadata as { size?: number } | null)?.size ?? 0;
+  return { name, size };
+}
+
+export type ResourceAvailability = {
+  question: boolean;
+  markscheme: boolean;
+  zip: boolean;
+  /** A valid legacy combined booklet exists, but not a separated pair. */
+  legacyCombined: boolean;
+};
+
+/**
+ * Report which files genuinely exist for a library key, so the UI only ever
+ * offers a download that will actually succeed.
+ */
+export async function resourceAvailability(libraryKey: string): Promise<ResourceAvailability> {
+  const paths = resourcePaths(libraryKey);
+  const [q, ms, zip, combined] = await Promise.all([
+    storedObject(paths.question),
+    storedObject(paths.markscheme),
+    storedObject(paths.zip),
+    storedObject(paths.combined),
+  ]);
+  const question = Boolean(q && q.size >= MIN_PDF_BYTES);
+  const markscheme = Boolean(ms && ms.size >= MIN_PDF_BYTES);
+  return {
+    question,
+    markscheme,
+    zip: Boolean(zip && zip.size >= MIN_PDF_BYTES),
+    // Only a legacy fallback when there is no completed pair.
+    legacyCombined: !(question && markscheme) && Boolean(combined && combined.size >= MIN_PDF_BYTES),
+  };
+}
+
+function safeFileName(label: string, suffix: string, ext = "pdf") {
+  const base = label.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "Revizo-Practice-Paper";
+  return `${base}-${suffix}.${ext}`;
+}
+
+/** Readable names used inside the paired ZIP. */
+export function pairFileNames(paperLabel: string) {
+  return {
+    question: safeFileName(paperLabel, "Question-Paper"),
+    markscheme: safeFileName(paperLabel, "Mark-Scheme"),
+    zip: safeFileName(paperLabel, "Question-Paper-and-Mark-Scheme", "zip"),
+  };
+}
+
+/**
+ * Typesetting stage: render the question paper and its matching mark scheme as
+ * two separate PDFs, store both permanently plus a ZIP containing exactly that
+ * pair, and validate the result before reporting success.
+ */
+async function renderAndStorePair(
+  spec: PaperSpec,
+  sections: import("@/lib/pdf-render.server").RevizoSection[],
+): Promise<string> {
+  const { renderRevizoPaperPdf } = await import("@/lib/pdf-render.server");
+  const base = {
+    title: spec.paperLabel,
+    subject: spec.subject,
+    examBoardStyle: `${spec.examBoardStyle}-style`,
+    tier: spec.tier,
+    timeAllowed: spec.timeAllowed ?? "1 hour 30 minutes",
+    totalMarks: spec.totalMarks ?? 80,
+    sections,
+  };
+
+  const questionPdf = await renderRevizoPaperPdf({ ...base, resource: "question" });
+  const markschemePdf = await renderRevizoPaperPdf({ ...base, resource: "markscheme" });
+  if (questionPdf.length < MIN_PDF_BYTES || markschemePdf.length < MIN_PDF_BYTES) {
+    throw new Error("Generated paper failed validation, please try again");
+  }
+
+  const paths = resourcePaths(spec.libraryKey);
+  const names = pairFileNames(spec.paperLabel);
+  const { createZip } = await import("@/lib/zip.server");
+  const zip = createZip([
+    { name: names.question, bytes: questionPdf },
+    { name: names.markscheme, bytes: markschemePdf },
+  ]);
+
+  const uploads: Array<[string, Uint8Array, string]> = [
+    [paths.question, questionPdf, "application/pdf"],
+    [paths.markscheme, markschemePdf, "application/pdf"],
+    [paths.zip, zip, "application/zip"],
+  ];
+  for (const [path, bytes, contentType] of uploads) {
+    const { error } = await supabaseAdmin.storage
+      .from(BUCKET)
+      .upload(path, bytes, { contentType, upsert: true });
+    if (error) throw new Error(`Upload failed: ${error.message}`);
+  }
+
+  const availability = await resourceAvailability(spec.libraryKey);
+  if (!availability.question || !availability.markscheme || !availability.zip) {
+    throw new Error("Stored paper files failed validation, please try again");
+  }
+  // pdf_path points at the question paper; siblings are derived from its key.
+  return paths.question;
+}
+
 
 /** Attach a finished library PDF to a purchase so it downloads instantly later. */
 export async function linkPurchasePdf(purchaseId: string, pdfPath: string) {
