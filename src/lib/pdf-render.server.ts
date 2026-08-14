@@ -154,6 +154,25 @@ function paintSectionHeader(ctx: PaintCtx, kind: RevizoSection["kind"], titleOve
   ctx.y -= 66;
 }
 
+/** Prints the independence notice in a bordered band, clearly readable. */
+function paintDisclaimerBlock(ctx: PaintCtx) {
+  const lines = wrap(INDEPENDENCE_DISCLAIMER, ctx.font, 9, MAX_W - 28);
+  const h = lines.length * 12 + 20;
+  ensureSpace(ctx, h + 18);
+  const top = ctx.y;
+  ctx.page.drawRectangle({
+    x: MARGIN, y: top - h, width: MAX_W, height: h,
+    color: rgb(1, 0.98, 0.94), borderColor: rgb(0.90, 0.78, 0.55), borderWidth: 0.6,
+  });
+  let ly = top - 16;
+  for (const line of lines) {
+    ctx.page.drawText(line, { x: MARGIN + 14, y: ly, size: 9, font: ctx.font, color: rgb(0.35, 0.28, 0.14) });
+    ly -= 12;
+  }
+  ctx.y -= h + 16;
+}
+
+
 function paintInlineInfoBlock(ctx: PaintCtx, kind: RevizoSection["kind"], body: string) {
   const meta = SECTION_META[kind];
   ensureSpace(ctx, 86);
