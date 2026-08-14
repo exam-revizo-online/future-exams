@@ -388,13 +388,35 @@ async function paintOfficialCover(
 }
 
 export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Uint8Array> {
+  const resource: PaperResource = opts.resource ?? "combined";
+  // A question paper must never carry answers, mark schemes or study pages, and
+  // a mark scheme is only the scheme itself — same questions, same numbering.
+  const sections =
+    resource === "question"
+      ? opts.sections.filter((s) => QUESTION_ONLY_KINDS.has(s.kind))
+      : resource === "markscheme"
+        ? opts.sections.filter((s) => s.kind === "markscheme")
+        : opts.sections;
+
+  if (resource === "markscheme" && sections.length === 0) {
+    throw new Error("No mark scheme content available for this paper");
+  }
+  if (resource === "question" && !sections.some((s) => s.kind === "questions")) {
+    throw new Error("No question content available for this paper");
+  }
+
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
 
   // Page 1: the official uploaded Revizo subject cover. No generated fallback.
   const coverLookup = `${opts.subject} ${opts.title}`;
-  const coverPage = await paintOfficialCover(pdf, coverLookup, undefined, bold);
+  const coverPage = await paintOfficialCover(
+    pdf,
+    coverLookup,
+    resource === "markscheme" ? "MARK SCHEME" : undefined,
+    bold,
+  );
   if (!coverPage) {
     throw new Error(`No official Revizo front cover found for subject: ${opts.subject}`);
   }
@@ -410,15 +432,16 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
   // into the first Question Paper page so the paper begins immediately on page 2.
   const coverPages = new Set<PDFPage>([coverPage]);
   const leadInSections: RevizoSection[] = [];
-  for (const section of opts.sections) {
+  let disclaimerPrinted = false;
+  for (const section of sections) {
     if (section.kind === "instructions" || section.kind === "formulae") {
       leadInSections.push(section);
       continue;
     }
 
-    // Insert a matching cover before the mark scheme so it feels like a
-    // companion booklet rather than a continuation of the question paper.
-    if (section.kind === "markscheme") {
+    // In the combined booklet, insert a matching cover before the mark scheme so
+    // it reads as a companion booklet rather than a continuation.
+    if (section.kind === "markscheme" && resource === "combined") {
       const msCover = await paintOfficialCover(pdf, coverLookup, "MARK SCHEME", bold);
       if (msCover) {
         ctx.pages.push(msCover);
@@ -427,6 +450,10 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
     }
     const title = section.kind === "free_text" ? section.title : undefined;
     paintSectionHeader(ctx, section.kind, title);
+    if (!disclaimerPrinted) {
+      paintDisclaimerBlock(ctx);
+      disclaimerPrinted = true;
+    }
     if (section.kind === "questions") {
       for (const leadIn of leadInSections) {
         paintInlineInfoBlock(ctx, leadIn.kind, leadIn.body);
@@ -438,6 +465,10 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
 
   for (const leadIn of leadInSections) {
     paintSectionHeader(ctx, leadIn.kind);
+    if (!disclaimerPrinted) {
+      paintDisclaimerBlock(ctx);
+      disclaimerPrinted = true;
+    }
     paintBody(ctx, leadIn.body);
   }
 
@@ -452,4 +483,5 @@ export async function renderRevizoPaperPdf(opts: RenderPaperOptions): Promise<Ui
 
   return pdf.save();
 }
+
 
