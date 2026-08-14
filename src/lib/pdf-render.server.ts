@@ -31,6 +31,19 @@ const SECTION_META: Record<RevizoSection["kind"], { title: string; accent: [numb
   free_text:           { title: "",                                 accent: [0.13, 0.40, 0.95] },
 };
 
+/** Which document is being produced from one generated draft. */
+export type PaperResource = "question" | "markscheme" | "combined";
+
+/**
+ * Mandatory independence notice. Printed inside every resource we produce so a
+ * loose page can never be mistaken for official exam-board material.
+ */
+export const INDEPENDENCE_DISCLAIMER =
+  "Independent Revizo practice material written in a familiar exam-board style. This is not an official examination paper and is not endorsed by any exam board.";
+
+/** Sections allowed in a question-paper-only document (no answers of any kind). */
+const QUESTION_ONLY_KINDS = new Set<RevizoSection["kind"]>(["instructions", "formulae", "questions"]);
+
 export interface RenderPaperOptions {
   // Cover
   title: string;             // e.g. "GCSE Mathematics, Practice Paper 1"
@@ -41,7 +54,14 @@ export interface RenderPaperOptions {
   timeAllowed?: string;      // e.g. "1 hour 30 minutes"
   totalMarks?: number;       // e.g. 80
   sections: RevizoSection[];
+  /**
+   * "question"   – questions only: no answers, mark scheme or study pages.
+   * "markscheme" – the matching mark scheme on its own, same numbering.
+   * "combined"   – legacy single booklet with everything (default).
+   */
+  resource?: PaperResource;
 }
+
 
 // A4 dimensions in PDF points (1pt = 1/72"). 595 x 842 = 210 x 297 mm.
 const PAGE_W = 595;
