@@ -14,10 +14,14 @@ import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth"
 import { z } from "zod";
 
 const guestIdSchema = z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/);
+const resourceSchema = z.enum(["question", "markscheme", "both"]).default("question");
+
+export type PaperResourceKind = "question" | "markscheme" | "both";
 
 export type DownloadStep =
-  | { ready: true; url: string }
+  | { ready: true; url: string; resource: PaperResourceKind; fileName: string; legacy?: boolean }
   | { ready: false; jobId: string; stage: number; totalStages: number; message: string; failed?: boolean };
+
 
 async function ownedPurchase(purchaseId: string, opts: { userId?: string; guestId?: string }) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
