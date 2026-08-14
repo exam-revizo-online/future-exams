@@ -142,8 +142,11 @@ export async function ensurePaperJob(spec: PaperSpec): Promise<JobView> {
     .order("created_at", { ascending: false })
     .limit(5);
 
-  const done = existing?.find((j) => j.status === "completed" && j.pdf_path);
+  // Only a job that produced the separated question/mark-scheme pair counts as
+  // done; legacy combined-only jobs are regenerated so the pair really exists.
+  const done = existing?.find((j) => j.status === "completed" && j.pdf_path?.endsWith("-question.pdf"));
   if (done) return view(done);
+
 
   const live = existing?.find((j) => j.status === "queued" || j.status === "in_progress");
   if (live) {
