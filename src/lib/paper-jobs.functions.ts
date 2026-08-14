@@ -42,17 +42,52 @@ async function ownedPurchase(purchaseId: string, opts: { userId?: string; guestI
   return row;
 }
 
-async function stepFor(purchase: { id: string; paper_label: string | null; notes: string | null; pdf_path: string | null }, advance: boolean): Promise<DownloadStep> {
+async function stepFor(
+  purchase: { id: string; paper_label: string | null; notes: string | null; pdf_path: string | null },
+  advance: boolean,
+  resource: PaperResourceKind = "question",
+): Promise<DownloadStep> {
   const gen = await import("@/lib/paper-generation.server");
   const label = purchase.paper_label ?? "Revizo Practice Paper";
   // GCSE PE isn't written yet, so never attempt generation for it.
   const { isPePaper, PE_UNAVAILABLE_MESSAGE } = await import("@/lib/pe-availability");
   if (isPePaper(label) || isPePaper(purchase.notes)) throw new Error(PE_UNAVAILABLE_MESSAGE);
-  const fileName = `${label.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "")}.pdf`;
+  const names = gen.pairFileNames(label);
 
+  /** Sign the requested file for a library key that already holds the pair. */
+  const linkFor = async (libraryKey: string): Promise<DownloadStep | null> => {
+    const paths = gen.resourcePaths(libraryKey);
+    const avail = await gen.resourceAvailability(libraryKey);
+    if (avail.question && avail.markscheme) {
+      if (resource === "both" && avail.zip) {
+        return { ready: true, resource, fileName: names.zip, url: await gen.createSignedUrl(paths.zip, names.zip) };
+      }
+      if (resource === "markscheme") {
+        return {
+          ready: true, resource, fileName: names.markscheme,
+          url: await gen.createSignedUrl(paths.markscheme, names.markscheme),
+        };
+      }
+      if (resource === "question") {
+        return {
+          ready: true, resource, fileName: names.question,
+          url: await gen.createSignedUrl(paths.question, names.question),
+        };
+      }
+    }
+    // Older purchases only have a single combined booklet. It is still a valid
+    // download, but it is never offered as a separated pair.
+    if (avail.legacyCombined && resource === "question") {
+      const fileName = names.question.replace("-Question-Paper", "");
+      return { ready: true, resource, fileName, legacy: true, url: await gen.createSignedUrl(paths.combined, fileName) };
+    }
+    return null;
+  };
 
-  if (purchase.pdf_path?.startsWith("library/")) {
-    return { ready: true, url: await gen.createSignedUrl(purchase.pdf_path, fileName) };
+  const existingKey = purchase.pdf_path?.startsWith("library/") ? gen.libraryKeyFromPath(purchase.pdf_path) : null;
+  if (existingKey) {
+    const ready = await linkFor(existingKey);
+    if (ready) return ready;
   }
 
   const spec = await gen.specForPurchase(purchase);
@@ -61,7 +96,9 @@ async function stepFor(purchase: { id: string; paper_label: string | null; notes
 
   if (job.status === "completed" && job.pdfPath) {
     await gen.linkPurchasePdf(purchase.id, job.pdfPath);
-    return { ready: true, url: await gen.createSignedUrl(job.pdfPath, fileName) };
+    const ready = await linkFor(spec.libraryKey);
+    if (ready) return ready;
+    throw new Error("Your paper finished generating but the files could not be verified. Tap download again.");
   }
   return {
     ready: false,
@@ -75,30 +112,36 @@ async function stepFor(purchase: { id: string; paper_label: string | null; notes
 
 export const startPaperDownload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ purchaseId: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ purchaseId: z.string().uuid(), resource: resourceSchema.optional() }).parse(i))
   .handler(async ({ data, context }): Promise<DownloadStep> => {
     const row = await ownedPurchase(data.purchaseId, { userId: context.userId as string });
-    return stepFor(row, false);
+    return stepFor(row, false, data.resource ?? "question");
   });
 
 export const advancePaperDownload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ purchaseId: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ purchaseId: z.string().uuid(), resource: resourceSchema.optional() }).parse(i))
   .handler(async ({ data, context }): Promise<DownloadStep> => {
     const row = await ownedPurchase(data.purchaseId, { userId: context.userId as string });
-    return stepFor(row, true);
+    return stepFor(row, true, data.resource ?? "question");
   });
 
 export const startGuestPaperDownload = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ purchaseId: z.string().uuid(), guestId: guestIdSchema }).parse(i))
+  .inputValidator((i: unknown) =>
+    z.object({ purchaseId: z.string().uuid(), guestId: guestIdSchema, resource: resourceSchema.optional() }).parse(i),
+  )
   .handler(async ({ data }): Promise<DownloadStep> => {
     const row = await ownedPurchase(data.purchaseId, { guestId: data.guestId });
-    return stepFor(row, false);
+    return stepFor(row, false, data.resource ?? "question");
   });
 
 export const advanceGuestPaperDownload = createServerFn({ method: "POST" })
-  .inputValidator((i: unknown) => z.object({ purchaseId: z.string().uuid(), guestId: guestIdSchema }).parse(i))
+  .inputValidator((i: unknown) =>
+    z.object({ purchaseId: z.string().uuid(), guestId: guestIdSchema, resource: resourceSchema.optional() }).parse(i),
+  )
   .handler(async ({ data }): Promise<DownloadStep> => {
     const row = await ownedPurchase(data.purchaseId, { guestId: data.guestId });
-    return stepFor(row, true);
+    return stepFor(row, true, data.resource ?? "question");
+  });
+
   });
