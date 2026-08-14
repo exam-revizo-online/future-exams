@@ -249,22 +249,9 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
     } else if (job.stage === 2) {
       nextDraft = { ...draft, ...(await ai.generateStudyStage({ ...spec, questions: draft.questions ?? "" })) };
     } else {
-      const { renderRevizoPaperPdf } = await import("@/lib/pdf-render.server");
-      const pdf = await renderRevizoPaperPdf({
-        title: spec.paperLabel,
-        subject: spec.subject,
-        examBoardStyle: `${spec.examBoardStyle}-style`,
-        tier: spec.tier,
-        timeAllowed: spec.timeAllowed ?? "1 hour 30 minutes",
-        totalMarks: spec.totalMarks ?? 80,
-        sections: ai.draftToSections(draft),
-      });
-      pdfPath = `library/${spec.libraryKey}.pdf`;
-      const { error: upErr } = await supabaseAdmin.storage
-        .from(BUCKET)
-        .upload(pdfPath, pdf, { contentType: "application/pdf", upsert: true });
-      if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
+      pdfPath = await renderAndStorePair(spec, ai.draftToSections(draft));
     }
+
 
     const stage = job.stage + 1;
     const completed = stage >= job.total_stages;
