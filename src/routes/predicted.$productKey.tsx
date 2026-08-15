@@ -140,13 +140,16 @@ function ProductPage() {
     share: sharePurchase,
     canShare,
     canShareId,
+    isBusyResource,
   } = usePaperDownload();
   const getAdminUrl = useServerFn(getAdminPaperDownloadUrl);
+  const fetchResourceState = useServerFn(getPaperResourceState);
 
   const [owned, setOwned] = useState<OwnedPapers | null>(null);
   const [samplePreview, setSamplePreview] = useState(false);
   const [buying, setBuying] = useState(false);
-  const [dlLoading, setDlLoading] = useState(false);
+  const [dlResource, setDlResource] = useState<PaperResourceKind | null>(null);
+  const [resState, setResState] = useState<PaperResourceState | null>(null);
 
   // Direct (admin) download URL kept so the Share button can hand the PDF to the OS.
   const [adminShareUrl, setAdminShareUrl] = useState<string | null>(null);
@@ -157,6 +160,7 @@ function ProductPage() {
       .then(setOwned)
       .catch(() => {});
   }, [authLoading, user, fetchOwned]);
+
 
   // Permanent ownership is surfaced ahead of Revizo Pass so students can see
   // what stays theirs if the subscription ever lapses.
