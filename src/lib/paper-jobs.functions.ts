@@ -144,3 +144,44 @@ export const advanceGuestPaperDownload = createServerFn({ method: "POST" })
     return stepFor(row, true, data.resource ?? "question");
   });
 
+/** What a buyer can actually download right now, so no button lies. */
+export type PaperResourceState = {
+  /** Real question paper + matching mark scheme (+ ZIP) are stored. */
+  pair: boolean;
+  /** Only an older combined booklet exists; never presented as a pair. */
+  legacyOnly: boolean;
+  /** Nothing stored yet — the pair is produced on first download. */
+  notGenerated: boolean;
+};
+
+async function resourceState(purchase: {
+  id: string;
+  paper_label: string | null;
+  notes: string | null;
+  pdf_path: string | null;
+}): Promise<PaperResourceState> {
+  const gen = await import("@/lib/paper-generation.server");
+  const key =
+    (purchase.pdf_path?.startsWith("library/") ? gen.libraryKeyFromPath(purchase.pdf_path) : null) ??
+    (await gen.specForPurchase(purchase)).libraryKey;
+  const avail = await gen.resourceAvailability(key);
+  const pair = avail.question && avail.markscheme;
+  return { pair, legacyOnly: !pair && avail.legacyCombined, notGenerated: !pair && !avail.legacyCombined };
+}
+
+export const getPaperResourceState = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ purchaseId: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }): Promise<PaperResourceState> => {
+    const row = await ownedPurchase(data.purchaseId, { userId: context.userId as string });
+    return resourceState(row);
+  });
+
+export const getGuestPaperResourceState = createServerFn({ method: "POST" })
+  .inputValidator((i: unknown) => z.object({ purchaseId: z.string().uuid(), guestId: guestIdSchema }).parse(i))
+  .handler(async ({ data }): Promise<PaperResourceState> => {
+    const row = await ownedPurchase(data.purchaseId, { guestId: data.guestId });
+    return resourceState(row);
+  });
+
+
