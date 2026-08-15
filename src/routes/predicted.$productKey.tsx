@@ -146,6 +146,7 @@ function ProductPage() {
     canShare,
     canShareId,
     isBusyResource,
+    lastUrl,
   } = usePaperDownload();
   const getAdminUrl = useServerFn(getAdminPaperDownloadUrl);
   const fetchResourceState = useServerFn(getPaperResourceState);
