@@ -8,14 +8,16 @@ import {
   startGuestPaperDownload,
   advanceGuestPaperDownload,
   type DownloadStep,
+  type PaperResourceKind,
 } from "@/lib/paper-jobs.functions";
-
 
 /**
  * Downloads a purchased paper, generating it in short stages if needed.
  *
  * Each poll runs one stage server-side, so nothing ever hangs past a request
- * timeout and the toast shows exactly which stage is running.
+ * timeout and the toast shows exactly which stage is running. A resource can be
+ * requested explicitly ("question", "markscheme" or the paired "both" ZIP);
+ * omitting it keeps the original question-paper behaviour.
  */
 export function usePaperDownload(opts?: { guestId?: string }) {
   const start = useServerFn(startPaperDownload);
@@ -23,24 +25,29 @@ export function usePaperDownload(opts?: { guestId?: string }) {
   const startGuest = useServerFn(startGuestPaperDownload);
   const advanceGuest = useServerFn(advanceGuestPaperDownload);
 
-  const [busyId, setBusyId] = useState<string | null>(null);
+  // Busy state is keyed by purchase + resource so preparing the mark scheme
+  // never blocks a different button, but the same button can't double-fire.
+  const [busyKey, setBusyKey] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ stage: number; totalStages: number; message: string } | null>(null);
   // Last successful download, so a Share button can stay visible after the toast.
-  const [shareUrl, setShareUrl] = useState<{ purchaseId: string; url: string } | null>(null);
+  const [shareUrl, setShareUrl] = useState<{ key: string; url: string } | null>(null);
   const cancelled = useRef(false);
-
+  const inFlight = useRef<Set<string>>(new Set());
 
   const download = useCallback(
-    async (purchaseId: string) => {
+    async (purchaseId: string, resource: PaperResourceKind = "question") => {
       const guestId = opts?.guestId;
+      const key = `${purchaseId}:${resource}`;
+      if (inFlight.current.has(key)) return;
+      inFlight.current.add(key);
       cancelled.current = false;
-      setBusyId(purchaseId);
-      const toastId = `paper-${purchaseId}`;
+      setBusyKey(key);
+      const toastId = `paper-${key}`;
 
       const call = (advanceStep: boolean): Promise<DownloadStep> =>
         guestId
-          ? (advanceStep ? advanceGuest : startGuest)({ data: { purchaseId, guestId } })
-          : (advanceStep ? advance : start)({ data: { purchaseId } });
+          ? (advanceStep ? advanceGuest : startGuest)({ data: { purchaseId, guestId, resource } })
+          : (advanceStep ? advance : start)({ data: { purchaseId, resource } });
 
       try {
         let step = await call(false);
@@ -60,7 +67,13 @@ export function usePaperDownload(opts?: { guestId?: string }) {
         }
 
         const shareable = canSharePaper();
-        toast.success("Your paper is ready", {
+        const what =
+          step.resource === "markscheme"
+            ? "Your mark scheme is ready"
+            : step.resource === "both"
+              ? "Your paper and mark scheme are ready"
+              : "Your question paper is ready";
+        toast.success(what, {
           id: toastId,
           description: shareable
             ? "The download has started. Tap Share to save it to Files or send it to another app."
@@ -70,18 +83,23 @@ export function usePaperDownload(opts?: { guestId?: string }) {
             ? {
                 action: {
                   label: "Share",
-                  onClick: () => { void sharePaper(step.url); },
+                  onClick: () => {
+                    void sharePaper(step.url, step.fileName);
+                  },
                 },
               }
             : {}),
         });
-        setShareUrl({ purchaseId, url: step.url });
-        triggerDownload(step.url);
-
+        setShareUrl({ key, url: step.url });
+        triggerDownload(step.url, step.fileName);
       } catch (e) {
-        toast.error("Download problem", { id: toastId, description: (e as Error)?.message ?? "Please try again." });
+        toast.error("Download problem", {
+          id: toastId,
+          description: (e as Error)?.message ?? "Something went wrong. Please tap download again to retry.",
+        });
       } finally {
-        setBusyId(null);
+        inFlight.current.delete(key);
+        setBusyKey(null);
         setProgress(null);
       }
     },
@@ -93,8 +111,9 @@ export function usePaperDownload(opts?: { guestId?: string }) {
   }, []);
 
   const share = useCallback(
-    async (purchaseId: string) => {
-      if (!shareUrl || shareUrl.purchaseId !== purchaseId) return;
+    async (purchaseId: string, resource: PaperResourceKind = "question") => {
+      const key = `${purchaseId}:${resource}`;
+      if (!shareUrl || shareUrl.key !== key) return;
       const result = await sharePaper(shareUrl.url);
       if (result === "copied") toast.success("Link copied", { description: "Paste it anywhere to open your paper." });
       if (result === "unsupported") toast.error("Sharing isn't supported on this device");
@@ -104,13 +123,15 @@ export function usePaperDownload(opts?: { guestId?: string }) {
 
   return {
     download,
-    busyId,
-    isBusy: (id: string) => busyId === id,
+    busyKey,
+    /** True while any resource for this purchase is preparing. */
+    isBusy: (id: string) => busyKey?.startsWith(`${id}:`) ?? false,
+    isBusyResource: (id: string, resource: PaperResourceKind = "question") => busyKey === `${id}:${resource}`,
     progress,
     cancel,
     share,
     canShare: canSharePaper(),
-    canShareId: (id: string) => shareUrl?.purchaseId === id,
+    canShareId: (id: string, resource: PaperResourceKind = "question") => shareUrl?.key === `${id}:${resource}`,
+    lastUrl: shareUrl?.url ?? null,
   };
 }
-
