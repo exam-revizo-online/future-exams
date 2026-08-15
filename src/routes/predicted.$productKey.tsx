@@ -38,6 +38,11 @@ import { coverUrlForSubject } from "@/lib/paper-cover-urls";
 import { useAuth } from "@/hooks/use-auth";
 import { usePaperDownload } from "@/hooks/use-paper-download";
 import {
+  getPaperResourceState,
+  type PaperResourceKind,
+  type PaperResourceState,
+} from "@/lib/paper-jobs.functions";
+import {
   ensureClerkSupabaseToken,
   logProtectedActionError,
 } from "@/integrations/clerk/token-bridge";
@@ -140,13 +145,17 @@ function ProductPage() {
     share: sharePurchase,
     canShare,
     canShareId,
+    isBusyResource,
+    lastUrl,
   } = usePaperDownload();
   const getAdminUrl = useServerFn(getAdminPaperDownloadUrl);
+  const fetchResourceState = useServerFn(getPaperResourceState);
 
   const [owned, setOwned] = useState<OwnedPapers | null>(null);
   const [samplePreview, setSamplePreview] = useState(false);
   const [buying, setBuying] = useState(false);
-  const [dlLoading, setDlLoading] = useState(false);
+  const [dlResource, setDlResource] = useState<PaperResourceKind | null>(null);
+  const [resState, setResState] = useState<PaperResourceState | null>(null);
 
   // Direct (admin) download URL kept so the Share button can hand the PDF to the OS.
   const [adminShareUrl, setAdminShareUrl] = useState<string | null>(null);
@@ -157,6 +166,7 @@ function ProductPage() {
       .then(setOwned)
       .catch(() => {});
   }, [authLoading, user, fetchOwned]);
+
 
   // Permanent ownership is surfaced ahead of Revizo Pass so students can see
   // what stays theirs if the subscription ever lapses.
@@ -196,9 +206,31 @@ function ProductPage() {
       }
     : undefined;
 
-  const doDownload = async () => {
+  // Which files really exist for an individually purchased paper, so the mark
+  // scheme / paired buttons are only offered when they will actually work.
+  const purchaseId = owned?.ownedProductKeys[productKey];
+  useEffect(() => {
+    if (ownership !== "individual" || !purchaseId) return;
+    let live = true;
+    fetchResourceState({ data: { purchaseId } })
+      .then((s) => {
+        if (live) setResState(s);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [ownership, purchaseId, fetchResourceState]);
+
+  // A legacy purchase only has an older combined booklet: offer that single
+  // download rather than pretending a separated pair exists.
+  const legacyOnly = ownership === "individual" && resState?.legacyOnly === true;
+  const pairOffered = isOwned && !legacyOnly;
+
+  const doDownload = async (resource: PaperResourceKind = "question") => {
+    if (dlResource) return; // duplicate-click guard
     try {
-      setDlLoading(true);
+      setDlResource(resource);
       await ensureClerkSupabaseToken({
         action: "predicted download",
         getToken,
@@ -206,13 +238,13 @@ function ProductPage() {
         isSignedIn: isSignedIn === true,
       });
       if (ownership === "individual") {
-        await downloadPaper(owned!.ownedProductKeys[productKey]);
+        await downloadPaper(owned!.ownedProductKeys[productKey], resource);
         return;
       }
-      let res: { url: string } | null = null;
-      // Admin and Pass access read the shared master file, gated server-side.
+      let res: { url: string; fileName?: string } | null = null;
+      // Admin and Pass access read the shared master files, gated server-side.
       if (ownership === "admin" || ownership === "pass")
-        res = await withTimeout(getAdminUrl({ data: { productKey } }));
+        res = await withTimeout(getAdminUrl({ data: { productKey, resource } }), 120_000);
       else if (ownership === "bundle" && owned?.bundlePurchaseId) {
         // Bundle downloads go through the bundle route (per-item), so send them there.
         navigate({ to: "/dashboard" });
@@ -220,14 +252,19 @@ function ProductPage() {
       }
       if (!res) throw new Error("No download available");
       setAdminShareUrl(res.url);
-      triggerDownload(res.url);
+      triggerDownload(res.url, res.fileName);
     } catch (e) {
       logProtectedActionError("predicted download", e);
-      toast.error((e as Error).message || "Download failed, tap to retry");
+      toast.error((e as Error).message || "Download didn't finish. Tap the button again to retry.");
     } finally {
-      setDlLoading(false);
+      setDlResource(null);
     }
   };
+
+  const busyFor = (resource: PaperResourceKind) =>
+    dlResource === resource ||
+    (ownership === "individual" && Boolean(purchaseId) && isBusyResource(purchaseId as string, resource));
+
 
   // Purchasing always happens through the shared PaperPurchaseFlow, seeded with
   // whatever the buyer already picked on this page.
@@ -386,30 +423,76 @@ function ProductPage() {
               )}
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-2">
-              {isOwned ? (
+            {isOwned && (
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 <Button
-                  onClick={doDownload}
+                  onClick={() => void doDownload("question")}
                   size="lg"
-                  disabled={dlLoading || !variantReady}
-                  className="bg-brand-gradient border-0 glow-blue"
+                  disabled={Boolean(dlResource) || !variantReady}
+                  className="bg-brand-gradient border-0 glow-blue w-full justify-center"
                 >
-                  {dlLoading ? (
+                  {busyFor("question") ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   ) : (
                     <Download className="h-4 w-4 mr-2" />
                   )}
-                  {variantSelection
-                    ? `Open ${variantSelection.paperLabel} · ${variantSelection.boardStyle}`
-                    : "Download Question Paper"}
+                  <span className="truncate">
+                    {legacyOnly ? "Download Paper" : "Download Question Paper"}
+                  </span>
                 </Button>
-              ) : (
+                {pairOffered && (
+                  <>
+                    <Button
+                      onClick={() => void doDownload("markscheme")}
+                      size="lg"
+                      variant="outline"
+                      disabled={Boolean(dlResource) || !variantReady}
+                      className="glass border-border/60 w-full justify-center"
+                    >
+                      {busyFor("markscheme") ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <FileText className="h-4 w-4 mr-2" />
+                      )}
+                      <span className="truncate">Download Mark Scheme</span>
+                    </Button>
+                    <Button
+                      onClick={() => void doDownload("both")}
+                      size="lg"
+                      variant="outline"
+                      disabled={Boolean(dlResource) || !variantReady}
+                      className="glass border-border/60 w-full justify-center"
+                    >
+                      {busyFor("both") ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Package className="h-4 w-4 mr-2" />
+                      )}
+                      <span className="truncate">Download Both (ZIP)</span>
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {!isOwned && (
                 <Button
                   onClick={() => setBuying(true)}
                   size="lg"
                   className="bg-brand-gradient border-0 glow-blue"
                 >
                   <ShoppingCart className="h-4 w-4 mr-2" /> Buy for £{(price / 100).toFixed(2)}
+                </Button>
+              )}
+              {(adminShareUrl || lastUrl) && (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="glass border-border/60"
+                  onClick={() => triggerDownload((adminShareUrl ?? lastUrl) as string)}
+                >
+                  <Eye className="h-4 w-4 mr-2" /> Open PDF
                 </Button>
               )}
               {canShare &&
@@ -428,6 +511,7 @@ function ProductPage() {
                     <Share2 className="h-4 w-4 mr-2" /> Share / Save to Files
                   </Button>
                 )}
+
               <Button
                 onClick={() => setSamplePreview(true)}
                 size="lg"

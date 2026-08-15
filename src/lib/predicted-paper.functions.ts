@@ -87,15 +87,21 @@ export const getPredictedPaperDownloadUrl = createServerFn({ method: "POST" })
 /**
  * Entitlement-gated download of a subject's MASTER paper by productKey.
  *
- * One master file per subject, served to whoever is entitled: admin, an active
- * Revizo Pass, Ultimate, a bundle, or an individual purchase. Only the
- * permission check differs, never the file. Entitlement is verified
- * server-side before any URL is signed.
+ * One master pair per subject (question paper, matching mark scheme and a ZIP of
+ * both), served to whoever is entitled: admin, an active Revizo Pass, Ultimate,
+ * a bundle, or an individual purchase. Only the permission check differs, never
+ * the files. Entitlement is verified server-side before any URL is signed, and
+ * private storage paths are never returned.
  */
 export const getAdminPaperDownloadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
-    z.object({ productKey: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/) }).parse(i)
+    z
+      .object({
+        productKey: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/),
+        resource: z.enum(["question", "markscheme", "both"]).optional(),
+      })
+      .parse(i),
   )
   .handler(async ({ data, context }) => {
     const { assertPaperEntitlement } = await import("@/lib/entitlements.server");
@@ -107,46 +113,59 @@ export const getAdminPaperDownloadUrl = createServerFn({ method: "POST" })
     const { isPePaper, PE_UNAVAILABLE_MESSAGE } = await import("@/lib/pe-availability");
     if (isPePaper(product.subject)) throw new Error(PE_UNAVAILABLE_MESSAGE);
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { renderRevizoPaperPdf } = await import("@/lib/pdf-render.server");
-    const { generatePaperSections } = await import("@/lib/ai-paper.server");
-
-    const BUCKET = "predicted-papers";
-    const VERSION = "practice-papers-v3";
+    const gen = await import("@/lib/paper-generation.server");
+    const resource = data.resource ?? "question";
     const label = `${product.qualification} ${product.subject} (${product.board}), Revizo Practice Paper`;
-    // Single shared master file per subject — never duplicated per product.
-    const storagePath = `master/${VERSION}/${data.productKey}.pdf`;
+    // Single shared master key per subject — never duplicated per product.
+    const libraryKey = `master-${data.productKey}`;
+    const paths = gen.resourcePaths(libraryKey);
+    const names = gen.pairFileNames(label);
 
-
-    const folder = storagePath.substring(0, storagePath.lastIndexOf("/"));
-    const { data: existing } = await supabaseAdmin.storage.from(BUCKET).list(folder);
-    const found = existing?.find((f) => f.name === `${data.productKey}.pdf`);
-    if (!found) {
+    let avail = await gen.resourceAvailability(libraryKey);
+    if (!avail.question || !avail.markscheme || (resource === "both" && !avail.zip)) {
+      const { generatePaperSections } = await import("@/lib/ai-paper.server");
       const sections = await generatePaperSections({
         paperLabel: label,
         subject: product.subject,
         examBoardStyle: product.board,
         tier: "Higher",
       });
-      const pdf = await renderRevizoPaperPdf({
-        title: label,
-        subject: product.subject,
-        examBoardStyle: `${product.board}-style`,
-        tier: "Higher",
-        timeAllowed: "1 hour 30 minutes",
-        totalMarks: 80,
+      await gen.renderAndStorePair(
+        {
+          libraryKey,
+          paperLabel: label,
+          subject: product.subject,
+          examBoardStyle: product.board,
+          tier: "Higher",
+          timeAllowed: "1 hour 30 minutes",
+          totalMarks: 80,
+        },
         sections,
-      });
-      const { error: upErr } = await supabaseAdmin.storage
-        .from(BUCKET)
-        .upload(storagePath, pdf, { contentType: "application/pdf", upsert: true });
-      if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
+      );
+      avail = await gen.resourceAvailability(libraryKey);
     }
 
-    const fileName = `${label.replace(/[^A-Za-z0-9 _-]/g, "").trim() || "revizo"}.pdf`;
-    const { data: signed, error: sErr } = await supabaseAdmin.storage
-      .from(BUCKET)
-      .createSignedUrl(storagePath, 300, { download: fileName });
-    if (sErr || !signed) throw new Error(sErr?.message ?? "Could not create download link");
-    return { url: signed.signedUrl, expiresIn: 300 };
+    if (!avail.question || !avail.markscheme) {
+      throw new Error("This paper isn't ready yet. Please try again in a moment.");
+    }
+
+    if (resource === "both") {
+      if (!avail.zip) throw new Error("The paired download isn't ready yet. Please try again in a moment.");
+      return { url: await gen.createSignedUrl(paths.zip, names.zip), fileName: names.zip, resource, expiresIn: 600 };
+    }
+    if (resource === "markscheme") {
+      return {
+        url: await gen.createSignedUrl(paths.markscheme, names.markscheme),
+        fileName: names.markscheme,
+        resource,
+        expiresIn: 600,
+      };
+    }
+    return {
+      url: await gen.createSignedUrl(paths.question, names.question),
+      fileName: names.question,
+      resource,
+      expiresIn: 600,
+    };
   });
+

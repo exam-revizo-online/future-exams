@@ -383,7 +383,7 @@ export function pairFileNames(paperLabel: string) {
  * two separate PDFs, store both permanently plus a ZIP containing exactly that
  * pair, and validate the result before reporting success.
  */
-async function renderAndStorePair(
+export async function renderAndStorePair(
   spec: PaperSpec,
   sections: import("@/lib/pdf-render.server").RevizoSection[],
 ): Promise<string> {
