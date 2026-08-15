@@ -38,6 +38,11 @@ import { coverUrlForSubject } from "@/lib/paper-cover-urls";
 import { useAuth } from "@/hooks/use-auth";
 import { usePaperDownload } from "@/hooks/use-paper-download";
 import {
+  getPaperResourceState,
+  type PaperResourceKind,
+  type PaperResourceState,
+} from "@/lib/paper-jobs.functions";
+import {
   ensureClerkSupabaseToken,
   logProtectedActionError,
 } from "@/integrations/clerk/token-bridge";
