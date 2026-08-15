@@ -144,4 +144,3 @@ export const advanceGuestPaperDownload = createServerFn({ method: "POST" })
     return stepFor(row, true, data.resource ?? "question");
   });
 
-  });
