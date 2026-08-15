@@ -200,9 +200,31 @@ function ProductPage() {
       }
     : undefined;
 
-  const doDownload = async () => {
+  // Which files really exist for an individually purchased paper, so the mark
+  // scheme / paired buttons are only offered when they will actually work.
+  const purchaseId = owned?.ownedProductKeys[productKey];
+  useEffect(() => {
+    if (ownership !== "individual" || !purchaseId) return;
+    let live = true;
+    fetchResourceState({ data: { purchaseId } })
+      .then((s) => {
+        if (live) setResState(s);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [ownership, purchaseId, fetchResourceState]);
+
+  // A legacy purchase only has an older combined booklet: offer that single
+  // download rather than pretending a separated pair exists.
+  const legacyOnly = ownership === "individual" && resState?.legacyOnly === true;
+  const pairOffered = isOwned && !legacyOnly;
+
+  const doDownload = async (resource: PaperResourceKind = "question") => {
+    if (dlResource) return; // duplicate-click guard
     try {
-      setDlLoading(true);
+      setDlResource(resource);
       await ensureClerkSupabaseToken({
         action: "predicted download",
         getToken,
@@ -210,13 +232,13 @@ function ProductPage() {
         isSignedIn: isSignedIn === true,
       });
       if (ownership === "individual") {
-        await downloadPaper(owned!.ownedProductKeys[productKey]);
+        await downloadPaper(owned!.ownedProductKeys[productKey], resource);
         return;
       }
-      let res: { url: string } | null = null;
-      // Admin and Pass access read the shared master file, gated server-side.
+      let res: { url: string; fileName?: string } | null = null;
+      // Admin and Pass access read the shared master files, gated server-side.
       if (ownership === "admin" || ownership === "pass")
-        res = await withTimeout(getAdminUrl({ data: { productKey } }));
+        res = await withTimeout(getAdminUrl({ data: { productKey, resource } }), 120_000);
       else if (ownership === "bundle" && owned?.bundlePurchaseId) {
         // Bundle downloads go through the bundle route (per-item), so send them there.
         navigate({ to: "/dashboard" });
@@ -224,14 +246,19 @@ function ProductPage() {
       }
       if (!res) throw new Error("No download available");
       setAdminShareUrl(res.url);
-      triggerDownload(res.url);
+      triggerDownload(res.url, res.fileName);
     } catch (e) {
       logProtectedActionError("predicted download", e);
-      toast.error((e as Error).message || "Download failed, tap to retry");
+      toast.error((e as Error).message || "Download didn't finish. Tap the button again to retry.");
     } finally {
-      setDlLoading(false);
+      setDlResource(null);
     }
   };
+
+  const busyFor = (resource: PaperResourceKind) =>
+    dlResource === resource ||
+    (ownership === "individual" && Boolean(purchaseId) && isBusyResource(purchaseId as string, resource));
+
 
   // Purchasing always happens through the shared PaperPurchaseFlow, seeded with
   // whatever the buyer already picked on this page.
