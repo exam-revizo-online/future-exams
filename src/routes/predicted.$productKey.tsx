@@ -422,30 +422,76 @@ function ProductPage() {
               )}
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-2">
-              {isOwned ? (
+            {isOwned && (
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 <Button
-                  onClick={doDownload}
+                  onClick={() => void doDownload("question")}
                   size="lg"
-                  disabled={dlLoading || !variantReady}
-                  className="bg-brand-gradient border-0 glow-blue"
+                  disabled={Boolean(dlResource) || !variantReady}
+                  className="bg-brand-gradient border-0 glow-blue w-full justify-center"
                 >
-                  {dlLoading ? (
+                  {busyFor("question") ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   ) : (
                     <Download className="h-4 w-4 mr-2" />
                   )}
-                  {variantSelection
-                    ? `Open ${variantSelection.paperLabel} · ${variantSelection.boardStyle}`
-                    : "Download Question Paper"}
+                  <span className="truncate">
+                    {legacyOnly ? "Download Paper" : "Download Question Paper"}
+                  </span>
                 </Button>
-              ) : (
+                {pairOffered && (
+                  <>
+                    <Button
+                      onClick={() => void doDownload("markscheme")}
+                      size="lg"
+                      variant="outline"
+                      disabled={Boolean(dlResource) || !variantReady}
+                      className="glass border-border/60 w-full justify-center"
+                    >
+                      {busyFor("markscheme") ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <FileText className="h-4 w-4 mr-2" />
+                      )}
+                      <span className="truncate">Download Mark Scheme</span>
+                    </Button>
+                    <Button
+                      onClick={() => void doDownload("both")}
+                      size="lg"
+                      variant="outline"
+                      disabled={Boolean(dlResource) || !variantReady}
+                      className="glass border-border/60 w-full justify-center"
+                    >
+                      {busyFor("both") ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Package className="h-4 w-4 mr-2" />
+                      )}
+                      <span className="truncate">Download Both (ZIP)</span>
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {!isOwned && (
                 <Button
                   onClick={() => setBuying(true)}
                   size="lg"
                   className="bg-brand-gradient border-0 glow-blue"
                 >
                   <ShoppingCart className="h-4 w-4 mr-2" /> Buy for £{(price / 100).toFixed(2)}
+                </Button>
+              )}
+              {(adminShareUrl || lastUrl) && (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="glass border-border/60"
+                  onClick={() => triggerDownload((adminShareUrl ?? lastUrl) as string)}
+                >
+                  <Eye className="h-4 w-4 mr-2" /> Open PDF
                 </Button>
               )}
               {canShare &&
@@ -464,6 +510,7 @@ function ProductPage() {
                     <Share2 className="h-4 w-4 mr-2" /> Share / Save to Files
                   </Button>
                 )}
+
               <Button
                 onClick={() => setSamplePreview(true)}
                 size="lg"
