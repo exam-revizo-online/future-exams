@@ -623,10 +623,12 @@ export async function generateMarkSchemeStage(opts: PaperStageOpts & { questions
     `Write the MARK SCHEME for the Revizo Practice Paper below (${opts.paperLabel}, ${opts.examBoardStyle}-style).
 
 Rules:
-- Numbering MUST mirror the questions one-for-one (Question 1, a), b), (i)...).
+- Numbering MUST mirror the questions one-for-one and use exactly the same labels as the question paper (e.g. "7.", "7.1", "7.2"). Do not invent, merge, split or renumber parts.
 - Every part shows the accepted answer and its allocation as [X marks], plus M1/A1/B1 style breakdown and accepted alternatives.
+- The [X marks] tags for a part MUST add up to exactly the allocation printed on that part in the question paper, and the whole mark scheme MUST total exactly ${opts.totalMarks ?? 80} marks. When you show an alternative method, describe it in words WITHOUT extra [X marks] tags so marks are never double counted.
 - Level-based grids (Level 1/2/3) with indicative content for essay-style questions.
 - No commentary outside the section. Plain ASCII only.
+
 
 Output only:
 === MARK SCHEME ===
