@@ -590,7 +590,7 @@ ${brief}
 Produce exactly these three sections, in this order, nothing else:
 
 === INSTRUCTIONS ===
-4-6 short bullet lines using "- " prefix (materials, answer all questions, show working, time available, "The total mark for this paper is 80.", calculator policy).
+4-6 short bullet lines using "- " prefix (materials, answer all questions, show working, time available, "The total mark for this paper is ${opts.totalMarks ?? 80}.", calculator policy).
 
 === FORMULAE ===
 6-12 lines of formulae or key facts, one per line. If the subject genuinely needs none, write exactly: "Not required for this paper."
@@ -598,11 +598,14 @@ Produce exactly these three sections, in this order, nothing else:
 === QUESTIONS ===
 Follow the SUBJECT-SPECIFIC BRIEF for count, marks, task types and layout.
 - Every question and sub-part ends with its allocation as [X marks] on the same line.
+- The [X marks] allocations MUST add up to exactly ${opts.totalMarks ?? 80} across the whole paper. Count them before you finish and adjust question difficulty/length until the total is exact.
+- Numbering: a question with sub-parts uses a bare stem line "7." (no marks on the stem) followed by "7.1", "7.2", ... Never label the first sub-part with the bare number. A question with no sub-parts uses "7." with its marks on that line.
 - Blank line between every question and every sub-part.
 - Use [FIGURE: ...] where a real paper would print a diagram, graph, map or apparatus.
 - Use [TABLE] blocks for data tables.
 - Use [WORKSPACE h=NN] after each part needing working: 40 (1-2 marks), 80 (3-4), 140 (5-6), 220 (7-9), 340+ (extended writing).
 - Use [NEWPAGE] between long questions or before full-page diagrams.`,
+
     { maxTokens: 6000 },
   );
   const parsed = splitSections(raw);
@@ -620,10 +623,12 @@ export async function generateMarkSchemeStage(opts: PaperStageOpts & { questions
     `Write the MARK SCHEME for the Revizo Practice Paper below (${opts.paperLabel}, ${opts.examBoardStyle}-style).
 
 Rules:
-- Numbering MUST mirror the questions one-for-one (Question 1, a), b), (i)...).
+- Numbering MUST mirror the questions one-for-one and use exactly the same labels as the question paper (e.g. "7.", "7.1", "7.2"). Do not invent, merge, split or renumber parts.
 - Every part shows the accepted answer and its allocation as [X marks], plus M1/A1/B1 style breakdown and accepted alternatives.
+- The [X marks] tags for a part MUST add up to exactly the allocation printed on that part in the question paper, and the whole mark scheme MUST total exactly ${opts.totalMarks ?? 80} marks. When you show an alternative method, describe it in words WITHOUT extra [X marks] tags so marks are never double counted.
 - Level-based grids (Level 1/2/3) with indicative content for essay-style questions.
 - No commentary outside the section. Plain ASCII only.
+
 
 Output only:
 === MARK SCHEME ===

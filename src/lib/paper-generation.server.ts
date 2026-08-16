@@ -388,15 +388,23 @@ export async function renderAndStorePair(
   sections: import("@/lib/pdf-render.server").RevizoSection[],
 ): Promise<string> {
   const { renderRevizoPaperPdf } = await import("@/lib/pdf-render.server");
+  // Print the mark total the paper actually carries, never the target, so the
+  // cover and instructions can never contradict the questions themselves.
+  const questionBody = sections.find((s) => s.kind === "questions")?.body ?? "";
+  const countedMarks = [...questionBody.matchAll(/\[\s*(\d+)\s*marks?\s*\]/gi)].reduce(
+    (sum, m) => sum + parseInt(m[1], 10),
+    0,
+  );
   const base = {
     title: spec.paperLabel,
     subject: spec.subject,
     examBoardStyle: `${spec.examBoardStyle}-style`,
     tier: spec.tier,
     timeAllowed: spec.timeAllowed ?? "1 hour 30 minutes",
-    totalMarks: spec.totalMarks ?? 80,
+    totalMarks: countedMarks > 0 ? countedMarks : (spec.totalMarks ?? 80),
     sections,
   };
+
 
   const questionPdf = await renderRevizoPaperPdf({ ...base, resource: "question" });
   const markschemePdf = await renderRevizoPaperPdf({ ...base, resource: "markscheme" });
