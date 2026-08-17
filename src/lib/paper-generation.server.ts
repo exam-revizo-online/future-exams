@@ -147,10 +147,25 @@ export async function ensurePaperJob(spec: PaperSpec): Promise<JobView> {
     .order("created_at", { ascending: false })
     .limit(5);
 
-  // Only a job that produced the separated question/mark-scheme pair counts as
-  // done; legacy combined-only jobs are regenerated so the pair really exists.
-  const done = existing?.find((j) => j.status === "completed" && j.pdf_path?.endsWith("-question.pdf"));
-  if (done) return view(done);
+  // A completed job is only reused when its real stored pair still exists AND
+  // its stored draft still passes the deterministic pair validator. A job whose
+  // pdf_path merely looks right (old invalid pilots included) is regenerated.
+  const candidate = existing?.find((j) => j.status === "completed" && j.pdf_path?.endsWith("-question.pdf"));
+  if (candidate) {
+    const verdict = await verifyCompletedJob(candidate, spec);
+    if (verdict.ok) return view(candidate);
+    console.warn("[paper-jobs] completed_job_rejected", {
+      jobId: candidate.id,
+      libraryKey: spec.libraryKey,
+      reason: verdict.reason,
+    });
+    await supabaseAdmin
+      .from("paper_jobs")
+      .update({ status: "failed", error: `Superseded: ${verdict.reason}` })
+      .eq("id", candidate.id);
+  }
+
+
 
 
   const live = existing?.find((j) => j.status === "queued" || j.status === "in_progress");
