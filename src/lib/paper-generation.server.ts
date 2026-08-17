@@ -13,9 +13,14 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Json } from "@/integrations/supabase/types";
 import type { PaperDraft, PaperStageOpts } from "@/lib/ai-paper.server";
+import { validatePaperPair, pairValidationSummary } from "@/lib/paper-pair-validator";
 
 const BUCKET = "predicted-papers";
 export const TOTAL_STAGES = 4;
+
+/** How many full regenerations a pair may take before the job is failed. */
+export const MAX_PAIR_ATTEMPTS = 3;
+
 
 export type PaperSpec = PaperStageOpts & {
   libraryKey: string;
@@ -132,6 +137,30 @@ function view(row: {
 const JOB_COLS = "id, status, stage, total_stages, pdf_path, error, spec, draft, attempts, library_key";
 
 /**
+ * Is a finished job genuinely publishable?
+ *
+ * Requires the real permanent question PDF, mark-scheme PDF and ZIP to exist and
+ * be non-trivial, and the stored draft to pass the deterministic pair validator.
+ */
+async function verifyCompletedJob(
+  job: { id: string; pdf_path: string | null; draft: unknown },
+  spec: PaperSpec,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const key = job.pdf_path ? libraryKeyFromPath(job.pdf_path) : null;
+  if (!key) return { ok: false, reason: "stored path is not a library pair path" };
+  const avail = await resourceAvailability(key);
+  if (!avail.question || !avail.markscheme || !avail.zip) {
+    return { ok: false, reason: "stored question/mark-scheme/ZIP objects are missing or too small" };
+  }
+  const draft = (job.draft ?? {}) as PaperDraft;
+  if (!draft.questions || !draft.markscheme) return { ok: false, reason: "no stored draft to re-validate" };
+  const verdict = validatePaperPair(draft.questions, draft.markscheme, spec.totalMarks ?? 80);
+  if (!verdict.ok) return { ok: false, reason: pairValidationSummary(verdict) };
+  return { ok: true };
+}
+
+
+/**
  * Find a reusable finished paper, or create/return a live job for this spec.
  */
 export async function ensurePaperJob(spec: PaperSpec): Promise<JobView> {
@@ -142,10 +171,25 @@ export async function ensurePaperJob(spec: PaperSpec): Promise<JobView> {
     .order("created_at", { ascending: false })
     .limit(5);
 
-  // Only a job that produced the separated question/mark-scheme pair counts as
-  // done; legacy combined-only jobs are regenerated so the pair really exists.
-  const done = existing?.find((j) => j.status === "completed" && j.pdf_path?.endsWith("-question.pdf"));
-  if (done) return view(done);
+  // A completed job is only reused when its real stored pair still exists AND
+  // its stored draft still passes the deterministic pair validator. A job whose
+  // pdf_path merely looks right (old invalid pilots included) is regenerated.
+  const candidate = existing?.find((j) => j.status === "completed" && j.pdf_path?.endsWith("-question.pdf"));
+  if (candidate) {
+    const verdict = await verifyCompletedJob(candidate, spec);
+    if (verdict.ok) return view(candidate);
+    console.warn("[paper-jobs] completed_job_rejected", {
+      jobId: candidate.id,
+      libraryKey: spec.libraryKey,
+      reason: verdict.reason,
+    });
+    await supabaseAdmin
+      .from("paper_jobs")
+      .update({ status: "failed", error: `Superseded: ${verdict.reason}` })
+      .eq("id", candidate.id);
+  }
+
+
 
 
   const live = existing?.find((j) => j.status === "queued" || j.status === "in_progress");
@@ -214,8 +258,41 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
       nextDraft = { ...draft, ...(await ai.generateQuestionsStage(spec)) };
     } else if (job.stage === 1) {
       nextDraft = { ...draft, ...(await ai.generateMarkSchemeStage({ ...spec, questions: draft.questions ?? "" })) };
-      // Questions are final at this point, so this is where originality and
-      // mark totals are checked and fingerprinted against sibling variants.
+
+      // Hard gate: the question paper and mark scheme must agree exactly before
+      // anything is fingerprinted, rendered or uploaded.
+      const verdict = validatePaperPair(
+        nextDraft.questions ?? "",
+        nextDraft.markscheme ?? "",
+        spec.totalMarks ?? 80,
+      );
+      if (!verdict.ok) {
+        const attempts = (job.attempts ?? 0) + 1;
+        const summary = pairValidationSummary(verdict);
+        console.warn("[paper-jobs] pair_invalid", { jobId, attempts, problems: verdict.problems.slice(0, 10) });
+        const giveUp = attempts >= MAX_PAIR_ATTEMPTS;
+        const { data: reset } = await supabaseAdmin
+          .from("paper_jobs")
+          .update({
+            // Regenerate from scratch, never fall through to render/upload.
+            stage: giveUp ? job.stage : 0,
+            draft: giveUp ? (nextDraft as unknown as Json) : ({} as unknown as Json),
+            status: giveUp ? "failed" : "queued",
+            attempts,
+            error: giveUp
+              ? `Paper failed its question/mark-scheme checks ${attempts} times: ${summary}`
+              : summary,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", jobId)
+          .select(JOB_COLS)
+          .single();
+        if (reset) return view(reset);
+        throw new Error(summary);
+      }
+
+      // Only a valid pair is fingerprinted, so rejected retries never leave
+      // question_bank rows behind.
       if (spec.variantId && spec.productKey && nextDraft.questions) {
         const { validateAndRecordQuestions } = await import("@/lib/variants/variants.server");
         const result = await validateAndRecordQuestions({
@@ -230,25 +307,26 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
         });
         if (!result.ok) {
           console.warn("[paper-jobs] variant_quality", { jobId, problems: result.problems });
-          // One rewrite attempt: clear the questions and go back to stage 0.
-          if ((job.attempts ?? 0) < 1) {
-            const { data: reset } = await supabaseAdmin
-              .from("paper_jobs")
-              .update({
-                stage: 0,
-                draft: {} as unknown as Json,
-                status: "queued",
-                attempts: (job.attempts ?? 0) + 1,
-                error: null,
-                updated_at: new Date().toISOString(),
-              })
-              .eq("id", jobId)
-              .select(JOB_COLS)
-              .single();
-            if (reset) return view(reset);
-          }
+          const attempts = (job.attempts ?? 0) + 1;
+          const giveUp = attempts >= MAX_PAIR_ATTEMPTS;
+          const { data: reset } = await supabaseAdmin
+            .from("paper_jobs")
+            .update({
+              stage: giveUp ? job.stage : 0,
+              draft: giveUp ? (nextDraft as unknown as Json) : ({} as unknown as Json),
+              status: giveUp ? "failed" : "queued",
+              attempts,
+              error: giveUp ? `Paper failed originality/quality checks: ${result.problems.join(" ")}` : null,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", jobId)
+            .select(JOB_COLS)
+            .single();
+          if (reset) return view(reset);
+          throw new Error(result.problems.join(" "));
         }
       }
+
     } else if (job.stage === 2) {
       nextDraft = { ...draft, ...(await ai.generateStudyStage({ ...spec, questions: draft.questions ?? "" })) };
     } else {
