@@ -13,9 +13,14 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Json } from "@/integrations/supabase/types";
 import type { PaperDraft, PaperStageOpts } from "@/lib/ai-paper.server";
+import { validatePaperPair, pairValidationSummary } from "@/lib/paper-pair-validator";
 
 const BUCKET = "predicted-papers";
 export const TOTAL_STAGES = 4;
+
+/** How many full regenerations a pair may take before the job is failed. */
+export const MAX_PAIR_ATTEMPTS = 3;
+
 
 export type PaperSpec = PaperStageOpts & {
   libraryKey: string;
