@@ -137,6 +137,30 @@ function view(row: {
 const JOB_COLS = "id, status, stage, total_stages, pdf_path, error, spec, draft, attempts, library_key";
 
 /**
+ * Is a finished job genuinely publishable?
+ *
+ * Requires the real permanent question PDF, mark-scheme PDF and ZIP to exist and
+ * be non-trivial, and the stored draft to pass the deterministic pair validator.
+ */
+async function verifyCompletedJob(
+  job: { id: string; pdf_path: string | null; draft: unknown },
+  spec: PaperSpec,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const key = job.pdf_path ? libraryKeyFromPath(job.pdf_path) : null;
+  if (!key) return { ok: false, reason: "stored path is not a library pair path" };
+  const avail = await resourceAvailability(key);
+  if (!avail.question || !avail.markscheme || !avail.zip) {
+    return { ok: false, reason: "stored question/mark-scheme/ZIP objects are missing or too small" };
+  }
+  const draft = (job.draft ?? {}) as PaperDraft;
+  if (!draft.questions || !draft.markscheme) return { ok: false, reason: "no stored draft to re-validate" };
+  const verdict = validatePaperPair(draft.questions, draft.markscheme, spec.totalMarks ?? 80);
+  if (!verdict.ok) return { ok: false, reason: pairValidationSummary(verdict) };
+  return { ok: true };
+}
+
+
+/**
  * Find a reusable finished paper, or create/return a live job for this spec.
  */
 export async function ensurePaperJob(spec: PaperSpec): Promise<JobView> {
