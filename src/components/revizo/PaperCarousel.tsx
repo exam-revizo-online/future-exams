@@ -114,9 +114,10 @@ export function PaperCarousel({ papers, value, onChange, className }: Props) {
               </div>
               {!current.available && (
                 <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-                  <Lock className="h-3 w-3" /> Coming soon
+                  <Lock className="h-3 w-3" /> {current.unavailableLabel ?? "Coming soon"}
                 </div>
               )}
+
             </div>
           </div>
 
