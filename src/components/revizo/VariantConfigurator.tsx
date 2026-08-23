@@ -12,6 +12,13 @@ import {
   type Tier,
   type VariantSelection,
 } from "@/lib/variants/catalogue";
+import {
+  RESTRICTION_NOTICE,
+  TEMPORARILY_UNAVAILABLE_LABEL,
+  restrictionsActive,
+  tierSelectionSuspended,
+} from "@/lib/variants/restrictions";
+
 
 export interface VariantDraft {
   boardStyle: BoardStyle | null;
@@ -86,7 +93,9 @@ function GroupLabel({ children, note }: { children: React.ReactNode; note?: stri
  */
 export function VariantConfigurator({ config, draft, onChange, compact }: Props) {
   const boards = selectableBoards(config);
+  const tierSuspended = tierSelectionSuspended();
   const tiered = config.tiers.length > 0;
+  const tierSelectable = tiered && !tierSuspended;
 
   const resolution = resolveVariant({
     productKey: config.productKey,
@@ -101,7 +110,7 @@ export function VariantConfigurator({ config, draft, onChange, compact }: Props)
     const res = resolveVariant({
       productKey: config.productKey,
       boardStyle: draft.boardStyle,
-      tier: tiered ? draft.tier : null,
+      tier: tierSelectable ? draft.tier : null,
       paperId,
     });
     return res.availability;
@@ -109,15 +118,24 @@ export function VariantConfigurator({ config, draft, onChange, compact }: Props)
 
   return (
     <div className="space-y-6">
+      {restrictionsActive() && (
+        <p className="flex items-start gap-2 rounded-2xl border border-border/60 bg-muted/40 p-3 text-[11px] leading-snug text-muted-foreground">
+          <Info className="mt-px h-3.5 w-3.5 shrink-0" />
+          {RESTRICTION_NOTICE}
+        </p>
+      )}
+
       {/* Board style */}
       <div className="space-y-2.5">
         <GroupLabel note="Written in the style of your board">Exam board style</GroupLabel>
         <div className="grid grid-cols-2 gap-2.5">
-          {boards.map(({ board, available }) => (
+          {boards.map(({ board, available, restricted }) => (
             <OptionCard
               key={board}
               label={board}
-              hint={available ? undefined : "Coming soon"}
+              hint={
+                available ? undefined : restricted ? TEMPORARILY_UNAVAILABLE_LABEL : "Coming soon"
+              }
               selected={draft.boardStyle === board}
               disabled={!available}
               onSelect={() => onChange({ ...draft, boardStyle: board })}
@@ -129,16 +147,23 @@ export function VariantConfigurator({ config, draft, onChange, compact }: Props)
       {/* Tier — only for genuinely tiered subjects */}
       {tiered && (
         <div className="space-y-2.5">
-          <GroupLabel note="Match the tier you're entered for">Tier</GroupLabel>
+          <GroupLabel note={tierSuspended ? TEMPORARILY_UNAVAILABLE_LABEL : "Match the tier you're entered for"}>
+            Tier
+          </GroupLabel>
           <div className="grid grid-cols-2 gap-2.5">
             {config.tiers.map((tier) => (
               <OptionCard
                 key={tier}
                 label={tier}
                 hint={
-                  tier === "Foundation" ? "Grades 1–5, more scaffolding" : "Grades 4–9, full demand"
+                  tierSuspended
+                    ? TEMPORARILY_UNAVAILABLE_LABEL
+                    : tier === "Foundation"
+                      ? "Grades 1–5, more scaffolding"
+                      : "Grades 4–9, full demand"
                 }
-                selected={draft.tier === tier}
+                selected={!tierSuspended && draft.tier === tier}
+                disabled={tierSuspended}
                 onSelect={() => onChange({ ...draft, tier })}
               />
             ))}
@@ -146,16 +171,25 @@ export function VariantConfigurator({ config, draft, onChange, compact }: Props)
         </div>
       )}
 
+
       {/* Paper — left/right carousel, shared with the bundle configurator */}
       <div className="space-y-2.5">
         <GroupLabel note="Swipe or use ← →">Paper</GroupLabel>
         <PaperCarousel
-          papers={config.papers.map((paper) => ({
-            id: paper.id,
-            label: paper.label,
-            summary: paper.summary,
-            available: paperAvailability(paper.id) === "available",
-          }))}
+          papers={config.papers.map((paper) => {
+            const availability = paperAvailability(paper.id);
+            return {
+              id: paper.id,
+              label: paper.label,
+              summary: paper.summary,
+              available: availability === "available",
+              unavailableLabel:
+                availability === "temporarily_unavailable"
+                  ? TEMPORARILY_UNAVAILABLE_LABEL
+                  : undefined,
+            };
+          })}
+
           value={draft.paperId}
           onChange={(paperId) => onChange({ ...draft, paperId })}
         />
