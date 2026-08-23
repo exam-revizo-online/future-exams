@@ -176,12 +176,20 @@ export function VariantConfigurator({ config, draft, onChange, compact }: Props)
       <div className="space-y-2.5">
         <GroupLabel note="Swipe or use ← →">Paper</GroupLabel>
         <PaperCarousel
-          papers={config.papers.map((paper) => ({
-            id: paper.id,
-            label: paper.label,
-            summary: paper.summary,
-            available: paperAvailability(paper.id) === "available",
-          }))}
+          papers={config.papers.map((paper) => {
+            const availability = paperAvailability(paper.id);
+            return {
+              id: paper.id,
+              label: paper.label,
+              summary: paper.summary,
+              available: availability === "available",
+              unavailableLabel:
+                availability === "temporarily_unavailable"
+                  ? TEMPORARILY_UNAVAILABLE_LABEL
+                  : undefined,
+            };
+          })}
+
           value={draft.paperId}
           onChange={(paperId) => onChange({ ...draft, paperId })}
         />
