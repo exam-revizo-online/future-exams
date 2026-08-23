@@ -14,7 +14,10 @@ export interface CarouselPaper {
   summary: string;
   /** false when this paper isn't written for the current board/tier yet. */
   available: boolean;
+  /** Overrides the default "Coming soon" badge text when unavailable. */
+  unavailableLabel?: string;
 }
+
 
 interface Props {
   papers: CarouselPaper[];
