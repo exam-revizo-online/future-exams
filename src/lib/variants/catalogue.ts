@@ -8,6 +8,13 @@
  * This module is pure config + pure functions, so it is safe to import from
  * both browser components and server code.
  */
+import {
+  isBoardRestricted,
+  isPaperRestricted,
+  tierSelectionSuspended,
+} from "./restrictions";
+
+
 
 /** Board styles we write papers in. Always "-style": Revizo is independent. */
 export const BOARD_STYLES = [
@@ -310,13 +317,18 @@ export interface VariantSelection {
   paperLabel: string;
 }
 
-export type VariantAvailability = "available" | "coming_soon" | "invalid";
+export type VariantAvailability =
+  | "available"
+  | "coming_soon"
+  | "temporarily_unavailable"
+  | "invalid";
 
 export interface VariantResolution {
   availability: VariantAvailability;
   reason: string | null;
   selection: VariantSelection | null;
 }
+
 
 function slug(value: string): string {
   return value
@@ -376,6 +388,14 @@ export function resolveVariant(input: {
   if (!knownBoard) {
     return { availability: "invalid", reason: "That exam board style isn't supported.", selection: null };
   }
+  // TEMPORARY restriction — enforced here so UI, checkout and downloads agree.
+  if (isBoardRestricted(knownBoard)) {
+    return {
+      availability: "temporarily_unavailable",
+      reason: `${knownBoard} papers are temporarily unavailable while we fix them.`,
+      selection: null,
+    };
+  }
   if (!config.boards.includes(knownBoard)) {
     if (config.comingSoonBoards?.includes(knownBoard)) {
       return {
@@ -388,7 +408,8 @@ export function resolveVariant(input: {
   }
 
   // ---- tier ----
-  const tiered = config.tiers.length > 0;
+  const tiered = config.tiers.length > 0 && !tierSelectionSuspended();
+
   let tier: Tier | null = null;
   if (tiered) {
     const requested = (input.tier ?? "").trim();
@@ -400,7 +421,7 @@ export function resolveVariant(input: {
       return { availability: "invalid", reason: "That tier isn't available for this subject.", selection: null };
     }
     tier = match;
-  } else if (input.tier) {
+  } else if (input.tier && !tierSelectionSuspended()) {
     // Untiered subject: a tier must never be recorded against it.
     return { availability: "invalid", reason: "This subject isn't tiered.", selection: null };
   }
@@ -414,6 +435,14 @@ export function resolveVariant(input: {
   if (!paperOption) {
     return { availability: "invalid", reason: "That paper isn't available for this subject.", selection: null };
   }
+  // TEMPORARY restriction — only the Paper 1 equivalent is available for now.
+  if (isPaperRestricted(paperOption.id)) {
+    return {
+      availability: "temporarily_unavailable",
+      reason: `${paperOption.label} is temporarily unavailable while we fix it.`,
+      selection: null,
+    };
+  }
   if (paperOption.boards && !paperOption.boards.includes(knownBoard)) {
     return { availability: "invalid", reason: `${paperOption.label} isn't part of the ${knownBoard} course.`, selection: null };
   }
@@ -423,6 +452,7 @@ export function resolveVariant(input: {
   if (paperOption.comingSoon) {
     return { availability: "coming_soon", reason: `${paperOption.label} is coming soon.`, selection: null };
   }
+
 
   return {
     availability: "available",
@@ -463,11 +493,18 @@ export function defaultSelection(productKey: string): VariantSelection | null {
 export function selectableBoards(config: SubjectVariantConfig): Array<{
   board: BoardStyle;
   available: boolean;
+  /** Temporarily switched off by the central restriction flags. */
+  restricted: boolean;
 }> {
   return ALL_BOARDS.filter(
     (b) => config.boards.includes(b) || config.comingSoonBoards?.includes(b),
-  ).map((b) => ({ board: b, available: config.boards.includes(b) }));
+  ).map((b) => ({
+    board: b,
+    available: config.boards.includes(b) && !isBoardRestricted(b),
+    restricted: isBoardRestricted(b),
+  }));
 }
+
 
 /** What the buyer gets, printed on the product page and in the email. */
 export function variantIncludes(selection: VariantSelection): string[] {
