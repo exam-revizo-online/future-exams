@@ -180,9 +180,16 @@ export async function assertVariantAccess(
   if (state.isAdmin || state.pass.active) return { selection, source };
 
   const owned = await listOwnedVariants({ userId });
-  const match = owned.find(
-    (v) => v.productKey === productKey && v.variantId === variantId(selection),
-  );
+  // While the Foundation/Higher choice is suspended, tiered subjects resolve to
+  // an untiered selection. Past purchases stored a tiered variant id, so match
+  // ignoring the tier segment — otherwise real owners are locked out.
+  const targetId = variantId(selection);
+  const match = owned.find((v) => {
+    if (v.productKey !== productKey) return false;
+    if (v.variantId === targetId) return true;
+    if (!tierSelectionSuspended()) return false;
+    return variantId({ ...v, tier: null }) === targetId;
+  });
   if (!match) {
     const stored = owned.filter((v) => v.productKey === productKey);
     if (!stored.length) {
