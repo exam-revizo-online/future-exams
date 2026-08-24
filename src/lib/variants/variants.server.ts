@@ -14,6 +14,7 @@ import {
   isVariantSubject,
   type VariantSelection,
 } from "./catalogue";
+import { tierSelectionSuspended } from "./restrictions";
 import { buildBlueprint, boardName } from "./blueprint";
 
 export interface VariantInput {
