@@ -567,6 +567,7 @@ export function Navbar() {
               >
                 <SettingsIcon className="h-4 w-4" /> Settings
               </Link>
+              <MobileAdminEntry onNavigate={() => setOpen(false)} />
               <button
                 onClick={() => { setOpen(false); setShowSignOut(true); }}
                 className="w-full flex items-center gap-2 px-3 py-3 rounded-xl text-base text-destructive hover:bg-white/[0.04] text-left"
