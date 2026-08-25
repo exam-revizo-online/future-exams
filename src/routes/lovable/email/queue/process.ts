@@ -220,6 +220,15 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
               }
             }
 
+            // A previously-failed idempotency key stays poisoned upstream (409
+            // run_failed), so derive a fresh key per retry attempt. At-most-once
+            // is still guaranteed by message_id + the "already sent" log guard.
+            const baseIdempotencyKey = payload.idempotency_key ?? payload.message_id
+            const attemptIdempotencyKey =
+              failedAttempts > 0 && baseIdempotencyKey
+                ? `${baseIdempotencyKey}:${failedAttempts + 1}`
+                : baseIdempotencyKey
+
             try {
               await sendLovableEmail(
                 {
@@ -232,7 +241,8 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                   text: payload.text,
                   purpose: payload.purpose,
                   label: payload.label,
-                  idempotency_key: payload.idempotency_key,
+                  idempotency_key: attemptIdempotencyKey,
+
                   unsubscribe_token: payload.unsubscribe_token,
                   message_id: payload.message_id,
                 },
