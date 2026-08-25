@@ -23,6 +23,20 @@ function AdminMenuEntry() {
     </>
   );
 }
+function MobileAdminEntry({ onNavigate }: { onNavigate: () => void }) {
+  const { isAdmin } = useAdminStatus();
+  if (!isAdmin) return null;
+  return (
+    <Link
+      to="/admin"
+      onClick={onNavigate}
+      className="flex items-center gap-2 px-3 py-3 rounded-xl text-base text-emerald-300 hover:bg-white/[0.04]"
+    >
+      <ShieldCheck className="h-4 w-4" /> Admin dashboard
+    </Link>
+  );
+}
+
 import { Logo } from "./Logo";
 import { ProtectedLink } from "./ProtectedLink";
 
