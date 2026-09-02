@@ -13,7 +13,7 @@ import type { BoardStyle, Tier } from "./catalogue";
 
 export const PAPER_RESTRICTIONS = {
   /** Master switch. Flip to false to restore every board style, tier and paper. */
-  active: true,
+  active: false,
   /** Board styles buyers may select while restricted. */
   allowedBoards: ["AQA-style"] as BoardStyle[],
   /**
