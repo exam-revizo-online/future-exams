@@ -531,3 +531,51 @@ export async function createSignedUrl(path: string, fileName?: string): Promise<
   if (error || !data) throw new Error(error?.message ?? "Could not create download link");
   return data.signedUrl;
 }
+
+/** How long a viewer/download link stays valid, in seconds. */
+export const SIGNED_LINK_TTL = 900;
+
+/**
+ * Time-limited links for one stored object: one that opens inline in a browser
+ * viewer, one that forces a save-as download. Neither exposes the storage path,
+ * and both expire, so a copied link cannot be shared indefinitely.
+ */
+export async function createSignedLinks(
+  path: string,
+  fileName: string,
+): Promise<{ viewUrl: string; downloadUrl: string; fileName: string; expiresIn: number }> {
+  const store = supabaseAdmin.storage.from(BUCKET);
+  const [inline, dl] = await Promise.all([
+    store.createSignedUrl(path, SIGNED_LINK_TTL),
+    store.createSignedUrl(path, SIGNED_LINK_TTL, { download: fileName }),
+  ]);
+  if (inline.error || !inline.data) throw new Error(inline.error?.message ?? "Could not create view link");
+  if (dl.error || !dl.data) throw new Error(dl.error?.message ?? "Could not create download link");
+  return {
+    viewUrl: inline.data.signedUrl,
+    downloadUrl: dl.data.signedUrl,
+    fileName,
+    expiresIn: SIGNED_LINK_TTL,
+  };
+}
+
+/** Live generation state for a library key, used for honest "preparing" labels. */
+export async function jobStatusForLibraryKey(
+  libraryKey: string,
+): Promise<{ status: JobView["status"]; stage: number; totalStages: number; error: string | null } | null> {
+  const { data } = await supabaseAdmin
+    .from("paper_jobs")
+    .select("status, stage, total_stages, error")
+    .eq("library_key", libraryKey)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    status: data.status as JobView["status"],
+    stage: data.stage,
+    totalStages: data.total_stages,
+    error: data.error,
+  };
+}
+
