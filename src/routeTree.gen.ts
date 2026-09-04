@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ViewerRouteImport } from './routes/viewer'
 import { Route as UpdatesRouteImport } from './routes/updates'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TutorsRouteImport } from './routes/tutors'
@@ -76,7 +77,13 @@ import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/em
 import { Route as ApiPublicSamplePaperSubjectRouteImport } from './routes/api/public/sample-paper.$subject'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicCronSendScheduledEmailsRouteImport } from './routes/api/public/cron/send-scheduled-emails'
+import { Route as ApiPublicCronPrewarmPapersRouteImport } from './routes/api/public/cron/prewarm-papers'
 
+const ViewerRoute = ViewerRouteImport.update({
+  id: '/viewer',
+  path: '/viewer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UpdatesRoute = UpdatesRouteImport.update({
   id: '/updates',
   path: '/updates',
@@ -430,6 +437,12 @@ const ApiPublicCronSendScheduledEmailsRoute =
     path: '/api/public/cron/send-scheduled-emails',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCronPrewarmPapersRoute =
+  ApiPublicCronPrewarmPapersRouteImport.update({
+    id: '/api/public/cron/prewarm-papers',
+    path: '/api/public/cron/prewarm-papers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -455,6 +468,7 @@ export interface FileRoutesByFullPath {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/updates': typeof UpdatesRoute
+  '/viewer': typeof ViewerRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -490,6 +504,7 @@ export interface FileRoutesByFullPath {
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/api/public/cron/prewarm-papers': typeof ApiPublicCronPrewarmPapersRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/sample-paper/$subject': typeof ApiPublicSamplePaperSubjectRoute
@@ -523,6 +538,7 @@ export interface FileRoutesByTo {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/updates': typeof UpdatesRoute
+  '/viewer': typeof ViewerRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -557,6 +573,7 @@ export interface FileRoutesByTo {
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/api/public/cron/prewarm-papers': typeof ApiPublicCronPrewarmPapersRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/sample-paper/$subject': typeof ApiPublicSamplePaperSubjectRoute
@@ -592,6 +609,7 @@ export interface FileRoutesById {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/updates': typeof UpdatesRoute
+  '/viewer': typeof ViewerRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -627,6 +645,7 @@ export interface FileRoutesById {
   '/api/eduowl/tts': typeof ApiEduowlTtsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/api/public/cron/prewarm-papers': typeof ApiPublicCronPrewarmPapersRoute
   '/api/public/cron/send-scheduled-emails': typeof ApiPublicCronSendScheduledEmailsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/sample-paper/$subject': typeof ApiPublicSamplePaperSubjectRoute
@@ -662,6 +681,7 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/updates'
+    | '/viewer'
     | '/admin'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -697,6 +717,7 @@ export interface FileRouteTypes {
     | '/api/eduowl/tts'
     | '/lovable/email/suppression'
     | '/admin/'
+    | '/api/public/cron/prewarm-papers'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
     | '/api/public/sample-paper/$subject'
@@ -730,6 +751,7 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/updates'
+    | '/viewer'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/dashboard'
@@ -764,6 +786,7 @@ export interface FileRouteTypes {
     | '/api/eduowl/tts'
     | '/lovable/email/suppression'
     | '/admin'
+    | '/api/public/cron/prewarm-papers'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
     | '/api/public/sample-paper/$subject'
@@ -798,6 +821,7 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/updates'
+    | '/viewer'
     | '/_authenticated/admin'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -833,6 +857,7 @@ export interface FileRouteTypes {
     | '/api/eduowl/tts'
     | '/lovable/email/suppression'
     | '/_authenticated/admin/'
+    | '/api/public/cron/prewarm-papers'
     | '/api/public/cron/send-scheduled-emails'
     | '/api/public/payments/webhook'
     | '/api/public/sample-paper/$subject'
@@ -868,6 +893,7 @@ export interface RootRouteChildren {
   TutorsRoute: typeof TutorsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   UpdatesRoute: typeof UpdatesRoute
+  ViewerRoute: typeof ViewerRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DebugClerkEmailsRoute: typeof DebugClerkEmailsRoute
@@ -885,6 +911,7 @@ export interface RootRouteChildren {
   ApiEduowlStreamRoute: typeof ApiEduowlStreamRoute
   ApiEduowlTtsRoute: typeof ApiEduowlTtsRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  ApiPublicCronPrewarmPapersRoute: typeof ApiPublicCronPrewarmPapersRoute
   ApiPublicCronSendScheduledEmailsRoute: typeof ApiPublicCronSendScheduledEmailsRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicSamplePaperSubjectRoute: typeof ApiPublicSamplePaperSubjectRoute
@@ -897,6 +924,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/viewer': {
+      id: '/viewer'
+      path: '/viewer'
+      fullPath: '/viewer'
+      preLoaderRoute: typeof ViewerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/updates': {
       id: '/updates'
       path: '/updates'
@@ -1366,6 +1400,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronSendScheduledEmailsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/prewarm-papers': {
+      id: '/api/public/cron/prewarm-papers'
+      path: '/api/public/cron/prewarm-papers'
+      fullPath: '/api/public/cron/prewarm-papers'
+      preLoaderRoute: typeof ApiPublicCronPrewarmPapersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1462,6 +1503,7 @@ const rootRouteChildren: RootRouteChildren = {
   TutorsRoute: TutorsRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   UpdatesRoute: UpdatesRoute,
+  ViewerRoute: ViewerRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
@@ -1480,6 +1522,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiEduowlStreamRoute: ApiEduowlStreamRoute,
   ApiEduowlTtsRoute: ApiEduowlTtsRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  ApiPublicCronPrewarmPapersRoute: ApiPublicCronPrewarmPapersRoute,
   ApiPublicCronSendScheduledEmailsRoute: ApiPublicCronSendScheduledEmailsRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicSamplePaperSubjectRoute: ApiPublicSamplePaperSubjectRoute,
