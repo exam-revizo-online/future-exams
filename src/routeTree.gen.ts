@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ViewerRouteImport } from './routes/viewer'
 import { Route as UpdatesRouteImport } from './routes/updates'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TutorsRouteImport } from './routes/tutors'
@@ -77,6 +78,11 @@ import { Route as ApiPublicSamplePaperSubjectRouteImport } from './routes/api/pu
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicCronSendScheduledEmailsRouteImport } from './routes/api/public/cron/send-scheduled-emails'
 
+const ViewerRoute = ViewerRouteImport.update({
+  id: '/viewer',
+  path: '/viewer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UpdatesRoute = UpdatesRouteImport.update({
   id: '/updates',
   path: '/updates',
@@ -455,6 +461,7 @@ export interface FileRoutesByFullPath {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/updates': typeof UpdatesRoute
+  '/viewer': typeof ViewerRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -523,6 +530,7 @@ export interface FileRoutesByTo {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/updates': typeof UpdatesRoute
+  '/viewer': typeof ViewerRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -592,6 +600,7 @@ export interface FileRoutesById {
   '/tutors': typeof TutorsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/updates': typeof UpdatesRoute
+  '/viewer': typeof ViewerRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -662,6 +671,7 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/updates'
+    | '/viewer'
     | '/admin'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -730,6 +740,7 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/updates'
+    | '/viewer'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/dashboard'
@@ -798,6 +809,7 @@ export interface FileRouteTypes {
     | '/tutors'
     | '/unsubscribe'
     | '/updates'
+    | '/viewer'
     | '/_authenticated/admin'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -868,6 +880,7 @@ export interface RootRouteChildren {
   TutorsRoute: typeof TutorsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   UpdatesRoute: typeof UpdatesRoute
+  ViewerRoute: typeof ViewerRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DebugClerkEmailsRoute: typeof DebugClerkEmailsRoute
@@ -897,6 +910,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/viewer': {
+      id: '/viewer'
+      path: '/viewer'
+      fullPath: '/viewer'
+      preLoaderRoute: typeof ViewerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/updates': {
       id: '/updates'
       path: '/updates'
@@ -1462,6 +1482,7 @@ const rootRouteChildren: RootRouteChildren = {
   TutorsRoute: TutorsRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   UpdatesRoute: UpdatesRoute,
+  ViewerRoute: ViewerRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
