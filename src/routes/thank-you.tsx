@@ -158,9 +158,11 @@ function ThankYouPage() {
                   <p className="text-xs text-muted-foreground mt-0.5">
                     Your secure PDF link is generated on demand and is always available in <strong className="text-foreground">My Purchased Papers</strong> on your dashboard.
                   </p>
-                  <div className="mt-3">
+                  <div className="mt-3 space-y-2">
+                    {purchaseId && <OpenPdfButtons target={{ purchaseId, guest: isGuest }} showPair />}
                     {purchaseId && <ThankYouDownloadButton purchaseId={purchaseId} isGuest={isGuest} />}
                   </div>
+
                 </div>
               </div>
 
