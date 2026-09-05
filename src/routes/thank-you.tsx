@@ -17,6 +17,7 @@ import { getGuestId } from "@/lib/guest-id";
 import { triggerDownload, withTimeout } from "@/lib/download";
 import { useAuth } from "@/hooks/use-auth";
 import { ProtectedLink } from "@/components/revizo/ProtectedLink";
+import { OpenPdfButtons } from "@/components/revizo/OpenPdfButtons";
 
 export const Route = createFileRoute("/thank-you")({
   validateSearch: (s: Record<string, unknown>) => ({
