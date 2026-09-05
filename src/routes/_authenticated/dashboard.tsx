@@ -703,17 +703,21 @@ function Dashboard() {
               ) : (
                 <div className="space-y-2">
                   {paperPurchases.map((pur) => (
-                    <div key={pur.id} className="rounded-xl bg-secondary/40 p-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-                      <div className="min-w-0">
-                        <div className="text-sm font-medium truncate">{pur.paper_label ?? "Practice Paper"}</div>
-                        <div className="text-[10px] text-muted-foreground mt-0.5">
-                          {new Date(pur.created_at).toLocaleDateString("en-GB")} · £{(pur.amount_pence / 100).toFixed(2)} ·
-                          <span className="ml-1 text-success">Paid</span>
+                    <div key={pur.id} className="rounded-xl bg-secondary/40 p-3 space-y-2">
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium truncate">{pur.paper_label ?? "Practice Paper"}</div>
+                          <div className="text-[10px] text-muted-foreground mt-0.5">
+                            {new Date(pur.created_at).toLocaleDateString("en-GB")} · £{(pur.amount_pence / 100).toFixed(2)} ·
+                            <span className="ml-1 text-success">Paid</span>
+                          </div>
                         </div>
+                        <DownloadButton purchaseId={pur.id} />
                       </div>
-                      <DownloadButton purchaseId={pur.id} />
+                      <OpenPdfButtons target={{ purchaseId: pur.id }} showPair />
                     </div>
                   ))}
+
                   <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1">
                     <ShieldCheck className="h-3 w-3" /> Digital download, see refund policy for details.
                   </p>
