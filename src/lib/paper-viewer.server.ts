@@ -272,7 +272,9 @@ export async function bundleLibrary(opts: {
         gen.jobStatusForLibraryKey(lib.key),
       ]);
       const live = job?.status === "queued" || job?.status === "in_progress";
-      const state = (stored: boolean) => (stored ? "stored" : live ? "preparing" : "not_generated") as const;
+      const state = (stored: boolean): "stored" | "preparing" | "not_generated" =>
+        stored ? "stored" : live ? "preparing" : "not_generated";
+
       entries.push({
         itemSlug: raw.slug,
         title: raw.title,

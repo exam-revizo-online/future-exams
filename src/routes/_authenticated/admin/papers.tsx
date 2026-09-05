@@ -145,6 +145,8 @@ function PapersPage() {
         <h1 className="text-xl font-semibold">Past papers</h1>
         <div className="text-xs text-muted-foreground">{papers.length} papers</div>
       </div>
+      <StoredLibraryCard />
+
       {loading ? <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div> : (
         <div className="rounded-xl border border-white/10 bg-card/30 overflow-hidden">
           <table className="w-full text-sm">
