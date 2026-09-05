@@ -38,6 +38,8 @@ import { getMyOwnedPapers, type OwnedPapers } from "@/lib/predicted-paper.functi
 import { PassActions, PassSelectionPrompt, PassStatusLine } from "@/components/revizo/RevizoPassCard";
 import { reconcileMyPendingPurchases } from "@/lib/orders.functions";
 import { listMyBundleUnlocks, getBundleItemDownloadUrl, type BundleUnlock } from "@/lib/bundle-access.functions";
+import { getBundleLibrary, type BundleLibraryEntry } from "@/lib/paper-viewer.functions";
+import { OpenPdfButtons } from "@/components/revizo/OpenPdfButtons";
 import { type SubjectBreakdown } from "@/lib/readiness";
 import { Button } from "@/components/ui/button";
 import { isPePaper, PE_UNAVAILABLE_MESSAGE } from "@/lib/pe-availability";
