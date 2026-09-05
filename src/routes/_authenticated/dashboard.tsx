@@ -855,9 +855,31 @@ function kindLabel(kind: string) {
   }
 }
 
+function stateLabel(s: "stored" | "preparing" | "not_generated" | "n/a") {
+  switch (s) {
+    case "stored": return <span className="text-success">Stored, opens instantly</span>;
+    case "preparing": return <span className="text-warning">Preparing now</span>;
+    case "not_generated": return <span className="text-muted-foreground">Not stored yet, opening will prepare it</span>;
+    default: return null;
+  }
+}
+
 function BundleUnlockCard({ unlock }: { unlock: BundleUnlock }) {
   const [open, setOpen] = useState(false);
   const isPaid = unlock.status === "paid";
+  const fetchLibrary = useServerFn(getBundleLibrary);
+  const [library, setLibrary] = useState<BundleLibraryEntry[] | null>(null);
+  const [libraryError, setLibraryError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open || !isPaid || library) return;
+    let cancel = false;
+    fetchLibrary({ data: { purchaseId: unlock.purchaseId } })
+      .then((r) => { if (!cancel) setLibrary(r.items); })
+      .catch((e) => { if (!cancel) setLibraryError((e as Error).message || "Could not read stored status"); });
+    return () => { cancel = true; };
+  }, [open, isPaid, library, fetchLibrary, unlock.purchaseId]);
+
   return (
     <div className="rounded-2xl bg-secondary/40 overflow-hidden">
       <button
@@ -882,33 +904,68 @@ function BundleUnlockCard({ unlock }: { unlock: BundleUnlock }) {
         {open ? <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0" /> : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />}
       </button>
       {open && (
-        <div className="p-4 pt-0 grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {unlock.items.map((item) => (
-            <div key={item.itemSlug} className="rounded-xl bg-background/40 p-3 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-              <div className="min-w-0">
-                <div className="text-sm font-medium truncate flex items-center gap-1.5">
-                  <FileText className="h-3.5 w-3.5 text-primary shrink-0" /> {item.title}
+        <div className="p-4 pt-0 space-y-2">
+          {isPaid && !library && !libraryError && (
+            <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+              <Loader2 className="h-3 w-3 animate-spin" /> Checking which PDFs are already stored…
+            </p>
+          )}
+          {libraryError && (
+            <p className="text-[11px] text-muted-foreground flex items-start gap-1.5">
+              <AlertCircle className="h-3 w-3 text-warning shrink-0 mt-0.5" /> {libraryError}
+            </p>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {unlock.items.map((item) => {
+              const entry = library?.find((e) => e.itemSlug === item.itemSlug) ?? null;
+              const pe = isPePaper(item.title) || isPePaper(item.subject);
+              const blocked = pe || Boolean(entry?.unavailableReason);
+              return (
+                <div key={item.itemSlug} className="rounded-xl bg-background/40 p-3 space-y-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium truncate flex items-center gap-1.5">
+                      <FileText className="h-3.5 w-3.5 text-primary shrink-0" /> {item.title}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wide">{kindLabel(item.kind)}</div>
+                    {blocked && (
+                      <div className="text-[11px] text-warning mt-1">{entry?.unavailableReason ?? PE_UNAVAILABLE_MESSAGE}</div>
+                    )}
+                    {!blocked && entry && (
+                      <div className="text-[11px] mt-1 space-y-0.5">
+                        {entry.paired ? (
+                          <>
+                            <div>Question paper: {stateLabel(entry.question)}</div>
+                            <div>Mark scheme: {stateLabel(entry.markscheme)}</div>
+                          </>
+                        ) : (
+                          <div>Document: {stateLabel(entry.single)}</div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  {blocked ? (
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">Coming soon</span>
+                  ) : isPaid ? (
+                    <div className="space-y-2">
+                      <OpenPdfButtons
+                        target={{ purchaseId: unlock.purchaseId, itemSlug: item.itemSlug }}
+                        showMarkScheme={entry ? entry.paired : item.kind === "paper"}
+                      />
+                      <BundleItemDownloadButton purchaseId={unlock.purchaseId} itemSlug={item.itemSlug} />
+                    </div>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">Locked</span>
+                  )}
                 </div>
-                <div className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wide">{kindLabel(item.kind)}</div>
-                {(isPePaper(item.title) || isPePaper(item.subject)) && (
-                  <div className="text-[11px] text-warning mt-1">{PE_UNAVAILABLE_MESSAGE}</div>
-                )}
-              </div>
-              {isPePaper(item.title) || isPePaper(item.subject) ? (
-                <span className="text-xs text-muted-foreground whitespace-nowrap">Coming soon</span>
-              ) : isPaid ? (
-                <BundleItemDownloadButton purchaseId={unlock.purchaseId} itemSlug={item.itemSlug} />
-              ) : (
-                <span className="text-xs text-muted-foreground">Locked</span>
-              )}
-
-            </div>
-          ))}
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
   );
 }
+
 
 function BundleItemDownloadButton({ purchaseId, itemSlug }: { purchaseId: string; itemSlug: string }) {
   const [loading, setLoading] = useState(false);
