@@ -102,6 +102,11 @@ function detectLabel(
   m = t.match(/^(\d{1,2})[.)](?=\s|$)/);
   if (m) return { label: m[1]!, question: m[1]!, sub: null };
 
+  // "Question 7" or "7 Calculate ..." — tolerate common model formatting
+  // while still requiring a numeric root at the start of the line.
+  m = t.match(/^(\d{1,2})(?=\s|$)/);
+  if (m) return { label: m[1]!, question: m[1]!, sub: null };
+
   return null;
 }
 
