@@ -185,15 +185,15 @@ FORMAT RULES (very important, the renderer parses these markers literally):
 // Subject-specific structural briefs. Every subject is normalised to
 // ~25 tasks / 80 marks total, but the shape of those tasks matches the
 // realistic GCSE assessment style for that subject.
-function subjectBrief(subject: string): string {
+function subjectBrief(subject: string, targetMarks = 80): string {
   const s = subject.toLowerCase();
   if (/math/.test(s)) {
-    return `Mathematics: 25 questions, 80 marks total. Realistic GCSE progression, easier at the start and harder at the end.
+    return `Mathematics: about 25 questions, ${targetMarks} marks total. Realistic GCSE progression, easier at the start and harder at the end.
 - Mix mark values: about 8 x 1-2 mark, 8 x 3-4 mark, 6 x 5-mark, 3 x 6-mark questions.
 - Include number, algebra, ratio & proportion, geometry, probability, statistics.
 - Add [FIGURE: ...] for any diagram, graph, shape, coordinate grid or bar chart.
 - Add [WORKSPACE h=NN] after EVERY question so the student can show working.
-- Total across all [X marks] tags must add to EXACTLY 80.`;
+- Total across all [X marks] tags must add to EXACTLY ${targetMarks}.`;
   }
   if (/physics|chem|bio|combined|science/.test(s)) {
     const specific = /chem/.test(s)
@@ -203,7 +203,7 @@ function subjectBrief(subject: string): string {
       : /phys/.test(s)
       ? "Include equations (state, rearrange, substitute), graph analysis, circuits, required practicals, and a 6-mark extended response."
       : "Cover Biology, Chemistry and Physics content roughly evenly.";
-    return `${subject}: 25 questions, 80 marks total. Realistic GCSE Science assessment.
+    return `${subject}: about 25 questions, ${targetMarks} marks total. Realistic GCSE Science assessment.
 - Question 1 must be 4 multiple-choice items (1 mark each) written as "A) ... B) ... C) ... D) ...".
 - Follow with short-answer, calculation, data-interpretation and practical-style questions.
 - Include ONE 6-mark extended-response question towards the end.
@@ -211,28 +211,28 @@ function subjectBrief(subject: string): string {
 - Add [FIGURE: ...] for apparatus, graphs, circuits, molecular structures, cells, food chains, maps etc.
 - Add [TABLE] blocks for any data table.
 - Add [WORKSPACE h=NN] after every written-answer part.
-- Total across all [X marks] tags must add to EXACTLY 80.`;
+- Total across all [X marks] tags must add to EXACTLY ${targetMarks}.`;
   }
   if (/geo/.test(s)) {
-    return `Geography: 25 tasks, 80 marks total. Realistic GCSE Geography paper.
+    return `Geography: about 25 tasks, ${targetMarks} marks total. Realistic GCSE Geography paper.
 - Include Q1 (4 x 1-mark MCQs on map / atlas skills).
 - Include OS map skills, graph / photo interpretation, case-study recall, and a 9-mark evaluation.
 - Cover physical AND human geography.
 - Add [FIGURE: ...] for maps, cross-sections, climate graphs, photos.
 - Add [WORKSPACE h=NN] after each written part.
-- Total marks must sum to EXACTLY 80.`;
+- Total marks must sum to EXACTLY ${targetMarks}.`;
   }
   if (/computer|computing|cs\b/.test(s)) {
-    return `Computer Science: 25 questions, 80 marks total. Realistic GCSE Computer Science assessment.
+    return `Computer Science: about 25 questions, ${targetMarks} marks total. Realistic GCSE Computer Science assessment.
 - Include Q1: 4 x 1-mark MCQs on hardware / software basics.
 - Mix short recall, binary / hex conversion, logic gates & truth tables, algorithm tracing, pseudocode writing, and one longer program-design question.
 - Add [FIGURE: ...] for logic circuits, network diagrams, flowcharts.
 - Add [TABLE] blocks for truth tables and trace tables.
 - Add [WORKSPACE h=NN] for every written part.
-- Total marks must sum to EXACTLY 80.`;
+- Total marks must sum to EXACTLY ${targetMarks}.`;
   }
   if (/history/.test(s)) {
-    return `History: About 80 marks total across the paper. Realistic GCSE History assessment.
+    return `History: Exactly ${targetMarks} marks total across the paper. Realistic GCSE History assessment.
 - Do NOT force 25 short questions. Use a realistic mix of task types:
   * Source describe / infer (4 marks)
   * Explain question (8-10 marks) with prompt bullets
@@ -243,67 +243,67 @@ function subjectBrief(subject: string): string {
 - Add [FIGURE: ...] where a photo, poster, cartoon or map source would appear.
 - Add generous [WORKSPACE h=NN] for essays (h=320+).
 - Arrange from source-based tasks to extended essay.
-- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+- Total marks across all [X marks] tags MUST sum to exactly ${targetMarks}.`;
   }
   if (/english\s*lit|literature/.test(s)) {
-    return `English Literature: About 80 marks total. Realistic GCSE English Literature paper.
+    return `English Literature: Exactly ${targetMarks} marks total. Realistic GCSE English Literature paper.
 - Structure: Section A Shakespeare (30 marks), Section B 19th-century novel (30 marks), Section C Poetry (20 marks). Put [NEWPAGE] before each Section.
 - For Shakespeare and the novel, include a short realistic (fictional but plausible, NOT copied) extract block before the question, then a single essay question referring to the extract and the whole text.
 - Section C: one named anthology-style theme comparison question plus one unseen-poetry question with a short original poem written for this paper.
 - Award AO1/AO2/AO3 style marks and include up to 4 SPaG marks on one question.
 - Do NOT include a Formulae section; write "Not required for this paper." in FORMULAE.
 - Add [WORKSPACE h=340] for each essay.
-- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+- Total marks across all [X marks] tags MUST sum to exactly ${targetMarks}.`;
   }
   if (/religious|\brs\b|religion/.test(s)) {
-    return `Religious Studies: About 80 marks total. Realistic GCSE Religious Studies paper.
+    return `Religious Studies: Exactly ${targetMarks} marks total. Realistic GCSE Religious Studies paper.
 - Structure: Section A Beliefs and Practices (Christianity and Islam), Section B Thematic Studies. Put [NEWPAGE] before Section B.
 - Use the standard question ladder repeatedly: 1-mark multiple choice, 2-mark "give two", 4-mark "explain two", 5-mark "explain two ... refer to sacred writings", 12-mark evaluation of a statement (with 3 SPaG marks on one of them).
 - Quote plausible paraphrased teachings rather than copying scripture verbatim.
 - Add [WORKSPACE h=NN] after each part, h=220 for 12-mark evaluations.
-- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+- Total marks across all [X marks] tags MUST sum to exactly ${targetMarks}.`;
   }
   if (/french|spanish|german/.test(s)) {
     const lang = /french/.test(s) ? "French" : /spanish/.test(s) ? "Spanish" : "German";
-    return `${lang}: About 80 marks total. Realistic GCSE ${lang} Higher tier Reading and Writing paper.
+    return `${lang}: Exactly ${targetMarks} marks total. Realistic GCSE ${lang} Reading or Writing paper.
 - Structure: Section A Reading (40 marks), Section B Translation into English (9 marks), Section C Writing (~31 marks). Put [NEWPAGE] before each Section.
 - Reading: short authentic-style ${lang} passages (written for this paper, not copied) with questions in English, multiple choice, matching and short answers.
 - Include one translation ${lang} to English and one structured writing task plus one longer open-ended writing task with bullet prompts, both in ${lang}.
 - Use only plain ASCII: write accents out (e.g. "e" for an accented e) and never use special characters.
 - Do NOT include a Formulae section; write "Not required for this paper." in FORMULAE.
 - Add [WORKSPACE h=NN] after each written part, h=260+ for the long writing task.
-- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+- Total marks across all [X marks] tags MUST sum to exactly ${targetMarks}.`;
   }
   if (/business/.test(s)) {
-    return `Business Studies: About 80 marks total. Realistic GCSE Business paper.
+    return `Business Studies: Exactly ${targetMarks} marks total. Realistic GCSE Business paper.
 - Structure: Section A short answer / multiple choice (about 20 marks), Section B case-study based questions (about 60 marks). Put [NEWPAGE] before Section B.
 - Include a short fictional business case study ("Item A") with a data [TABLE] of figures (revenue, costs, market share).
 - Include calculation questions (gross and net profit margin, break-even, percentage change) and analysis / 9-mark and 12-mark justification questions.
 - Add [FIGURE: ...] for charts or organisational structures.
 - Add [WORKSPACE h=NN] after every written part, h=220+ for 9 and 12-mark answers.
-- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+- Total marks across all [X marks] tags MUST sum to exactly ${targetMarks}.`;
   }
   if (/sociolog/.test(s)) {
-    return `Sociology: About 80 marks total. Realistic GCSE Sociology paper.
+    return `Sociology: Exactly ${targetMarks} marks total. Realistic GCSE Sociology paper.
 - Structure: Section A Families (about 30 marks), Section B Education (about 30 marks), Section C Research Methods and sociological theory (about 20 marks). Put [NEWPAGE] before each Section.
 - Use the standard ladder: 1-mark definitions, 2-mark "identify two", 3 and 4-mark describe / explain, 12-mark "discuss how far sociologists would agree" evaluations.
 - Include one short fictional research "Item" (a study summary plus a data [TABLE]) with questions about method, sample, reliability and validity.
 - Name key perspectives (functionalist, Marxist, feminist, interactionist) in the mark scheme.
 - Add [WORKSPACE h=NN] after each part, h=220 for 12-mark answers.
-- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+- Total marks across all [X marks] tags MUST sum to exactly ${targetMarks}.`;
   }
   if (/english|language/.test(s)) {
 
-    return `English Language: About 80 marks total. Realistic GCSE English Language paper.
+    return `English Language: Exactly ${targetMarks} marks total. Realistic GCSE English Language paper.
 - Structure: Section A (Reading, ~40 marks) then Section B (Writing, ~40 marks). Include a [NEWPAGE] before Section B.
 - Before Section A, include a "Source" block with a short realistic (fictional) prose extract (~250 words).
 - Section A tasks: list four things from the source (4 marks), language analysis (8 marks), structural analysis (8 marks), evaluation with prompt statement (20 marks).
 - Section B tasks: ONE extended writing task chosen from two options (24 marks content + 16 marks technical accuracy = 40 marks).
 - Do NOT include a Formulae section; write "Not required for this paper." in FORMULAE.
 - Add [WORKSPACE h=340] for the long writing task and h=200+ for the 20-mark evaluation.
-- Total marks across all [X marks] tags MUST sum to about 80 (allow 76-84).`;
+- Total marks across all [X marks] tags MUST sum to exactly ${targetMarks}.`;
   }
-  return `${subject}: 25 questions, 80 marks total. Realistic GCSE / A-Level progression from easier to harder. Include diagrams, tables and workspace as appropriate. Total marks across [X marks] tags MUST equal 80.`;
+  return `${subject}: about 25 questions, ${targetMarks} marks total. Realistic GCSE / A-Level progression from easier to harder. Include diagrams, tables and workspace as appropriate. Total marks across [X marks] tags MUST equal ${targetMarks}.`;
 }
 
 export async function generatePaperSections(opts: {
@@ -315,7 +315,7 @@ export async function generatePaperSections(opts: {
   timeAllowed?: string;
   notes?: string;
 }): Promise<RevizoSection[]> {
-  const brief = subjectBrief(opts.subject);
+  const brief = subjectBrief(opts.subject, opts.totalMarks ?? 80);
   const userPrompt =
     `Write a premium Revizo Practice Paper for: ${opts.paperLabel}.
 Subject: ${opts.subject}. Style: ${opts.examBoardStyle}-style.${opts.tier ? ` Tier: ${opts.tier}.` : ""}${opts.timeAllowed ? ` Time: ${opts.timeAllowed}.` : ""}
@@ -572,7 +572,7 @@ export type PaperStageOpts = {
 
 /** Step 1: instructions, formulae and the question paper itself. */
 export async function generateQuestionsStage(opts: PaperStageOpts): Promise<PaperDraft> {
-  const brief = subjectBrief(opts.subject);
+  const brief = subjectBrief(opts.subject, opts.totalMarks ?? 80);
   const raw = await callAI(
     SYSTEM_PROMPT_PAPER,
     `Write the QUESTION PAPER part of a premium Revizo Practice Paper for: ${opts.paperLabel}.
@@ -628,6 +628,7 @@ Rules:
 - The [X marks] tags for a part MUST add up to exactly the allocation printed on that part in the question paper, and the whole mark scheme MUST total exactly ${opts.totalMarks ?? 80} marks. When you show an alternative method, describe it in words WITHOUT extra [X marks] tags so marks are never double counted.
 - Level-based grids (Level 1/2/3) with indicative content for essay-style questions.
 - No commentary outside the section. Plain ASCII only.
+- Never include private reasoning, drafting notes, self-correction, uncertainty, or phrases such as "let's", "getting closer", "assume", or "I think". Output only final examiner-facing marking points.
 
 
 Output only:

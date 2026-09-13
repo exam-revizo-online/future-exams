@@ -21,6 +21,9 @@ export const TOTAL_STAGES = 4;
 /** How many full regenerations a pair may take before the job is failed. */
 export const MAX_PAIR_ATTEMPTS = 3;
 
+/** A claimed stage may be recovered only after the worker has clearly expired. */
+const STALE_CLAIM_MS = 3 * 60_000;
+
 
 export type PaperSpec = PaperStageOpts & {
   libraryKey: string;
@@ -194,27 +197,53 @@ export async function ensurePaperJob(spec: PaperSpec): Promise<JobView> {
 
   const live = existing?.find((j) => j.status === "queued" || j.status === "in_progress");
   if (live) {
-    // A job stuck "in_progress" (request died mid-stage) is re-queued so the
-    // next poll picks it up instead of hanging forever.
+    // Do not steal a live claim from the hourly pre-warmer or another viewer.
+    // Only recover a claim after its worker has had enough time to expire.
     if (live.status === "in_progress") {
-      await supabaseAdmin.from("paper_jobs").update({ status: "queued" }).eq("id", live.id);
-      return view({ ...live, status: "queued" });
+      const claimedAt = (live as typeof live & { claimed_at?: string | null }).claimed_at;
+      const stale = !claimedAt || Date.now() - new Date(claimedAt).getTime() > STALE_CLAIM_MS;
+      if (stale) {
+        const { data: recovered } = await supabaseAdmin
+          .from("paper_jobs")
+          .update({ status: "queued", claimed_at: null })
+          .eq("id", live.id)
+          .eq("status", "in_progress")
+          .select(JOB_COLS)
+          .maybeSingle();
+        if (recovered) return view(recovered);
+      }
     }
     return view(live);
   }
 
   const { data: created, error } = await supabaseAdmin
     .from("paper_jobs")
-    .insert({
-      library_key: spec.libraryKey,
-      spec: spec as unknown as Json,
-      total_stages: TOTAL_STAGES,
-      status: "queued",
-      stage: 0,
-    })
+    .upsert(
+      {
+        library_key: spec.libraryKey,
+        spec: spec as unknown as Json,
+        total_stages: TOTAL_STAGES,
+        status: "queued",
+        stage: 0,
+      },
+      { onConflict: "library_key", ignoreDuplicates: true },
+    )
     .select(JOB_COLS)
-    .single();
-  if (error || !created) throw new Error(error?.message ?? "Could not start paper generation");
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!created) {
+    // A concurrent viewer/pre-warm request won the unique-key race. Join its
+    // job instead of exposing a database constraint error to the student.
+    const { data: winner, error: winnerError } = await supabaseAdmin
+      .from("paper_jobs")
+      .select(JOB_COLS)
+      .eq("library_key", spec.libraryKey)
+      .maybeSingle();
+    if (winnerError || !winner) {
+      throw new Error(winnerError?.message ?? "Could not start paper generation");
+    }
+    return view(winner);
+  }
   return view(created);
 }
 
@@ -241,22 +270,30 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
     return view(job);
   }
 
-  await supabaseAdmin
+  const claimedAt = new Date().toISOString();
+  const { data: claimed, error: claimError } = await supabaseAdmin
     .from("paper_jobs")
-    .update({ status: "in_progress", claimed_at: new Date().toISOString() })
-    .eq("id", jobId);
+    .update({ status: "in_progress", claimed_at: claimedAt })
+    .eq("id", jobId)
+    .eq("status", "queued")
+    .eq("stage", job.stage)
+    .select(JOB_COLS)
+    .maybeSingle();
+  if (claimError) throw new Error(claimError.message);
+  // Another request claimed or advanced this stage first.
+  if (!claimed) return readPaperJob(jobId);
 
-  const spec = job.spec as unknown as PaperSpec;
-  const draft = (job.draft ?? {}) as PaperDraft;
+  const spec = claimed.spec as unknown as PaperSpec;
+  const draft = (claimed.draft ?? {}) as PaperDraft;
 
   try {
     const ai = await import("@/lib/ai-paper.server");
     let nextDraft: PaperDraft = draft;
-    let pdfPath: string | null = job.pdf_path;
+    let pdfPath: string | null = claimed.pdf_path;
 
-    if (job.stage === 0) {
+    if (claimed.stage === 0) {
       nextDraft = { ...draft, ...(await ai.generateQuestionsStage(spec)) };
-    } else if (job.stage === 1) {
+    } else if (claimed.stage === 1) {
       nextDraft = { ...draft, ...(await ai.generateMarkSchemeStage({ ...spec, questions: draft.questions ?? "" })) };
 
       // Hard gate: the question paper and mark scheme must agree exactly before
@@ -267,7 +304,7 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
         spec.totalMarks ?? 80,
       );
       if (!verdict.ok) {
-        const attempts = (job.attempts ?? 0) + 1;
+        const attempts = (claimed.attempts ?? 0) + 1;
         const summary = pairValidationSummary(verdict);
         console.warn("[paper-jobs] pair_invalid", { jobId, attempts, problems: verdict.problems.slice(0, 10) });
         const giveUp = attempts >= MAX_PAIR_ATTEMPTS;
@@ -275,7 +312,7 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
           .from("paper_jobs")
           .update({
             // Regenerate from scratch, never fall through to render/upload.
-            stage: giveUp ? job.stage : 0,
+            stage: giveUp ? claimed.stage : 0,
             draft: giveUp ? (nextDraft as unknown as Json) : ({} as unknown as Json),
             status: giveUp ? "failed" : "queued",
             attempts,
@@ -307,12 +344,12 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
         });
         if (!result.ok) {
           console.warn("[paper-jobs] variant_quality", { jobId, problems: result.problems });
-          const attempts = (job.attempts ?? 0) + 1;
+          const attempts = (claimed.attempts ?? 0) + 1;
           const giveUp = attempts >= MAX_PAIR_ATTEMPTS;
           const { data: reset } = await supabaseAdmin
             .from("paper_jobs")
             .update({
-              stage: giveUp ? job.stage : 0,
+              stage: giveUp ? claimed.stage : 0,
               draft: giveUp ? (nextDraft as unknown as Json) : ({} as unknown as Json),
               status: giveUp ? "failed" : "queued",
               attempts,
@@ -327,15 +364,15 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
         }
       }
 
-    } else if (job.stage === 2) {
+    } else if (claimed.stage === 2) {
       nextDraft = { ...draft, ...(await ai.generateStudyStage({ ...spec, questions: draft.questions ?? "" })) };
     } else {
       pdfPath = await renderAndStorePair(spec, ai.draftToSections(draft));
     }
 
 
-    const stage = job.stage + 1;
-    const completed = stage >= job.total_stages;
+    const stage = claimed.stage + 1;
+    const completed = stage >= claimed.total_stages;
     const { data: updated, error: upErr2 } = await supabaseAdmin
       .from("paper_jobs")
       .update({
@@ -347,15 +384,17 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
         updated_at: new Date().toISOString(),
       })
       .eq("id", jobId)
+      .eq("status", "in_progress")
+      .eq("claimed_at", claimedAt)
       .select(JOB_COLS)
-      .single();
+      .maybeSingle();
     if (upErr2 || !updated) throw new Error(upErr2?.message ?? "Could not save generation progress");
     return view(updated);
   } catch (e) {
     const message = (e as Error)?.message ?? "Generation failed";
-    const attempts = (job.attempts ?? 0) + 1;
+    const attempts = (claimed.attempts ?? 0) + 1;
     const giveUp = attempts >= 4;
-    console.error("[paper-jobs] stage_failed", { jobId, stage: job.stage, attempts, message });
+    console.error("[paper-jobs] stage_failed", { jobId, stage: claimed.stage, attempts, message });
     const { data: updated } = await supabaseAdmin
       .from("paper_jobs")
       .update({
@@ -365,8 +404,10 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
         updated_at: new Date().toISOString(),
       })
       .eq("id", jobId)
+      .eq("status", "in_progress")
+      .eq("claimed_at", claimedAt)
       .select(JOB_COLS)
-      .single();
+      .maybeSingle();
     if (updated) return view(updated);
     throw e;
   }
