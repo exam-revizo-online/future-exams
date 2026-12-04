@@ -1,8 +1,8 @@
 /**
  * Client-safe Revizo Pass plan catalogue.
  *
- * Four tiers, one ladder. The subject cap is the ONLY thing that separates the
- * first three; Diamond widens the qualification range and is not yet on sale.
+ * Basic and Premium are offered publicly. Historical tiers remain readable
+ * solely to preserve existing subscriptions.
  *
  * Caps are enforced server-side in `entitlements.server.ts`. Nothing in this
  * file grants access on its own.
@@ -43,8 +43,8 @@ export const PASS_PLANS: Record<PassPlanKey, PassPlan> = {
   revizo_pass: {
     key: "revizo_pass",
     priceLookupKey: "revizo_pass_monthly",
-    label: "Revizo Pass",
-    shortLabel: "Pass",
+    label: "Revizo Basic",
+    shortLabel: "Basic",
     pricePence: 499,
     subjectCap: 3,
     icon: "/revizo-pass/pass.webp",
@@ -61,7 +61,7 @@ export const PASS_PLANS: Record<PassPlanKey, PassPlan> = {
   revizo_pass_silver: {
     key: "revizo_pass_silver",
     priceLookupKey: "revizo_pass_silver_monthly",
-    label: "Revizo Silver Pass",
+    label: "Existing subscription",
     shortLabel: "Silver",
     pricePence: 599,
     subjectCap: 8,
@@ -79,8 +79,8 @@ export const PASS_PLANS: Record<PassPlanKey, PassPlan> = {
   revizo_pass_gold: {
     key: "revizo_pass_gold",
     priceLookupKey: "revizo_pass_gold_monthly",
-    label: "Revizo Golden Pass",
-    shortLabel: "Golden",
+    label: "Revizo Premium",
+    shortLabel: "Premium",
     pricePence: 899,
     subjectCap: null,
     icon: "/revizo-pass/gold.webp",
@@ -97,7 +97,7 @@ export const PASS_PLANS: Record<PassPlanKey, PassPlan> = {
   revizo_pass_diamond: {
     key: "revizo_pass_diamond",
     priceLookupKey: null,
-    label: "Revizo Diamond Pass",
+    label: "Existing subscription",
     shortLabel: "Diamond",
     pricePence: 0,
     subjectCap: null,
@@ -117,9 +117,7 @@ export const PASS_PLANS: Record<PassPlanKey, PassPlan> = {
 /** Ladder order, lowest tier first. */
 export const PASS_PLAN_ORDER: PassPlanKey[] = [
   "revizo_pass",
-  "revizo_pass_silver",
   "revizo_pass_gold",
-  "revizo_pass_diamond",
 ];
 
 /** Tiers that can actually be checked out today. */

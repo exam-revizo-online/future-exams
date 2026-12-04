@@ -62,7 +62,7 @@ const STEPS: Step[] = [
   {
     target: "library",
     title: "Your library and papers",
-    body: "Anything you own, plus your Revizo Pass unlocks, always downloadable from here.",
+    body: "Anything you own, plus your subscription unlocks, always downloadable from here.",
   },
 ];
 

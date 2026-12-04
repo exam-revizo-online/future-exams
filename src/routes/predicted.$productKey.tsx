@@ -339,7 +339,7 @@ function ProductPage() {
                   )}
                   {ownership === "pass" && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 text-primary px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide">
-                      <Crown className="h-3 w-3" /> Included with Revizo Pass
+                      <Crown className="h-3 w-3" /> Included with your subscription
                     </span>
                   )}
                   {ownership === "bundle" && (
@@ -399,7 +399,7 @@ function ProductPage() {
             )}
             {ownership === "pass" && (
               <p className="mt-4 text-sm text-primary inline-flex items-center gap-1.5">
-                <Crown className="h-4 w-4" /> Unlocked by your Revizo Pass
+                <Crown className="h-4 w-4" /> Unlocked by your subscription
               </p>
             )}
             {ownership === "admin" && (

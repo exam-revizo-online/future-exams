@@ -763,7 +763,7 @@ function Dashboard() {
           <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-center gap-4">
             <div className="min-w-0">
               <h2 className="font-semibold text-sm flex items-center gap-2">
-                <Crown className="h-3.5 w-3.5 text-primary" /> Revizo Pass
+                <Crown className="h-3.5 w-3.5 text-primary" /> Revizo plans
               </h2>
               <p className="mt-1 text-xs"><PassStatusLine pass={owned?.pass} /></p>
               <p className="mt-1 text-[11px] text-muted-foreground">
@@ -771,15 +771,15 @@ function Dashboard() {
                   ? "Admin account, every paper and bundle is unlocked."
                   : owned?.pass?.active
                     ? owned.pass.subjectCap === null
-                      ? "Every subject is unlocked while your Pass is active. Papers you bought outright stay yours forever."
-                      : `Your Pass covers ${owned.pass.subjectCap} subjects of your choice. Papers you bought outright stay yours forever.`
-                    : "Choose a tier for the number of subjects you study, instead of buying papers one at a time. Cancel any time."}
+                      ? "Every subject is unlocked while your subscription is active. Papers you bought outright stay yours forever."
+                      : `Your existing subscription covers ${owned.pass.subjectCap} subjects of your choice. Papers you bought outright stay yours forever.`
+                    : "Explore Revizo Basic and Revizo Premium."}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <PassActions pass={owned?.pass} isAdmin={owned?.isAdmin} compact />
               <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
-                <Link to="/pass">Compare tiers</Link>
+                <Link to="/pass">View plans</Link>
               </Button>
             </div>
           </div>

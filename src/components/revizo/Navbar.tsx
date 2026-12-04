@@ -82,6 +82,7 @@ const PROGRESS: NavItem[] = [
   { label: "Grade Boundaries", to: "/grade-boundaries", icon: BarChart3, desc: "Latest grade boundaries" },
 ];
 const MORE: NavItem[] = [
+  { label: "Basic & Premium", to: "/pass", icon: Layers, desc: "Revizo plans" },
   { label: "Bundles", to: "/bundles", icon: Package, desc: "Subject bundle deals" },
   { label: "Tutors", to: "/tutors", icon: GraduationCap, desc: "Find a tutor" },
   { label: "Support", to: "/support", icon: LifeBuoy, desc: "Get help from a real person" },

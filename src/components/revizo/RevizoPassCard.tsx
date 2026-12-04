@@ -7,8 +7,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { createPassPortalSession } from "@/lib/pass.functions";
 import {
-  REVIZO_PASS_PENCE,
-  formatPassPrice,
   getPassPlan,
   passNeedsSelection,
   passSlotsRemaining,
@@ -18,7 +16,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { PassSubjectPicker } from "@/components/revizo/PassSubjectPicker";
 import { PassTierBadge, PassTierLadder } from "@/components/revizo/PassTierLadder";
 
-const price = formatPassPrice(REVIZO_PASS_PENCE);
 
 function formatDate(iso: string | null): string {
   if (!iso) return "";
@@ -102,7 +99,7 @@ export function PassActions({
         size={compact ? "sm" : "default"}
         className="bg-brand-gradient border-0 glow-blue"
       >
-        <Link to="/sign-in">Sign in to start Revizo Pass</Link>
+        <Link to="/sign-in">Sign in to Revizo</Link>
       </Button>
     );
   }
@@ -115,7 +112,7 @@ export function PassActions({
     >
       <Link to="/pass">
         <Crown className="h-4 w-4 mr-2" />
-        Choose a Revizo Pass, from {price}/month
+        View Basic & Premium
       </Link>
     </Button>
   );
@@ -126,8 +123,7 @@ export function PassStatusLine({ pass }: { pass?: PassState | null }) {
   if (!pass || pass.status === "none")
     return <span className="text-muted-foreground">Not subscribed</span>;
 
-  const plan = getPassPlan(pass.planKey);
-  const name = pass.legacyAllAccess ? "Revizo Pass" : plan.label;
+  const name = getPassPlan(pass.planKey).label;
 
   if (pass.status === "past_due")
     return <span className="text-warning">Payment issue, access continues while we retry</span>;
@@ -172,7 +168,7 @@ export function PassSelectionPrompt({ pass }: { pass?: PassState | null }) {
             {none ? (
               <>
                 <span className="font-medium">Choose your subjects to start revising.</span>{" "}
-                {plan.label} covers {plan.subjectCap} GCSE subjects, and you haven't picked yet.
+                Your existing subscription covers {pass.subjectCap} GCSE subjects, and you haven't picked yet.
               </>
             ) : (
               <>
@@ -180,7 +176,7 @@ export function PassSelectionPrompt({ pass }: { pass?: PassState | null }) {
                   You have {remaining} subject {remaining === 1 ? "slot" : "slots"} left.
                 </span>{" "}
                 Add {remaining === 1 ? "one more subject" : "more subjects"} to get the most from{" "}
-                {plan.label}.
+                your existing subscription.
               </>
             )}
           </span>
@@ -212,14 +208,13 @@ export function RevizoPassCard({ pass, isAdmin }: { pass?: PassState | null; isA
     <section className="mt-14 rounded-3xl border border-primary/30 bg-gradient-to-br from-card via-background to-card p-6 md:p-8">
       <div className="max-w-2xl">
         <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary border border-primary/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide">
-          <Crown className="h-3 w-3" /> Revizo Pass
+          <Crown className="h-3 w-3" /> Revizo plans
         </div>
         <h2 className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight">
-          Subscribe instead of buying papers one at a time
+          Revizo Basic & Revizo Premium
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Four tiers, so you only pay for the number of subjects you actually study. Start with three,
-          go up to eight, or unlock every GCSE subject.
+          Two plans. A simpler choice. Your existing purchases stay yours.
         </p>
         <p className="mt-3 text-sm">
           <PassStatusLine pass={pass} />

@@ -648,7 +648,7 @@ function PaperCard({
         )}
         {ownership === "pass" && (
           <p className="mt-2 text-[11px] text-primary inline-flex items-center gap-1">
-            <Crown className="h-3 w-3" /> Included with Revizo Pass
+            <Crown className="h-3 w-3" /> Included with your subscription
           </p>
         )}
 

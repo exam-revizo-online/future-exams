@@ -9,6 +9,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 import { createStripeClient, getStripeErrorMessage, resolveCheckoutEnv } from "@/lib/stripe.server";
 import { PASS_PLANS, getPassPlan, isPassPlanKey } from "@/lib/pass-plan";
+import { canStartRetiredPassCheckout } from "@/lib/membership-plans";
 
 function siteOrigin(): string {
   const referer = getRequest()?.headers.get("referer");
@@ -57,7 +58,12 @@ export type PassCheckoutResult = { url: string } | { error: string };
 
 export const createPassCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { planKey?: string; subjects?: string[] } | undefined) => data ?? {})
+  .inputValidator((data: { planKey?: string; subjects?: string[] } | undefined) => {
+    if (!canStartRetiredPassCheckout(data?.planKey)) {
+      throw new Error("Choose Revizo Basic or Revizo Premium. The other subscription plans are no longer available.");
+    }
+    return data ?? {};
+  })
   .handler(async ({ data, context }): Promise<PassCheckoutResult> => {
     const userId = context.userId as string;
     const { resolveEntitlements } = await import("@/lib/entitlements.server");

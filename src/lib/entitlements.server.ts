@@ -264,7 +264,7 @@ export async function claimPassSubject(
   }
   const pass = await resolvePassState(userId);
   if (!pass.active) {
-    return { ok: false, error: "Your Revizo Pass isn't active." };
+    return { ok: false, error: "Your subscription isn't active." };
   }
   const plan = getPassPlan(pass.planKey);
   if (pass.subjectCap === null) {
@@ -304,7 +304,7 @@ export async function setPassSubjects(
   productKeys: string[],
 ): Promise<{ ok: true; selectedKeys: string[] } | { ok: false; error: string }> {
   const pass = await resolvePassState(userId);
-  if (!pass.active) return { ok: false, error: "Your Revizo Pass isn't active." };
+  if (!pass.active) return { ok: false, error: "Your subscription isn't active." };
   const plan = getPassPlan(pass.planKey);
   if (pass.subjectCap === null) {
     return { ok: true, selectedKeys: ALL_GCSE_PRODUCT_KEYS };
@@ -356,7 +356,7 @@ export async function assertPaperEntitlement(
       );
     }
     throw new Error(
-      "You don't have access to this paper yet. Buy the subject, a bundle, or subscribe to Revizo Pass.",
+      "You don't have access to this paper yet. Buy the subject or a bundle.",
     );
   }
   return source;
