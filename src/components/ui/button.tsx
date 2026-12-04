@@ -10,12 +10,12 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "btn-premium bg-brand-gradient text-primary-foreground shadow-[0_10px_30px_-12px_oklch(0.6_0.24_272/0.6)] ring-1 ring-[oklch(0.8_0.14_285/0.28)] border-0 hover:-translate-y-px",
+          "bg-brand-gradient text-primary-foreground border-0 hover:opacity-90",
         premium:
-          "btn-premium bg-brand-gradient text-primary-foreground shadow-[0_12px_36px_-10px_oklch(0.6_0.24_272/0.75)] ring-1 ring-[oklch(0.8_0.14_285/0.35)] border-0",
+          "bg-brand-gradient text-primary-foreground border-0 hover:opacity-90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
-          "border border-input bg-background/40 backdrop-blur-sm hover:bg-accent/30 hover:text-accent-foreground hover:-translate-y-px",
+          "border border-input bg-background hover:bg-secondary hover:text-secondary-foreground",
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent/40 hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
@@ -24,7 +24,7 @@ const buttonVariants = cva(
         default: "h-9 px-4 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-11 rounded-lg px-6",
-        hero: "h-12 rounded-xl px-7 text-base",
+        hero: "h-12 rounded-lg px-7 text-base",
         icon: "h-9 w-9",
       },
     },

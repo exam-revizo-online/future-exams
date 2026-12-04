@@ -7,10 +7,6 @@ import { FeatureShowcase } from "@/components/revizo/FeatureShowcase";
 import { FAQ, FAQS } from "@/components/revizo/FAQ";
 import { PredictedPapers } from "@/components/revizo/PredictedPapers";
 import { Footer } from "@/components/revizo/Footer";
-import { LiveStats } from "@/components/revizo/LiveStats";
-import { FounderNote } from "@/components/revizo/FounderNote";
-import { Reveal } from "@/components/revizo/Reveal";
-import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
 
 
 export const Route = createFileRoute("/")({
@@ -25,6 +21,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Revizo, Know exactly what to revise next" },
       { property: "og:description", content: "Revizo tracks your topics, predicts your grade, and tells you the single most useful thing to study today. Free for GCSE, A-Level, BTEC and T-Level." },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://examrevizo.online/" },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/" }],
@@ -60,18 +57,12 @@ function Index() {
       <Navbar />
       <main id="main-content">
         <Hero />
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-          <SeasonalPromo />
-        </div>
-        <LiveStats />
         <Hairline />
-        <Reveal><HowRevizoHelps /></Reveal>
+        <PredictedPapers />
         <Hairline />
-        <Reveal><div id="ai-tools"><FeatureShowcase kind="ai-tools" /></div></Reveal>
+        <HowRevizoHelps />
         <Hairline />
-        <Reveal><PredictedPapers /></Reveal>
-        <Hairline />
-        <FounderNote />
+        <div id="ai-tools"><FeatureShowcase kind="ai-tools" /></div>
         <FAQ />
       </main>
       <Footer />

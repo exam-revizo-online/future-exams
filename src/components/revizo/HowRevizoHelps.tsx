@@ -22,19 +22,14 @@ export function HowRevizoHelps() {
   return (
     <section className="relative mx-auto max-w-6xl px-4 sm:px-6 py-16 md:py-24">
       <div className="max-w-2xl">
-        <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-3">
-          How Revizo helps you improve grades
-        </div>
-        <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
-          Less browsing, more <span className="font-serif italic text-gradient">actual revision.</span>
-        </h2>
+        <h2 className="text-2xl md:text-3xl font-semibold">A clear path to better revision</h2>
       </div>
 
-      <div className="mt-12 grid md:grid-cols-3 gap-4">
+      <div className="mt-8 grid md:grid-cols-3 gap-8">
         {STEPS.map((s, i) => (
-          <div key={s.title} className="glass rounded-3xl p-6">
+          <div key={s.title} className="border-t border-border pt-5">
             <div className="text-xs text-muted-foreground mb-4">Step {i + 1}</div>
-            <div className="h-10 w-10 rounded-xl glass-strong flex items-center justify-center text-primary mb-4">
+            <div className="text-primary mb-4">
               <s.icon className="h-5 w-5" />
             </div>
             <h3 className="text-lg font-semibold">{s.title}</h3>

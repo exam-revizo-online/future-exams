@@ -221,7 +221,7 @@ export async function ensurePaperJob(spec: PaperSpec): Promise<JobView> {
     .upsert(
       {
         library_key: spec.libraryKey,
-        spec: spec as unknown as Json,
+        spec: spec as unknown as NonNullable<Json>,
         total_stages: TOTAL_STAGES,
         status: "queued",
         stage: 0,
@@ -313,7 +313,7 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
           .update({
             // Regenerate from scratch, never fall through to render/upload.
             stage: giveUp ? claimed.stage : 0,
-            draft: giveUp ? (nextDraft as unknown as Json) : ({} as unknown as Json),
+            draft: giveUp ? (nextDraft as unknown as NonNullable<Json>) : {},
             status: giveUp ? "failed" : "queued",
             attempts,
             error: giveUp
@@ -350,7 +350,7 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
             .from("paper_jobs")
             .update({
               stage: giveUp ? claimed.stage : 0,
-              draft: giveUp ? (nextDraft as unknown as Json) : ({} as unknown as Json),
+              draft: giveUp ? (nextDraft as unknown as NonNullable<Json>) : {},
               status: giveUp ? "failed" : "queued",
               attempts,
               error: giveUp ? `Paper failed originality/quality checks: ${result.problems.join(" ")}` : null,
@@ -377,7 +377,7 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
       .from("paper_jobs")
       .update({
         stage,
-        draft: nextDraft as unknown as Json,
+        draft: nextDraft as unknown as NonNullable<Json>,
         pdf_path: pdfPath,
         status: completed ? "completed" : "queued",
         error: null,

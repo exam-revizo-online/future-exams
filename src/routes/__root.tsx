@@ -13,7 +13,6 @@ import { AtlasWidget } from "@/components/atlas/AtlasWidget";
 import { ClerkAuthProvider } from "@/integrations/clerk/provider";
 import { getClerkPublishableKey } from "@/lib/clerk-config.functions";
 import { ThemeProvider, useTheme } from "@/components/theme/ThemeProvider";
-import { CursorGlow } from "@/components/revizo/CursorGlow";
 import { CookieBanner } from "@/components/revizo/CookieBanner";
 
 import appCss from "../styles.css?url";
@@ -94,8 +93,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Revizo, Know exactly what to revise next" },
       { name: "twitter:description", content: "Revizo tracks your topics, predicts your grade, and tells you the single most useful thing to study today. Free for GCSE, A-Level, BTEC and T-Level." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/05b09947-77db-4772-8ee8-bf4f858c0747" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/05b09947-77db-4772-8ee8-bf4f858c0747" },
 
       { name: "google-site-verification", content: "zeTpvd10cGI_VjxpsDKE-FuFKrRtMVfkExPXBZOGwDE" },
     ],
@@ -178,7 +175,6 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ClerkAuthProvider publishableKey={publishableKey}>
         <ThemeProvider>
-            <CursorGlow />
             <Outlet />
             <AtlasWidget />
             <CookieBanner />

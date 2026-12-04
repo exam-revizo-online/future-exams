@@ -44,7 +44,6 @@ const PROTECTED_PATHS = new Set(["/dashboard","/revision-tracker","/exam-progres
 const NavLink = ({ to, ...rest }: any) => (PROTECTED_PATHS.has(to) ? <ProtectedLink to={to} {...rest} /> : <Link to={to} {...rest} />);
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { ResultsDayCountdown, ResultsDayCompact } from "./ResultsDayCountdown";
-import { UltimateBundlePromoBar } from "./UltimateBundlePromoBar";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -105,19 +104,20 @@ function HoverDropdown({
       onMouseEnter={() => { cancelClose(); setOpen(true); }}
       onMouseLeave={scheduleClose}
     >
-      <button
+      <Button
         type="button"
+        variant="ghost"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className={`relative inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm whitespace-nowrap transition-all duration-200 ${
           isActiveSection
-            ? "font-semibold text-foreground bg-primary/15 shadow-[inset_0_0_0_1px_oklch(0.65_0.22_255/0.35)] after:absolute after:left-3.5 after:right-3.5 after:-bottom-[11px] after:h-[2px] after:rounded-full after:bg-brand-gradient"
-            : "font-medium text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
+            ? "font-semibold text-primary bg-secondary"
+            : "font-medium text-muted-foreground hover:text-foreground hover:bg-muted"
         }`}
       >
         {label}
         <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-      </button>
+      </Button>
 
       <div
         className={`absolute left-0 top-full pt-3 z-50 transition-all duration-200 ${
@@ -125,7 +125,7 @@ function HoverDropdown({
         }`}
         style={{ minWidth: 300 }}
       >
-        <div className="glass-strong rounded-2xl border border-white/15 shadow-[0_20px_60px_-15px_oklch(0.5_0.27_295/0.6)] p-2 backdrop-blur-2xl">
+        <div className="rounded-lg border border-border bg-popover p-2 shadow-sm">
           {items.map((it) => {
             const Icon = it.icon;
             return (
@@ -244,8 +244,8 @@ function HeaderSearch({ className = "", onSearch }: { className?: string; onSear
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      <div className="rounded-full p-[1px] bg-gradient-to-r from-neon-blue to-neon-purple hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300">
-        <form onSubmit={handleSubmit} className="group relative flex items-center rounded-full bg-secondary" role="search">
+      <div className="rounded-lg border border-input focus-within:ring-1 focus-within:ring-ring">
+        <form onSubmit={handleSubmit} className="group relative flex items-center rounded-lg bg-background" role="search">
           <span className="pointer-events-none absolute left-3.5 text-muted-foreground group-focus-within:text-primary transition-colors">
             <Search className="h-4 w-4" />
           </span>
@@ -261,7 +261,7 @@ function HeaderSearch({ className = "", onSearch }: { className?: string; onSear
             onKeyDown={handleKey}
             aria-autocomplete="list"
             aria-expanded={showDropdown}
-            className="h-10 w-full md:w-56 lg:w-72 rounded-full bg-transparent border-0 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:w-64 md:focus:w-80 lg:focus:w-96 transition-all duration-300"
+            className="h-10 w-full md:w-40 xl:w-56 rounded-lg bg-transparent border-0 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
         </form>
       </div>
@@ -375,13 +375,8 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full bg-background/95 supports-[backdrop-filter]:bg-background/80 backdrop-blur-md border-b transition-[border-color,box-shadow,background-color] duration-300 motion-reduce:transition-none ${
-        scrolled
-          ? "border-border/70 shadow-[0_1px_0_0_var(--color-border),0_10px_30px_-18px_oklch(0.65_0.22_255/0.35),0_0_40px_-12px_oklch(0.6_0.2_220/0.25)]"
-          : "border-transparent shadow-[0_0_28px_-14px_oklch(0.65_0.22_255/0.18)]"
-      }`}
+      className="sticky top-0 z-50 w-full bg-background border-b border-border"
     >
-      <UltimateBundlePromoBar />
       <nav
         className={`mx-auto flex w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8 transition-[height] duration-300 motion-reduce:transition-none h-14 ${
           scrolled ? "md:h-14" : "md:h-16"
@@ -416,7 +411,7 @@ export function Navbar() {
 
         <div className="ml-auto flex items-center gap-2">
           <HeaderSearch className="hidden md:flex mx-3 lg:mx-4" />
-          <ResultsDayCountdown />
+          <div className="hidden 2xl:block"><ResultsDayCountdown /></div>
 
           <ThemeToggle className="hidden md:inline-flex" />
           {user ? (
@@ -486,14 +481,16 @@ export function Navbar() {
             </>
           )}
 
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setOpen((v) => !v)}
             className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border hover:bg-muted transition-colors"
             aria-label="Toggle menu"
             aria-expanded={open}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          </Button>
         </div>
       </nav>
 
