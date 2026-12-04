@@ -1,4 +1,5 @@
-# Plan simplification
-- [x] Offer only Basic (old Pass) and Premium (old Gold), with existing prices and benefits.
-- [x] Preserve existing paid access and subscription management; reject retired Silver/Diamond checkout.
-- [x] Verify plan page and save changes.
+# Paper reliability and presentation
+- [ ] Check live paper storage and generation failures; fix download blockers found.
+- [ ] Verify real stored question paper and mark scheme downloads.
+- [ ] Improve shared fonts and add restrained gradient-matched colour.
+- [ ] Run relevant tests and check desktop/mobile presentation.
