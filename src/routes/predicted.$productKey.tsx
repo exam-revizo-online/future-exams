@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import {
@@ -119,11 +119,11 @@ export const Route = createFileRoute("/predicted/$productKey")({
       <Footer />
     </div>
   ),
-  errorComponent: ({ error }) => (
+  errorComponent: ({ error }: ErrorComponentProps) => (
     <div className="min-h-dvh bg-background text-foreground grid place-items-center p-6">
       <div className="glass rounded-3xl p-8 max-w-md text-center">
         <h1 className="text-xl font-semibold">Couldn't load this paper</h1>
-        <p className="text-sm text-muted-foreground mt-2">{error.message}</p>
+        <p className="text-sm text-muted-foreground mt-2">{error instanceof Error ? error.message : String(error)}</p>
       </div>
     </div>
   ),

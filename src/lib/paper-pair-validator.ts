@@ -45,9 +45,9 @@ export interface PairValidation {
   perLabel: Record<string, [number, number]>;
 }
 
-/** Trailing `[N marks]` allocation. Method codes (M1/A1/B1) never match this. */
-const TRAILING_MARKS = /\[\s*(\d{1,3})\s*marks?\s*\]\s*$/i;
-const ANY_MARK_TAG = /\[\s*(\d{1,3})\s*marks?\s*\]/gi;
+/** Trailing `[N marks]` or `[N]` allocation. Method codes (M1/A1/B1) never match this. */
+const TRAILING_MARKS = /\[\s*(\d{1,3})\s*(?:marks?|m)?\s*\]\s*$/i;
+const ANY_MARK_TAG = /\[\s*(\d{1,3})\s*(?:marks?|m)?\s*\]/gi;
 const STRUCTURAL = /^\[(FIGURE|TABLE|\/TABLE|WORKSPACE|NEWPAGE)/i;
 
 const ROMAN = /^[ivx]+$/i;

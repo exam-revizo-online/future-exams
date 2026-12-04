@@ -9,184 +9,83 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ViewerRouteImport } from './routes/viewer'
-import { Route as UpdatesRouteImport } from './routes/updates'
-import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
-import { Route as TutorsRouteImport } from './routes/tutors'
-import { Route as TimetableRouteImport } from './routes/timetable'
-import { Route as ThankYouRouteImport } from './routes/thank-you'
-import { Route as SupportRouteImport } from './routes/support'
-import { Route as SubjectsRouteImport } from './routes/subjects'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SecurityRouteImport } from './routes/security'
-import { Route as RevisionTrackerRouteImport } from './routes/revision-tracker'
-import { Route as ReactivateRouteImport } from './routes/reactivate'
-import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
-import { Route as PastPapersRouteImport } from './routes/past-papers'
-import { Route as PassRouteImport } from './routes/pass'
-import { Route as PaperDemoRouteImport } from './routes/paper-demo'
-import { Route as McpRouteImport } from './routes/mcp'
-import { Route as GradeBoundariesRouteImport } from './routes/grade-boundaries'
-import { Route as FlashcardsRouteImport } from './routes/flashcards'
-import { Route as ExamProgressRouteImport } from './routes/exam-progress'
-import { Route as DashboardPreviewRouteImport } from './routes/dashboard-preview'
-import { Route as BundlesRouteImport } from './routes/bundles'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SignUpIndexRouteImport } from './routes/sign-up.index'
-import { Route as SignInIndexRouteImport } from './routes/sign-in.index'
-import { Route as PredictedIndexRouteImport } from './routes/predicted.index'
-import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
-import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
-import { Route as PredictedProductKeyRouteImport } from './routes/predicted.$productKey'
-import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
-import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
-import { Route as DebugClerkEmailsRouteImport } from './routes/debug.clerk-emails'
-import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
-import { Route as AuthenticatedMistakesRouteImport } from './routes/_authenticated/mistakes'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as BundlesRouteImport } from './routes/bundles'
+import { Route as DashboardPreviewRouteImport } from './routes/dashboard-preview'
+import { Route as ExamProgressRouteImport } from './routes/exam-progress'
+import { Route as FlashcardsRouteImport } from './routes/flashcards'
+import { Route as GradeBoundariesRouteImport } from './routes/grade-boundaries'
+import { Route as McpRouteImport } from './routes/mcp'
+import { Route as PaperDemoRouteImport } from './routes/paper-demo'
+import { Route as PassRouteImport } from './routes/pass'
+import { Route as PastPapersRouteImport } from './routes/past-papers'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as ReactivateRouteImport } from './routes/reactivate'
+import { Route as RevisionTrackerRouteImport } from './routes/revision-tracker'
+import { Route as SecurityRouteImport } from './routes/security'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SubjectsRouteImport } from './routes/subjects'
+import { Route as SupportRouteImport } from './routes/support'
+import { Route as ThankYouRouteImport } from './routes/thank-you'
+import { Route as TimetableRouteImport } from './routes/timetable'
+import { Route as TutorsRouteImport } from './routes/tutors'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as UpdatesRouteImport } from './routes/updates'
+import { Route as ViewerRouteImport } from './routes/viewer'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
-import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
-import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
-import { Route as ApiEduowlTtsRouteImport } from './routes/api/eduowl/tts'
-import { Route as ApiEduowlStreamRouteImport } from './routes/api/eduowl/stream'
-import { Route as ApiAtlasChatRouteImport } from './routes/api/atlas/chat'
-import { Route as ApiAtlasAttachmentRouteImport } from './routes/api/atlas/attachment'
-import { Route as AuthenticatedReviseSessionRouteImport } from './routes/_authenticated/revise.session'
-import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
-import { Route as AuthenticatedAdminSupportTicketsRouteImport } from './routes/_authenticated/admin/support-tickets'
-import { Route as AuthenticatedAdminPredictedRouteImport } from './routes/_authenticated/admin/predicted'
-import { Route as AuthenticatedAdminPapersRouteImport } from './routes/_authenticated/admin/papers'
-import { Route as AuthenticatedAdminOrdersRouteImport } from './routes/_authenticated/admin/orders'
-import { Route as AuthenticatedAdminEmailTestsRouteImport } from './routes/_authenticated/admin/email-tests'
-import { Route as AuthenticatedAdminBundlesRouteImport } from './routes/_authenticated/admin/bundles'
-import { Route as AuthenticatedAdminAuditLogRouteImport } from './routes/_authenticated/admin/audit-log'
-import { Route as AuthenticatedAdminAnnouncementsRouteImport } from './routes/_authenticated/admin/announcements'
-import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedMistakesRouteImport } from './routes/_authenticated/mistakes'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
+import { Route as DebugClerkEmailsRouteImport } from './routes/debug.clerk-emails'
+import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
+import { Route as PredictedIndexRouteImport } from './routes/predicted.index'
+import { Route as PredictedProductKeyRouteImport } from './routes/predicted.$productKey'
+import { Route as SignInIndexRouteImport } from './routes/sign-in.index'
+import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
+import { Route as SignUpIndexRouteImport } from './routes/sign-up.index'
+import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
-import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
-import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
-import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
-import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
-import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
-import { Route as ApiPublicSamplePaperSubjectRouteImport } from './routes/api/public/sample-paper.$subject'
-import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
-import { Route as ApiPublicCronSendScheduledEmailsRouteImport } from './routes/api/public/cron/send-scheduled-emails'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
+import { Route as AuthenticatedAdminAnnouncementsRouteImport } from './routes/_authenticated/admin/announcements'
+import { Route as AuthenticatedAdminAuditLogRouteImport } from './routes/_authenticated/admin/audit-log'
+import { Route as AuthenticatedAdminBundlesRouteImport } from './routes/_authenticated/admin/bundles'
+import { Route as AuthenticatedAdminEmailTestsRouteImport } from './routes/_authenticated/admin/email-tests'
+import { Route as AuthenticatedAdminOrdersRouteImport } from './routes/_authenticated/admin/orders'
+import { Route as AuthenticatedAdminPapersRouteImport } from './routes/_authenticated/admin/papers'
+import { Route as AuthenticatedAdminPredictedRouteImport } from './routes/_authenticated/admin/predicted'
+import { Route as AuthenticatedAdminSupportTicketsRouteImport } from './routes/_authenticated/admin/support-tickets'
+import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
+import { Route as AuthenticatedReviseSessionRouteImport } from './routes/_authenticated/revise.session'
+import { Route as ApiAtlasAttachmentRouteImport } from './routes/api/atlas/attachment'
+import { Route as ApiAtlasChatRouteImport } from './routes/api/atlas/chat'
+import { Route as ApiEduowlStreamRouteImport } from './routes/api/eduowl/stream'
+import { Route as ApiEduowlTtsRouteImport } from './routes/api/eduowl/tts'
+import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as ApiPublicCronPrewarmPapersRouteImport } from './routes/api/public/cron/prewarm-papers'
+import { Route as ApiPublicCronSendScheduledEmailsRouteImport } from './routes/api/public/cron/send-scheduled-emails'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiPublicSamplePaperSubjectRouteImport } from './routes/api/public/sample-paper.$subject'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
+import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 
-const ViewerRoute = ViewerRouteImport.update({
-  id: '/viewer',
-  path: '/viewer',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UpdatesRoute = UpdatesRouteImport.update({
-  id: '/updates',
-  path: '/updates',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UnsubscribeRoute = UnsubscribeRouteImport.update({
-  id: '/unsubscribe',
-  path: '/unsubscribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TutorsRoute = TutorsRouteImport.update({
-  id: '/tutors',
-  path: '/tutors',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TimetableRoute = TimetableRouteImport.update({
-  id: '/timetable',
-  path: '/timetable',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ThankYouRoute = ThankYouRouteImport.update({
-  id: '/thank-you',
-  path: '/thank-you',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SupportRoute = SupportRouteImport.update({
-  id: '/support',
-  path: '/support',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SubjectsRoute = SubjectsRouteImport.update({
-  id: '/subjects',
-  path: '/subjects',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SecurityRoute = SecurityRouteImport.update({
-  id: '/security',
-  path: '/security',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RevisionTrackerRoute = RevisionTrackerRouteImport.update({
-  id: '/revision-tracker',
-  path: '/revision-tracker',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReactivateRoute = ReactivateRouteImport.update({
-  id: '/reactivate',
-  path: '/reactivate',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
-  id: '/privacy-policy',
-  path: '/privacy-policy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PastPapersRoute = PastPapersRouteImport.update({
-  id: '/past-papers',
-  path: '/past-papers',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PassRoute = PassRouteImport.update({
-  id: '/pass',
-  path: '/pass',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PaperDemoRoute = PaperDemoRouteImport.update({
-  id: '/paper-demo',
-  path: '/paper-demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const McpRoute = McpRouteImport.update({
-  id: '/mcp',
-  path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GradeBoundariesRoute = GradeBoundariesRouteImport.update({
-  id: '/grade-boundaries',
-  path: '/grade-boundaries',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FlashcardsRoute = FlashcardsRouteImport.update({
-  id: '/flashcards',
-  path: '/flashcards',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExamProgressRoute = ExamProgressRouteImport.update({
-  id: '/exam-progress',
-  path: '/exam-progress',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardPreviewRoute = DashboardPreviewRouteImport.update({
-  id: '/dashboard-preview',
-  path: '/dashboard-preview',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BundlesRoute = BundlesRouteImport.update({
-  id: '/bundles',
-  path: '/bundles',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -194,95 +93,126 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
+const BundlesRoute = BundlesRouteImport.update({
+  id: '/bundles',
+  path: '/bundles',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const DashboardPreviewRoute = DashboardPreviewRouteImport.update({
+  id: '/dashboard-preview',
+  path: '/dashboard-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignUpIndexRoute = SignUpIndexRouteImport.update({
-  id: '/sign-up/',
-  path: '/sign-up/',
+const ExamProgressRoute = ExamProgressRouteImport.update({
+  id: '/exam-progress',
+  path: '/exam-progress',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignInIndexRoute = SignInIndexRouteImport.update({
-  id: '/sign-in/',
-  path: '/sign-in/',
+const FlashcardsRoute = FlashcardsRouteImport.update({
+  id: '/flashcards',
+  path: '/flashcards',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PredictedIndexRoute = PredictedIndexRouteImport.update({
-  id: '/predicted/',
-  path: '/predicted/',
+const GradeBoundariesRoute = GradeBoundariesRouteImport.update({
+  id: '/grade-boundaries',
+  path: '/grade-boundaries',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignUpSplatRoute = SignUpSplatRouteImport.update({
-  id: '/sign-up/$',
-  path: '/sign-up/$',
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignInSplatRoute = SignInSplatRouteImport.update({
-  id: '/sign-in/$',
-  path: '/sign-in/$',
+const PaperDemoRoute = PaperDemoRouteImport.update({
+  id: '/paper-demo',
+  path: '/paper-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PredictedProductKeyRoute = PredictedProductKeyRouteImport.update({
-  id: '/predicted/$productKey',
-  path: '/predicted/$productKey',
+const PassRoute = PassRouteImport.update({
+  id: '/pass',
+  path: '/pass',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GuidesSlugRoute = GuidesSlugRouteImport.update({
-  id: '/guides/$slug',
-  path: '/guides/$slug',
+const PastPapersRoute = PastPapersRouteImport.update({
+  id: '/past-papers',
+  path: '/past-papers',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
-  id: '/email/unsubscribe',
-  path: '/email/unsubscribe',
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DebugClerkEmailsRoute = DebugClerkEmailsRouteImport.update({
-  id: '/debug/clerk-emails',
-  path: '/debug/clerk-emails',
+const ReactivateRoute = ReactivateRouteImport.update({
+  id: '/reactivate',
+  path: '/reactivate',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BundlesSlugRoute = BundlesSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => BundlesRoute,
+const RevisionTrackerRoute = RevisionTrackerRouteImport.update({
+  id: '/revision-tracker',
+  path: '/revision-tracker',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AuthenticatedRoute,
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => AuthenticatedRoute,
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedMistakesRoute = AuthenticatedMistakesRouteImport.update({
-  id: '/mistakes',
-  path: '/mistakes',
-  getParentRoute: () => AuthenticatedRoute,
+const SubjectsRoute = SubjectsRouteImport.update({
+  id: '/subjects',
+  path: '/subjects',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthenticatedRoute,
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const Char91DotwellKnownChar93OauthProtectedResourceRoute =
-  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const ThankYouRoute = ThankYouRouteImport.update({
+  id: '/thank-you',
+  path: '/thank-you',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimetableRoute = TimetableRouteImport.update({
+  id: '/timetable',
+  path: '/timetable',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TutorsRoute = TutorsRouteImport.update({
+  id: '/tutors',
+  path: '/tutors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UpdatesRoute = UpdatesRouteImport.update({
+  id: '/updates',
+  path: '/updates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViewerRoute = ViewerRouteImport.update({
+  id: '/viewer',
+  path: '/viewer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char91DotmcpChar93ListToolsRoute =
   Char91DotmcpChar93ListToolsRouteImport.update({
     id: '/.mcp/list-tools',
     path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
     getParentRoute: () => rootRouteImport,
   } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
@@ -290,87 +220,91 @@ const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedMistakesRoute = AuthenticatedMistakesRouteImport.update({
+  id: '/mistakes',
+  path: '/mistakes',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const BundlesSlugRoute = BundlesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BundlesRoute,
+} as any)
+const DebugClerkEmailsRoute = DebugClerkEmailsRouteImport.update({
+  id: '/debug/clerk-emails',
+  path: '/debug/clerk-emails',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
+  id: '/email/unsubscribe',
+  path: '/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesSlugRoute = GuidesSlugRouteImport.update({
+  id: '/guides/$slug',
+  path: '/guides/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PredictedIndexRoute = PredictedIndexRouteImport.update({
+  id: '/predicted/',
+  path: '/predicted/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PredictedProductKeyRoute = PredictedProductKeyRouteImport.update({
+  id: '/predicted/$productKey',
+  path: '/predicted/$productKey',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInIndexRoute = SignInIndexRouteImport.update({
+  id: '/sign-in/',
+  path: '/sign-in/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInSplatRoute = SignInSplatRouteImport.update({
+  id: '/sign-in/$',
+  path: '/sign-in/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpIndexRoute = SignUpIndexRouteImport.update({
+  id: '/sign-up/',
+  path: '/sign-up/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpSplatRoute = SignUpSplatRouteImport.update({
+  id: '/sign-up/$',
+  path: '/sign-up/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
-const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
-  id: '/lovable/email/suppression',
-  path: '/lovable/email/suppression',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiEduowlTtsRoute = ApiEduowlTtsRouteImport.update({
-  id: '/api/eduowl/tts',
-  path: '/api/eduowl/tts',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiEduowlStreamRoute = ApiEduowlStreamRouteImport.update({
-  id: '/api/eduowl/stream',
-  path: '/api/eduowl/stream',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAtlasChatRoute = ApiAtlasChatRouteImport.update({
-  id: '/api/atlas/chat',
-  path: '/api/atlas/chat',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAtlasAttachmentRoute = ApiAtlasAttachmentRouteImport.update({
-  id: '/api/atlas/attachment',
-  path: '/api/atlas/attachment',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedReviseSessionRoute =
-  AuthenticatedReviseSessionRouteImport.update({
-    id: '/revise/session',
-    path: '/revise/session',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AuthenticatedAdminRouteRoute,
-} as any)
-const AuthenticatedAdminSupportTicketsRoute =
-  AuthenticatedAdminSupportTicketsRouteImport.update({
-    id: '/support-tickets',
-    path: '/support-tickets',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminPredictedRoute =
-  AuthenticatedAdminPredictedRouteImport.update({
-    id: '/predicted',
-    path: '/predicted',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminPapersRoute =
-  AuthenticatedAdminPapersRouteImport.update({
-    id: '/papers',
-    path: '/papers',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminOrdersRoute =
-  AuthenticatedAdminOrdersRouteImport.update({
-    id: '/orders',
-    path: '/orders',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminEmailTestsRoute =
-  AuthenticatedAdminEmailTestsRouteImport.update({
-    id: '/email-tests',
-    path: '/email-tests',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminBundlesRoute =
-  AuthenticatedAdminBundlesRouteImport.update({
-    id: '/bundles',
-    path: '/bundles',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminAuditLogRoute =
-  AuthenticatedAdminAuditLogRouteImport.update({
-    id: '/audit-log',
-    path: '/audit-log',
+const AuthenticatedAdminAnalyticsRoute =
+  AuthenticatedAdminAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminAnnouncementsRoute =
@@ -379,56 +313,88 @@ const AuthenticatedAdminAnnouncementsRoute =
     path: '/announcements',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const AuthenticatedAdminAnalyticsRoute =
-  AuthenticatedAdminAnalyticsRouteImport.update({
-    id: '/analytics',
-    path: '/analytics',
+const AuthenticatedAdminAuditLogRoute =
+  AuthenticatedAdminAuditLogRouteImport.update({
+    id: '/audit-log',
+    path: '/audit-log',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const Char91DotmcpChar93InvokeToolToolRoute =
-  Char91DotmcpChar93InvokeToolToolRouteImport.update({
-    id: '/.mcp/invoke-tool/$tool',
-    path: '/.mcp/invoke-tool/$tool',
-    getParentRoute: () => rootRouteImport,
+const AuthenticatedAdminBundlesRoute =
+  AuthenticatedAdminBundlesRouteImport.update({
+    id: '/bundles',
+    path: '/bundles',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const LovableEmailTransactionalSendRoute =
-  LovableEmailTransactionalSendRouteImport.update({
-    id: '/lovable/email/transactional/send',
-    path: '/lovable/email/transactional/send',
-    getParentRoute: () => rootRouteImport,
+const AuthenticatedAdminEmailTestsRoute =
+  AuthenticatedAdminEmailTestsRouteImport.update({
+    id: '/email-tests',
+    path: '/email-tests',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const LovableEmailTransactionalPreviewRoute =
-  LovableEmailTransactionalPreviewRouteImport.update({
-    id: '/lovable/email/transactional/preview',
-    path: '/lovable/email/transactional/preview',
-    getParentRoute: () => rootRouteImport,
+const AuthenticatedAdminOrdersRoute =
+  AuthenticatedAdminOrdersRouteImport.update({
+    id: '/orders',
+    path: '/orders',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const LovableEmailQueueProcessRoute =
-  LovableEmailQueueProcessRouteImport.update({
-    id: '/lovable/email/queue/process',
-    path: '/lovable/email/queue/process',
-    getParentRoute: () => rootRouteImport,
+const AuthenticatedAdminPapersRoute =
+  AuthenticatedAdminPapersRouteImport.update({
+    id: '/papers',
+    path: '/papers',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
-  id: '/lovable/email/auth/webhook',
-  path: '/lovable/email/auth/webhook',
+const AuthenticatedAdminPredictedRoute =
+  AuthenticatedAdminPredictedRouteImport.update({
+    id: '/predicted',
+    path: '/predicted',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminSupportTicketsRoute =
+  AuthenticatedAdminSupportTicketsRouteImport.update({
+    id: '/support-tickets',
+    path: '/support-tickets',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
+const AuthenticatedReviseSessionRoute =
+  AuthenticatedReviseSessionRouteImport.update({
+    id: '/revise/session',
+    path: '/revise/session',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const ApiAtlasAttachmentRoute = ApiAtlasAttachmentRouteImport.update({
+  id: '/api/atlas/attachment',
+  path: '/api/atlas/attachment',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
-  id: '/lovable/email/auth/preview',
-  path: '/lovable/email/auth/preview',
+const ApiAtlasChatRoute = ApiAtlasChatRouteImport.update({
+  id: '/api/atlas/chat',
+  path: '/api/atlas/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicSamplePaperSubjectRoute =
-  ApiPublicSamplePaperSubjectRouteImport.update({
-    id: '/api/public/sample-paper/$subject',
-    path: '/api/public/sample-paper/$subject',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicPaymentsWebhookRoute =
-  ApiPublicPaymentsWebhookRouteImport.update({
-    id: '/api/public/payments/webhook',
-    path: '/api/public/payments/webhook',
+const ApiEduowlStreamRoute = ApiEduowlStreamRouteImport.update({
+  id: '/api/eduowl/stream',
+  path: '/api/eduowl/stream',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEduowlTtsRoute = ApiEduowlTtsRouteImport.update({
+  id: '/api/eduowl/tts',
+  path: '/api/eduowl/tts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
+  id: '/lovable/email/suppression',
+  path: '/lovable/email/suppression',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCronPrewarmPapersRoute =
+  ApiPublicCronPrewarmPapersRouteImport.update({
+    id: '/api/public/cron/prewarm-papers',
+    path: '/api/public/cron/prewarm-papers',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicCronSendScheduledEmailsRoute =
@@ -437,10 +403,44 @@ const ApiPublicCronSendScheduledEmailsRoute =
     path: '/api/public/cron/send-scheduled-emails',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicCronPrewarmPapersRoute =
-  ApiPublicCronPrewarmPapersRouteImport.update({
-    id: '/api/public/cron/prewarm-papers',
-    path: '/api/public/cron/prewarm-papers',
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicSamplePaperSubjectRoute =
+  ApiPublicSamplePaperSubjectRouteImport.update({
+    id: '/api/public/sample-paper/$subject',
+    path: '/api/public/sample-paper/$subject',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailQueueProcessRoute =
+  LovableEmailQueueProcessRouteImport.update({
+    id: '/lovable/email/queue/process',
+    path: '/lovable/email/queue/process',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailTransactionalSendRoute =
+  LovableEmailTransactionalSendRouteImport.update({
+    id: '/lovable/email/transactional/send',
+    path: '/lovable/email/transactional/send',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -924,165 +924,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/viewer': {
-      id: '/viewer'
-      path: '/viewer'
-      fullPath: '/viewer'
-      preLoaderRoute: typeof ViewerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/updates': {
-      id: '/updates'
-      path: '/updates'
-      fullPath: '/updates'
-      preLoaderRoute: typeof UpdatesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/unsubscribe': {
-      id: '/unsubscribe'
-      path: '/unsubscribe'
-      fullPath: '/unsubscribe'
-      preLoaderRoute: typeof UnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tutors': {
-      id: '/tutors'
-      path: '/tutors'
-      fullPath: '/tutors'
-      preLoaderRoute: typeof TutorsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/timetable': {
-      id: '/timetable'
-      path: '/timetable'
-      fullPath: '/timetable'
-      preLoaderRoute: typeof TimetableRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/thank-you': {
-      id: '/thank-you'
-      path: '/thank-you'
-      fullPath: '/thank-you'
-      preLoaderRoute: typeof ThankYouRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/support': {
-      id: '/support'
-      path: '/support'
-      fullPath: '/support'
-      preLoaderRoute: typeof SupportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/subjects': {
-      id: '/subjects'
-      path: '/subjects'
-      fullPath: '/subjects'
-      preLoaderRoute: typeof SubjectsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/security': {
-      id: '/security'
-      path: '/security'
-      fullPath: '/security'
-      preLoaderRoute: typeof SecurityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/revision-tracker': {
-      id: '/revision-tracker'
-      path: '/revision-tracker'
-      fullPath: '/revision-tracker'
-      preLoaderRoute: typeof RevisionTrackerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reactivate': {
-      id: '/reactivate'
-      path: '/reactivate'
-      fullPath: '/reactivate'
-      preLoaderRoute: typeof ReactivateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy-policy': {
-      id: '/privacy-policy'
-      path: '/privacy-policy'
-      fullPath: '/privacy-policy'
-      preLoaderRoute: typeof PrivacyPolicyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/past-papers': {
-      id: '/past-papers'
-      path: '/past-papers'
-      fullPath: '/past-papers'
-      preLoaderRoute: typeof PastPapersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pass': {
-      id: '/pass'
-      path: '/pass'
-      fullPath: '/pass'
-      preLoaderRoute: typeof PassRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/paper-demo': {
-      id: '/paper-demo'
-      path: '/paper-demo'
-      fullPath: '/paper-demo'
-      preLoaderRoute: typeof PaperDemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mcp': {
-      id: '/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/grade-boundaries': {
-      id: '/grade-boundaries'
-      path: '/grade-boundaries'
-      fullPath: '/grade-boundaries'
-      preLoaderRoute: typeof GradeBoundariesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/flashcards': {
-      id: '/flashcards'
-      path: '/flashcards'
-      fullPath: '/flashcards'
-      preLoaderRoute: typeof FlashcardsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/exam-progress': {
-      id: '/exam-progress'
-      path: '/exam-progress'
-      fullPath: '/exam-progress'
-      preLoaderRoute: typeof ExamProgressRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard-preview': {
-      id: '/dashboard-preview'
-      path: '/dashboard-preview'
-      fullPath: '/dashboard-preview'
-      preLoaderRoute: typeof DashboardPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/bundles': {
-      id: '/bundles'
-      path: '/bundles'
-      fullPath: '/bundles'
-      preLoaderRoute: typeof BundlesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -1092,116 +938,165 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sign-up/': {
-      id: '/sign-up/'
-      path: '/sign-up'
-      fullPath: '/sign-up/'
-      preLoaderRoute: typeof SignUpIndexRouteImport
+    '/bundles': {
+      id: '/bundles'
+      path: '/bundles'
+      fullPath: '/bundles'
+      preLoaderRoute: typeof BundlesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sign-in/': {
-      id: '/sign-in/'
-      path: '/sign-in'
-      fullPath: '/sign-in/'
-      preLoaderRoute: typeof SignInIndexRouteImport
+    '/dashboard-preview': {
+      id: '/dashboard-preview'
+      path: '/dashboard-preview'
+      fullPath: '/dashboard-preview'
+      preLoaderRoute: typeof DashboardPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/predicted/': {
-      id: '/predicted/'
-      path: '/predicted'
-      fullPath: '/predicted/'
-      preLoaderRoute: typeof PredictedIndexRouteImport
+    '/exam-progress': {
+      id: '/exam-progress'
+      path: '/exam-progress'
+      fullPath: '/exam-progress'
+      preLoaderRoute: typeof ExamProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sign-up/$': {
-      id: '/sign-up/$'
-      path: '/sign-up/$'
-      fullPath: '/sign-up/$'
-      preLoaderRoute: typeof SignUpSplatRouteImport
+    '/flashcards': {
+      id: '/flashcards'
+      path: '/flashcards'
+      fullPath: '/flashcards'
+      preLoaderRoute: typeof FlashcardsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sign-in/$': {
-      id: '/sign-in/$'
-      path: '/sign-in/$'
-      fullPath: '/sign-in/$'
-      preLoaderRoute: typeof SignInSplatRouteImport
+    '/grade-boundaries': {
+      id: '/grade-boundaries'
+      path: '/grade-boundaries'
+      fullPath: '/grade-boundaries'
+      preLoaderRoute: typeof GradeBoundariesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/predicted/$productKey': {
-      id: '/predicted/$productKey'
-      path: '/predicted/$productKey'
-      fullPath: '/predicted/$productKey'
-      preLoaderRoute: typeof PredictedProductKeyRouteImport
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/guides/$slug': {
-      id: '/guides/$slug'
-      path: '/guides/$slug'
-      fullPath: '/guides/$slug'
-      preLoaderRoute: typeof GuidesSlugRouteImport
+    '/paper-demo': {
+      id: '/paper-demo'
+      path: '/paper-demo'
+      fullPath: '/paper-demo'
+      preLoaderRoute: typeof PaperDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/email/unsubscribe': {
-      id: '/email/unsubscribe'
-      path: '/email/unsubscribe'
-      fullPath: '/email/unsubscribe'
-      preLoaderRoute: typeof EmailUnsubscribeRouteImport
+    '/pass': {
+      id: '/pass'
+      path: '/pass'
+      fullPath: '/pass'
+      preLoaderRoute: typeof PassRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/debug/clerk-emails': {
-      id: '/debug/clerk-emails'
-      path: '/debug/clerk-emails'
-      fullPath: '/debug/clerk-emails'
-      preLoaderRoute: typeof DebugClerkEmailsRouteImport
+    '/past-papers': {
+      id: '/past-papers'
+      path: '/past-papers'
+      fullPath: '/past-papers'
+      preLoaderRoute: typeof PastPapersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/bundles/$slug': {
-      id: '/bundles/$slug'
-      path: '/$slug'
-      fullPath: '/bundles/$slug'
-      preLoaderRoute: typeof BundlesSlugRouteImport
-      parentRoute: typeof BundlesRoute
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/settings': {
-      id: '/_authenticated/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/reactivate': {
+      id: '/reactivate'
+      path: '/reactivate'
+      fullPath: '/reactivate'
+      preLoaderRoute: typeof ReactivateRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/onboarding': {
-      id: '/_authenticated/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/revision-tracker': {
+      id: '/revision-tracker'
+      path: '/revision-tracker'
+      fullPath: '/revision-tracker'
+      preLoaderRoute: typeof RevisionTrackerRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/mistakes': {
-      id: '/_authenticated/mistakes'
-      path: '/mistakes'
-      fullPath: '/mistakes'
-      preLoaderRoute: typeof AuthenticatedMistakesRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+    '/subjects': {
+      id: '/subjects'
+      path: '/subjects'
+      fullPath: '/subjects'
+      preLoaderRoute: typeof SubjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/thank-you': {
+      id: '/thank-you'
+      path: '/thank-you'
+      fullPath: '/thank-you'
+      preLoaderRoute: typeof ThankYouRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/timetable': {
+      id: '/timetable'
+      path: '/timetable'
+      fullPath: '/timetable'
+      preLoaderRoute: typeof TimetableRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tutors': {
+      id: '/tutors'
+      path: '/tutors'
+      fullPath: '/tutors'
+      preLoaderRoute: typeof TutorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/updates': {
+      id: '/updates'
+      path: '/updates'
+      fullPath: '/updates'
+      preLoaderRoute: typeof UpdatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viewer': {
+      id: '/viewer'
+      path: '/viewer'
+      fullPath: '/viewer'
+      preLoaderRoute: typeof ViewerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.mcp/list-tools': {
@@ -1211,6 +1106,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -1218,116 +1120,116 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/mistakes': {
+      id: '/_authenticated/mistakes'
+      path: '/mistakes'
+      fullPath: '/mistakes'
+      preLoaderRoute: typeof AuthenticatedMistakesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/bundles/$slug': {
+      id: '/bundles/$slug'
+      path: '/$slug'
+      fullPath: '/bundles/$slug'
+      preLoaderRoute: typeof BundlesSlugRouteImport
+      parentRoute: typeof BundlesRoute
+    }
+    '/debug/clerk-emails': {
+      id: '/debug/clerk-emails'
+      path: '/debug/clerk-emails'
+      fullPath: '/debug/clerk-emails'
+      preLoaderRoute: typeof DebugClerkEmailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/email/unsubscribe': {
+      id: '/email/unsubscribe'
+      path: '/email/unsubscribe'
+      fullPath: '/email/unsubscribe'
+      preLoaderRoute: typeof EmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/$slug': {
+      id: '/guides/$slug'
+      path: '/guides/$slug'
+      fullPath: '/guides/$slug'
+      preLoaderRoute: typeof GuidesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/predicted/': {
+      id: '/predicted/'
+      path: '/predicted'
+      fullPath: '/predicted/'
+      preLoaderRoute: typeof PredictedIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/predicted/$productKey': {
+      id: '/predicted/$productKey'
+      path: '/predicted/$productKey'
+      fullPath: '/predicted/$productKey'
+      preLoaderRoute: typeof PredictedProductKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in/': {
+      id: '/sign-in/'
+      path: '/sign-in'
+      fullPath: '/sign-in/'
+      preLoaderRoute: typeof SignInIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in/$': {
+      id: '/sign-in/$'
+      path: '/sign-in/$'
+      fullPath: '/sign-in/$'
+      preLoaderRoute: typeof SignInSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up/': {
+      id: '/sign-up/'
+      path: '/sign-up'
+      fullPath: '/sign-up/'
+      preLoaderRoute: typeof SignUpIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up/$': {
+      id: '/sign-up/$'
+      path: '/sign-up/$'
+      fullPath: '/sign-up/$'
+      preLoaderRoute: typeof SignUpSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/lovable/email/suppression': {
-      id: '/lovable/email/suppression'
-      path: '/lovable/email/suppression'
-      fullPath: '/lovable/email/suppression'
-      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/eduowl/tts': {
-      id: '/api/eduowl/tts'
-      path: '/api/eduowl/tts'
-      fullPath: '/api/eduowl/tts'
-      preLoaderRoute: typeof ApiEduowlTtsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/eduowl/stream': {
-      id: '/api/eduowl/stream'
-      path: '/api/eduowl/stream'
-      fullPath: '/api/eduowl/stream'
-      preLoaderRoute: typeof ApiEduowlStreamRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/atlas/chat': {
-      id: '/api/atlas/chat'
-      path: '/api/atlas/chat'
-      fullPath: '/api/atlas/chat'
-      preLoaderRoute: typeof ApiAtlasChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/atlas/attachment': {
-      id: '/api/atlas/attachment'
-      path: '/api/atlas/attachment'
-      fullPath: '/api/atlas/attachment'
-      preLoaderRoute: typeof ApiAtlasAttachmentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/revise/session': {
-      id: '/_authenticated/revise/session'
-      path: '/revise/session'
-      fullPath: '/revise/session'
-      preLoaderRoute: typeof AuthenticatedReviseSessionRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/admin/users': {
-      id: '/_authenticated/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/support-tickets': {
-      id: '/_authenticated/admin/support-tickets'
-      path: '/support-tickets'
-      fullPath: '/admin/support-tickets'
-      preLoaderRoute: typeof AuthenticatedAdminSupportTicketsRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/predicted': {
-      id: '/_authenticated/admin/predicted'
-      path: '/predicted'
-      fullPath: '/admin/predicted'
-      preLoaderRoute: typeof AuthenticatedAdminPredictedRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/papers': {
-      id: '/_authenticated/admin/papers'
-      path: '/papers'
-      fullPath: '/admin/papers'
-      preLoaderRoute: typeof AuthenticatedAdminPapersRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/orders': {
-      id: '/_authenticated/admin/orders'
-      path: '/orders'
-      fullPath: '/admin/orders'
-      preLoaderRoute: typeof AuthenticatedAdminOrdersRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/email-tests': {
-      id: '/_authenticated/admin/email-tests'
-      path: '/email-tests'
-      fullPath: '/admin/email-tests'
-      preLoaderRoute: typeof AuthenticatedAdminEmailTestsRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/bundles': {
-      id: '/_authenticated/admin/bundles'
-      path: '/bundles'
-      fullPath: '/admin/bundles'
-      preLoaderRoute: typeof AuthenticatedAdminBundlesRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/audit-log': {
-      id: '/_authenticated/admin/audit-log'
-      path: '/audit-log'
-      fullPath: '/admin/audit-log'
-      preLoaderRoute: typeof AuthenticatedAdminAuditLogRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/announcements': {
-      id: '/_authenticated/admin/announcements'
-      path: '/announcements'
-      fullPath: '/admin/announcements'
-      preLoaderRoute: typeof AuthenticatedAdminAnnouncementsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/analytics': {
@@ -1337,60 +1239,116 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAnalyticsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/.mcp/invoke-tool/$tool': {
-      id: '/.mcp/invoke-tool/$tool'
-      path: '/.mcp/invoke-tool/$tool'
-      fullPath: '/.mcp/invoke-tool/$tool'
-      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+    '/_authenticated/admin/announcements': {
+      id: '/_authenticated/admin/announcements'
+      path: '/announcements'
+      fullPath: '/admin/announcements'
+      preLoaderRoute: typeof AuthenticatedAdminAnnouncementsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/audit-log': {
+      id: '/_authenticated/admin/audit-log'
+      path: '/audit-log'
+      fullPath: '/admin/audit-log'
+      preLoaderRoute: typeof AuthenticatedAdminAuditLogRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/bundles': {
+      id: '/_authenticated/admin/bundles'
+      path: '/bundles'
+      fullPath: '/admin/bundles'
+      preLoaderRoute: typeof AuthenticatedAdminBundlesRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/email-tests': {
+      id: '/_authenticated/admin/email-tests'
+      path: '/email-tests'
+      fullPath: '/admin/email-tests'
+      preLoaderRoute: typeof AuthenticatedAdminEmailTestsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/orders': {
+      id: '/_authenticated/admin/orders'
+      path: '/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AuthenticatedAdminOrdersRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/papers': {
+      id: '/_authenticated/admin/papers'
+      path: '/papers'
+      fullPath: '/admin/papers'
+      preLoaderRoute: typeof AuthenticatedAdminPapersRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/predicted': {
+      id: '/_authenticated/admin/predicted'
+      path: '/predicted'
+      fullPath: '/admin/predicted'
+      preLoaderRoute: typeof AuthenticatedAdminPredictedRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/support-tickets': {
+      id: '/_authenticated/admin/support-tickets'
+      path: '/support-tickets'
+      fullPath: '/admin/support-tickets'
+      preLoaderRoute: typeof AuthenticatedAdminSupportTicketsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/users': {
+      id: '/_authenticated/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/revise/session': {
+      id: '/_authenticated/revise/session'
+      path: '/revise/session'
+      fullPath: '/revise/session'
+      preLoaderRoute: typeof AuthenticatedReviseSessionRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/api/atlas/attachment': {
+      id: '/api/atlas/attachment'
+      path: '/api/atlas/attachment'
+      fullPath: '/api/atlas/attachment'
+      preLoaderRoute: typeof ApiAtlasAttachmentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/transactional/send': {
-      id: '/lovable/email/transactional/send'
-      path: '/lovable/email/transactional/send'
-      fullPath: '/lovable/email/transactional/send'
-      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
+    '/api/atlas/chat': {
+      id: '/api/atlas/chat'
+      path: '/api/atlas/chat'
+      fullPath: '/api/atlas/chat'
+      preLoaderRoute: typeof ApiAtlasChatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/transactional/preview': {
-      id: '/lovable/email/transactional/preview'
-      path: '/lovable/email/transactional/preview'
-      fullPath: '/lovable/email/transactional/preview'
-      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+    '/api/eduowl/stream': {
+      id: '/api/eduowl/stream'
+      path: '/api/eduowl/stream'
+      fullPath: '/api/eduowl/stream'
+      preLoaderRoute: typeof ApiEduowlStreamRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/queue/process': {
-      id: '/lovable/email/queue/process'
-      path: '/lovable/email/queue/process'
-      fullPath: '/lovable/email/queue/process'
-      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
+    '/api/eduowl/tts': {
+      id: '/api/eduowl/tts'
+      path: '/api/eduowl/tts'
+      fullPath: '/api/eduowl/tts'
+      preLoaderRoute: typeof ApiEduowlTtsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/auth/webhook': {
-      id: '/lovable/email/auth/webhook'
-      path: '/lovable/email/auth/webhook'
-      fullPath: '/lovable/email/auth/webhook'
-      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+    '/lovable/email/suppression': {
+      id: '/lovable/email/suppression'
+      path: '/lovable/email/suppression'
+      fullPath: '/lovable/email/suppression'
+      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/auth/preview': {
-      id: '/lovable/email/auth/preview'
-      path: '/lovable/email/auth/preview'
-      fullPath: '/lovable/email/auth/preview'
-      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/sample-paper/$subject': {
-      id: '/api/public/sample-paper/$subject'
-      path: '/api/public/sample-paper/$subject'
-      fullPath: '/api/public/sample-paper/$subject'
-      preLoaderRoute: typeof ApiPublicSamplePaperSubjectRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/payments/webhook': {
-      id: '/api/public/payments/webhook'
-      path: '/api/public/payments/webhook'
-      fullPath: '/api/public/payments/webhook'
-      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+    '/api/public/cron/prewarm-papers': {
+      id: '/api/public/cron/prewarm-papers'
+      path: '/api/public/cron/prewarm-papers'
+      fullPath: '/api/public/cron/prewarm-papers'
+      preLoaderRoute: typeof ApiPublicCronPrewarmPapersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/cron/send-scheduled-emails': {
@@ -1400,11 +1358,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronSendScheduledEmailsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/cron/prewarm-papers': {
-      id: '/api/public/cron/prewarm-papers'
-      path: '/api/public/cron/prewarm-papers'
-      fullPath: '/api/public/cron/prewarm-papers'
-      preLoaderRoute: typeof ApiPublicCronPrewarmPapersRouteImport
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/sample-paper/$subject': {
+      id: '/api/public/sample-paper/$subject'
+      path: '/api/public/sample-paper/$subject'
+      fullPath: '/api/public/sample-paper/$subject'
+      preLoaderRoute: typeof ApiPublicSamplePaperSubjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/queue/process': {
+      id: '/lovable/email/queue/process'
+      path: '/lovable/email/queue/process'
+      fullPath: '/lovable/email/queue/process'
+      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/send': {
+      id: '/lovable/email/transactional/send'
+      path: '/lovable/email/transactional/send'
+      fullPath: '/lovable/email/transactional/send'
+      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
       parentRoute: typeof rootRouteImport
     }
   }

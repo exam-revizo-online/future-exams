@@ -90,7 +90,7 @@ function splitSections(text: string): Record<string, string> {
    sub-part. These helpers detect and repair missing allocations.
    ------------------------------------------------------------------ */
 
-const MARKS_RE = /\[\s*\d+\s*marks?\s*\]/i;
+const MARKS_RE = /\[\s*\d+\s*(?:marks?|m)?\s*\]/i;
 
 function isQuestionLine(line: string): boolean {
   const t = line.trim();
@@ -119,9 +119,15 @@ function markSchemeLookup(markscheme: string): Map<string, number> {
   let q = "";
   for (const raw of markscheme.split(/\r?\n/)) {
     const t = raw.trim();
-    const qm = t.match(/^Question\s+(\d+)/i) || t.match(/^(\d+)[.)]\s/);
+    const dotm = t.match(/^(\d+)\.(\d+)/);
+    if (dotm) {
+      const marks = t.match(/\[\s*(\d+)\s*(?:marks?|m)?\s*\]/i);
+      if (marks) map.set(`${dotm[1]}.${dotm[2]}`, parseInt(marks[1], 10));
+      continue;
+    }
+    const qm = t.match(/^Question\s+(\d+)/i) || t.match(/^(\d+)[.)]\s/) || t.match(/^(\d+)\s+[A-Z]/);
     if (qm) q = qm[1];
-    const marks = t.match(/\[\s*(\d+)\s*marks?\s*\]/i);
+    const marks = t.match(/\[\s*(\d+)\s*(?:marks?|m)?\s*\]/i);
     if (!marks) continue;
     const part = t.match(/^\(?([a-z]|[ivx]+)\)/i);
     const key = part ? `${q}${part[1].toLowerCase()}` : q;
@@ -138,6 +144,13 @@ function backfillMarks(questions: string, markscheme: string): string {
     .split(/\r?\n/)
     .map((raw) => {
       const t = raw.trim();
+      const dotm = t.match(/^(\d+)\.(\d+)/);
+      if (dotm) {
+        if (!isQuestionLine(raw) || MARKS_RE.test(raw)) return raw;
+        const marks = lookup.get(`${dotm[1]}.${dotm[2]}`);
+        if (!marks) return raw;
+        return `${raw.replace(/\s+$/, "")} [${marks} mark${marks === 1 ? "" : "s"}]`;
+      }
       const qm = t.match(/^Question\s+(\d+)/i) || t.match(/^(\d+)[.)]\s/) || t.match(/^(\d+)\s+[A-Z]/);
       if (qm) q = qm[1];
       if (!isQuestionLine(raw) || MARKS_RE.test(raw)) return raw;

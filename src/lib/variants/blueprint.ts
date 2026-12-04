@@ -53,7 +53,7 @@ const BOARD_TRAITS: Record<BoardStyle, {
     structure:
       "Fewer, longer questions with a clear stem paragraph and staged parts that build on each other. Working space signalled explicitly.",
     language:
-      "Contextual, real-world stems ('A shop sells...', 'A student investigates...'). Marks shown as (Total for Question 3 is 5 marks) style totals.",
+      "Contextual, real-world stems ('A shop sells...', 'A student investigates...'). Each question and sub-part ends with its allocation as [X marks].",
     extended: "Longer structured responses worth 6-9 marks with explicit assessment bullet points.",
     data: "Richer stimulus: multi-row tables, scaled diagrams, and figures referred to as 'Figure 1'.",
   },
@@ -62,7 +62,7 @@ const BOARD_TRAITS: Record<BoardStyle, {
     structure:
       "Balanced spread with distinctive multi-step problem solving and synoptic links across topics inside one question.",
     language:
-      "Precise technical wording, heavier use of 'Justify', 'Deduce', 'Compare' and 'Explain why'. Marks shown as [3].",
+      "Precise technical wording, heavier use of 'Justify', 'Deduce', 'Compare' and 'Explain why'. Each question and sub-part ends with [X marks]. Marks shown as [3 marks].",
     extended: "One 6-mark levelled response plus a 4-mark evaluative part.",
     data: "Line graphs to plot, unfamiliar contexts, and 'use the information provided' style stimulus.",
   },
@@ -71,7 +71,7 @@ const BOARD_TRAITS: Record<BoardStyle, {
     structure:
       "Steady incline in demand, generous scaffolding early, and a clearly signposted quality-of-writing question.",
     language: "Accessible, supportive phrasing with explicit signposts ('You should refer to...'). Marks shown as [2].",
-    extended: "One extended response assessed for content and quality of extended response (QER).",
+    extended: "One extended response assessed for content and quality of extended response (QER). Each question and sub-part ends with [X marks]. Marks shown as [2 marks].",
     data: "Photographs, maps or simple annotated diagrams to interpret.",
   },
 };
