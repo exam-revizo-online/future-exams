@@ -692,3 +692,34 @@
 }
 .atlas-nudge { animation: atlas-nudge 2.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .atlas-nudge { animation: none; } }
+
+/* A compact, playful opening using the real paper artwork. */
+.home-intro { background-color: color-mix(in oklab, var(--primary) 3%, var(--background)); }
+.home-highlight {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--neon-pink) 55%, transparent);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 6px;
+}
+.home-paper-fan { position: relative; width: min(100%, 560px); height: 176px; }
+.home-fan-paper {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 58px);
+  width: 116px;
+  height: 164px;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 10px 22px color-mix(in oklab, var(--foreground) 16%, transparent);
+  transition: transform 240ms ease;
+}
+.home-fan-paper-0 { transform: translateX(-100px) rotate(-12deg); }
+.home-fan-paper-1 { z-index: 2; transform: translateY(-8px); }
+.home-fan-paper-2 { transform: translateX(100px) rotate(12deg); }
+.home-fan-paper-0:hover { transform: translateX(-105px) rotate(-8deg) translateY(-8px); }
+.home-fan-paper-1:hover { transform: translateY(-16px); }
+.home-fan-paper-2:hover { transform: translateX(105px) rotate(8deg) translateY(-8px); }
+.home-fan-paper:focus-visible { outline: 3px solid var(--ring); outline-offset: 5px; }
+.home-paper-note { position: absolute; right: -140px; top: 60px; max-width: 180px; transform: rotate(5deg); }
+@media (max-width: 767px) { .home-paper-note { display: none; } }
+@media (prefers-reduced-motion: reduce) { .home-fan-paper { transition: none; } }

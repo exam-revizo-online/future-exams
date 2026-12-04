@@ -1,20 +1,21 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles, ArrowUpRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { track } from "@/lib/analytics";
+import { coverUrlForSubject } from "@/lib/paper-cover-urls";
 
 export function Hero() {
   const { user } = useAuth();
 
   return (
-    <section className="px-5 py-12 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm text-muted-foreground">GCSE · A-Level · BTEC · T-Level</p>
-          <h1 className="mt-4 text-5xl sm:text-6xl font-semibold leading-tight">Revizo</h1>
-          <p className="mt-4 text-xl sm:text-2xl font-medium">Know what to revise next.</p>
+    <section className="home-intro relative overflow-hidden px-5 pt-10 pb-6 sm:pt-12">
+      <div className="relative z-10 mx-auto max-w-2xl text-center">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold text-primary"><Sparkles className="h-4 w-4" /> A little practice. A lot more confidence.</p>
+          <h1 className="mt-3 text-6xl sm:text-7xl font-extrabold leading-tight text-gradient">Revizo</h1>
+          <p className="mt-3 text-2xl sm:text-3xl font-semibold">Your next <span className="home-highlight">“I get it”</span> starts here.</p>
           <p className="mx-auto mt-3 max-w-lg text-base leading-relaxed text-muted-foreground">
-            Practice papers, revision tools and your progress, all in one place.
+            Less guessing. More progress. Practice papers and revision tools for whatever comes next.
           </p>
           <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Button
@@ -43,6 +44,17 @@ export function Hero() {
             </p>
           )}
       </div>
+      <div className="home-paper-fan mx-auto mt-8" aria-label="Original Revizo practice paper covers">
+        <span className="home-paper-note hidden sm:flex items-center gap-1 text-sm font-medium text-muted-foreground">Made for your next chapter <ArrowUpRight className="h-5 w-5 text-neon-pink" /></span>
+        {["English", "Mathematics", "Biology"].map((subject, index) => {
+          const src = coverUrlForSubject(subject);
+          if (!src) return null;
+          return <Link key={subject} to="/predicted" className={`home-fan-paper home-fan-paper-${index}`} aria-label={`Browse Revizo ${subject} practice papers`}>
+            <img src={src} alt={`Revizo ${subject} practice paper cover`} width={140} height={210} className="h-full w-full object-cover" />
+          </Link>;
+        })}
+      </div>
+      <p className="relative mt-5 text-center text-xs font-medium text-muted-foreground">GCSE · A-Level · BTEC · T-Level</p>
     </section>
   );
 }

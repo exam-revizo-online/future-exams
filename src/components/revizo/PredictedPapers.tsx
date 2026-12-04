@@ -37,6 +37,7 @@ export function PredictedPapers() {
     <section id="premium" className="container-x py-10 md:py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
+          <p className="mb-2 text-xs font-semibold text-neon-pink">YOUR NEXT CHALLENGE</p>
           <h2 className="text-2xl md:text-3xl font-semibold">Practice papers</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
             Eight GCSE subjects, each with a matching mark scheme. Launch price £6.99 each.
