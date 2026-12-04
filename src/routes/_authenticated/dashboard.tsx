@@ -13,7 +13,7 @@ import { Navbar } from "@/components/revizo/Navbar";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { GradeVerdict } from "@/components/revizo/GradeVerdict";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
-import { ResultsDayCountdown } from "@/components/revizo/ResultsDayCountdown";
+import { ResultsDayCountdown, useResultsDayVisible } from "@/components/revizo/ResultsDayCountdown";
 import { BackToSchoolCountdown } from "@/components/revizo/BackToSchoolCountdown";
 import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
 import { WelcomeOfferBanner } from "@/components/revizo/WelcomeOfferBanner";
@@ -147,6 +147,7 @@ function ExamCountdownCard({
   loading: boolean;
 }) {
   const { days, hours, mins, secs } = useCountdown(exam?.date ?? new Date().toISOString());
+  const resultsDayVisible = useResultsDayVisible();
   if (loading || !exam) {
     return (
       <SecondaryCard>
@@ -161,12 +162,12 @@ function ExamCountdownCard({
         <Button asChild size="sm" variant="outline" className="mt-4 glass border-border/60">
           <Link to="/timetable">Open timetable</Link>
         </Button>
-        <div className="mt-4 pt-4 border-t border-border/40">
+        {resultsDayVisible && <div className="mt-4 pt-4 border-t border-border/40">
           <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
             Meanwhile, results day
           </div>
           <ResultsDayCountdown className="!inline-flex" />
-        </div>
+        </div>}
       </SecondaryCard>
     );
   }

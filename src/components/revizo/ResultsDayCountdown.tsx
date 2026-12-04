@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, ChevronDown } from "lucide-react";
 import { getNextSeasonEvent } from "@/lib/season-countdown";
+import { isResultsDaySeason } from "@/lib/results-day-visibility";
 
 // UK results days, derived dynamically for any year so the countdown never
 // goes stale or negative once August passes. Released 08:00 Europe/London
@@ -52,15 +53,18 @@ function pickNextResults(nowMs: number): ResultsEvent | null {
 
 function useLiveNow(intervalMs = 1000) {
   // SSR-safe: start at a fixed reference so server and first client HTML match.
-  const [now, setNow] = useState<number>(() =>
-    new Date(RESULTS_EVENTS[0].iso).getTime(),
-  );
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), intervalMs);
     return () => clearInterval(id);
   }, [intervalMs]);
   return now;
+}
+
+export function useResultsDayVisible() {
+  const now = useLiveNow(60_000);
+  return now !== null && isResultsDaySeason(new Date(now));
 }
 
 function diffParts(targetMs: number, nowMs: number) {
@@ -79,7 +83,8 @@ type Active =
   | { kind: "season"; label: string; short: string; iso: string };
 
 function useActiveCountdown() {
-  const now = useLiveNow(1000);
+  const liveNow = useLiveNow(1000);
+  const now = liveNow ?? new Date(RESULTS_EVENTS[0].iso).getTime();
   const active: Active = useMemo(() => {
     const next = pickNextResults(now);
     if (next)
@@ -90,7 +95,7 @@ function useActiveCountdown() {
 
   const target = new Date(active.iso).getTime();
   const parts = diffParts(target, now);
-  return { ...parts, active, now };
+  return { ...parts, active, now, visible: liveNow !== null && isResultsDaySeason(new Date(liveNow)) };
 }
 
 const DATE_FMT = new Intl.DateTimeFormat("en-GB", {
@@ -146,8 +151,10 @@ function ResultsBreakdown({ nowMs, activeIso }: { nowMs: number; activeIso: stri
 
 /** Desktop pill with hover popover, sits inline in the navbar. */
 export function ResultsDayCountdown({ className = "" }: { className?: string }) {
-  const { days, hours, mins, secs, arrived, active, now } = useActiveCountdown();
+  const { days, hours, mins, secs, arrived, active, now, visible } = useActiveCountdown();
   const [open, setOpen] = useState(false);
+
+  if (!visible) return null;
 
   const value = arrived
     ? `${active.label} is here`
@@ -205,8 +212,9 @@ export function ResultsDayCountdown({ className = "" }: { className?: string }) 
 
 /** Compact pill, tap-to-expand, for mobile menu / profile dropdown. */
 export function ResultsDayCompact({ className = "" }: { className?: string }) {
-  const { days, arrived, active, now } = useActiveCountdown();
+  const { days, arrived, active, now, visible } = useActiveCountdown();
   const [open, setOpen] = useState(false);
+  if (!visible) return null;
   const label = active.kind === "results" ? `${active.short} Day in` : `${active.label} in`;
 
   return (
