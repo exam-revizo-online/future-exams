@@ -63,7 +63,7 @@ function SecurityPage() {
           <p className="text-muted-foreground leading-relaxed">
             Found a security issue? Revizo is in early beta, so for now we're using a personal inbox at{" "}
             <a className="underline hover:text-foreground" href="mailto:kadominique11@gmail.com">kadominique11@gmail.com</a>{" "}
-            — a real person (usually the owner) will reply. We'll respond within 72 hours and a proper support address is coming soon.
+            — a real person will reply. We'll respond within 72 hours and a proper support address is coming soon.
           </p>
         </section>
 

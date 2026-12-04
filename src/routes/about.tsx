@@ -71,7 +71,7 @@ function AboutPage() {
         <p className="mt-10 text-xs text-muted-foreground">
           Questions? Revizo is in early beta, so for now we're using a personal inbox at{" "}
           <a className="underline hover:text-foreground" href="mailto:kadominique11@gmail.com">kadominique11@gmail.com</a>{" "}
-          — a real person (usually the owner) will reply. A proper support address is coming soon.
+          — a real person will reply. A proper support address is coming soon.
         </p>
       </main>
       <Footer />

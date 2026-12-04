@@ -12,7 +12,7 @@ export function FounderNote() {
           <a href="mailto:kadominique11@gmail.com" className="text-primary hover:underline">
             kadominique11@gmail.com
           </a>{" "}
-          — a real person (usually the owner) will reply. We're using a personal inbox while we're in beta; a proper support address will come soon.
+          — a real person will reply. We're using a personal inbox while we're in beta; a proper support address will come soon.
         </p>
       </div>
     </section>

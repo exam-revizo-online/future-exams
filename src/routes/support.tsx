@@ -97,7 +97,7 @@ function SupportPage() {
             <a href="mailto:kadominique11@gmail.com" className="text-foreground underline underline-offset-4">
               kadominique11@gmail.com
             </a>{" "}
-            — a real person (usually the owner) will reply. A proper support address is coming soon.
+            — a real person will reply. A proper support address is coming soon.
           </p>
         </div>
 
