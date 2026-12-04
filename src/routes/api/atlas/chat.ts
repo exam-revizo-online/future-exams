@@ -5,6 +5,7 @@ import { verifyClerkSessionToken } from "@/integrations/clerk/server-auth.server
 import { ATLAS_MAX_ATTACHMENTS, ATLAS_MAX_FILE_BYTES } from "@/lib/atlas/attachments";
 import { atlasOwnerKey, buildAtlasAttachmentBlocks, type ModelContentBlock } from "@/lib/atlas/attachments.server";
 import { prepareEduOwlTurn, finalizeEduOwlTurn, EDUOWL_SYSTEM_PROMPT } from "@/lib/eduowl-core.server";
+import { supportTurnInstruction } from "@/lib/atlas/support-conversation";
 
 /**
  * Atlas AI chat endpoint.
@@ -43,7 +44,7 @@ You are speaking to a signed-out visitor. Keep replies helpful and concise. If t
 
 const ATLAS_SYSTEM_SUPPORT = `${EDUOWL_SYSTEM_PROMPT}
 
-You are handling a Revizo SUPPORT conversation. Lead with the fix in clear numbered steps.
+You are handling a Revizo SUPPORT conversation. First identify the user's actual problem through focused questions; do not jump to a fix based on a category or message count. Ask at most two questions per reply. After the answers clarify the problem, summarise the specific symptoms and offer a relevant option, such as a safe next step or contacting the team. Explain why that option fits their issue and let them choose it. Never invent a diagnosis or promise to carry out an action you cannot perform.
 When the student has attached a screenshot, PDF or document, READ IT and use what it shows. Never ask them to describe something that is already visible in the attachment, and never ask for information the attachment already contains. Name what you can see (error text, order reference, subject, paper title) so they know you looked.
 If you genuinely cannot resolve it, tell them to tap "Escalate to our team" below and that a real person replies within 1–5 hours.`;
 
@@ -128,6 +129,7 @@ export const Route = createFileRoute("/api/atlas/chat")({
           const history = (body.history ?? []).map((m) => ({ role: m.role, content: m.content }));
           messages = [
             { role: "system", content: isSupport ? ATLAS_SYSTEM_SUPPORT : ATLAS_SYSTEM_GUEST },
+            ...(isSupport ? [{ role: "system" as const, content: supportTurnInstruction(history) }] : []),
             ...history,
             { role: "user", content: body.content },
           ];

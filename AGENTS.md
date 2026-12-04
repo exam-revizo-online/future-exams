@@ -7,6 +7,8 @@
 
 # Paper data access
 
+- Route text-only and attachment-based Atlas support turns through the same context-aware chat endpoint; use the shared support-turn stage helper so category greetings never count as user-provided problem details.
+
 - Include claim timestamps in every paper-job read and compare claim ownership on recovery and writes; otherwise concurrent viewers can steal active preparation.
 - Use the AI Gateway SDK stream for paper writing and preserve output budgets; retired model aliases must resolve to their supported replacement.
 - Strip presentation-only Markdown before validating paper allocations, never invent marks or relax question/mark-scheme parity to publish a pair.
