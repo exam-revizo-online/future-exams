@@ -192,6 +192,9 @@ export function validatePaperPair(
   const question = parsePaperBody(questions, "Question paper");
   const ms = parsePaperBody(markscheme, "Mark scheme");
   const problems = [...question.problems, ...ms.problems];
+  if (/\b(?:getting closer to|let['’]s (?:assume|re-do|try)|oops,?\s|I will (?:follow|proceed)|my example was incorrect)\b/i.test(markscheme)) {
+    problems.push("Mark scheme contains unfinished drafting or self-correction; examiner-facing answers are required.");
+  }
 
   const qLabels = new Set(question.leafLabels);
   const mLabels = new Set(ms.leafLabels);

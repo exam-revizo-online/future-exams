@@ -40,9 +40,10 @@ function PlanCard({ plan, pass, isAdmin, onChooseSubjects }: {
   };
 
   return (
-    <section className="flex flex-col rounded-lg border border-border bg-card p-6">
+    <section className={`relative flex flex-col overflow-hidden rounded-lg border bg-card p-6 ${plan.subjectCap === null ? "border-neon-pink/25" : "border-primary/25"}`}>
+      <div className="absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />
       <div className="flex items-center justify-between gap-3">
-        <Icon className="h-6 w-6 text-primary" aria-hidden="true" />
+        <span className={`rounded-lg p-2 ${plan.subjectCap === null ? "bg-neon-pink/10 text-neon-pink" : "bg-primary/10 text-primary"}`}><Icon className="h-6 w-6" aria-hidden="true" /></span>
         {current && <span className="text-xs font-medium text-success">Your plan</span>}
       </div>
       <h2 className="mt-4 text-xl font-semibold">{plan.label}</h2>

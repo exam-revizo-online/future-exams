@@ -14,6 +14,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Json } from "@/integrations/supabase/types";
 import type { PaperDraft, PaperStageOpts } from "@/lib/ai-paper.server";
 import { validatePaperPair, pairValidationSummary } from "@/lib/paper-pair-validator";
+import { isPaperClaimStale, canRecoverHistoricalFailure, mustPausePaperPreparation } from "@/lib/paper-job-recovery";
 
 const BUCKET = "predicted-papers";
 export const TOTAL_STAGES = 4;
@@ -22,7 +23,6 @@ export const TOTAL_STAGES = 4;
 export const MAX_PAIR_ATTEMPTS = 3;
 
 /** A claimed stage may be recovered only after the worker has clearly expired. */
-const STALE_CLAIM_MS = 3 * 60_000;
 
 
 export type PaperSpec = PaperStageOpts & {
@@ -137,7 +137,7 @@ function view(row: {
   };
 }
 
-const JOB_COLS = "id, status, stage, total_stages, pdf_path, error, spec, draft, attempts, library_key";
+const JOB_COLS = "id, status, stage, total_stages, pdf_path, error, spec, draft, attempts, library_key, claimed_at";
 
 /**
  * Is a finished job genuinely publishable?
@@ -167,12 +167,23 @@ async function verifyCompletedJob(
  * Find a reusable finished paper, or create/return a live job for this spec.
  */
 export async function ensurePaperJob(spec: PaperSpec): Promise<JobView> {
-  const { data: existing } = await supabaseAdmin
+  const { data: existing, error: readError } = await supabaseAdmin
     .from("paper_jobs")
     .select(JOB_COLS)
     .eq("library_key", spec.libraryKey)
     .order("created_at", { ascending: false })
     .limit(5);
+  if (readError) throw new Error("Could not check paper preparation. Please try again.");
+
+  const recoverable = existing?.find((job) => job.status === "failed" && canRecoverHistoricalFailure(job.error));
+  if (recoverable) {
+    const { data: restarted, error: restartError } = await supabaseAdmin.from("paper_jobs")
+      .update({ status: "queued", stage: 0, attempts: 0, draft: {}, error: null, claimed_at: null })
+      .eq("id", recoverable.id).eq("status", "failed").eq("error", recoverable.error ?? "")
+      .select(JOB_COLS).maybeSingle();
+    if (restartError) throw new Error("Could not restart paper preparation. Please try again.");
+    if (restarted) return view(restarted);
+  }
 
   // A completed job is only reused when its real stored pair still exists AND
   // its stored draft still passes the deterministic pair validator. A job whose
@@ -200,14 +211,16 @@ export async function ensurePaperJob(spec: PaperSpec): Promise<JobView> {
     // Do not steal a live claim from the hourly pre-warmer or another viewer.
     // Only recover a claim after its worker has had enough time to expire.
     if (live.status === "in_progress") {
-      const claimedAt = (live as typeof live & { claimed_at?: string | null }).claimed_at;
-      const stale = !claimedAt || Date.now() - new Date(claimedAt).getTime() > STALE_CLAIM_MS;
+      const claimedAt = live.claimed_at;
+      const stale = isPaperClaimStale(claimedAt);
       if (stale) {
         const { data: recovered } = await supabaseAdmin
           .from("paper_jobs")
           .update({ status: "queued", claimed_at: null })
           .eq("id", live.id)
           .eq("status", "in_progress")
+          .eq("stage", live.stage)
+          .or(`claimed_at.is.null,claimed_at.lt.${new Date(Date.now() - 3 * 60_000).toISOString()}`)
           .select(JOB_COLS)
           .maybeSingle();
         if (recovered) return view(recovered);
@@ -322,6 +335,8 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
             updated_at: new Date().toISOString(),
           })
           .eq("id", jobId)
+          .eq("status", "in_progress")
+          .eq("claimed_at", claimedAt)
           .select(JOB_COLS)
           .single();
         if (reset) return view(reset);
@@ -357,6 +372,8 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
               updated_at: new Date().toISOString(),
             })
             .eq("id", jobId)
+            .eq("status", "in_progress")
+            .eq("claimed_at", claimedAt)
             .select(JOB_COLS)
             .single();
           if (reset) return view(reset);
@@ -393,7 +410,7 @@ export async function advancePaperJob(jobId: string): Promise<JobView> {
   } catch (e) {
     const message = (e as Error)?.message ?? "Generation failed";
     const attempts = (claimed.attempts ?? 0) + 1;
-    const giveUp = attempts >= 4;
+    const giveUp = attempts >= 4 || mustPausePaperPreparation(message);
     console.error("[paper-jobs] stage_failed", { jobId, stage: claimed.stage, attempts, message });
     const { data: updated } = await supabaseAdmin
       .from("paper_jobs")

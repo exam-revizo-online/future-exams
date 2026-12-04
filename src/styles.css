@@ -40,8 +40,9 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
 
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   --space-1: 0.5rem;   /*  8px */
   --space-2: 1rem;     /* 16px */
@@ -183,6 +184,7 @@
   }
   html {
     scroll-behavior: smooth;
+    letter-spacing: 0;
   }
   html.dark { color-scheme: dark; }
   html:not(.dark) { color-scheme: light; }
@@ -204,6 +206,10 @@
                 box-shadow 0.4s ease,
                 border-color 0.3s ease,
                 background 0.3s ease;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    letter-spacing: 0;
   }
 }
 

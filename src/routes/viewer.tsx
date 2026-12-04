@@ -38,6 +38,10 @@ export const Route = createFileRoute("/viewer")({
     meta: [
       { title: "Your Revizo PDF viewer" },
       { name: "description", content: "Read, print or download your purchased Revizo practice paper securely in your browser." },
+      { property: "og:title", content: "Your secure Revizo document" },
+      { property: "og:description", content: "Open your purchased Revizo question paper and matching mark scheme." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -64,6 +68,8 @@ function ViewerPage() {
   const [error, setError] = useState<string | null>(null);
   const [working, setWorking] = useState(true);
   const [iosMode, setIosMode] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState(false);
   const frame = useRef<HTMLIFrameElement | null>(null);
   const stop = useRef(false);
 
@@ -99,12 +105,17 @@ function ViewerPage() {
       setResult(res);
       let polls = 0;
       while (!res.ready && res.advanceable && polls < 60 && !stop.current) {
-        await advance();
+        const progress = await advance();
+        if (progress.status === "failed") {
+          setError("This paper hasn't passed preparation yet. Please contact Revizo support; no incomplete PDF has been released.");
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1500));
         res = await fetchLinks();
         setResult(res);
         polls += 1;
       }
-      if (!res.ready) {
+      if (!res.ready && (!res.advanceable || polls >= 60)) {
         setError(res.message);
       }
     } catch (e) {
@@ -121,6 +132,33 @@ function ViewerPage() {
   }, [purchase, item, resource, isGuest]);
 
   const ready = result?.ready ? result : null;
+
+  // Read a private cross-origin PDF into a same-origin browser preview; storage
+  // frame restrictions must not prevent the separate signed download link.
+  useEffect(() => {
+    setPreviewUrl(null);
+    setPreviewError(false);
+    if (!ready || ready.resource === "both" || iosMode) return;
+    const controller = new AbortController();
+    let objectUrl: string | null = null;
+    fetch(ready.viewUrl, { signal: controller.signal }).then(async (response) => {
+      if (!response.ok) throw new Error("Preview unavailable");
+      const blob = await response.blob();
+      if (!blob.type.includes("pdf")) throw new Error("Not a PDF");
+      if (controller.signal.aborted) return;
+      objectUrl = URL.createObjectURL(blob);
+      setPreviewUrl(objectUrl);
+    }).catch(() => { if (!controller.signal.aborted) setPreviewError(true); });
+    return () => { controller.abort(); if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [ready?.viewUrl, ready?.resource, iosMode]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => {
+      fetchLinks().then(setResult).catch(() => setError("Your link expired. Reopen this document to download it."));
+    }, Math.max(30, ready.expiresIn - 60) * 1000);
+    return () => clearTimeout(timer);
+  }, [ready?.downloadUrl, fetchLinks]);
 
   const print = () => {
     if (!ready) return;
@@ -191,7 +229,12 @@ function ViewerPage() {
         )}
 
         {ready && (
-          iosMode ? (
+          ready.resource === "both" ? (
+            <div className="rounded-lg border border-border bg-card p-6 text-center">
+              <p className="font-semibold">Your question paper and mark scheme are ready.</p>
+              <Button asChild className="mt-4"><a href={ready.downloadUrl}><Download className="h-4 w-4" />Download both as ZIP</a></Button>
+            </div>
+          ) : iosMode ? (
             // iOS Safari renders PDFs inside an iframe as a single unscrollable
             // page, so we give it a real link instead of a broken preview.
             <div className="rounded-2xl border border-border/50 bg-card/30 p-6 text-center space-y-3">
@@ -208,13 +251,17 @@ function ViewerPage() {
                 </Button>
               </div>
             </div>
-          ) : (
+          ) : previewUrl ? (
             <iframe
               ref={frame}
               title={ready.title}
-              src={ready.viewUrl}
+              src={previewUrl}
               className="w-full h-[calc(100dvh-9rem)] rounded-2xl border border-border/50 bg-card/30"
             />
+          ) : (
+            <div className="rounded-lg border border-border bg-card p-6 text-center">
+              <p className="text-sm text-muted-foreground">{previewError ? "The preview couldn't load. You can still download your PDF or open it in a new tab above." : "Opening your PDF preview…"}</p>
+            </div>
           )
         )}
       </main>

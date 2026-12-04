@@ -1,63 +1,32 @@
 // Server-only AI generation helpers for premium Revizo papers and bundle items.
 import type { RevizoSection } from "./pdf-render.server";
 
-const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+import { GatewayError, streamChatCompletion } from "@lovable.dev/ai-gateway";
+import { normalizePaperFormatting } from "@/lib/paper-text-format";
 
-/**
- * Single AI call with a hard wall-clock timeout.
- *
- * Without an AbortController a slow model response used to hang the whole
- * server function past the edge request budget, so the browser saw no JSON, no
- * error and a spinner that never stopped. Every call is now bounded and every
- * failure produces a readable message we can surface to the user.
- */
-async function callAI(system: string, user: string, opts?: { timeoutMs?: number; maxTokens?: number }): Promise<string> {
-  const apiKey = process.env.LOVABLE_API_KEY;
-  if (!apiKey) throw new Error("Paper generator is not configured (missing AI key).");
-  const timeoutMs = opts?.timeoutMs ?? 60_000;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  const started = Date.now();
-  let res: Response;
+/** Consume the writer stream fully and keep the existing output budgets. */
+async function callAI(system: string, user: string, opts?: { maxTokens?: number }): Promise<string> {
   try {
-    res = await fetch(GATEWAY_URL, {
-      method: "POST",
-      signal: controller.signal,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        max_tokens: opts?.maxTokens ?? 6000,
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: user },
-        ],
-      }),
+    const stream = await streamChatCompletion({
+      model: "google/gemini-3.8-flash",
+      max_tokens: opts?.maxTokens ?? 6000,
+      messages: [{ role: "system", content: system }, { role: "user", content: user }],
     });
-  } catch (e) {
-    const aborted = (e as Error)?.name === "AbortError";
-    console.error("[ai-paper] request_failed", { aborted, ms: Date.now() - started, message: (e as Error)?.message });
-    throw new Error(
-      aborted
-        ? "The paper writer took too long on this step. Tap download again to carry on where it left off."
-        : `Could not reach the paper writer: ${(e as Error)?.message ?? "network error"}`,
-    );
-  } finally {
-    clearTimeout(timer);
+    let text = "";
+    for await (const event of stream) {
+      for (const choice of event.choices ?? []) text += choice.delta?.content ?? "";
+    }
+    if (!text.trim()) throw new Error("The paper writer returned no finished content. Please try again later.");
+    return text;
+  } catch (error) {
+    if (error instanceof GatewayError) {
+      console.error("[ai-paper] writer_error", { code: error.code, status: error.httpStatus, ids: error.ids });
+      if (error.code === "payment_required") throw new Error("Paper preparation is paused: the site owner needs to restore AI credits.");
+      if (error.code === "rate_limited") throw new Error("The paper writer is busy. Please try again later.");
+      throw new Error("Paper preparation stopped safely. Please try again later or contact Revizo support.");
+    }
+    throw error;
   }
-  if (!res.ok) {
-    const t = await res.text().catch(() => "");
-    console.error("[ai-paper] gateway_error", res.status, t.slice(0, 300));
-    if (res.status === 429) throw new Error("The paper writer is busy right now. Try again in a minute.");
-    if (res.status === 402) throw new Error("Paper generation is temporarily unavailable. Our team has been notified.");
-    throw new Error(`Paper generation failed (${res.status}).`);
-  }
-  const j: any = await res.json();
-  const text = j?.choices?.[0]?.message?.content;
-  if (!text || typeof text !== "string") {
-    console.error("[ai-paper] empty_content", JSON.stringify(j).slice(0, 300));
-    throw new Error("The paper writer returned nothing. Tap download again to retry.");
-  }
-  return text;
 }
 
 
@@ -611,6 +580,7 @@ Produce exactly these three sections, in this order, nothing else:
 === QUESTIONS ===
 Follow the SUBJECT-SPECIFIC BRIEF for count, marks, task types and layout.
 - Every question and sub-part ends with its allocation as [X marks] on the same line.
+- Do not use Markdown emphasis or heading markers around labels or allocations. If a stem has multiple lines, keep the numbered question and its allocation together on one line.
 - The [X marks] allocations MUST add up to exactly ${opts.totalMarks ?? 80} across the whole paper. Count them before you finish and adjust question difficulty/length until the total is exact.
 - Numbering: a question with sub-parts uses a bare stem line "7." (no marks on the stem) followed by "7.1", "7.2", ... Never label the first sub-part with the bare number. A question with no sub-parts uses "7." with its marks on that line.
 - Blank line between every question and every sub-part.
@@ -625,7 +595,7 @@ Follow the SUBJECT-SPECIFIC BRIEF for count, marks, task types and layout.
   return {
     instructions: parsed.INSTRUCTIONS,
     formulae: parsed.FORMULAE,
-    questions: parsed.QUESTIONS || raw,
+    questions: normalizePaperFormatting(parsed.QUESTIONS || raw),
   };
 }
 
@@ -638,6 +608,7 @@ export async function generateMarkSchemeStage(opts: PaperStageOpts & { questions
 Rules:
 - Numbering MUST mirror the questions one-for-one and use exactly the same labels as the question paper (e.g. "7.", "7.1", "7.2"). Do not invent, merge, split or renumber parts.
 - Every part shows the accepted answer and its allocation as [X marks], plus M1/A1/B1 style breakdown and accepted alternatives.
+- Each numbered answer line MUST end with exactly one [X marks] allocation, on that same line. Put method points on following unnumbered lines using M1/A1/B1, never additional bracketed allocations. Do not wrap labels or allocations in Markdown emphasis.
 - The [X marks] tags for a part MUST add up to exactly the allocation printed on that part in the question paper, and the whole mark scheme MUST total exactly ${opts.totalMarks ?? 80} marks. When you show an alternative method, describe it in words WITHOUT extra [X marks] tags so marks are never double counted.
 - Level-based grids (Level 1/2/3) with indicative content for essay-style questions.
 - No commentary outside the section. Plain ASCII only.
@@ -654,7 +625,7 @@ ${opts.questions.slice(0, 18000)}`,
     { maxTokens: 6000 },
   );
   const parsed = splitSections(raw);
-  const markscheme = parsed["MARK SCHEME"] || raw;
+  const markscheme = normalizePaperFormatting(parsed["MARK SCHEME"] || raw);
   let questions = backfillMarks(opts.questions, markscheme);
   if (missingMarkRatio(questions) > 0.15) {
     try {

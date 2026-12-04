@@ -25,12 +25,12 @@ export function PageHero({
     <header className={cn("relative", className)}>
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div className="min-w-0 max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-secondary/40 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
             {eyebrow}
           </span>
 
-          <h1 className="mt-4 font-serif text-h1 leading-[1.08] text-balance text-foreground">
+          <h1 className="mt-4 font-serif font-bold text-h1 leading-[1.2] text-balance text-foreground">
             {title}
           </h1>
 
@@ -46,7 +46,7 @@ export function PageHero({
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
 
-      <hr className="hairline mt-7" />
+      <div className="mt-7 h-0.5 w-20 rounded-full bg-brand-gradient" aria-hidden="true" />
     </header>
   );
 }
