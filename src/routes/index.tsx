@@ -1,10 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Hero } from "@/components/revizo/Hero";
-import { HowRevizoHelps } from "@/components/revizo/HowRevizoHelps";
-
-import { FeatureShowcase } from "@/components/revizo/FeatureShowcase";
-import { FAQ, FAQS } from "@/components/revizo/FAQ";
 import { PredictedPapers } from "@/components/revizo/PredictedPapers";
 import { Footer } from "@/components/revizo/Footer";
 
@@ -25,20 +21,6 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "https://examrevizo.online/" },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/" }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: FAQS.map((f) => ({
-            "@type": "Question",
-            name: f.q,
-            acceptedAnswer: { "@type": "Answer", text: f.a },
-          })),
-        }),
-      },
-    ],
   }),
   component: Index,
 });
@@ -59,11 +41,6 @@ function Index() {
         <Hero />
         <Hairline />
         <PredictedPapers />
-        <Hairline />
-        <HowRevizoHelps />
-        <Hairline />
-        <div id="ai-tools"><FeatureShowcase kind="ai-tools" /></div>
-        <FAQ />
       </main>
       <Footer />
     </div>
