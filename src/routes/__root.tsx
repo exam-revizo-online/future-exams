@@ -14,6 +14,7 @@ import { ClerkAuthProvider } from "@/integrations/clerk/provider";
 import { getClerkPublishableKey } from "@/lib/clerk-config.functions";
 import { ThemeProvider, useTheme } from "@/components/theme/ThemeProvider";
 import { CookieBanner } from "@/components/revizo/CookieBanner";
+import { PageTransitionLoader } from "@/components/revizo/PageTransitionLoader";
 
 import appCss from "../styles.css?url";
 
@@ -177,6 +178,7 @@ function RootComponent() {
             <Outlet />
             <AtlasWidget />
             <CookieBanner />
+            <PageTransitionLoader />
             <ThemedToaster />
           </ThemeProvider>
       </ClerkAuthProvider>
