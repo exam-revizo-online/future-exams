@@ -1861,6 +1861,40 @@ export type Database = {
         }
         Relationships: []
       }
+      user_exams: {
+        Row: {
+          created_at: string
+          exam_board: string | null
+          exam_date: string
+          id: string
+          paper_name: string | null
+          subject: string
+          train_for_exam: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exam_board?: string | null
+          exam_date: string
+          id?: string
+          paper_name?: string | null
+          subject: string
+          train_for_exam?: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          exam_board?: string | null
+          exam_date?: string
+          id?: string
+          paper_name?: string | null
+          subject?: string
+          train_for_exam?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
