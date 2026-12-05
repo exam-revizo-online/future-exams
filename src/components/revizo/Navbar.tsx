@@ -46,6 +46,7 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { ResultsDayCountdown, ResultsDayCompact } from "./ResultsDayCountdown";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
 import { supabase } from "@/integrations/supabase/client";
 import { SUBJECTS } from "@/lib/subjects-data";
 import { useClerk } from "@clerk/tanstack-react-start";
@@ -159,12 +160,23 @@ type SearchResult = {
   to: string;
   search?: Record<string, string>;
   icon: React.ComponentType<{ className?: string }>;
-  group: "Subjects" | "Pages";
+  group: "My subjects" | "Past papers" | "Pages";
 };
 
-function useInstantResults(query: string): SearchResult[] {
+function useInstantResults(query: string, mySubjects: string[]): SearchResult[] {
   const q = query.trim().toLowerCase();
-  if (!q) return [];
+  const mine = new Set(mySubjects.map((n) => n.toLowerCase()));
+  if (!q) {
+    return SUBJECTS.filter((s) => mine.has(s.name.toLowerCase())).slice(0, 8).map((s) => ({
+      key: `mine:${s.slug}`,
+      label: s.name,
+      sub: "Your subject · past papers",
+      to: "/past-papers",
+      search: { q: s.name },
+      icon: BookOpen,
+      group: "My subjects" as const,
+    }));
+  }
 
   const pages: SearchResult[] = [...STUDY, ...PROGRESS, ...SHOP].map((it) => ({
     key: `page:${it.to}`,
@@ -175,22 +187,27 @@ function useInstantResults(query: string): SearchResult[] {
     group: "Pages" as const,
   }));
 
-  const subjects: SearchResult[] = SUBJECTS.map((s) => ({
-    key: `subj:${s.slug}`,
-    label: s.name,
-    sub: `${s.qualifications.join(" • ")} · ${s.boards.slice(0, 3).join(", ")}`,
-    to: "/past-papers",
-    search: { q: s.name },
-    icon: FileText,
-    group: "Subjects" as const,
-  }));
+  const subjects: SearchResult[] = SUBJECTS.map((s) => {
+    const isMine = mine.has(s.name.toLowerCase());
+    return {
+      key: `${isMine ? "mine" : "pp"}:${s.slug}`,
+      label: isMine ? s.name : `${s.name} past papers`,
+      sub: `${s.qualifications.join(" • ")} · ${s.boards.slice(0, 3).join(", ")}`,
+      to: "/past-papers",
+      search: { q: s.name },
+      icon: isMine ? BookOpen : FileText,
+      group: isMine ? ("My subjects" as const) : ("Past papers" as const),
+    };
+  });
 
   const match = (r: SearchResult) =>
     r.label.toLowerCase().includes(q) || (r.sub?.toLowerCase().includes(q) ?? false);
 
-  const subjectHits = subjects.filter(match).slice(0, 6);
+  const hits = subjects.filter(match);
+  const mineHits = hits.filter((r) => r.group === "My subjects").slice(0, 5);
+  const paperHits = hits.filter((r) => r.group === "Past papers").slice(0, 6);
   const pageHits = pages.filter(match).slice(0, 5);
-  return [...subjectHits, ...pageHits];
+  return [...mineHits, ...paperHits, ...pageHits];
 }
 
 function HeaderSearch({ className = "", onSearch }: { className?: string; onSearch?: () => void }) {
@@ -201,8 +218,9 @@ function HeaderSearch({ className = "", onSearch }: { className?: string; onSear
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const results = useInstantResults(value);
-  const showDropdown = focused && value.trim().length > 0;
+  const { profile } = useProfile();
+  const results = useInstantResults(value, profile?.subjects ?? []);
+  const showDropdown = focused && (value.trim().length > 0 || results.length > 0);
 
   useEffect(() => { setActiveIdx(0); }, [value]);
 
@@ -411,7 +429,13 @@ export function Navbar() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <HeaderSearch className="hidden md:flex mx-3 lg:mx-4" />
+          {user ? (
+            <HeaderSearch className="hidden md:flex mx-3 lg:mx-4" />
+          ) : (
+            <Button asChild variant="outline" size="sm" className="hidden md:inline-flex mx-3 lg:mx-4">
+              <Link to="/past-papers"><FileText className="h-4 w-4" />Past papers</Link>
+            </Button>
+          )}
           <div className="hidden 2xl:block"><ResultsDayCountdown /></div>
 
           <ThemeToggle className="hidden md:inline-flex" />
@@ -504,7 +528,13 @@ export function Navbar() {
         <div className="bg-background border-b border-border p-3 max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-sm">
 
           <div className="px-3 py-3">
-            <HeaderSearch className="md:hidden" onSearch={() => setOpen(false)} />
+            {user ? (
+              <HeaderSearch className="md:hidden" onSearch={() => setOpen(false)} />
+            ) : (
+              <Button asChild variant="outline" className="w-full">
+                <Link to="/past-papers" onClick={() => setOpen(false)}><FileText className="h-4 w-4" />Past papers</Link>
+              </Button>
+            )}
           </div>
 
           <div className="px-2 pb-2 lg:hidden">
