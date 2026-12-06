@@ -10,17 +10,10 @@ import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth"
 import { createStripeClient, getStripeErrorMessage, resolveCheckoutEnv } from "@/lib/stripe.server";
 import { PASS_PLANS, getPassPlan, isPassPlanKey } from "@/lib/pass-plan";
 import { canStartRetiredPassCheckout } from "@/lib/membership-plans";
+import { trustedSiteOrigin } from "@/lib/site-origin";
 
 function siteOrigin(): string {
-  const referer = getRequest()?.headers.get("referer");
-  if (referer) {
-    try {
-      return new URL(referer).origin;
-    } catch {
-      /* fall through */
-    }
-  }
-  return process.env.SITE_URL || process.env.VITE_SITE_URL || "https://examrevizo.online";
+  return trustedSiteOrigin(getRequest()?.headers.get("referer"));
 }
 
 /** Reuse a Stripe customer keyed by our user id so portal lookups always work. */

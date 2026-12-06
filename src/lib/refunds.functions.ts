@@ -120,6 +120,8 @@ export const requestAutoRefund = createServerFn({ method: "POST" })
       });
 
       await supabaseAdmin.from("purchases").update({
+        // Revoke access: download checks require status "paid".
+        status: "refunded",
         refund_status: "refunded",
         stripe_refund_id: refund.id,
         refund_reason: "system_malfunction_unlock_failed",

@@ -166,14 +166,9 @@ export const submitSupportRating = createServerFn({ method: "POST" })
     if (!ticket) throw new Error("We couldn't find that support ticket.");
 
     // Ownership check: signed-in user matches, or anon guest email matches.
-    const ownedBySignedIn = verifiedUserId && ticket.user_id === verifiedUserId;
-    const providedEmail = data.userEmail?.trim().toLowerCase();
-    const ownedByGuestEmail =
-      !ticket.user_id &&
-      providedEmail &&
-      ticket.user_email &&
-      ticket.user_email.toLowerCase() === providedEmail;
-    if (!ownedBySignedIn && !ownedByGuestEmail) {
+    // Only the signed-in owner can rate; an email address alone is not proof.
+    const ownedBySignedIn = !!verifiedUserId && ticket.user_id === verifiedUserId;
+    if (!ownedBySignedIn) {
       throw new Error("We couldn't verify this feedback belongs to your ticket.");
     }
 
@@ -244,7 +239,11 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
     checkTicketRate(ip);
 
     const verifiedUserId = await tryGetClerkUserId();
-    const loggedIn = !!verifiedUserId;
+    if (!verifiedUserId) {
+      throw new Error("Please sign in to send this to a person, or use the support form instead.");
+    }
+    const ownerId: string = verifiedUserId;
+    const loggedIn = true;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     let ticketId = data.ticketId ?? null;
@@ -311,13 +310,15 @@ export const escalateSupportTicket = createServerFn({ method: "POST" })
       await supabaseAdmin
         .from("support_tickets")
         .update({ status: "awaiting_admin_response", email_sent: true })
-        .eq("ticket_id", ticketId);
+        .eq("ticket_id", ticketId)
+        .eq("user_id", ownerId);
     } else {
       console.error("[support-ticket] escalation email failed", ticketId, notify.reason);
       await supabaseAdmin
         .from("support_tickets")
         .update({ status: "escalation_failed", email_sent: false })
-        .eq("ticket_id", ticketId);
+        .eq("ticket_id", ticketId)
+        .eq("user_id", ownerId);
     }
 
     // Best-effort confirmation email to the student. Never blocks the flow.
@@ -364,13 +365,8 @@ export const getSupportTicketStatus = createServerFn({ method: "POST" })
     if (!row) return { found: false as const };
 
     // Only reveal status if the caller can legitimately claim the ticket.
-    const ownedBySignedIn = verifiedUserId && row.user_id === verifiedUserId;
-    const ownedByGuestEmail =
-      !row.user_id &&
-      data.userEmail &&
-      row.user_email &&
-      row.user_email.toLowerCase() === data.userEmail.toLowerCase();
-    if (!ownedBySignedIn && !ownedByGuestEmail) return { found: false as const };
+    const ownedBySignedIn = !!verifiedUserId && row.user_id === verifiedUserId;
+    if (!ownedBySignedIn) return { found: false as const };
 
     return {
       found: true as const,

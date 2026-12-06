@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 import { createStripeClient, getStripeErrorMessage, resolveCheckoutEnv } from "@/lib/stripe.server";
 import { PurchaseConfirmationEmail } from "@/lib/email-templates/purchase-confirmation";
+import { trustedSiteOrigin } from "@/lib/site-origin";
 
 const SITE_NAME = "Revizo";
 const ROOT_DOMAIN = "examrevizo.online";
@@ -79,6 +80,7 @@ export const getBundleBySlug = createServerFn({ method: "GET" })
         "id, slug, title, short_description, long_description, who_for, price_pence, stripe_price_id, included_items, badge, sort_order, cover_url, visible, coming_soon, list_price_pence, sale_ends_at",
       )
       .eq("slug", data.slug)
+      .eq("visible", true)
       .maybeSingle();
     if (error) throw new Error(error.message);
     return (row as BundleRow | null) ?? null;
@@ -91,9 +93,10 @@ export const listBundleItems = createServerFn({ method: "GET" })
     const { data: rows, error } = await supabaseAdmin
       .from("bundle_items")
       .select(
-        "id, bundle_id, slug, kind, title, subject, exam_board, paper_label, notes, sort_order, product_key, coming_soon, bundles!inner(slug)",
+        "id, bundle_id, slug, kind, title, subject, exam_board, paper_label, notes, sort_order, product_key, coming_soon, bundles!inner(slug, visible)",
       )
       .eq("bundles.slug", data.slug)
+      .eq("bundles.visible", true)
       .order("sort_order", { ascending: true });
     if (error) throw new Error(error.message);
     return (rows ?? []).map((r: any) => ({
@@ -131,14 +134,7 @@ const checkoutSchema = z.object({
 });
 
 function getSiteOrigin(referer: string | null) {
-  if (referer) {
-    try {
-      return new URL(referer).origin;
-    } catch {
-      /* ignore */
-    }
-  }
-  return process.env.SITE_URL || process.env.VITE_SITE_URL || `https://${ROOT_DOMAIN}`;
+  return trustedSiteOrigin(referer);
 }
 
 /**

@@ -20,7 +20,12 @@ function AuthShell({ children }: { children: React.ReactNode }) {
 }
 
 export function resolveAuthTarget(redirectUrl?: string) {
-  return redirectUrl && redirectUrl.startsWith("/") ? redirectUrl : "/dashboard";
+  if (!redirectUrl || !redirectUrl.startsWith("/")) return "/dashboard";
+  // Reject network-path ("//host") and backslash ("/\\host") forms that leave the site.
+  if (redirectUrl.startsWith("//") || redirectUrl.includes("\\") || /[\u0000-\u001f]/.test(redirectUrl)) {
+    return "/dashboard";
+  }
+  return redirectUrl;
 }
 
 export function SignInScreen({ target }: { target: string }) {

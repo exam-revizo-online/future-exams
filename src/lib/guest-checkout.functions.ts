@@ -1,3 +1,4 @@
+import { trustedSiteOrigin } from "@/lib/site-origin";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -24,10 +25,7 @@ const createSchema = z.object({
 
 
 function getSiteOrigin(requestReferer: string | null) {
-  if (requestReferer) {
-    try { return new URL(requestReferer).origin; } catch { /* noop */ }
-  }
-  return process.env.SITE_URL || process.env.VITE_SITE_URL || "https://future-exams.lovable.app";
+  return trustedSiteOrigin(requestReferer);
 }
 
 export const getGuestPurchaseCount = createServerFn({ method: "POST" })

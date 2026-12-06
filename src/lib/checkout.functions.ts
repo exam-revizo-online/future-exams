@@ -1,3 +1,4 @@
+import { trustedSiteOrigin } from "@/lib/site-origin";
 import * as React from "react";
 import { render } from "@react-email/components";
 import { createServerFn } from "@tanstack/react-start";
@@ -183,15 +184,7 @@ function describeTokenStatus(token: string | undefined, expectedEnv: StripeEnv) 
 }
 
 function getSiteOrigin(requestReferer: string | null) {
-  if (requestReferer) {
-    try {
-      return new URL(requestReferer).origin;
-    } catch {
-      // Fall through to configured origins.
-    }
-  }
-
-  return process.env.SITE_URL || process.env.VITE_SITE_URL || "https://future-exams.lovable.app";
+  return trustedSiteOrigin(requestReferer);
 }
 
 export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
@@ -327,7 +320,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
         },
       });
 
-      console.log("[createPredictedPaperCheckout] returned_session_url", session.url ?? "missing");
+      console.log("[createPredictedPaperCheckout] session_created", Boolean(session.url));
 
       if (!session.url || !session.url.startsWith("https://checkout.stripe.com/")) {
         return { error: "Stripe did not return a valid checkout URL." };

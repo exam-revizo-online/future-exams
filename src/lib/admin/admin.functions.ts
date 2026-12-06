@@ -75,7 +75,10 @@ export const listUsers = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false })
       .limit(data.limit);
     if (data.search) {
-      q = q.or(`username.ilike.%${data.search}%,display_name.ilike.%${data.search}%,id.ilike.%${data.search}%`);
+      const term = data.search.replace(/[^\p{L}\p{N} _@.-]/gu, "").replace(/[%_]/g, "").trim();
+      if (term) {
+        q = q.or(`username.ilike.%${term}%,display_name.ilike.%${term}%,id.ilike.%${term}%`);
+      }
     }
     const { data: users, error } = await q;
     if (error) throw new Error(error.message);
