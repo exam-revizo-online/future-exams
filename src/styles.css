@@ -688,6 +688,42 @@
 /* ── Atlas launcher nudge pulse ──────────────────────────────── */
 /* A compact, playful opening using the real paper artwork. */
 .home-intro { background-color: color-mix(in oklab, var(--primary) 3%, var(--background)); }
+.home-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 42% at 50% 0%, color-mix(in oklab, var(--primary) 11%, transparent), transparent 72%),
+    radial-gradient(38% 32% at 88% 26%, color-mix(in oklab, var(--neon-pink) 8%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.home-intro::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-brand);
+  opacity: 0.55;
+}
+.home-tagline {
+  display: inline-block;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.home-tagline-out { opacity: 0; transform: translateY(-4px); }
+.home-title {
+  background: var(--gradient-text);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: home-title-shift 9s ease-in-out infinite alternate;
+}
+@keyframes home-title-shift {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
 .home-highlight {
   text-decoration: underline;
   text-decoration-color: color-mix(in oklab, var(--neon-pink) 55%, transparent);
@@ -715,7 +751,19 @@
 .home-fan-paper:focus-visible { outline: 3px solid var(--ring); outline-offset: 5px; }
 .home-paper-note { position: absolute; right: -140px; top: 60px; max-width: 180px; transform: rotate(5deg); }
 @media (max-width: 767px) { .home-paper-note { display: none; } }
-@media (prefers-reduced-motion: reduce) { .home-fan-paper { transition: none; } }
+.home-fan-paper { animation: home-fan-drift 7s ease-in-out infinite; }
+.home-fan-paper-1 { animation-duration: 8.4s; animation-delay: -2.2s; }
+.home-fan-paper-2 { animation-duration: 7.6s; animation-delay: -4.1s; }
+@keyframes home-fan-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -9px; }
+}
+.home-boards { letter-spacing: 0.08em; }
+@media (prefers-reduced-motion: reduce) {
+  .home-fan-paper { transition: none; animation: none; }
+  .home-title { animation: none; }
+  .home-tagline { transition: none; }
+}
 
 @keyframes revizo-load-fill { from { width: 0%; } to { width: 100%; } }
 @keyframes revizo-symbol-float {
