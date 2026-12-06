@@ -533,15 +533,21 @@ function ProductPage() {
           <h2 className="text-xl md:text-2xl font-semibold tracking-tight">
             Related Practice Papers
           </h2>
-          <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
+            Same format, different subject. Each paper is written in the style of the board
+            shown, with a full mark scheme and the same question count and mark total as the
+            real exam.
+          </p>
+          <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {related.map((r) => {
               const cover = coverUrlForSubject(r.coverSubject);
+              const info = predictedPapers.find((p) => p.id === r.productKey);
               return (
                 <Link
                   key={r.productKey}
                   to="/predicted/$productKey"
                   params={{ productKey: r.productKey }}
-                  className="group rounded-2xl overflow-hidden border border-border/60 bg-card hover:-translate-y-1 transition-transform"
+                  className="group flex flex-col rounded-2xl overflow-hidden border border-border/60 bg-card hover:-translate-y-1 transition-transform"
                 >
                   <div className="aspect-[3/4] bg-muted overflow-hidden">
                     {cover && (
@@ -553,9 +559,26 @@ function ProductPage() {
                       />
                     )}
                   </div>
-                  <div className="p-3">
-                    <div className="font-medium text-sm">{r.subject}</div>
-                    <div className="text-[11px] text-muted-foreground">Practice Paper</div>
+                  <div className="p-3 flex flex-col gap-2 flex-1">
+                    <div>
+                      <div className="font-medium text-sm">{r.subject}</div>
+                      <div className="text-[11px] text-muted-foreground">
+                        {info?.board ?? "GCSE"} · {r.format}
+                      </div>
+                    </div>
+                    {info?.description && (
+                      <p className="text-[11px] text-muted-foreground leading-snug line-clamp-2">
+                        {info.description}
+                      </p>
+                    )}
+                    <div className="mt-auto flex items-center justify-between gap-2 pt-1 border-t border-border/50 text-[11px]">
+                      <span className="text-muted-foreground">
+                        {r.questions} questions · {r.marks} marks
+                      </span>
+                      {info && (
+                        <span className="font-medium">£{(info.pricePence / 100).toFixed(2)}</span>
+                      )}
+                    </div>
                   </div>
                 </Link>
               );
