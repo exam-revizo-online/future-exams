@@ -406,7 +406,7 @@ export function AtlasWidget() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open Atlas"
-          className={`fixed bottom-5 right-5 z-[60] group flex items-center gap-2 rounded-full border border-border/60 bg-card/90 pl-2 pr-4 py-2 shadow-2xl backdrop-blur-xl transition-all hover:scale-105 hover:shadow-primary/20 ${nudge ? "atlas-nudge" : ""}`}
+          className="fixed bottom-5 right-5 z-[60] group flex items-center gap-2 rounded-full border border-border/60 bg-card/90 pl-2 pr-4 py-2 shadow-2xl backdrop-blur-xl transition-all hover:scale-105 hover:shadow-primary/20"
         >
           <span className="relative inline-flex items-center justify-center h-9 w-9 rounded-full bg-gradient-to-br from-[hsl(220_90%_35%)] via-[hsl(265_85%_45%)] to-[hsl(295_85%_45%)] shadow-lg">
             <AtlasIcon size={22} className="text-white" />
@@ -414,10 +414,10 @@ export function AtlasWidget() {
           </span>
           <span className="text-sm font-semibold text-foreground">Atlas</span>
           {nudge && (
-            <span className="absolute -top-1 -right-1 flex h-3 w-3">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex h-3 w-3 rounded-full bg-primary" />
-            </span>
+            <span
+              aria-hidden
+              className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-primary ring-2 ring-background"
+            />
           )}
         </button>
       )}
