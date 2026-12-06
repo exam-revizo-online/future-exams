@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   ShoppingCart,
   Sparkles,
-  X,
   Share2,
   Crown,
 } from "lucide-react";
@@ -578,13 +577,6 @@ function ProductPage() {
                     : "Sample only. Full paper unlocks after purchase."}
                 </DialogDescription>
               </div>
-              <button
-                onClick={() => setSamplePreview(false)}
-                className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted/50 shrink-0"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
             </div>
           </DialogHeader>
           <div className="flex-1 min-h-0 overflow-y-auto bg-muted/30 p-4">

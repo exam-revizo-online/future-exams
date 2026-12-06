@@ -9,7 +9,6 @@ import {
   Loader2,
   Eye,
   ShoppingCart,
-  X,
   Clock,
   Package,
   Search,
@@ -474,13 +473,6 @@ function PredictedPage() {
                   Sample only. The full Practice Paper and mark scheme unlock after purchase.
                 </DialogDescription>
               </div>
-              <button
-                onClick={() => setSamplePreview(null)}
-                className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted/50 shrink-0"
-                aria-label="Close sample preview"
-              >
-                <X className="h-4 w-4" />
-              </button>
             </div>
           </DialogHeader>
 
