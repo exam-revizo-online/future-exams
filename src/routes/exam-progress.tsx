@@ -24,6 +24,8 @@ export const Route = createFileRoute("/exam-progress")({
       { property: "og:title", content: "Exam Progress, Revizo" },
       { property: "og:description", content: "Track how ready you are for each exam with live countdowns and an auto-calculated readiness score." },
       { property: "og:url", content: "https://examrevizo.online/exam-progress" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/exam-progress" }],
   }),
@@ -212,8 +214,11 @@ function ExamProgressPage() {
               </>
             ) : (
               <p className="mt-3 text-sm text-muted-foreground">
-                {examsLoading ? "Checking the exam timetable…" : "No upcoming exams in the timetable."}
+                {examsLoading ? "Checking the exam timetable…" : "No upcoming exams saved yet."}
               </p>
+            )}
+            {!examsLoading && !nextExam && (
+              <Button asChild size="sm" variant="outline" className="mt-4"><Link to="/timetable">Add my exams</Link></Button>
             )}
           </Card>
 
@@ -392,7 +397,7 @@ function ExamProgressPage() {
           <div className="mt-4 grid gap-3">
             {exams.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                {examsLoading ? "Loading exams…" : "Nothing scheduled, check back once the next series opens."}
+                {examsLoading ? "Loading exams…" : "Nothing scheduled yet. Add your own dates in the exam timetable."}
               </p>
             )}
             {exams.map((e) => {

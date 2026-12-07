@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useProfile } from "@/hooks/use-profile";
 import { useServerFn } from "@tanstack/react-start";
 import { Navbar } from "@/components/revizo/Navbar";
 import { Footer } from "@/components/revizo/Footer";
@@ -23,6 +24,8 @@ export const Route = createFileRoute("/flashcards")({
       { property: "og:title", content: "AI Flashcard Generator, Revizo" },
       { property: "og:description", content: "Generate exam-ready flashcards for any UK exam topic with Revizo's AI." },
       { property: "og:url", content: "https://examrevizo.online/flashcards" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "https://examrevizo.online/flashcards" }],
   }),
@@ -53,10 +56,12 @@ function saveDecks(decks: SavedDeck[]) {
 function FlashcardsPage() {
   const generate = useServerFn(generateFlashcards);
   const { user, loading: authLoading } = useAuth();
+  const { profile } = useProfile();
   useRecordActivity("flashcards");
 
 
   const [topic, setTopic] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState("");
   const [qualification, setQualification] = useState<"GCSE" | "A-Level" | "BTEC" | "T-Level" | "Other">("GCSE");
   const [examBoard, setExamBoard] = useState("AQA");
   const [count, setCount] = useState(10);
@@ -76,6 +81,25 @@ function FlashcardsPage() {
   const [decks, setDecks] = useState<SavedDeck[]>([]);
 
   useEffect(() => { setDecks(loadDecks()); }, []);
+
+  useEffect(() => {
+    const firstSubject = profile?.subjects?.[0];
+    if (!firstSubject || selectedSubject) return;
+    setSelectedSubject(firstSubject);
+    setTopic((current) => current.trim() ? current : `${firstSubject} key topics`);
+  }, [profile?.subjects, selectedSubject]);
+
+  useEffect(() => {
+    if (profile?.qualification && ["GCSE", "A-Level", "BTEC", "T-Level"].includes(profile.qualification)) {
+      setQualification(profile.qualification as "GCSE" | "A-Level" | "BTEC" | "T-Level");
+    }
+    if (profile?.exam_board) setExamBoard(profile.exam_board);
+  }, [profile?.qualification, profile?.exam_board]);
+
+  const chooseSubject = (subject: string) => {
+    setSelectedSubject(subject);
+    setTopic(`${subject} key topics`);
+  };
 
   // Auto-flip when the timer hits zero
   useEffect(() => {
@@ -97,7 +121,7 @@ function FlashcardsPage() {
     if (!topic.trim()) { toast.error("Enter a topic first"); return; }
     setLoading(true);
     try {
-      const res = await generate({ data: { topic: topic.trim(), qualification, examBoard, count, difficulty } });
+      const res = await generate({ data: { topic: topic.trim(), subject: selectedSubject || undefined, qualification, examBoard, count, difficulty } });
       setCards(res.cards);
       setIndex(0); setFlipped(false); setShowHint(false);
       toast.success(`Generated ${res.cards.length} flashcards`);
@@ -161,7 +185,7 @@ function FlashcardsPage() {
             </div>
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Flashcard Generator</h1>
             <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
-              Turn any topic into a deck of exam-ready flashcards in seconds. Flip, shuffle, save and revise.
+              Generate exam-style questions and answers from your own subjects, or type any topic. Flip, shuffle, save and revise.
             </p>
           </div>
 
@@ -170,6 +194,26 @@ function FlashcardsPage() {
             <Card className="p-6 glass h-fit">
               <h2 className="font-semibold mb-4">Create a deck</h2>
               <div className="space-y-4">
+                {user && (profile?.subjects?.length ?? 0) > 0 && (
+                  <div>
+                    <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">My subjects</label>
+                    <div className="flex flex-wrap gap-2">
+                      {profile?.subjects?.map((subject) => (
+                        <Button
+                          key={subject}
+                          type="button"
+                          size="sm"
+                          variant={selectedSubject === subject ? "default" : "outline"}
+                          onClick={() => chooseSubject(subject)}
+                          aria-pressed={selectedSubject === subject}
+                        >
+                          {subject}
+                        </Button>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs text-muted-foreground">Pick a subject, then narrow the topic if you want to focus on one unit.</p>
+                  </div>
+                )}
                 <div>
                   <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Topic</label>
                   <Input

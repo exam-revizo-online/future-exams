@@ -1,6 +1,11 @@
 # Paper reliability and presentation
+- [x] Remove the artificial navigation loader while retaining genuine loading states.
+- [x] Generate practice questions from each signed-in student's saved subjects.
+- [ ] Verify live AI question generation after workspace AI credits are restored.
+- [x] Mark Revizo's own papers Coming soon and direct students to Past papers.
+- [x] Finish the personal exam timetable: remove Results Day fallback rows, add/remove exams, optional revision preparation, and in-app plus email reminders.
+- [ ] Verify signed-in exam save/delete and live reminder delivery: preview requires a Clerk session; no valid Clerk test session is available.
 - [x] Replace Atlas's scripted support replies with question-first, context-aware help and verify a real multi-turn conversation.
-- [ ] Finish the personal exam timetable: remove Results Day fallback rows and add the signed-in exam form with an optional practice control.
 - [x] Diagnose storage/generation failures; repair active-claim reads and ownership guards, safe historical failure recovery and writer connection.
 - [x] Verify browser saves for all six stored PDFs (three pairs); inspect PDF cover and body pages.
 - [x] Improve shared fonts and add restrained gradient-matched colour; check desktop/mobile and dark mode.

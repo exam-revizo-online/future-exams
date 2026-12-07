@@ -13,7 +13,6 @@ import { Navbar } from "@/components/revizo/Navbar";
 import { SetupPopup } from "@/components/revizo/SetupPopup";
 import { GradeVerdict } from "@/components/revizo/GradeVerdict";
 import { StreakMissions } from "@/components/revizo/StreakMissions";
-import { ResultsDayCountdown, useResultsDayVisible } from "@/components/revizo/ResultsDayCountdown";
 import { BackToSchoolCountdown } from "@/components/revizo/BackToSchoolCountdown";
 import { SeasonalPromo } from "@/components/revizo/SeasonalPromo";
 import { WelcomeOfferBanner } from "@/components/revizo/WelcomeOfferBanner";
@@ -26,9 +25,9 @@ import { useRevisionIntel } from "@/hooks/use-revision-intel";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useCountdown } from "@/hooks/use-countdown";
-import { useUpcomingExams } from "@/hooks/use-upcoming-exams";
+import { useUpcomingExams, type UpcomingExam } from "@/hooks/use-upcoming-exams";
+import { daysUntilExam, revisionReminderForDays } from "@/lib/exam-schedule";
 import { useProgressSummary } from "@/hooks/use-progress-summary";
-import type { Exam } from "@/lib/exam-data";
 import { openAtlas, atlasSubjectStarter } from "@/lib/atlas/open-atlas";
 import { ensureClerkSupabaseToken, logProtectedActionError } from "@/integrations/clerk/token-bridge";
 import { supabase } from "@/integrations/supabase/client";
@@ -142,65 +141,53 @@ function QuickAction({
 function ExamCountdownCard({
   exam, examCount, loading,
 }: {
-  exam: Exam | null;
+  exam: UpcomingExam | null;
   examCount: number;
   loading: boolean;
 }) {
   const { days, hours, mins, secs } = useCountdown(exam?.date ?? new Date().toISOString());
-  const resultsDayVisible = useResultsDayVisible();
   if (loading || !exam) {
     return (
       <SecondaryCard>
         <div className="font-semibold flex items-center gap-2 mb-1 text-sm">
-          <Calendar className="h-4 w-4 text-muted-foreground" /> Next exam
+          <Calendar className="h-4 w-4 text-muted-foreground" /> Your next exam
         </div>
         <p className="text-sm text-muted-foreground">
-          {loading
-            ? "Checking the exam timetable…"
-            : "No upcoming exams in the timetable. Add your subjects and dates to see personalised countdowns."}
+          {loading ? "Checking your exam timetable…" : "Add your own exams to see countdowns and revision reminders here."}
         </p>
         <Button asChild size="sm" variant="outline" className="mt-4 glass border-border/60">
-          <Link to="/timetable">Open timetable</Link>
+          <Link to="/timetable">Add my exams</Link>
         </Button>
-        {resultsDayVisible && <div className="mt-4 pt-4 border-t border-border/40">
-          <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
-            Meanwhile, results day
-          </div>
-          <ResultsDayCountdown className="!inline-flex" />
-        </div>}
       </SecondaryCard>
     );
   }
+  const calendarDays = daysUntilExam(exam.date);
   return (
     <SecondaryCard>
       <div className="font-semibold flex items-center gap-2 mb-1 text-sm">
-        <Calendar className="h-4 w-4 text-muted-foreground" /> Next exam
+        <Calendar className="h-4 w-4 text-muted-foreground" /> {exam.source === "personal" ? "Your next exam" : "Next exam"}
       </div>
       <div className="text-sm">{exam.subject}</div>
       <div className="text-xs text-muted-foreground">
-        {exam.board} · {exam.qualification} · {exam.paperName}
+        {[exam.tier, exam.board].filter(Boolean).join(" · ") || "Personal timetable"}
       </div>
       <div className="mt-4 grid grid-cols-4 gap-2">
         {[["DAYS", days], ["HRS", hours], ["MIN", mins], ["SEC", secs]].map(([l, v]) => (
           <div key={l as string} className="rounded-xl bg-secondary/50 py-2.5 text-center">
-            <div className="text-xl font-semibold font-mono tabular-nums">
-              {String(v).padStart(2, "0")}
-            </div>
+            <div className="text-xl font-semibold font-mono tabular-nums">{String(v).padStart(2, "0")}</div>
             <div className="text-[9px] tracking-widest text-muted-foreground">{l}</div>
           </div>
         ))}
       </div>
       <p className="mt-3 text-[11px] text-muted-foreground">
-        {examCount > 1
-          ? `${examCount} exams in your timetable. `
-          : ""}
-        That's roughly {Math.max(1, Math.ceil(Number(days) / 7))} week{Number(days) >= 14 ? "s" : ""} of revision left for this paper.
+        {examCount > 1 ? `${examCount} exams in your timetable. ` : ""}
+        {exam.source === "personal" && exam.trainForExam
+          ? revisionReminderForDays(calendarDays, exam.subject)
+          : "Add your own dates for personalised revision reminders."}
       </p>
       <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between gap-2 flex-wrap">
-        <Link to="/exam-progress" className="text-[11px] text-primary hover:underline">
-          All exams &amp; readiness →
-        </Link>
-        <ResultsDayCountdown className="!inline-flex" />
+        <Link to="/timetable" className="text-[11px] text-primary hover:underline">Manage my timetable →</Link>
+        <Link to="/exam-progress" className="text-[11px] text-primary hover:underline">Exam readiness →</Link>
       </div>
     </SecondaryCard>
   );

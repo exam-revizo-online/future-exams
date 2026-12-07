@@ -6,6 +6,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 import { createStripeClient, getStripeErrorMessage, resolveCheckoutEnv, type StripeEnv } from "@/lib/stripe.server";
+import { canStartRevizoPaperCheckout, REVIZO_PAPERS_COMING_SOON_MESSAGE } from "@/lib/paper-availability";
 import { PurchaseConfirmationEmail } from "@/lib/email-templates/purchase-confirmation";
 
 const SITE_NAME = "Revizo";
@@ -191,6 +192,7 @@ export const createPredictedPaperCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data, context }) => {
+    if (!canStartRevizoPaperCheckout()) return { error: REVIZO_PAPERS_COMING_SOON_MESSAGE };
     // Never take money for a paper we can't deliver. The UI hides PE, but the
     // endpoint is callable directly, so the guard belongs here too.
     const { isPePaper, PE_UNAVAILABLE_MESSAGE } = await import("@/lib/pe-availability");

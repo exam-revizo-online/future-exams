@@ -1868,6 +1868,7 @@ export type Database = {
           exam_date: string
           id: string
           paper_name: string | null
+          reminder_milestones: number[]
           subject: string
           train_for_exam: boolean
           user_id: string
@@ -1879,6 +1880,7 @@ export type Database = {
           exam_date: string
           id?: string
           paper_name?: string | null
+          reminder_milestones?: number[]
           subject: string
           train_for_exam?: boolean
           user_id: string
@@ -1889,6 +1891,7 @@ export type Database = {
           exam_date?: string
           id?: string
           paper_name?: string | null
+          reminder_milestones?: number[]
           subject?: string
           train_for_exam?: boolean
           user_id?: string

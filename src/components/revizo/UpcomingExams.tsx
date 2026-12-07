@@ -1,84 +1,72 @@
 import { CalendarClock, ArrowRight } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ProtectedLink } from "@/components/revizo/ProtectedLink";
-import { getResultsDayExams } from "@/lib/season-countdown";
+import { useUpcomingExams } from "@/hooks/use-upcoming-exams";
 
-/** Next dates that matter: real future entries only, never a passed date. */
-function nextWindows() {
-  return getResultsDayExams().map((e) => ({
-    label: e.subject,
-    iso: e.date,
-    tag: new Date(e.date).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "Europe/London" }),
-  }));
-}
-
-function useNow(seedIso: string) {
-  const [now, setNow] = useState(() => new Date(seedIso).getTime());
+function useNow() {
+  const [now, setNow] = useState(0);
   useEffect(() => {
     setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(id);
+    const id = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(id);
   }, []);
   return now;
 }
 
-function fmtDelta(target: number, now: number) {
-  const diff = Math.max(0, target - now);
-  const d = Math.floor(diff / 86_400_000);
-  const h = Math.floor((diff / 3_600_000) % 24);
-  return { d, h };
-}
-
 export function UpcomingExams() {
-  const windows = useMemo(nextWindows, []);
-  const now = useNow(windows[0]?.iso ?? new Date().toISOString());
-  const items = windows
-    .map((e) => ({ ...e, target: new Date(e.iso).getTime() }))
-    .filter((e) => e.target > now)
-    .slice(0, 3);
-
+  const { exams, loading } = useUpcomingExams();
+  const now = useNow();
+  const items = exams.slice(0, 3);
 
   return (
     <section className="relative container-x section-y">
-      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
+      <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-xl">
           <div className="text-label">Upcoming</div>
-          <h2 className="mt-3 text-h1 font-semibold">
-            The next dates <span className="font-serif italic text-gradient">that matter</span>
-          </h2>
+          <h2 className="mt-3 text-h1 font-semibold">Your next exams</h2>
           <p className="mt-4 text-body-lg text-muted-foreground">
-            Sign in to see your personal exam timetable, days, hours and minutes counted for every paper you sit.
+            Add your own dates and Revizo will keep the countdown and revision reminders together.
           </p>
         </div>
         <Button asChild variant="outline" size="lg">
-          <ProtectedLink to="/timetable">
-            Open exam timetable <ArrowRight className="h-4 w-4" />
-          </ProtectedLink>
+          <ProtectedLink to="/timetable">Open my exam timetable <ArrowRight className="h-4 w-4" /></ProtectedLink>
         </Button>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-4" data-stagger>
-        {items.map((e) => {
-          const { d, h } = fmtDelta(e.target, now);
-          return (
-            <div key={e.iso} className="card-elevated p-6 group">
-              <div className="flex items-center justify-between text-label">
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarClock className="h-3.5 w-3.5 text-primary" /> {e.tag}
-                </span>
-              </div>
-              <div className="mt-4 text-h3">{e.label}</div>
-              <div className="mt-6 flex items-baseline gap-2">
-                <span className="text-5xl font-semibold text-gradient tabular-nums">{d}</span>
-                <span className="text-sm text-muted-foreground">days</span>
-                <span className="ml-3 text-2xl font-semibold tabular-nums text-foreground/80">{h}</span>
-                <span className="text-sm text-muted-foreground">hrs</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      {loading || now === 0 ? (
+        <p className="text-sm text-muted-foreground">Loading your exam dates…</p>
+      ) : items.length === 0 ? (
+        <div className="card-elevated p-6">
+          <p className="font-medium">No upcoming exams saved</p>
+          <p className="mt-1 text-sm text-muted-foreground">Add your own schedule so you do not lose track of revision.</p>
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-3" data-stagger>
+          {items.map((exam) => {
+            const target = new Date(exam.date).getTime();
+            const diff = Math.max(0, target - now);
+            const days = Math.floor(diff / 86_400_000);
+            const hours = Math.floor((diff / 3_600_000) % 24);
+            return (
+              <article key={exam.id} className="card-elevated p-6">
+                <div className="flex items-center gap-1.5 text-label">
+                  <CalendarClock className="h-3.5 w-3.5 text-primary" />
+                  {new Date(exam.date).toLocaleDateString("en-GB", { dateStyle: "medium", timeZone: "Europe/London" })}
+                </div>
+                <h3 className="mt-4 text-h3">{exam.subject}</h3>
+                <p className="mt-1 text-xs text-muted-foreground">{[exam.tier, exam.board].filter(Boolean).join(" · ") || (exam.source === "personal" ? "Your exam" : "General exam date")}</p>
+                <div className="mt-6 flex items-baseline gap-2">
+                  <span className="text-5xl font-semibold text-gradient tabular-nums">{days}</span>
+                  <span className="text-sm text-muted-foreground">days</span>
+                  <span className="ml-3 text-2xl font-semibold tabular-nums">{hours}</span>
+                  <span className="text-sm text-muted-foreground">hrs</span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

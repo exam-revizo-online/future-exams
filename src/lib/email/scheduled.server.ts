@@ -17,6 +17,7 @@ import { DAILY_VARIANT_COUNT } from "@/lib/email-templates/daily-revision";
 import { PREDICTED_VARIANT_COUNT } from "@/lib/email-templates/predicted-paper-promo";
 import { BUNDLE_VARIANT_COUNT } from "@/lib/email-templates/bundle-promo";
 import { currentSeason } from "@/lib/seasonal";
+import { completedReminderMilestones, daysUntilExam, reminderMilestoneForDays } from "@/lib/exam-schedule";
 
 const STREAK_COOLDOWN_HOURS = 22;       // ~1/day
 const DAILY_COOLDOWN_HOURS = 22;        // ~1/day
@@ -121,11 +122,12 @@ export interface CronStats {
   daily: number;
   predicted: number;
   bundle: number;
+  exam: number;
   errors: number;
 }
 
 export async function runScheduledEmails(): Promise<CronStats> {
-  const stats: CronStats = { streak: 0, seasonal: 0, earlyAccess: 0, daily: 0, predicted: 0, bundle: 0, errors: 0 };
+  const stats: CronStats = { streak: 0, seasonal: 0, earlyAccess: 0, daily: 0, predicted: 0, bundle: 0, exam: 0, errors: 0 };
   const now = new Date();
   const streakCutoff = new Date(now.getTime() - STREAK_COOLDOWN_HOURS * 3600 * 1000).toISOString();
   const dailyCutoff = new Date(now.getTime() - DAILY_COOLDOWN_HOURS * 3600 * 1000).toISOString();
@@ -348,6 +350,83 @@ export async function runScheduledEmails(): Promise<CronStats> {
     }
   } catch (e) {
     console.error("[cron] early access failed", e);
+    stats.errors++;
+  }
+
+  // --- Personal exam revision reminders ---
+  try {
+    const reminderWindowEnd = new Date(now.getTime() + 15 * 86400 * 1000).toISOString();
+    const { data: exams, error: examsError } = await supabaseAdmin
+      .from("user_exams")
+      .select("id, user_id, subject, paper_name, exam_board, exam_date, reminder_milestones")
+      .eq("train_for_exam", true)
+      .gte("exam_date", now.toISOString())
+      .lte("exam_date", reminderWindowEnd)
+      .order("exam_date", { ascending: true })
+      .limit(50);
+    if (examsError) throw examsError;
+
+    const userIds = Array.from(new Set((exams ?? []).map((exam) => exam.user_id)));
+    const [{ data: prefs }, { data: profiles }] = userIds.length
+      ? await Promise.all([
+          supabaseAdmin
+            .from("email_preferences")
+            .select("user_id, app_emails_enabled, exam_reminders")
+            .in("user_id", userIds),
+          supabaseAdmin.from("profiles").select("id, display_name").in("id", userIds),
+        ])
+      : [{ data: [] }, { data: [] }];
+    const prefMap = new Map((prefs ?? []).map((pref) => [pref.user_id, pref]));
+    const profileMap = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+
+    for (const exam of exams ?? []) {
+      const pref = prefMap.get(exam.user_id);
+      // Defaults match a newly created preferences row: app and exam emails on.
+      if (pref && (!pref.app_emails_enabled || !pref.exam_reminders)) continue;
+      const days = daysUntilExam(exam.exam_date, now);
+      const milestone = reminderMilestoneForDays(days);
+      if (milestone === null) continue;
+      const sent = exam.reminder_milestones ?? [];
+      if (sent.includes(milestone)) continue;
+      const email = await emailForUser(exam.user_id);
+      if (!email) continue;
+      const result = await sendAppEmail({
+        templateName: "exam_reminder",
+        recipientEmail: email,
+        templateData: {
+          firstName: firstName(profileMap.get(exam.user_id)?.display_name),
+          subject: [exam.subject, exam.paper_name].filter(Boolean).join(" · "),
+          examBoard: exam.exam_board ?? undefined,
+          daysUntilExam: days,
+          examDate: new Date(exam.exam_date).toLocaleDateString("en-GB", {
+            dateStyle: "full",
+            timeZone: "Europe/London",
+          }),
+        },
+        idempotencyKey: `exam-reminder-${exam.id}-${milestone}`,
+      });
+      if (!result.ok) {
+        stats.errors++;
+        continue;
+      }
+      const milestones = completedReminderMilestones(sent, milestone);
+      const { error: updateError } = await supabaseAdmin
+        .from("user_exams")
+        .update({ reminder_milestones: milestones })
+        .eq("id", exam.id)
+        .eq("user_id", exam.user_id);
+      if (updateError) {
+        console.error("[cron] exam reminder tracking failed", updateError.message);
+        stats.errors++;
+        continue;
+      }
+      await supabaseAdmin
+        .from("email_preferences")
+        .upsert({ user_id: exam.user_id, last_exam_reminder_sent_at: now.toISOString() }, { onConflict: "user_id" });
+      stats.exam++;
+    }
+  } catch (e) {
+    console.error("[cron] exam reminders failed", e);
     stats.errors++;
   }
 

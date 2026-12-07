@@ -41,6 +41,7 @@ import {
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { getBundleCover, formatPence, daysUntil } from "@/lib/bundle-covers";
 import { WelcomeOfferPrice } from "@/components/revizo/WelcomeOfferBanner";
+import { REVIZO_PAPERS_COMING_SOON } from "@/lib/paper-availability";
 
 import { useAuth } from "@/hooks/use-auth";
 import {
@@ -77,6 +78,8 @@ export const Route = createFileRoute("/bundles/$slug")({
     const title = b?.title ?? "Bundle";
     const desc = b?.short_description ?? "Premium GCSE revision bundle from Revizo.";
     const url = `https://examrevizo.online/bundles/${params.slug}`;
+    const coverUrl = getBundleCover(params.slug);
+    const socialImage = coverUrl?.startsWith("https://") ? coverUrl : null;
     const priceGbp = b?.price_cents != null ? (b.price_cents / 100).toFixed(2) : undefined;
     return {
       meta: [
@@ -86,6 +89,11 @@ export const Route = createFileRoute("/bundles/$slug")({
         { property: "og:description", content: desc },
         { property: "og:type", content: "product" },
         { property: "og:url", content: url },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(socialImage ? [
+          { property: "og:image", content: socialImage },
+          { name: "twitter:image", content: socialImage },
+        ] : []),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -105,7 +113,7 @@ export const Route = createFileRoute("/bundles/$slug")({
                     price: priceGbp,
                     priceCurrency: "GBP",
                     url,
-                    availability: "https://schema.org/InStock",
+                    availability: REVIZO_PAPERS_COMING_SOON ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
                   },
                 }
               : {}),
@@ -242,7 +250,7 @@ function BundleDetailPage() {
                   loading="eager"
                 />
               )}
-              {bundle.coming_soon && (
+              {(bundle.coming_soon || REVIZO_PAPERS_COMING_SOON) && (
                 <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/80 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
                   <Clock className="h-3 w-3" /> Coming soon
                 </span>
@@ -270,8 +278,9 @@ function BundleDetailPage() {
                 ))}
               </ul>
               <p className="text-xs text-muted-foreground mt-4">
-                After purchase, every paper, mark scheme and resource above appears in your
-                dashboard with its own download button.
+                {REVIZO_PAPERS_COMING_SOON
+                  ? "When released, every paper, mark scheme and resource above will appear in your dashboard. Existing owners keep their downloads."
+                  : "After purchase, every paper, mark scheme and resource above appears in your dashboard with its own download button."}
               </p>
             </section>
 
@@ -338,8 +347,9 @@ function BundleDetailPage() {
                   <FileText className="h-8 w-8 text-muted-foreground" />
                 </div>
                 <p className="text-xs text-muted-foreground mt-4 max-w-sm mx-auto">
-                  Sample pages from this bundle's practice papers and mark schemes will appear here.
-                  Full PDFs are unlocked instantly after payment.
+                  {REVIZO_PAPERS_COMING_SOON
+                    ? "Sample pages will appear here after the papers and mark schemes have been checked."
+                    : "Sample pages from this bundle's practice papers and mark schemes will appear here. Full PDFs are unlocked instantly after payment."}
                 </p>
               </div>
             </section>
@@ -383,7 +393,7 @@ function BundleDetailPage() {
                 </div>
               ) : null}
               <p className="text-xs text-muted-foreground mt-2">
-                Instant PDF download · Linked to your Revizo account
+                {REVIZO_PAPERS_COMING_SOON ? "Coming soon · Existing owners keep their downloads" : "Instant PDF download · Linked to your Revizo account"}
               </p>
 
               <div className="mt-4">
@@ -406,15 +416,15 @@ function BundleDetailPage() {
                 </p>
               )}
 
-              {bundle.coming_soon ? (
+              {bundle.coming_soon || REVIZO_PAPERS_COMING_SOON ? (
                 <>
                   <Button disabled variant="outline" className="mt-5 w-full glass border-border/60">
                     <Lock className="h-4 w-4 mr-2" /> Coming soon
                   </Button>
                   <p className="text-[11px] text-muted-foreground mt-3 text-center">
-                    This bundle isn't on sale yet. It'll be available as soon as the papers are
-                    released.
+                    This bundle isn't on sale yet. Use official past papers while we finish checking it.
                   </p>
+                  <Button asChild variant="outline" className="mt-3 w-full"><Link to="/past-papers">Find past papers</Link></Button>
                 </>
               ) : (
                 <Button

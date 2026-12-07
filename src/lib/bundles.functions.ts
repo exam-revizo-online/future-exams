@@ -5,6 +5,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
 import { createStripeClient, getStripeErrorMessage, resolveCheckoutEnv } from "@/lib/stripe.server";
+import { canStartRevizoPaperCheckout, REVIZO_PAPERS_COMING_SOON_MESSAGE } from "@/lib/paper-availability";
 import { PurchaseConfirmationEmail } from "@/lib/email-templates/purchase-confirmation";
 import { trustedSiteOrigin } from "@/lib/site-origin";
 
@@ -187,6 +188,7 @@ export const createBundleCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => checkoutSchema.parse(i))
   .handler(async ({ data, context }) => {
+    if (!canStartRevizoPaperCheckout()) return { error: REVIZO_PAPERS_COMING_SOON_MESSAGE };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: bundle, error: bErr } = await supabaseAdmin
       .from("bundles")

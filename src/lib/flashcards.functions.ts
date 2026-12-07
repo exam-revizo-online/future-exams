@@ -1,8 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/clerk/require-supabase-auth";
-
-const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+import { GatewayError, streamChatCompletion } from "@lovable.dev/ai-gateway";
 
 const SYSTEM = `You are Revizo's Flashcard Generator for UK students (GCSE, A-Level, BTEC, T-Level).
 Produce concise, exam-accurate flashcards using UK terminology and the relevant exam board syllabus.
@@ -26,6 +25,7 @@ MATH & SCIENCE NOTATION, IMPORTANT:
 
 const InputSchema = z.object({
   topic: z.string().min(2).max(300),
+  subject: z.string().min(2).max(100).optional(),
   qualification: z.enum(["GCSE", "A-Level", "BTEC", "T-Level", "Other"]),
   examBoard: z.string().max(40).optional(),
   count: z.number().int().min(3).max(20),
@@ -38,37 +38,35 @@ export const generateFlashcards = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => InputSchema.parse(d))
   .handler(async ({ data }) => {
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("AI is not configured");
-
     const userPrompt = `Generate ${data.count} ${data.difficulty.toLowerCase()} flashcards for:
-Topic: ${data.topic}
+${data.subject ? `Subject: ${data.subject}\n` : ""}Topic: ${data.topic}
 Qualification: ${data.qualification}${data.examBoard ? `\nExam board: ${data.examBoard}` : ""}
 
 Respond with JSON only.`;
 
-    const res = await fetch(GATEWAY_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+    let raw = "";
+    try {
+      const stream = await streamChatCompletion({
+        model: "google/gemini-3.8-flash",
+        max_tokens: 4096,
         messages: [
           { role: "system", content: SYSTEM },
           { role: "user", content: userPrompt },
         ],
-      }),
-    });
-
-    if (res.status === 429) throw new Error("Rate limit, please try again in a moment.");
-    if (res.status === 402) throw new Error("AI credits exhausted. Please top up to keep using the generator.");
-    if (!res.ok) {
-      const t = await res.text().catch(() => "");
-      throw new Error(`Flashcard generation failed (${res.status}): ${t.slice(0, 200)}`);
+      });
+      for await (const event of stream) {
+        for (const choice of event.choices ?? []) raw += choice.delta?.content ?? "";
+      }
+    } catch (error) {
+      if (error instanceof GatewayError) {
+        console.error("[flashcards] gateway_error", { code: error.code, status: error.httpStatus, ids: error.ids });
+        if (error.code === "rate_limited") throw new Error("The generator is busy. Please try again in a moment.");
+        if (error.code === "payment_required") throw new Error("Flashcard generation is paused while AI credits are restored.");
+        throw new Error("Flashcard generation stopped safely. Please try again.");
+      }
+      throw error;
     }
-
-    const j: any = await res.json();
-    const raw = j?.choices?.[0]?.message?.content as string | undefined;
-    if (!raw) throw new Error("AI returned empty content");
+    if (!raw.trim()) throw new Error("AI returned empty content");
 
     // Strip code fences just in case
     const cleaned = raw.replace(/```json|```/g, "").trim();

@@ -31,7 +31,10 @@ export const addMyExam = createServerFn({ method: "POST" })
       subject: z.string().trim().min(1).max(100),
       paper_name: z.string().trim().max(100).optional(),
       exam_board: z.string().trim().max(50).optional(),
-      exam_date: z.string().datetime({ offset: true }),
+      exam_date: z.string().datetime({ offset: true }).refine(
+      (value) => new Date(value).getTime() > Date.now(),
+      "Choose a future exam date and time.",
+    ),
       train_for_exam: z.boolean(),
     }).parse(d),
   )

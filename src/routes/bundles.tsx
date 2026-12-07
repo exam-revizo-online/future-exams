@@ -50,6 +50,7 @@ import {
 import { bundleIncludesPe, PE_PRE_PURCHASE_NOTICE } from "@/lib/pe-availability";
 import { RevizoPassCard } from "@/components/revizo/RevizoPassCard";
 import { getMyOwnedPapers, type OwnedPapers } from "@/lib/predicted-paper.functions";
+import { REVIZO_PAPERS_COMING_SOON } from "@/lib/paper-availability";
 
 /** Pre-purchase warning that the PE paper hasn't been released yet. */
 function PeNotice({ slug, className = "" }: { slug: string; className?: string }) {
@@ -82,17 +83,17 @@ const bundlesQuery = queryOptions({
 export const Route = createFileRoute("/bundles")({
   head: () => ({
     meta: [
-      { title: "GCSE Practice Paper Bundles from £12.99, Revizo" },
+      { title: "Revizo Practice Paper Bundles Coming Soon" },
       {
         name: "description",
         content:
-          "Save with Revizo GCSE bundles: Core, Science, Humanities, Languages, Business & Technology, Options, and the Ultimate GCSE Bundle with every paper and future update included.",
+          "Revizo practice paper bundles are coming soon. Find official past papers while every paper and mark scheme is checked.",
       },
       { property: "og:title", content: "GCSE Practice Paper Bundles, Revizo" },
       {
         property: "og:description",
         content:
-          "Seven GCSE bundles with practice papers, mark schemes and revision extras. Instant download, lifetime access.",
+          "Revizo GCSE bundles are coming soon; official past papers are available to use now.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://examrevizo.online/bundles" },
@@ -176,11 +177,9 @@ function BundlesPage() {
             Everything you need. All in one place.
           </h1>
           <p className="mt-3 text-muted-foreground text-sm md:text-base">
-            Practice papers, separate mark schemes and revision extras, grouped into bundles that
-            match how you actually pick your GCSE subjects. New subjects and bundles are marked{" "}
-            <strong className="text-foreground">coming soon</strong> and are added to the Ultimate
-            Bundle automatically.
+            Our Revizo paper bundles are <strong className="text-foreground">coming soon</strong> while we finish checking every paper and mark scheme. Existing owners keep their library access.
           </p>
+          <Button asChild className="mt-6 bg-brand-gradient border-0"><Link to="/past-papers">Find official past papers</Link></Button>
         </section>
 
         {ultimate && (
@@ -204,8 +203,7 @@ function BundlesPage() {
 
         <p className="mt-10 text-[11px] text-muted-foreground flex items-start gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-          Secure UK checkout · Instant digital access · Digital products are non-refundable once
-          accessed or delivered, except where required by law.
+          New bundle sales are paused while the papers are checked. Existing purchases remain available in your dashboard.
         </p>
       </main>
       <BuyBundleDialog bundle={buying} onClose={() => setBuying(null)} />
@@ -300,12 +298,17 @@ function UltimateCard({
           <PeNotice slug={bundle.slug} className="mt-6 max-w-lg" />
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" onClick={onBuy} className="bg-brand-gradient border-0 glow-blue">
-              <ShoppingCart className="h-4 w-4 mr-2" />
-              {isAdmin
-                ? "Unlock free (admin)"
-                : `Buy the Ultimate Bundle, ${formatPence(bundle.price_pence)}`}
-            </Button>
+            {REVIZO_PAPERS_COMING_SOON || bundle.coming_soon ? (
+              <>
+                <Button size="lg" disabled variant="outline"><Lock className="mr-2 h-4 w-4" /> Coming soon</Button>
+                <Button asChild size="lg" variant="outline"><Link to="/past-papers">Find past papers</Link></Button>
+              </>
+            ) : (
+              <Button size="lg" onClick={onBuy} className="bg-brand-gradient border-0 glow-blue">
+                <ShoppingCart className="h-4 w-4 mr-2" />
+                {isAdmin ? "Unlock free (admin)" : `Buy the Ultimate Bundle, ${formatPence(bundle.price_pence)}`}
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -357,7 +360,7 @@ function BundleCard({
         </div>
 
         <div className="mt-3 md:mt-4 mt-auto flex flex-col gap-2">
-          {bundle.coming_soon ? (
+          {REVIZO_PAPERS_COMING_SOON || bundle.coming_soon ? (
             <Button
               disabled
               size="sm"

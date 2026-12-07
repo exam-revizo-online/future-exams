@@ -82,18 +82,26 @@ export const Route = createFileRoute("/predicted/$productKey")({
   head: ({ params }) => {
     const card = gcseStorefront.find((c) => c.productKey === params.productKey);
     const subject = card?.subject ?? "Practice Paper";
+    const coverUrl = coverUrlForSubject(card?.coverSubject ?? subject);
+    const socialImage = coverUrl?.startsWith("https://") ? coverUrl : null;
     return {
       meta: [
-        { title: `GCSE ${subject} Practice Paper, Revizo` },
+        { title: `GCSE ${subject} Practice Paper Coming Soon, Revizo` },
         {
           name: "description",
-          content: `Custom Revizo GCSE ${subject} Practice Paper with a separate mark scheme, written in official board style. Instant download.`,
+          content: `Revizo GCSE ${subject} practice paper coming soon. Find official past papers while the paper and mark scheme are checked.`,
         },
-        { property: "og:title", content: `GCSE ${subject} Practice Paper, Revizo` },
+        { property: "og:title", content: `GCSE ${subject} Practice Paper Coming Soon, Revizo` },
         {
           property: "og:description",
-          content: `Complete GCSE ${subject} Practice Paper plus mark scheme. Instant download after purchase.`,
+          content: `GCSE ${subject} practice paper and mark scheme coming soon; official past papers are available now.`,
         },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(socialImage ? [
+          { property: "og:image", content: socialImage },
+          { name: "twitter:image", content: socialImage },
+        ] : []),
       ],
     };
   },
@@ -380,8 +388,8 @@ function ProductPage() {
                     Scheme (PDF)
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> Instant
-                    download after purchase
+                    <CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> Available
+                    once the checked paper is released
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> Permanent
@@ -413,12 +421,9 @@ function ProductPage() {
                   {ownership === "pass" ? "Unlocked" : "Owned"}
                 </span>
               ) : (
-                <>
-                  <span className="text-4xl font-semibold text-gradient">
-                    £{(price / 100).toFixed(2)}
-                  </span>
-                  <span className="text-xs text-muted-foreground">one-off · instant download</span>
-                </>
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+                  <Sparkles className="h-4 w-4" /> Coming soon
+                </span>
               )}
             </div>
 
@@ -476,12 +481,8 @@ function ProductPage() {
 
             <div className="mt-3 flex flex-wrap gap-2">
               {!isOwned && (
-                <Button
-                  onClick={() => setBuying(true)}
-                  size="lg"
-                  className="bg-brand-gradient border-0 glow-blue"
-                >
-                  <ShoppingCart className="h-4 w-4 mr-2" /> Buy for £{(price / 100).toFixed(2)}
+                <Button asChild size="lg" className="bg-brand-gradient border-0 glow-blue">
+                  <Link to="/past-papers">Find official past papers</Link>
                 </Button>
               )}
               {(adminShareUrl || lastUrl) && (
@@ -522,8 +523,7 @@ function ProductPage() {
             </div>
 
             <p className="mt-4 text-[11px] text-muted-foreground inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5" /> Secure UK checkout · Non-refundable once
-              accessed or delivered
+              <ShieldCheck className="h-3.5 w-3.5" /> Existing purchases stay available in your library
             </p>
           </div>
         </section>
@@ -575,9 +575,7 @@ function ProductPage() {
                       <span className="text-muted-foreground">
                         {r.questions} questions · {r.marks} marks
                       </span>
-                      {info && (
-                        <span className="font-medium">£{(info.pricePence / 100).toFixed(2)}</span>
-                      )}
+                      {info && <span className="font-medium">Coming soon</span>}
                     </div>
                   </div>
                 </Link>
@@ -596,8 +594,8 @@ function ProductPage() {
                 <DialogTitle className="text-lg">GCSE {card.subject} · Sample Preview</DialogTitle>
                 <DialogDescription className="text-xs mt-1">
                   {variantSelection
-                    ? `${variantSelection.boardStyle}${variantSelection.tier ? ` · ${variantSelection.tier}` : ""} · ${variantSelection.paperLabel}. Sample only, the full paper unlocks after purchase.`
-                    : "Sample only. Full paper unlocks after purchase."}
+                    ? `${variantSelection.boardStyle}${variantSelection.tier ? ` · ${variantSelection.tier}` : ""} · ${variantSelection.paperLabel}. Sample only; the full Revizo paper is coming soon.`
+                    : "Sample only. The full Revizo paper is coming soon."}
                 </DialogDescription>
               </div>
             </div>

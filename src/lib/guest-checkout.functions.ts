@@ -4,6 +4,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { createStripeClient, getStripeErrorMessage, resolveCheckoutEnv, type StripeEnv } from "@/lib/stripe.server";
 import { PRODUCT_PRICE_MAP } from "@/lib/checkout.functions";
+import { canStartRevizoPaperCheckout, REVIZO_PAPERS_COMING_SOON_MESSAGE } from "@/lib/paper-availability";
 
 export const GUEST_PURCHASE_LIMIT = 3;
 
@@ -44,6 +45,7 @@ export const getGuestPurchaseCount = createServerFn({ method: "POST" })
 export const createGuestPredictedPaperCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => createSchema.parse(input))
   .handler(async ({ data }) => {
+    if (!canStartRevizoPaperCheckout()) return { error: REVIZO_PAPERS_COMING_SOON_MESSAGE };
     // Same guard as the signed-in path: never charge for an undeliverable paper.
     const { isPePaper, PE_UNAVAILABLE_MESSAGE } = await import("@/lib/pe-availability");
     if (isPePaper(data.productKey) || isPePaper(data.paperLabel)) {

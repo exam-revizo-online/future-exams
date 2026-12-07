@@ -11,7 +11,7 @@ const HERO_TAGLINES = [
   "A little practice. A lot more confidence.",
   "Mark schemes included with every paper.",
   "Foundation and Higher, your exam style.",
-  "Fresh papers added every single week.",
+  "Your subjects. Your schedule. Your progress.",
 ];
 
 /** Cycles through short, honest lines so the opening never feels frozen. */
@@ -74,7 +74,7 @@ export function Hero() {
             </Link>
           </Button>
           <Button asChild variant="outline" size="hero" className="w-full sm:w-auto">
-            <Link to="/predicted">Browse practice papers</Link>
+            <Link to="/past-papers">Find past papers</Link>
           </Button>
         </div>
 
@@ -94,9 +94,9 @@ export function Hero() {
           return (
             <Link
               key={subject}
-              to="/predicted"
+              to="/past-papers"
               className={`home-fan-paper home-fan-paper-${index}`}
-              aria-label={`Browse Revizo ${subject} practice papers`}
+              aria-label={`Find ${subject} past papers`}
             >
               <img
                 src={src}

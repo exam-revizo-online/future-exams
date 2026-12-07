@@ -1,88 +1,101 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { getResultsDayExams } from "@/lib/season-countdown";
+import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
+import { listMyExams } from "@/lib/user-exams.functions";
 import type { Exam } from "@/lib/exam-data";
 
-/**
- * SINGLE SOURCE OF TRUTH for upcoming exams.
- *
- * Every surface (dashboard countdown, navbar chip, Exam Progress page,
- * timetable) must read exams through this hook. It reads the real
- * `exam_timetables` table only, and deliberately has NO static fallback:
- * seeding a hard-coded exam when the table has no future rows is what made
- * the dashboard count down to a paper the Exam Progress page said didn't
- * exist.
- */
-export type UpcomingExamsState = {
-  exams: Exam[];
-  nextExam: Exam | null;
-  loading: boolean;
-  error: string | null;
-  /** True when the timetable has no future papers and we're showing results days. */
-  isResultsFallback: boolean;
-};
-
-function mapRow(row: Record<string, any>): Exam {
-  return {
-    id: row.id,
-    board: row.exam_board,
-    qualification: row.qualification,
-    subject: row.subject,
-    paperName: row.paper_name,
-    paperCode: row.paper_code,
-    date: row.exam_date,
-    durationMins: row.duration_mins,
-    source: row.source_url ?? "",
-    lastUpdated: row.last_updated,
-    status: row.status,
-  };
+export interface UpcomingExam extends Exam {
+  source: "personal" | "general";
+  tier: string | null;
+  notes: string | null;
+  trainForExam: boolean;
 }
 
-export function useUpcomingExams(): UpcomingExamsState {
-  const [exams, setExams] = useState<Exam[]>([]);
+export function useUpcomingExams() {
+  const { user, loading: authLoading } = useAuth();
+  const { profile } = useProfile();
+  const [general, setGeneral] = useState<UpcomingExam[]>([]);
+  const [personal, setPersonal] = useState<UpcomingExam[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+
+  const refreshPersonal = useCallback(async () => {
+    if (!user) {
+      setPersonal([]);
+      return;
+    }
+    try {
+      const rows = await listMyExams();
+      setPersonal(rows.map((row) => ({
+        id: `personal-${row.id}`,
+        subject: row.subject,
+        board: row.exam_board ?? profile?.exam_board ?? "Not specified",
+        qualification: profile?.qualification ?? "My exam",
+        paperName: row.paper_name ?? "Scheduled exam",
+        paperCode: "Personal",
+        date: row.exam_date,
+        durationMins: 0,
+        lastUpdated: new Date().toISOString(),
+        status: "live",
+        tier: row.paper_name,
+        notes: null,
+        source: "personal" as const,
+        trainForExam: row.train_for_exam,
+      })));
+    } catch {
+      setPersonal([]);
+    }
+  }, [profile?.exam_board, profile?.qualification, user]);
 
   useEffect(() => {
     let cancelled = false;
-    // Safety net: never leave a spinner up forever if the request never settles.
-    const timeout = setTimeout(() => {
-      if (!cancelled) { setLoading(false); setError("Timed out loading exam timetable"); }
-    }, 12_000);
+    setLoading(true);
 
-    (async () => {
-      const { data, error: err } = await supabase
+    const loadGeneral = async () => {
+      const { data } = await supabase
         .from("exam_timetables")
-        .select("*")
+        .select("id, subject, exam_board, qualification, paper_name, paper_code, exam_date, duration_mins, source_url, last_updated, status")
+        .gt("exam_date", new Date().toISOString())
         .eq("archived", false)
-        .gte("exam_date", new Date().toISOString())
-        .order("exam_date", { ascending: true });
+        .order("exam_date", { ascending: true })
+        .limit(12);
       if (cancelled) return;
-      if (err) setError(err.message);
-      setExams((data ?? []).map(mapRow));
-      setLoading(false);
-    })().catch((e) => {
-      if (cancelled) return;
-      setError((e as Error).message);
-      setExams([]);
-      setLoading(false);
+      setGeneral((data ?? []).map((row) => ({
+        id: row.id,
+        subject: row.subject,
+        board: row.exam_board,
+        qualification: row.qualification,
+        paperName: row.paper_name,
+        paperCode: row.paper_code,
+        date: row.exam_date,
+        durationMins: row.duration_mins,
+        lastUpdated: row.last_updated,
+        status: row.status,
+        tier: null,
+        notes: row.source_url,
+        source: "general" as const,
+        trainForExam: false,
+      })));
+    };
+
+    void Promise.all([loadGeneral(), refreshPersonal()]).finally(() => {
+      if (!cancelled) setLoading(false);
     });
+    return () => { cancelled = true; };
+  }, [authLoading, refreshPersonal]);
 
-    return () => { cancelled = true; clearTimeout(timeout); };
-  }, []);
+  useEffect(() => {
+    const refresh = () => { void refreshPersonal(); };
+    window.addEventListener("revizo:exams-changed", refresh);
+    return () => window.removeEventListener("revizo:exams-changed", refresh);
+  }, [refreshPersonal]);
 
-  // No future papers in the timetable (series finished): fall back to the next
-  // UK results days so "upcoming" is never stale, empty, or a passed exam.
-  const resolved = useMemo(() => {
-    if (loading || exams.length > 0) return { list: exams, fallback: false };
-    return { list: getResultsDayExams(), fallback: true };
-  }, [exams, loading]);
+  const exams = useMemo(
+    () => [...personal, ...general]
+      .filter((exam) => Number.isFinite(new Date(exam.date).getTime()) && new Date(exam.date).getTime() > Date.now())
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
+    [general, personal],
+  );
 
-  return {
-    exams: resolved.list,
-    nextExam: resolved.list[0] ?? null,
-    loading,
-    error,
-    isResultsFallback: resolved.fallback,
-  };
+  return { exams, nextExam: exams[0], loading };
 }

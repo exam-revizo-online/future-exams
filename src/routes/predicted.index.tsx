@@ -63,24 +63,32 @@ import {
 } from "@/lib/predicted-paper.functions";
 
 export const Route = createFileRoute("/predicted/")({
-  head: () => ({
-    meta: [
-      { title: "GCSE Practice Papers, Revizo" },
-      {
-        name: "description",
-        content:
-          "Premium Revizo GCSE Practice Papers across 8 subjects, with matching mark schemes. Instant download, secure checkout, exam-board style.",
-      },
-      { property: "og:title", content: "GCSE Practice Papers, Revizo" },
-      {
-        property: "og:description",
-        content:
-          "Custom Revizo GCSE Practice Papers written in official board style, with a separate mark scheme for every paper.",
-      },
-      { property: "og:url", content: "https://examrevizo.online/predicted" },
-    ],
-    links: [{ rel: "canonical", href: "https://examrevizo.online/predicted" }],
-  }),
+  head: () => {
+    const coverUrl = coverUrlForSubject("Mathematics");
+    const socialImage = coverUrl?.startsWith("https://") ? coverUrl : null;
+    return {
+      meta: [
+        { title: "Revizo Practice Papers Coming Soon" },
+        {
+          name: "description",
+          content: "Revizo practice papers are coming soon. Find official GCSE past papers by subject and exam board while we finish checking them.",
+        },
+        { property: "og:title", content: "Revizo Practice Papers Coming Soon" },
+        {
+          property: "og:description",
+          content: "Use official past papers now while the next Revizo papers and mark schemes are checked.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: "https://examrevizo.online/predicted" },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(socialImage ? [
+          { property: "og:image", content: socialImage },
+          { name: "twitter:image", content: socialImage },
+        ] : []),
+      ],
+      links: [{ rel: "canonical", href: "https://examrevizo.online/predicted" }],
+    };
+  },
   component: PredictedPage,
 });
 
@@ -238,40 +246,23 @@ function PredictedPage() {
           <div className="relative grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-8 items-center">
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                <Sparkles className="h-3 w-3 text-primary" /> Revizo Practice Papers
+                <Clock className="h-3 w-3 text-primary" /> Coming soon
               </span>
               <h1 className="mt-4 text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.02]">
-                Papers that feel like the <span className="text-gradient">real exam</span>.
+                Better papers are worth <span className="text-gradient">checking properly</span>.
               </h1>
               <p className="mt-4 text-muted-foreground text-base md:text-lg leading-relaxed max-w-2xl">
-                Custom Revizo GCSE Practice Papers written to match official AQA, Edexcel and OCR
-                structure and difficulty. Every paper ships with a{" "}
-                <strong className="text-foreground">separate mark scheme</strong>, delivered
-                instantly to your account.
+                Our next Revizo practice papers and matching mark schemes are not ready yet. Use official past papers for reliable practice in the meantime.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button asChild size="lg" className="bg-brand-gradient border-0 glow-blue">
-                  <a href="#gcse-practice-papers">
-                    <ShoppingCart className="h-4 w-4 mr-2" /> Shop GCSE Practice Papers
-                  </a>
+                  <Link to="/past-papers">Find official past papers</Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="glass border-border/60">
-                  <Link to="/bundles">
-                    <Package className="h-4 w-4 mr-2" /> Shop GCSE Bundle Papers
-                  </Link>
+                  <Link to="/flashcards">Generate subject practice</Link>
                 </Button>
               </div>
-              <div className="mt-6 flex flex-wrap gap-4 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-success" /> Question paper + mark scheme
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-success" /> Instant PDF download
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-success" /> Written in board style
-                </span>
-              </div>
+              <p className="mt-6 text-xs text-muted-foreground">Already own a Revizo paper? Your library and downloads are unchanged.</p>
             </div>
             {/* Small stacked preview */}
             <div className="relative">
@@ -300,28 +291,6 @@ function PredictedPage() {
           </div>
         </section>
 
-        {/* Guest banner */}
-        {!authLoading && !user && (
-          <div className="mt-6 glass rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-3 justify-between border border-primary/20">
-            <div className="text-sm">
-              <div className="font-semibold">Buying as a guest? That's fine.</div>
-              <div className="text-xs text-muted-foreground mt-0.5">
-                {guestLimitReached
-                  ? "You've reached the guest purchase limit (3 papers). Create a free account to keep buying."
-                  : `You can buy up to ${GUEST_PURCHASE_LIMIT} papers without signing up, ${remaining} left on this device.`}
-              </div>
-            </div>
-            <div className="flex gap-2 shrink-0">
-              <Button asChild size="sm" variant="ghost">
-                <Link to="/sign-in">Sign in</Link>
-              </Button>
-              <Button asChild size="sm" className="bg-brand-gradient border-0 glow-blue">
-                <Link to="/sign-up">Create free account</Link>
-              </Button>
-            </div>
-          </div>
-        )}
-
         {/* Admin banner */}
         {owned?.isAdmin && (
           <div className="mt-6 rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3 text-sm flex items-center gap-3">
@@ -337,16 +306,16 @@ function PredictedPage() {
           <div className="flex items-end justify-between flex-wrap gap-3">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary border border-primary/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide">
-                Available now
+                Coming soon
               </div>
               <h2 className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight">
                 GCSE Practice Papers
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
-                Eight core subjects, every paper includes a separate mark scheme.
+                Eight subjects are being checked. Use official past papers until they are ready.
               </p>
             </div>
-            <div className="text-xs text-muted-foreground">Launch price · £6.99 each</div>
+            <Button asChild variant="outline" size="sm"><Link to="/past-papers">Browse past papers</Link></Button>
           </div>
 
           {/* Toolbar */}
@@ -470,7 +439,7 @@ function PredictedPage() {
                   {samplePreview && `GCSE ${samplePreview.card.subject} · Sample Preview`}
                 </DialogTitle>
                 <DialogDescription className="text-xs mt-1">
-                  Sample only. The full Practice Paper and mark scheme unlock after purchase.
+                  Sample only. The full Revizo paper and mark scheme are coming soon.
                 </DialogDescription>
               </div>
             </div>
@@ -492,20 +461,9 @@ function PredictedPage() {
             <p className="text-xs text-muted-foreground">
               Watermarked sample. Downloading, printing and copying are disabled.
             </p>
-            {samplePreview && (
-              <Button
-                onClick={() => {
-                  const s = samplePreview;
-                  setSamplePreview(null);
-                  openBuy(s);
-                }}
-                size="sm"
-                className="bg-brand-gradient border-0 glow-blue"
-              >
-                <ShoppingCart className="h-3.5 w-3.5 mr-1.5" /> Unlock full paper, £
-                {(samplePreview.product.pricePence / 100).toFixed(2)}
-              </Button>
-            )}
+            <Button asChild size="sm" className="bg-brand-gradient border-0 glow-blue">
+              <Link to="/past-papers">Find past papers instead</Link>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -598,8 +556,8 @@ function PaperCard({
               <CheckCircle2 className="h-3 w-3" /> Owned
             </span>
           ) : (
-            <span className="rounded-full bg-white/90 text-black px-2.5 py-1 text-[10px] font-bold">
-              £{(entry.product.pricePence / 100).toFixed(2)}
+            <span className="rounded-full bg-background/90 px-2.5 py-1 text-[10px] font-bold text-foreground">
+              Coming soon
             </span>
           )}
         </div>
@@ -661,12 +619,8 @@ function PaperCard({
               isAdmin={useMasterFile}
             />
           ) : (
-            <Button
-              onClick={onBuy}
-              size="sm"
-              className="flex-1 min-h-11 bg-brand-gradient border-0 glow-blue"
-            >
-              <ShoppingCart className="h-3.5 w-3.5 mr-1.5" /> Buy
+            <Button asChild size="sm" className="flex-1 min-h-11 bg-brand-gradient border-0 glow-blue">
+              <Link to="/past-papers">Past papers</Link>
             </Button>
           )}
         </div>
