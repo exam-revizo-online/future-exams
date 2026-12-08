@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { SignIn, SignUp } from "@clerk/tanstack-react-start";
 import { Logo } from "@/components/revizo/Logo";
+import { signupPlanTarget } from "@/lib/signup-plan-choice";
 
 /** Shared branded frame for the Clerk auth screens. */
 function AuthShell({ children }: { children: React.ReactNode }) {
@@ -39,7 +40,7 @@ export function SignInScreen({ target }: { target: string }) {
 export function SignUpScreen({ target }: { target: string }) {
   return (
     <AuthShell>
-      <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" fallbackRedirectUrl={target} forceRedirectUrl={target} />
+      <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" fallbackRedirectUrl={signupPlanTarget(target)} forceRedirectUrl={signupPlanTarget(target)} />
     </AuthShell>
   );
 }

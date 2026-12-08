@@ -8,6 +8,8 @@
 # Paper data access
 
 - Route text-only and attachment-based Atlas support turns through the same context-aware chat endpoint; use the shared support-turn stage helper so category greetings never count as user-provided problem details.
+- Adapt typed AI Gateway streams to Atlas's shared NDJSON reader with terminal error frames; this prevents empty replies and keeps failure recovery visible.
+- Send completed signups to the optional plan catalogue and preserve their original destination for skipping; sign-in redirects remain unchanged.
 
 - Include claim timestamps in every paper-job read and compare claim ownership on recovery and writes; otherwise concurrent viewers can steal active preparation.
 - Use the AI Gateway SDK stream for paper writing and preserve output budgets; retired model aliases must resolve to their supported replacement.

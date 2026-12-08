@@ -1,4 +1,8 @@
 # Paper reliability and presentation
+- [x] Offer optional Basic/Premium plans immediately after signup, preserving the original destination for skipping; public desktop/mobile and skip verified.
+- [ ] Verify signup-to-purchase as a new student: no valid Clerk test session is available; redirect wiring and optional skip are implemented and tested.
+- [x] Repair Atlas streaming and verify an explicit recoverable failure; 10 relevant tests passed, UI reader checked with stubbed reply/error frames.
+- [ ] Verify a real Atlas answer after AI credits are restored: the live endpoint returned a payment-required error, now shown without leaving loading stuck.
 - [x] Remove the artificial navigation loader while retaining genuine loading states.
 - [x] Generate practice questions from each signed-in student's saved subjects.
 - [ ] Verify live AI question generation after workspace AI credits are restored.

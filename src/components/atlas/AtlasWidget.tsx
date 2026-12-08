@@ -13,6 +13,7 @@ import { ATLAS_ACCEPT_ATTR, ATLAS_MAX_ATTACHMENTS, type AtlasAttachment, getAtla
 import { ATLAS_GUEST_AI_LIMIT, getGuestAiCount, guestRemaining, incrementGuestAiCount } from "@/lib/atlas/guest-limit";
 import { ATLAS_OPEN_EVENT, type AtlasOpenDetail } from "@/lib/atlas/open-atlas";
 import { SUPPORT_OPENING_QUESTIONS } from "@/lib/atlas/support-conversation";
+import { readAtlasReply, atlasFailureMessage } from "@/lib/atlas/reply-stream";
 import { escalateSupportTicket } from "@/lib/support-tickets.functions";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -215,6 +216,7 @@ export function AtlasWidget() {
     (input.trim().length > 0 || hasReadyAttachment) &&
     !attach.uploading &&
     !aiStreaming &&
+    !aiThinking &&
     (tab !== "ai" || !guestBlocked) &&
     !supportAwaitingCategory;
 
@@ -235,16 +237,6 @@ export function AtlasWidget() {
     setAiThinking(true);
 
 
-    // Natural thinking delay based on message complexity (skipped when files
-    // are attached — reading them already takes a moment).
-    if (!attachments.length) {
-      const len = content.length;
-      const base = len < 40 ? 1000 : len < 140 ? 2000 : 3000;
-      const jitter = Math.random() * (len < 40 ? 1000 : len < 140 ? 2000 : 3000);
-      await new Promise((r) => setTimeout(r, base + jitter));
-    }
-
-    setAiThinking(false);
     setAiStreaming(true);
 
     let token: string | null = null;
@@ -289,33 +281,17 @@ export function AtlasWidget() {
       const assistantId = uid();
       setMsgs((m) => [...m, { id: assistantId, role: "assistant", content: "" }]);
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let idx: number;
-        while ((idx = buffer.indexOf("\n")) !== -1) {
-          const raw = buffer.slice(0, idx).trim();
-          buffer = buffer.slice(idx + 1);
-          if (!raw) continue;
-          try {
-            const evt = JSON.parse(raw);
+      for await (const evt of readAtlasReply(res.body)) {
             if (evt.type === "meta" && evt.conversationId) {
               if (mode === "ai") setAiConvId(evt.conversationId);
             } else if (evt.type === "delta" && typeof evt.text === "string") {
+              setAiThinking(false);
               setMsgs((m) => m.map((x) => (x.id === assistantId ? { ...x, content: x.content + evt.text } : x)));
             } else if (evt.type === "error") {
               setMsgs((m) => m.map((x) => x.id === assistantId
-                ? { ...x, content: `${x.content}${x.content ? "\n\n" : ""}Atlas couldn't finish that reply. Please try again or use the team support option.` }
+                ? { ...x, content: `${x.content}${x.content ? "\n\n" : ""}${evt.message || atlasFailureMessage()}` }
                 : x));
             }
-          } catch {
-            // ignore
-          }
-        }
       }
     } catch (e) {
       console.error("[atlas] chat error", e);

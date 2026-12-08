@@ -6,6 +6,8 @@ import { ATLAS_MAX_ATTACHMENTS, ATLAS_MAX_FILE_BYTES } from "@/lib/atlas/attachm
 import { atlasOwnerKey, buildAtlasAttachmentBlocks, type ModelContentBlock } from "@/lib/atlas/attachments.server";
 import { prepareEduOwlTurn, finalizeEduOwlTurn, EDUOWL_SYSTEM_PROMPT } from "@/lib/eduowl-core.server";
 import { supportTurnInstruction } from "@/lib/atlas/support-conversation";
+import { GatewayError, streamChatCompletion } from "@lovable.dev/ai-gateway";
+import { atlasFailureMessage } from "@/lib/atlas/reply-stream";
 
 /**
  * Atlas AI chat endpoint.
@@ -73,9 +75,6 @@ export const Route = createFileRoute("/api/atlas/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env.LOVABLE_API_KEY;
-        if (!apiKey) return new Response("Atlas is not configured.", { status: 500 });
-
         // Optional bearer token: signed-in path if valid, guest path otherwise.
         const auth = request.headers.get("authorization") ?? "";
         const token = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
@@ -155,86 +154,57 @@ export const Route = createFileRoute("/api/atlas/chat")({
         }
 
         if (attachmentBlocks.length) {
-          const last = messages[messages.length - 1]!;
-          const baseText = typeof last.content === "string" ? last.content : body.content;
-          last.content = [{ type: "text", text: baseText }, ...attachmentBlocks];
-        }
-
-        async function callGateway(msgs: ChatMessage[]) {
-          return fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ model: "google/gemini-2.5-flash", messages: msgs, stream: true }),
-          });
-        }
-
-        let upstream = await callGateway(messages);
-        // If the provider rejects a document block, retry without file blocks so
-        // the student still gets an answer instead of an error.
-        if (upstream.status === 400 && attachmentBlocks.some((b) => b.type === "file")) {
-          const stripped = messages.map((m) =>
-            Array.isArray(m.content)
-              ? { ...m, content: m.content.filter((b) => b.type !== "file") as ModelContentBlock[] }
-              : m,
-          );
-          upstream = await callGateway(stripped);
-        }
-
-
-        if (upstream.status === 429) return new Response("Atlas is rate limited. Try again shortly.", { status: 429 });
-        if (upstream.status === 402) return new Response("Atlas credits are exhausted right now.", { status: 402 });
-        if (!upstream.ok || !upstream.body) {
-          const t = await upstream.text().catch(() => "");
-          console.error("[atlas-chat] gateway error", upstream.status, t);
-          return new Response("Atlas couldn't reply just now.", { status: 502 });
+          const last = messages[messages.length - 1];
+          if (last) {
+            const baseText = typeof last.content === "string" ? last.content : body.content;
+            last.content = [{ type: "text", text: baseText }, ...attachmentBlocks];
+          }
         }
 
         const stream = new ReadableStream<Uint8Array>({
           async start(controller) {
-            if (persistedConversationId) {
-              controller.enqueue(ndjson({ type: "meta", conversationId: persistedConversationId }));
-            }
-            const reader = upstream.body!.getReader();
-            const decoder = new TextDecoder();
-            let buffer = "";
             let fullText = "";
             try {
-              while (true) {
-                const { value, done } = await reader.read();
-                if (done) break;
-                buffer += decoder.decode(value, { stream: true });
-                let idx: number;
-                while ((idx = buffer.indexOf("\n")) !== -1) {
-                  const line = buffer.slice(0, idx).trim();
-                  buffer = buffer.slice(idx + 1);
-                  if (!line.startsWith("data:")) continue;
-                  const payload = line.slice(5).trim();
-                  if (!payload || payload === "[DONE]") continue;
-                  try {
-                    const evt = JSON.parse(payload) as { choices?: Array<{ delta?: { content?: string } }> };
-                    const delta = evt.choices?.[0]?.delta?.content;
-                    if (delta) {
-                      fullText += delta;
-                      controller.enqueue(ndjson({ type: "delta", text: delta }));
-                    }
-                  } catch {
-                    // ignore
+              if (persistedConversationId) {
+                controller.enqueue(ndjson({ type: "meta", conversationId: persistedConversationId }));
+              }
+              const upstream = await streamChatCompletion({
+                model: "google/gemini-3.8-flash",
+                messages: messages.map((message) => message.role === "system"
+                  ? { role: "system" as const, content: typeof message.content === "string" ? message.content : body.content }
+                  : message.role === "assistant"
+                    ? { role: "assistant" as const, content: message.content }
+                    : { role: "user" as const, content: message.content }),
+              });
+              for await (const event of upstream) {
+                for (const choice of event.choices ?? []) {
+                  const delta = choice.delta?.content ?? choice.delta?.refusal;
+                  if (delta) {
+                    fullText += delta;
+                    controller.enqueue(ndjson({ type: "delta", text: delta }));
                   }
                 }
               }
-              const reply = fullText.trim() || "Sorry, I couldn't put an answer together. Try asking me again?";
+              if (!fullText.trim()) {
+                controller.enqueue(ndjson({ type: "error", message: atlasFailureMessage() }));
+                return;
+              }
               if (userId && persistedConversationId) {
                 try {
-                  await finalizeEduOwlTurn({ userId, conversationId: persistedConversationId, reply });
-                } catch (e) {
-                  console.error("[atlas-chat] finalize error", e);
+                  await finalizeEduOwlTurn({ userId, conversationId: persistedConversationId, reply: fullText.trim() });
+                } catch {
+                  console.error("[atlas-chat] conversation save failed");
                 }
               }
               controller.enqueue(ndjson({ type: "done" }));
-              controller.close();
-            } catch (e) {
-              console.error("[atlas-chat] stream error", e);
-              controller.enqueue(ndjson({ type: "error", message: "Connection interrupted." }));
+            } catch (error) {
+              if (error instanceof GatewayError) {
+                console.error("[atlas-chat] gateway_error", { code: error.code, status: error.httpStatus, ids: error.ids });
+              } else {
+                console.error("[atlas-chat] reply failed");
+              }
+              controller.enqueue(ndjson({ type: "error", message: atlasFailureMessage(error instanceof GatewayError ? error.code : undefined) }));
+            } finally {
               controller.close();
             }
           },
@@ -244,7 +214,7 @@ export const Route = createFileRoute("/api/atlas/chat")({
           status: 200,
           headers: {
             "Content-Type": "application/x-ndjson; charset=utf-8",
-            "Cache-Control": "no-cache, no-transform",
+            "Cache-Control": "no-store, no-transform",
             "X-Accel-Buffering": "no",
           },
         });
