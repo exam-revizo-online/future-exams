@@ -870,9 +870,6 @@ function FaqAccordion() {
           </div>
         );
       })}
-      <p className="mt-4 rounded-xl border border-border/60 bg-muted/30 p-3 text-xs text-muted-foreground">
-        Looking for EduOwl? We've simplified things. EduOwl has retired, and everything has moved to Atlas — your new all-in-one assistant for Revizo.
-      </p>
     </div>
   );
 }
