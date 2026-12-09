@@ -19,7 +19,7 @@ export function Footer() {
             className="mt-5 inline-block opacity-90 hover:opacity-100 transition-opacity"
           >
             <img
-              src="https://builtbyindies.com/badge/f236bb83-0a1a-45ca-81bb-e8aa917cca28.svg"
+              src="https://builtbyindies.com/badge/f236bb83-0a1a-45ca-81bb-e8aa917cca28.svg?theme=dark"
               alt="BuiltByIndies"
               height={60}
               style={{ height: 60, width: "auto" }}
