@@ -11,7 +11,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useRecordActivity } from "@/hooks/use-record-activity";
 import { track } from "@/lib/analytics";
 
-const BOARDS = ["All", "AQA", "Edexcel", "Pearson", "OCR", "WJEC", "Eduqas", "CCEA", "SQA", "Cambridge International"] as const;
+const BOARDS = ["All", "AQA", "Edexcel", "Pearson", "OCR", "WJEC", "Eduqas", "CCEA", "SQA", "NCFE", "Cambridge International"] as const;
 const QUALS = ["All", "GCSE", "A-Level", "AS-Level", "BTEC", "T-Level", "Cambridge Nationals", "Cambridge Technicals", "Functional Skills", "EPQ", "Core Maths", "International GCSE", "International A-Level", "Scottish Highers", "IB Diploma"] as const;
 const YEARS = ["All", "2024", "2023", "2022"] as const;
 const PAPER_TYPES = ["All", "Question Paper", "Mark Scheme", "Examiner Report"] as const;
