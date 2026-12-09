@@ -12,6 +12,20 @@ export function Footer() {
           <p className="mt-3 text-sm text-muted-foreground max-w-xs">
             Know exactly what to revise next. Built for UK students in early beta.
           </p>
+          <a
+            href="https://builtbyindies.com/products/revizo?utm_source=badge&utm_medium=embed&utm_campaign=live"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-block opacity-90 hover:opacity-100 transition-opacity"
+          >
+            <img
+              src="https://builtbyindies.com/badge/f236bb83-0a1a-45ca-81bb-e8aa917cca28.svg"
+              alt="BuiltByIndies"
+              height={60}
+              style={{ height: 60, width: "auto" }}
+              loading="lazy"
+            />
+          </a>
         </div>
         <div>
           <div className="text-sm font-semibold mb-3">Product</div>
