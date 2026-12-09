@@ -777,3 +777,11 @@
   .revizo-load-bar { animation-duration: 0.01s; }
   .revizo-float-symbol { animation: none; }
 }
+
+@keyframes marquee-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes marquee-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@utility animate-marquee-left { animation: marquee-left 60s linear infinite; }
+@utility animate-marquee-right { animation: marquee-right 70s linear infinite; }
+.subject-marquee:hover .animate-marquee-left, .subject-marquee:hover .animate-marquee-right,
+.subject-marquee:focus-within .animate-marquee-left, .subject-marquee:focus-within .animate-marquee-right { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .animate-marquee-left, .animate-marquee-right { animation: none; } }

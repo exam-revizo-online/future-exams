@@ -111,6 +111,12 @@ function PastPapersPage() {
     return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
   }, [filtered]);
 
+  const subjectRows = useMemo(() => {
+    const names = Array.from(new Set(pastPapers.map((p) => p.subject.replace(/\s*\(.*\)$/, "")))).sort();
+    const half = Math.ceil(names.length / 2);
+    return [names.slice(0, half), names.slice(half)];
+  }, []);
+
   const trending = useMemo(() => [...pastPapers].sort((a, b) => b.downloads - a.downloads).slice(0, 6), []);
 
   // Group board-archive fallbacks
@@ -142,6 +148,28 @@ function PastPapersPage() {
               Clear
             </button>
           )}
+        </div>
+
+        {/* Playful scrolling subjects */}
+        <div className="mt-5 space-y-2 subject-marquee" aria-label="Browse by subject">
+          {subjectRows.map((row, i) => (
+            <div key={i} className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+              <div className={`flex w-max gap-2 ${i === 0 ? "animate-marquee-left" : "animate-marquee-right"}`}>
+                {[...row, ...row].map((name, j) => (
+                  <button
+                    key={`${name}-${j}`}
+                    type="button"
+                    tabIndex={j >= row.length ? -1 : 0}
+                    aria-hidden={j >= row.length}
+                    onClick={() => setQ(name)}
+                    className="shrink-0 rounded-full border border-border bg-card px-4 py-1.5 text-sm whitespace-nowrap transition hover:-translate-y-0.5 hover:border-primary hover:bg-brand-gradient hover:text-white"
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Filters */}
